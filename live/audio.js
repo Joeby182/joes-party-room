@@ -1,0 +1,168 @@
+/* Shared sound player for the TV pages: recorded effects, announcer lines and background ambience.
+ *
+ *   const snd = PartyAudio.create({ pack: "derby", ctx: ac, on: () => soundOn, synth: SFX, map: { ding: "right" } });
+ *   snd.fx("cheer");  snd.say("win", { p: 3 });  snd.ambience("seaside");
+ *
+ * sounds/manifest.json lists the files. A sound that is missing or hasn't loaded falls back to the
+ * game's own synthesised one (synth), and a missing announcer line is simply not said, so a game
+ * never waits for a sound. ctx() returns the game's AudioContext (or null before the first tap).
+ */
+(function () {
+  "use strict";
+  const here = document.currentScript && document.currentScript.src;
+  const BASE = new URL("../sounds/", here || location.href).href;
+  const VKEY = "pr.announcer";
+  // iPad and iPhone: play even when the device is switched to silent.
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {}
+
+  let manifestP = null;
+  const manifest = () => manifestP || (manifestP = fetch(BASE + "manifest.json", { cache: "no-cache" })
+    .then(r => r.ok ? r.json() : null).catch(() => null));
+
+  function create({ pack, ctx, on, synth, map }) {
+    let M = null, voiceOn = true, chain = null, current = null, amb = null, lastSaid = 0, waiting = null;
+    try { voiceOn = localStorage.getItem(VKEY) !== "off"; } catch (_) {}
+    const raw = new Map(), decoded = new Map(), bags = {};
+
+    const load = f => {
+      if (!raw.has(f)) raw.set(f, fetch(BASE + f).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { raw.delete(f); return null; }));
+      return raw.get(f);
+    };
+    const decode = (c, buf) => new Promise((res, rej) => { const p = c.decodeAudioData(buf.slice(0), res, rej); if (p && p.catch) p.catch(rej); });
+    function buffer(c, f, keep) {
+      if (decoded.has(f)) return decoded.get(f);
+      const p = load(f).then(b => b && decode(c, b)).catch(() => null).then(b => { if (!b || !keep) decoded.delete(f); else decoded.set(f, b); return b; });
+      if (keep) decoded.set(f, p);
+      return p;
+    }
+    // Voices sit on top: effects and ambience dip while someone is talking, and a limiter stops pile-ups.
+    function out(c) {
+      if (chain && chain.c === c) return chain;
+      const lim = c.createDynamicsCompressor();
+      lim.threshold.value = -8; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .2;
+      lim.connect(c.destination);
+      const bus = () => { const g = c.createGain(); g.connect(lim); return g; };
+      return chain = { c, fx: bus(), voice: bus(), amb: bus() };
+    }
+    const ready = () => { if (!on()) return null; const c = ctx(); return c && c.state === "running" ? c : null; };
+    const ramp = (param, c, v, s) => { param.cancelScheduledValues(c.currentTime); param.setTargetAtTime(v, c.currentTime, s / 3); };
+
+    // A shuffled bag for each cue, so a line doesn't come round again until the others have been used.
+    function draw(key, list) {
+      let b = bags[key];
+      if (!b || !b.left.length) {
+        const left = list.slice();
+        for (let i = left.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [left[i], left[j]] = [left[j], left[i]]; }
+        if (b && left.length > 1 && left[left.length - 1] === b.last) left.unshift(left.pop());
+        b = bags[key] = { left, last: null };
+      }
+      return b.last = b.left.pop();
+    }
+
+    // Returns true if the recorded effect plays, so the caller knows whether it needs the synthesised one.
+    function fx(name, o = {}) {
+      const def = M && M.fx[name], c = def && ready();
+      if (!c) return false;
+      const file = draw("fx:" + name, def.files), got = decoded.get(file);
+      if (!got || got.then) { buffer(c, file, true); return false; }
+      const s = c.createBufferSource(), g = c.createGain(), wob = def.wobble || 0;
+      s.buffer = got; s.playbackRate.value = (o.rate || 1) * (1 + (Math.random() * 2 - 1) * wob);
+      g.gain.value = (o.vol == null ? 1 : o.vol) * (def.vol == null ? 1 : def.vol);
+      s.connect(g); g.connect(out(c).fx); s.start(c.currentTime + (o.delay || 0) / 1000);
+      return true;
+    }
+
+    // p: 1 = chatter, 2 = part of the game, 3 = big moment. A line cuts off one of the same or lower p.
+    // Chatter keeps quiet if anything was said in the last few seconds.
+    async function say(cue, o = {}) {
+      const p = o.p || 2;
+      if (!voiceOn || !M || (o.chance != null && Math.random() > o.chance)) return;
+      const lines = M.voice[pack] && M.voice[pack][cue];
+      if (!lines || !lines.length) return;
+      if (waiting && waiting.p > p) return;
+      const mine = waiting = { p };
+      const drop = () => { if (waiting === mine) waiting = null; };
+      if (o.delay) await new Promise(r => setTimeout(r, o.delay));
+      let c = ready();
+      if (waiting !== mine) return;
+      if (!c || !voiceOn || (current && current.p > p) || (p === 1 && (current || Date.now() - lastSaid < 5000))) return drop();
+      const b = await buffer(c, draw("v:" + cue, lines), false);
+      c = ready();
+      if (waiting !== mine) return;
+      drop();
+      if (!b || !c || !voiceOn || (current && current.p > p)) return;
+      hush();
+      const ch = out(c), s = c.createBufferSource(), g = c.createGain(), me = current = { s, g, p, c };
+      s.buffer = b; g.gain.value = 1; s.connect(g); g.connect(ch.voice);
+      ramp(ch.fx.gain, c, .55, .15); ramp(ch.amb.gain, c, .35, .15);
+      s.onended = () => {
+        lastSaid = Date.now();
+        if (current !== me) return;
+        current = null; ramp(ch.fx.gain, c, 1, .4); ramp(ch.amb.gain, c, 1, .6);
+      };
+      s.start();
+    }
+    function hush() {
+      if (!current) return;
+      const { s, g, c } = current; current = null;
+      ramp(g.gain, c, 0, .08); try { s.stop(c.currentTime + .1); } catch (_) {}
+      const ch = out(c); ramp(ch.fx.gain, c, 1, .2); ramp(ch.amb.gain, c, 1, .3);
+    }
+
+    let wantAmb = null;
+    async function ambience(name) {
+      wantAmb = name;
+      if (amb && (amb.name !== name || !on())) { const a = amb; amb = null; ramp(a.g.gain, a.c, 0, .8); try { a.s.stop(a.c.currentTime + 1); } catch (_) {} }
+      const def = name && M && M.fx[name], c = def && ready();
+      if (!c || amb) return;
+      const b = await buffer(c, def.files[0], true);
+      if (!b || amb || wantAmb !== name || !ready()) return;
+      const s = c.createBufferSource(), g = c.createGain();
+      s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(out(c).amb); s.start();
+      ramp(g.gain, c, def.vol == null ? .3 : def.vol, 1.5);
+      amb = { name, s, g, c };
+    }
+    const refresh = () => { if (!on()) { waiting = null; hush(); } ambience(wantAmb); };
+
+    // One button steps through: everything, effects only, off.
+    function cycle(setOn) {
+      const isOn = on();
+      if (isOn && voiceOn) voiceOn = false;
+      else if (isOn) setOn(false);
+      else { voiceOn = true; setOn(true); }
+      try { localStorage.setItem(VKEY, voiceOn ? "on" : "off"); } catch (_) {}
+      if (!voiceOn) { waiting = null; hush(); }
+      refresh();
+    }
+    const label = () => !on() ? "Sound: off" : voiceOn ? "Sound: on" : "Sound: no announcer";
+
+    // Swap the game's synthesised effects for the recorded ones, keeping the originals as the fallback.
+    if (synth && map) Object.keys(map).forEach(k => {
+      const old = synth[k], m = [].concat(map[k]);
+      synth[k] = (...a) => { const ok = m.map(x => typeof x === "string" ? fx(x) : fx(x.fx, x)); if (!ok[0] && old) old(...a); };
+    });
+
+    manifest().then(async m => {
+      if (!m) return;
+      M = m;
+      const mine = (m.packs && m.packs[pack]) || [];
+      const effects = mine.flatMap(n => m.fx[n] ? m.fx[n].files : []);
+      await Promise.all(effects.map(load));
+      warm();
+      // The announcer's lines come in after, a few at a time, so they don't slow the game down.
+      const lines = Object.values(m.voice[pack] || {}).flat();
+      const next = async () => { while (lines.length) await load(lines.shift()); };
+      next(); next(); next();
+    });
+    // Effects are decoded as soon as the browser allows sound, so the first one is on time.
+    function warm() {
+      const c = ready(); if (!c || !M) return;
+      ((M.packs && M.packs[pack]) || []).forEach(n => M.fx[n] && M.fx[n].files.forEach(f => buffer(c, f, true)));
+      if (wantAmb && !amb) ambience(wantAmb);
+    }
+    ["pointerdown", "keydown"].forEach(e => addEventListener(e, () => setTimeout(warm, 250), { passive: true }));
+
+    return { fx, say, hush, ambience, refresh, cycle, label };
+  }
+  window.PartyAudio = { create };
+})();

@@ -31,6 +31,8 @@ button.go:disabled{background:#4b3d63;border-color:#4b3d63;box-shadow:none;opaci
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#888;vertical-align:middle}
 .dot.on{background:#3ee07a;box-shadow:0 0 8px #3ee07a}.dot.wait{background:var(--gold)}
 
+#game,#final{background:url(lineup.svg) center bottom/max(100%,1100px) auto no-repeat}
+
 /* logo */
 .logo{display:inline-flex;flex-direction:column;align-items:center;line-height:.9;text-align:center}
 .logo .l1{font:800 .36em Unbounded,system-ui;letter-spacing:.42em;color:var(--cyan);text-shadow:0 0 12px rgba(56,240,255,.8);padding-left:.42em}
@@ -326,6 +328,7 @@ table.lb{border-collapse:separate;border-spacing:0 6px;width:min(1100px,100%);fo
 <script src="../../live/mqtt.min.js"></script>
 <script src="../../live/qrcode.js"></script>
 <script src="../../live/live.js"></script>
+<script src="../../live/audio.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -372,8 +375,13 @@ const SFX = {
   fanfare() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, .25, "square", .09)); tone(1047, .5, .7, "square", .08); },
   sad() { [392, 370, 349, 330].forEach((f, i) => tone(f, i * .3, .32, "triangle", .12)); }
 };
-function setSfx(on) { soundOn = prefs.sfx = on; savePrefs(); $("sfxOn").textContent = on ? "On" : "Off"; $("sfxOn").setAttribute("aria-pressed", on); $("mSfx").textContent = "Sound: " + (on ? "on" : "off"); }
-$("sfxOn").addEventListener("click", () => { setSfx(!soundOn); SFX.got(); });
+// Recorded effects and the narrator (sounds/). The tones above are the fallback.
+const snd = PartyAudio.create({ pack: "imposter", ctx: ac, on: () => soundOn, synth: SFX, map: {
+  join: "join", tick: "tick", got: "tap", whoosh: "whoosh", buzz: "wrong", sting: "sting", drum: "drumroll", fanfare: "fanfare", sad: "trombone"
+} });
+const nextSfx = () => { snd.cycle(v => soundOn = v); setSfx(soundOn); SFX.got(); };
+function setSfx(on) { soundOn = prefs.sfx = on; savePrefs(); $("sfxOn").textContent = snd.label().replace("Sound: ", "").replace(/^./, c => c.toUpperCase()); $("sfxOn").setAttribute("aria-pressed", on); $("mSfx").textContent = snd.label(); }
+$("sfxOn").addEventListener("click", nextSfx);
 
 /* ================= celebrity list ================= */
 const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ").replace(/\b(the|sir|dame|lord|lady)\b/g, " ").replace(/\s+/g, " ").trim();
@@ -721,7 +729,7 @@ async function newRound() {
   S.slotClue = S.slots.map(() => null); S.turn = 0;
   stopClock();
   await makeAllCards();
-  SFX.whoosh();
+  SFX.whoosh(); snd.say("deal", { delay: 600 });
   commit();
 }
 function checkAcks() {
@@ -734,7 +742,7 @@ function startClues() {
   seq++;
   S.phase = "clue"; S.turn = 0; S.clueErr = null;
   startTurnClock();
-  SFX.whoosh();
+  SFX.whoosh(); snd.say("clues", { delay: 500 });
   commit();
 }
 function startTurnClock() { if (prefs.clueSecs) startClock(prefs.clueSecs * 1000); else stopClock(); }
@@ -750,14 +758,14 @@ function startTalk() {
   seq++;
   S.phase = "talk"; S.clueErr = null;
   if (prefs.talkSecs) startClock(prefs.talkSecs * 1000); else stopClock();
-  SFX.fanfare();
+  SFX.fanfare(); snd.say("talk", { delay: 1300 });
   commit();
 }
 function startVote(cands, revote) {
   seq++;
   S.phase = "vote"; S.votes = {}; S.cands = cands || S.inRound.slice(); S.revote = !!revote;
   stopClock();
-  SFX.whoosh();
+  SFX.whoosh(); snd.say(revote ? "revote" : "vote", { delay: 500 });
   commit();
   checkVotes();
 }
@@ -785,7 +793,7 @@ async function tally() {
   await sleep(kind === "accused" ? 2600 : 1800);
   if (s !== seq) return;
   S.vr.shown = true;
-  if (kind === "accused") { S.vr.caught = S.vr.accused === S.imp; S.vr.caught ? SFX.sting() : SFX.sad(); }
+  if (kind === "accused") { S.vr.caught = S.vr.accused === S.imp; S.vr.caught ? SFX.sting() : SFX.sad(); snd.say(S.vr.caught ? "caught" : "innocent", { delay: 900 }); }
   else SFX.buzz();
   commit();
   await sleep(kind === "accused" ? 4200 : 3600);
@@ -803,6 +811,7 @@ function startGuess() {
   seq++;
   S.phase = "guess"; S.guess = null;
   startClock(GUESS_MS);
+  snd.say("guess", { delay: 400 });
   commit();
 }
 function finishRound(outcome) {
@@ -838,7 +847,7 @@ function finishRound(outcome) {
   commit();
   if (outcome === "void") { SFX.buzz(); return; }
   SFX.drum();
-  setTimeout(() => { if (S.phase !== "results") return; outcome === "caught" ? (SFX.fanfare(), confetti(120)) : (SFX.sting(), confetti(60, true)); }, 1200);
+  setTimeout(() => { if (S.phase !== "results") return; outcome === "caught" ? (SFX.fanfare(), confetti(120)) : (SFX.sting(), confetti(60, true)); snd.say(outcome === "caught" ? "crew" : outcome, { delay: 1300 }); }, 1200);
 }
 function scrapRound() {
   if (S.screen !== "game") return;
@@ -862,7 +871,7 @@ function finish() {
   S.screen = "final";
   commit();
   SFX.drum();
-  setTimeout(() => { SFX.fanfare(); confetti(160); }, 1200);
+  setTimeout(() => { SFX.fanfare(); confetti(160); snd.say("champ", { p: 3, delay: 1500 }); }, 1200);
 }
 const ranking = () => S.players.slice().sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
 
@@ -1068,7 +1077,7 @@ $("mResume").addEventListener("click", () => closeOv("menuOv"));
 $("mPlayers").addEventListener("click", e => { const b = e.target.closest("[data-kick]"); if (!b) return; kick(b.dataset.kick); drawMenuPlayers(); });
 $("mQr").addEventListener("click", () => { closeOv("menuOv"); room.qr($("bigQr")); $("bigTxt").innerHTML = `Go to <b>${esc(room.text())}</b><br>Code <b style="font-size:1.6em;color:var(--gold)">${esc(room.code)}</b>`; openOv("qrOv"); });
 $("qrClose").addEventListener("click", () => closeOv("qrOv"));
-$("mSfx").addEventListener("click", () => setSfx(!soundOn));
+$("mSfx").addEventListener("click", nextSfx);
 $("mSkipRound").addEventListener("click", () => { closeOv("menuOv"); scrapRound(); });
 $("mEnd").addEventListener("click", () => { closeOv("menuOv"); finish(); });
 $("mQuit").addEventListener("click", () => { closeOv("menuOv"); toLobby(); });

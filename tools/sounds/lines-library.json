@@ -1,0 +1,567 @@
+{
+ "host": {
+  "who": "General game show host: an energetic, smiling British male presenter. The default for any new game.",
+  "voice": "AKvWoJqSJof60xDVs07I",
+  "stability": 0.5,
+  "tag": "[excited]",
+  "tags": {},
+  "cues": {
+   "welcome": [
+    "Hello, hello, and welcome to the show!",
+    "Good evening, everybody! Are we ready to play?",
+    "Welcome, welcome, one and all!",
+    "It's party time! Let's get this show on the road!",
+    "Get comfy, grab a drink, and let's play!",
+    "The wait is over! It's game time!"
+   ],
+   "join": [
+    "Grab your phones and join in!",
+    "Room for one more!",
+    "We've got another player!",
+    "Welcome aboard!",
+    "Look who's here!"
+   ],
+   "teams": [
+    "Get into your teams!",
+    "Pick a team name, and make it a good one!",
+    "Teams, are you ready?",
+    "Choose your captain wisely!"
+   ],
+   "rules": [
+    "Here's how it works.",
+    "Listen carefully, because I'm only saying this once.",
+    "The rules are simple. The winning isn't.",
+    "Eyes on the big screen!"
+   ],
+   "ready": [
+    "Get ready!",
+    "Are you ready?",
+    "Here we go!",
+    "Ready, steady, go!",
+    "Stand by, everybody!",
+    "Fingers on buzzers!",
+    "Three, two, one, go!"
+   ],
+   "round": [
+    "Round one!",
+    "Round two!",
+    "Round three!",
+    "Round four!",
+    "Round five!",
+    "Round six!",
+    "Round seven!",
+    "Round eight!",
+    "Round nine!",
+    "Round ten!"
+   ],
+   "next": [
+    "On to the next one!",
+    "Next round, coming up!",
+    "Let's keep it moving!",
+    "And on we go!",
+    "No time to rest, here's another!"
+   ],
+   "final": [
+    "It's the final round!",
+    "This is it! Last round!",
+    "Everything to play for in the final round!",
+    "Double points! This changes everything!"
+   ],
+   "your-turn": [
+    "You're up!",
+    "Your turn!",
+    "Step right up!",
+    "It's all on you!",
+    "Next player, please!",
+    "Who's brave enough to go next?"
+   ],
+   "count": [
+    "One!",
+    "Two!",
+    "Three!",
+    "Four!",
+    "Five!",
+    "Six!",
+    "Seven!",
+    "Eight!",
+    "Nine!",
+    "Ten!"
+   ],
+   "hurry": [
+    "Ten seconds left!",
+    "Hurry up!",
+    "Tick tock, tick tock!",
+    "The clock's against you!",
+    "Five seconds!",
+    "Quick, quick, quick!"
+   ],
+   "timeup": [
+    "Time's up!",
+    "And stop!",
+    "That's time, everybody!",
+    "Down tools! Time's up!"
+   ],
+   "right": [
+    "Correct!",
+    "That's right!",
+    "Yes! Spot on!",
+    "You've got it!",
+    "Absolutely right!",
+    "Brilliant!",
+    "Nailed it!",
+    "Get in!"
+   ],
+   "wrong": [
+    "Ooh, no!",
+    "Not quite!",
+    "Sorry, that's wrong!",
+    "Unlucky!",
+    "So close!",
+    "Oh, bad luck!",
+    "Afraid not!"
+   ],
+   "reveal": [
+    "And the answer is...",
+    "Let's find out!",
+    "Let's see how you did!",
+    "The moment of truth!",
+    "Drum roll, please!"
+   ],
+   "vote": [
+    "Time to vote!",
+    "Get your votes in!",
+    "Who's it going to be? Vote now!",
+    "The votes are in!"
+   ],
+   "scores": [
+    "Let's look at the scores!",
+    "How are we all doing? Here are the scores!",
+    "Let's see who's on top!"
+   ],
+   "lead": [
+    "We've got a new leader!",
+    "Straight to the top!",
+    "That changes everything!"
+   ],
+   "close": [
+    "Ooh, that was close!",
+    "There's nothing in it!",
+    "It could not be tighter!",
+    "It's neck and neck!"
+   ],
+   "streak": [
+    "You're on fire!",
+    "Unstoppable!",
+    "Another one! Somebody stop them!"
+   ],
+   "all": [
+    "Everybody got it!",
+    "Full marks all round!"
+   ],
+   "nobody": [
+    "Nobody got it!",
+    "Not one of you? Oh dear!"
+   ],
+   "draw": [
+    "It's a draw!",
+    "It's a tie! We can't split them!",
+    "Tie break time!"
+   ],
+   "out": [
+    "And you're out!",
+    "It's goodbye from you!",
+    "That's the end of the road!"
+   ],
+   "win": [
+    "We have a winner!",
+    "Ladies and gentlemen, your champion!",
+    "Congratulations! What a performance!",
+    "Give it up for your winner!",
+    "They've done it! What a finish!"
+   ],
+   "bye": [
+    "Thanks for playing! Goodnight!",
+    "That's all from us! See you next time!",
+    "Who's up for another game?",
+    "Same again? Go on, one more!"
+   ],
+   "break": [
+    "Let's take a quick break!",
+    "Time to top up your drinks!"
+   ]
+  }
+ },
+ "quizmaster": {
+  "who": "Stern, immaculate English butler as quizmaster: dry, faintly disappointed in everyone.",
+  "voice": "xru6qZB94sJdkyqP12qN",
+  "stability": 0.5,
+  "tag": "[deadpan]",
+  "tags": {},
+  "cues": {
+   "welcome": [
+    "Good evening. Do sit up straight.",
+    "Welcome. I shall be your quizmaster. You have my sympathy.",
+    "Let us begin. Quietly, if at all possible."
+   ],
+   "question": [
+    "Your next question.",
+    "Pay attention. I shall not repeat myself.",
+    "Another question. Do try.",
+    "Consider this one carefully.",
+    "A simple one. In theory."
+   ],
+   "think": [
+    "Take your time. We have all evening.",
+    "I can hear you thinking. It's deafening.",
+    "Anyone? Anyone at all?",
+    "The clock is ticking, as clocks do."
+   ],
+   "right": [
+    "Correct. I am astonished.",
+    "That is correct.",
+    "Quite right.",
+    "Correct. Do not let it go to your head.",
+    "Yes. Even a stopped clock, I suppose.",
+    "Very good. Genuinely."
+   ],
+   "wrong": [
+    "Incorrect.",
+    "No.",
+    "I'm afraid not.",
+    "That is wrong. Impressively so.",
+    "No. And I think you knew that.",
+    "Dear me, no.",
+    "An answer. Not the answer, but an answer."
+   ],
+   "nobody": [
+    "Silence. How refreshing.",
+    "Not one correct answer. I despair.",
+    "I shall inform your schools."
+   ],
+   "all": [
+    "All correct. Somebody must have cheated.",
+    "Everyone. Well, well."
+   ],
+   "timeup": [
+    "Your time is up.",
+    "Stop. Pens down.",
+    "Too late, I'm afraid."
+   ],
+   "scores": [
+    "The scores. Brace yourselves.",
+    "Let us inspect the damage."
+   ],
+   "final": [
+    "The final question. Do make an effort.",
+    "The last round. Mercifully."
+   ],
+   "draw": [
+    "A tie. How tiresome.",
+    "Level. We shall need another question."
+   ],
+   "win": [
+    "We have a winner. You may applaud. Briefly.",
+    "Congratulations. You are the least wrong.",
+    "The victor. I am almost impressed."
+   ],
+   "bye": [
+    "Goodnight. Mind the step.",
+    "That will be all."
+   ]
+  }
+ },
+ "commentator": {
+  "who": "Live TV football-style commentator: patient build-up, then an explosion. For races, darts, sports and anything head to head.",
+  "voice": "9rR45HW0vcBmpCbkc4m9",
+  "stability": 0.5,
+  "tag": "[excited]",
+  "tags": {},
+  "cues": {
+   "welcome": [
+    "Good evening and welcome to a sold out living room!",
+    "What an atmosphere we have here tonight!",
+    "The crowd are in, the snacks are out, and we are ready to go!"
+   ],
+   "start": [
+    "And we're under way!",
+    "They're off and running!",
+    "Here we go, then!",
+    "And that's the whistle!"
+   ],
+   "build": [
+    "Steady now. Steady.",
+    "Oh, this is interesting.",
+    "You can cut the tension with a cheese knife.",
+    "Here they come again!",
+    "What have they got left in the tank?",
+    "They're taking their time over this one."
+   ],
+   "score": [
+    "Oh, that's magnificent!",
+    "What a strike!",
+    "Goal! Get in there!",
+    "Oh, you beauty!",
+    "Have you ever seen anything like it?",
+    "That is world class!",
+    "Right in the top corner!",
+    "Yes! Absolutely sensational!"
+   ],
+   "miss": [
+    "Oh, how did they miss that?",
+    "Wide of the mark!",
+    "My nan would've scored that!",
+    "Off the post! Agony!",
+    "They'll be seeing that one in their sleep.",
+    "That's gone into the neighbour's garden!"
+   ],
+   "lead": [
+    "They've gone in front!",
+    "What a turnaround!",
+    "The lead changes hands!",
+    "They've come from nowhere!"
+   ],
+   "close": [
+    "There is nothing between them!",
+    "It's going right down to the wire!",
+    "I can barely watch!",
+    "This is unbearable!"
+   ],
+   "half": [
+    "And that's half time!",
+    "Time for the oranges!"
+   ],
+   "foul": [
+    "The referee's not happy with that!",
+    "Oh, that's a cynical one!",
+    "He'll want to look at that again!",
+    "That's got to be a yellow card!"
+   ],
+   "final": [
+    "We're into the closing stages!",
+    "This is the big one!",
+    "Last chance saloon!"
+   ],
+   "draw": [
+    "Honours even!",
+    "And they can't be separated!"
+   ],
+   "win": [
+    "It's all over! What a champion!",
+    "They have done it! Scenes! Absolute scenes!",
+    "Remember where you were tonight, because history has been made!",
+    "The trophy is coming home!"
+   ],
+   "lose": [
+    "Heartbreak!",
+    "They gave it everything, but it wasn't enough."
+   ],
+   "darts": [
+    "One hundred and eighty!",
+    "Game shot!",
+    "Bullseye!"
+   ]
+  }
+ },
+ "spooky": {
+  "who": "Silky, sinister British storyteller. For Halloween, mystery and hidden-role games.",
+  "voice": "SnONAtavs5NAyREX85gC",
+  "stability": 0.5,
+  "tag": "[whispers]",
+  "tags": {},
+  "cues": {
+   "welcome": [
+    "Welcome. We've been expecting you.",
+    "Come in. Don't mind the creaking.",
+    "Good evening. Is everybody still alive?"
+   ],
+   "night": [
+    "Night falls. Close your eyes.",
+    "Everybody, close your eyes. No peeking.",
+    "The candles go out, one by one.",
+    "Something is moving in the dark."
+   ],
+   "wake": [
+    "Open your eyes. If you can.",
+    "Morning has come. Not for everyone.",
+    "Wake up. Something terrible has happened."
+   ],
+   "secret": [
+    "Look at your secret. Tell no one.",
+    "One of you is hiding something.",
+    "Keep your secret close."
+   ],
+   "suspect": [
+    "Who do you trust?",
+    "Somebody here is lying.",
+    "I'd look to your left, if I were you.",
+    "Such innocent faces. Every one of them."
+   ],
+   "vote": [
+    "Choose who must leave.",
+    "Cast your votes. Carefully."
+   ],
+   "out": [
+    "And then they were gone.",
+    "We shall not see them again.",
+    "Farewell. They were delicious."
+   ],
+   "safe": [
+    "You survive. This time.",
+    "Safe. For now."
+   ],
+   "tension": [
+    "Did you hear that?",
+    "It's behind you.",
+    "Tick. Tock. Tick. Tock.",
+    "Don't turn around."
+   ],
+   "evil-win": [
+    "Darkness wins. It usually does.",
+    "You never stood a chance."
+   ],
+   "good-win": [
+    "The light returns. How disappointing.",
+    "You found the monster. Well done."
+   ],
+   "bye": [
+    "Sweet dreams.",
+    "Do come again. If you dare."
+   ]
+  }
+ },
+ "pirate": {
+  "who": "Big daft West Country pirate captain. For treasure hunts, heists, maps and team adventures.",
+  "voice": "U4Y0Z2HmYcQYMkJB8hrg",
+  "stability": 0.5,
+  "tag": "[excited]",
+  "tags": {},
+  "cues": {
+   "welcome": [
+    "Ahoy there, me hearties! All aboard!",
+    "Welcome aboard, ye scurvy lot!",
+    "Arr! Who's ready for adventure?"
+   ],
+   "start": [
+    "Hoist the sails!",
+    "Anchors away!",
+    "Full speed ahead!",
+    "There be treasure out there!"
+   ],
+   "find": [
+    "Shiver me timbers, treasure!",
+    "Gold! Beautiful gold!",
+    "X marks the spot!",
+    "Well blow me down, ye found it!",
+    "That's one for the chest!"
+   ],
+   "wrong": [
+    "Arr, nothing but seaweed!",
+    "Walk the plank!",
+    "Ye've run us aground!",
+    "Even me parrot knew that one!",
+    "Man overboard!"
+   ],
+   "danger": [
+    "Batten down the hatches!",
+    "There's a storm coming!",
+    "Shark! Paddle faster!",
+    "Enemy ship ahead!"
+   ],
+   "steal": [
+    "Plunder! Take their gold!",
+    "Mutiny!",
+    "Ye've been robbed, me hearty!"
+   ],
+   "hurry": [
+    "Look lively, ye landlubbers!",
+    "The tide's turning! Hurry!"
+   ],
+   "timeup": [
+    "Time's up! Down anchor!",
+    "That's yer lot!"
+   ],
+   "final": [
+    "One last voyage, me hearties!",
+    "All the treasure's up for grabs!"
+   ],
+   "draw": [
+    "Split the booty!",
+    "A tie! Pistols at dawn!"
+   ],
+   "win": [
+    "The treasure be yours!",
+    "All hail the new captain!",
+    "Richest pirate on the seven seas!"
+   ],
+   "bye": [
+    "Fair winds, me hearties!",
+    "Back to port for a pint of milk!"
+   ]
+  }
+ },
+ "kids": {
+  "who": "Joyful, giggly children's party entertainer. For games the little ones lead.",
+  "voice": "BWBI7vRaGpxun5kXicQq",
+  "stability": 0.5,
+  "tag": "[cheerfully]",
+  "tags": {},
+  "cues": {
+   "welcome": [
+    "Hello, everybody! Who wants to play a game?",
+    "Hooray, you're all here!",
+    "Hello, superstars!"
+   ],
+   "ready": [
+    "Wiggle your fingers! Are you ready?",
+    "Ready, steady, wobble!",
+    "Big deep breath, and go!"
+   ],
+   "right": [
+    "Hip hip hooray!",
+    "You did it! Clever clogs!",
+    "High five!",
+    "Wow, you're amazing!",
+    "That's right! Super duper!",
+    "Give yourself a big clap!"
+   ],
+   "wrong": [
+    "Oopsie daisy!",
+    "Never mind! Try again!",
+    "Silly sausage! Have another go!",
+    "Nearly! You're ever so close!"
+   ],
+   "turn": [
+    "Who's next?",
+    "Your turn, superstar!",
+    "Let's all help together!"
+   ],
+   "move": [
+    "Everybody dance!",
+    "Freeze! Don't move a muscle!",
+    "Jump up and down!",
+    "Now, be as quiet as a mouse.",
+    "Make your silliest face!",
+    "Roar like a dinosaur!",
+    "Clap your hands!",
+    "Spin around!"
+   ],
+   "hurry": [
+    "Quick as a bunny!",
+    "Hurry, hurry, hurry!"
+   ],
+   "timeup": [
+    "And stop!",
+    "All done! Well played!"
+   ],
+   "win": [
+    "You're the winner! Hooray!",
+    "Everybody's a winner!",
+    "Three cheers for the champion!"
+   ],
+   "bye": [
+    "Bye bye, everybody!",
+    "That was so much fun! Let's play again!"
+   ]
+  }
+ }
+}

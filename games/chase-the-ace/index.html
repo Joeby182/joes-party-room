@@ -67,7 +67,7 @@ box-shadow:0 0 0 clamp(8px,1.6vw,16px) var(--wood),0 0 0 calc(clamp(8px,1.6vw,16
 .csub{color:rgba(245,238,219,.65);font-size:14px}
 .deck{width:clamp(34px,4vw,48px);aspect-ratio:5/7;position:relative}
 .deck i{position:absolute;inset:0;border-radius:5px}
-.back{background:repeating-linear-gradient(45deg,rgba(230,195,106,.35) 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,rgba(230,195,106,.35) 0 2px,transparent 2px 7px) #7c1424;border:2.5px solid #f3ead2;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.back{background:#7c1424 var(--card-back) center/100% 100%;border:2.5px solid #f3ead2;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .deck i:nth-child(1){transform:translate(-3px,3px)}.deck i:nth-child(2){transform:translate(-1.5px,1.5px)}
 .seats{position:absolute;inset:0}
 .seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:calc(var(--sz,1)*132px);transition:left .35s,top .35s}
@@ -287,6 +287,8 @@ box-shadow:0 0 0 clamp(8px,1.6vw,16px) var(--wood),0 0 0 calc(clamp(8px,1.6vw,16
 <script src="../../live/mqtt.min.js"></script>
 <script src="../../live/qrcode.js"></script>
 <script src="../../live/live.js"></script>
+<script src="../../live/audio.js"></script>
+<script src="../../live/cards.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -364,6 +366,10 @@ const SND = {
   draw: () => { tone(392, .3, 'triangle', .12); tone(392, .3, 'triangle', .12, .32); }
 };
 const play = k => { try { SND[k](); } catch (e) {} };
+// Recorded effects and the croupier (sounds/). The tones above are the fallback.
+const snd = PartyAudio.create({ pack: 'chase', ctx: actx, on: () => !!S && !S.muted, synth: SND, map: {
+  flick: 'card-slide', chip: 'chip', tick: 'tick', deal: 'chime', lose: ['chips-lose', 'low-hit'], out: 'out-hit', win: ['win-casino', 'cheer-big'], draw: 'chime'
+} });
 
 /* ---------------- wake lock ---------------- */
 let lock = null;
@@ -440,7 +446,7 @@ function renderGame() {
   $('#order').innerHTML = ord.map((id, i) => { const p = get(id), dl = id === S.dealer;
     return `<li class="${dl ? 'dl' : ''}"><span class="i">${i + 1}</span><span class="nm">${esc(p.name)} ${dl ? '<small>deals, plays last</small>' : ''}</span><span class="chips">${chips(p.lives, S.lives)}</span></li>`; }).join('');
   $('#undob').disabled = !S.undo.length;
-  $('#muteb').textContent = S.muted ? 'Sound off' : 'Sound on';
+  $('#muteb').textContent = snd.label();
   $('#resb').disabled = S.phase !== 'playing';
   $('#resb').hidden = virt();
   $('#rcode').hidden = !virt();
@@ -495,7 +501,7 @@ async function deal() {
     return flyCard(from, to, i * 140, 460).then(c => { s.querySelector('.hand').classList.remove('none'); c.remove(); });
   });
   await Promise.all(jobs);
-  S.dealt = true; save();
+  S.dealt = true; save(); snd.say('deal', { p: 1, delay: 200 });
 }
 async function collect() {
   const deck = $('#gtbl .deck'); if (!deck) return;
@@ -548,7 +554,7 @@ function announce(kind, html, ms) {
 }
 function cardFace(v) {
   const s = SUITS[(Math.random() * 4) | 0], red = s === '♥' || s === '♦';
-  return `<div class="card ${red ? 'red' : ''}"><i>${v}<br>${s}</i><b>${v}</b><i class="br">${v}<br>${s}</i></div>`;
+  return `<div class="card ${red ? 'red' : ''}">${PartyCards.face(v, s)}</div>`;
 }
 function annDealer() {
   const d = get(S.dealer); if (!d) return Promise.resolve();
@@ -558,14 +564,14 @@ function annDealer() {
     <div class="mid">${first && first.id !== d.id ? `deals · ${esc(first.name)} plays first` : 'deals'}</div>`, 2700);
 }
 function annLose(p, v) {
-  play('lose');
+  play('lose'); snd.say(p.lives === 1 ? 'last' : 'lose', { delay: 600 });
   const left = p.lives;
   return announce('lose', `${v ? cardFace(v) : ''}<div class="big">${esc(p.name)}</div><div class="mid">loses a life</div>
     <div class="bchips">${Array.from({ length: Math.min(left + 1, 12) }, (_, i) => `<span class="chip ${i === left ? 'pop' : ''}"></span>`).join('')}</div>
     <div class="small">${left === 1 ? 'Last life left. One more and they’re out!' : `${left} lives left`}</div>`, 3000);
 }
 function annOut(p, v, left) {
-  play('out');
+  play('out'); if (left > 1) snd.say(left === 2 ? 'two' : 'out', { delay: 700 });
   return announce('elim', `${v ? cardFace(v) : ''}<div class="big">${esc(p.name)}</div><div class="stamp">Eliminated</div>
     <div class="small">${left} player${left === 1 ? '' : 's'} still in the game</div>`, 3200);
 }
@@ -587,7 +593,7 @@ function showWinner() {
     <div class="small">Last one standing after ${S.round} round${S.round === 1 ? '' : 's'}${w ? ` with ${w.lives} li${w.lives === 1 ? 'fe' : 'ves'} left` : ''}</div>
     <div class="acts"><button class="gold" id="wagain">Play again, same players</button><button class="ghost" id="wnew">New players</button><button class="ghost" id="wundo">Undo</button></div></div>`;
   W.hidden = false;
-  play('win');
+  play('win'); snd.say('win', { p: 3, delay: 1300 });
   $('#wagain').onclick = () => newGame(true);
   $('#wnew').onclick = () => newGame(false);
   $('#wundo').onclick = undo;
@@ -602,6 +608,7 @@ async function startGame() {
   S.dealer = S.players[(Math.random() * S.players.length) | 0].id;
   S.gid = uid(); S.V = null;
   commit(); wake();
+  snd.fx('card-shuffle'); snd.ambience('casino'); snd.say('spin', { delay: 500 });
   await sleep(300);
   await spin(S.dealer);
   await annDealer();
@@ -624,7 +631,7 @@ async function roundResult(v, ids) {
   if (virt() && S.V) { S.V.phase = 'result'; S.V.res = null; setFx('collect'); publish(); }
   await collect();
   if (losers.length === act.length && losers.every(p => p.lives === 1)) {
-    play('draw');
+    play('draw'); snd.say('draw', { delay: 500 });
     if (virt() && S.V) { S.V.res = { v, lost: [], out: [], heat: true }; commit(); }
     await announce('deal', `<div class="big">Dead heat</div><div class="mid">Everyone left would be out</div><div class="small">Nobody loses a life. Replay the round with the same dealer.</div>`, 3200);
     await dealRound(); busy = false; return;
@@ -668,7 +675,7 @@ async function removePlayer(id) {
 }
 function newGame(same) {
   const keep = same ? S : { lives: S.lives, players: [], muted: S.muted, mode: S.mode, stash: S.stash, kicked: [] };
-  S = fresh(keep);
+  S = fresh(keep); snd.ambience(null);
   if (virt() && !same && room) room.newRoom();
   $('#win').dataset.on = ''; $('#win').hidden = true;
   closeSheet(); commit();
@@ -728,7 +735,7 @@ function confirmNew(same) {
 $('#resb').onclick = loserSheet;
 $('#undob').onclick = undo;
 $('#menub').onclick = menuSheet;
-$('#muteb').onclick = () => { S.muted = !S.muted; save(); render(); play('chip'); };
+$('#muteb').onclick = () => { snd.cycle(v => S.muted = !v); save(); render(); play('chip'); };
 $('#gtbl').addEventListener('click', e => { const s = e.target.closest('.seat'); if (s && S.phase === 'playing') seatSheet(s.dataset.id); });
 
 
@@ -931,7 +938,7 @@ async function vAct(a) {
       if (!V.kings.includes(tid)) V.kings.push(tid);
       V.phase = 'busy'; V.log = `${t.name}’s King blocked ${p.name}`;
       setFx('block', { a: id, b: tid }); commit();
-      play('draw');
+      play('draw'); snd.say('king', { delay: 400 });
       await announce('deal', `${cardFace('K')}<div class="big">${esc(t.name)}</div><div class="mid">has a King! No swap</div><div class="small">${esc(p.name)} keeps their card.</div>`, 2600);
     } else {
       [V.hands[id], V.hands[tid]] = [V.hands[tid], V.hands[id]];
@@ -952,7 +959,7 @@ async function vReveal() {
   busy = true;
   V.phase = 'reveal'; V.open = []; V.low = null; V.log = 'Cards on the table!';
   setFx('reveal'); commit();
-  play('deal');
+  play('deal'); snd.say('reveal');
   await sleep(RM ? 0 : 900);
   for (const id of V.order) { V.open.push(id); play('flick'); commit(); await sleep(RM ? 0 : 380); }
   const min = Math.min(...V.order.map(id => cval(V.hands[id])));

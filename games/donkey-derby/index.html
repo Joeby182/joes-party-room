@@ -51,6 +51,8 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
 .small-links a{color:#e8d8ff;font-weight:800}
 
 /* ---------- parade ---------- */
+#parade .autonote{color:#3b1650}
+#parade,#win{background:url(seafront.svg) center bottom/cover no-repeat}
 #parade{flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px 16px}
 .runners{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px;width:min(1200px,100%)}
 .runner{background:#fff;color:var(--dark);border-radius:22px;padding:14px 14px 18px;text-align:center;border:6px solid var(--c);box-shadow:0 14px 30px rgba(0,0,0,.35);animation:pop .5s backwards}
@@ -308,6 +310,7 @@ html.tv .card,html.tv .joinbox,html.tv .photo{box-shadow:none}
 <script src="../../live/qrcode.js"></script>
 <script src="../../live/live.js"></script>
 <script src="../../live/tvnav.js"></script>
+<script src="../../live/audio.js"></script>
 <script src="donkey.js"></script>
 <script src="qbank.js"></script>
 <script>
@@ -374,6 +377,11 @@ const SFX = {
   fanfare() { [[523, 0], [659, .15], [784, .3], [1047, .45], [784, .75], [1047, .9]].forEach(([f, t]) => { tone(f, t, .35, "square", .1); tone(f / 2, t, .35, "triangle", .1); }); tone(1047, 1.2, 1.2, "square", .1); },
   click() { tone(600, 0, .04, "square", .05); }
 };
+// Recorded effects and the race caller (sounds/). The tones above are the fallback.
+const snd = PartyAudio.create({ pack: "derby", ctx: ac, on: () => soundOn, synth: SFX, map: {
+  ding: "right", buzz: ["wrong", "aww"], tick: "tick", bell: "race-bell", start: ["starter", "cheer"], clop: "hooves",
+  hee: "bray", timeup: "klaxon", fanfare: ["win-jingle", "cheer-big"], click: "tap"
+} });
 
 
 const rosetteSVG = col => `<svg class="rosette" viewBox="0 0 100 130" aria-hidden="true"><path d="M30 60 L18 128 L36 116 L46 130 L50 66Z M70 60 L82 128 L64 116 L54 130 L50 66Z" fill="${col}"/>${Array.from({ length: 16 }, (_, i) => `<ellipse cx="50" cy="20" rx="9" ry="20" fill="${i % 2 ? "#ffd23f" : col}" transform="rotate(${i * 22.5} 50 45)"/>`).join("")}<circle cx="50" cy="45" r="22" fill="#fff" stroke="#ffd23f" stroke-width="4"/><text x="50" y="53" text-anchor="middle" font-family="Bungee,system-ui" font-size="22" fill="${col}">1st</text></svg>`;
@@ -420,7 +428,7 @@ function onPhone(m) {
       const used = S.teams.map(x => x.cn);
       const col = pickOne(COLOURS.filter(c => !used.includes(c.n)));
       S.teams.push({ id: m.id, name: cleanName(m.name, S.teams.length), col: col.c, cn: col.n, pos: 0, right: 0, on: true });
-      SFX.hee();
+      SFX.hee(); snd.say("join", { p: 1, delay: 900 });
     } else { publish(); return; }
   } else if (m.t === "claim") {
     // A team carries on from a different phone.
@@ -523,7 +531,7 @@ async function startRace() {
     starting = true; toast("Loading the questions...");
     try { await QBank.load(); bankReady = true; } catch (_) { toast("Couldn't load the questions. Check the connection and try again."); return; } finally { starting = false; }
   }
-  undoStack = []; S.hold = false; show("parade"); renderParade(); keepAwake(); SFX.hee();
+  undoStack = []; S.hold = false; show("parade"); renderParade(); keepAwake(); SFX.hee(); snd.fx("bugle"); snd.ambience("seaside"); snd.say("parade", { p: 3, delay: 1500 });
   schedule("off", AUTO.parade); save(); publish();
 }
 function renderParade() {
@@ -532,7 +540,7 @@ function renderParade() {
 $("offBtn").addEventListener("click", () => goOff());
 function goOff() {
   if (S.screen !== "parade") return;
-  cancelAuto(); show("race"); $("track").innerHTML = ""; SFX.start(); say("start");
+  cancelAuto(); show("race"); $("track").innerHTML = ""; SFX.start(); say("start"); snd.say("off", { p: 3, delay: 300 });
   schedule("next", AUTO.first); renderRace(); save(); publish();
 }
 
@@ -767,7 +775,7 @@ function startLive() {
 function freeze() { if (S.phase === "live") { S.remaining = Math.max(0, S.remaining); cancelAnimationFrame(tick); } }
 function pause() { if (S.phase !== "live") return; freeze(); S.phase = "paused"; renderRace(); save(); publish(); }
 
-function timeUp() { if (S.phase !== "live") return; SFX.timeup(); say("time"); setTimeout(reveal, 700); }
+function timeUp() { if (S.phase !== "live") return; SFX.timeup(); say("time"); snd.say("timeup", { chance: .5 }); setTimeout(reveal, 700); }
 
 function reveal() {
   if (S.phase !== "live" && S.phase !== "paused") return;
@@ -797,6 +805,13 @@ function reveal() {
   else if (right.length === S.teams.length && S.teams.length > 1) say("all");
   else if (right.some(x => x.t.pos >= STEPS - 1.5)) say("close", right.find(x => x.t.pos >= STEPS - 1.5).t.name);
   else say("fast", right[0].t.name);
+  // The race caller's line for the same moment. They know no names, so the words on screen do that part.
+  const levelTop = S.teams.length > 1 && lead < 0 && S.teams.some(t => t.pos > 1);
+  const cue = !right.length ? "nobody" : right.some(x => x.t.pos >= STEPS - 1.5) ? "close"
+    : lead >= 0 && lead !== leaderBefore && S.teams.length > 1 ? "lead"
+    : right.length === S.teams.length && S.teams.length > 1 ? "all" : levelTop && Math.random() < .5 ? "neck"
+    : right.length === 1 && S.teams.length > 2 ? "one" : right[0].a.ms < 4000 ? "fast" : "some";
+  snd.say(cue, { delay: right.length ? 1100 : 700 });
   if (right.length) $("say").textContent += `  Fastest: ${right[0].t.name} in ${(right[0].a.ms / 1000).toFixed(1)}s`;
   save(); publish();
 }
@@ -828,14 +843,14 @@ function photoFinish() {
     <h2>${esc(w.name)} win!</h2><p>${w.right} right answers in ${S.qn} questions. Donkey rides all round!</p>`;
   const order = S.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.pos - a.pos);
   $("places").innerHTML = order.map((t, k) => `<div style="--c:${t.col}">${k + 1}. ${esc(t.name)} · ${fmt(t.pos)} steps</div>`).join("");
-  SFX.fanfare(); confetti(); save(); publish();
+  SFX.fanfare(); snd.say("photo", { p: 3, delay: 1200 }); confetti(); save(); publish();
 }
 $("rematchBtn").addEventListener("click", () => rematch());
 function rematch() {
   cancelAuto();
   const keep = S.teams.map(t => ({ ...t, pos: 0, right: 0 })), mix = S.mix, kicked = S.kicked, cap = S.captain;
   undoStack = []; S = freshState(mix); S.teams = keep; S.kicked = kicked; S.captain = cap;
-  show("race"); $("track").innerHTML = ""; SFX.start(); say("start"); schedule("next", AUTO.first); renderRace(); save(); publish();
+  show("race"); $("track").innerHTML = ""; SFX.start(); say("start"); snd.say("rematch", { p: 3, delay: 300 }); snd.ambience("seaside"); schedule("next", AUTO.first); renderRace(); save(); publish();
 }
 $("newBtn").addEventListener("click", () => endRace());
 function endRace() {
@@ -843,6 +858,7 @@ function endRace() {
   const keep = S.teams.map(t => ({ ...t, pos: 0, right: 0 })), mix = S.mix, kicked = S.kicked, cap = S.captain;
   undoStack = []; S = freshState(mix); S.teams = keep; S.kicked = kicked; S.captain = cap;
   $("track").innerHTML = ""; ["menuOv", "flagOv", "qrOv"].forEach(o => $(o).classList.remove("on")); $("resumeBox").classList.remove("on");
+  snd.hush(); snd.ambience(null);
   show("setup"); renderLobby(); save(); publish();
 }
 
@@ -885,10 +901,11 @@ $("mSound").onclick = () => { toggleSound(); };
 $("mFlagged").onclick = openFlag;
 $("mSkip").onclick = () => { closeOv("menuOv"); skip(); };
 $("mNew").onclick = () => endRace();
-function toggleSound() { soundOn = !soundOn; try { localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); } catch (_) {} $("mSound").textContent = "Sound: " + (soundOn ? "on" : "off"); if (S && S.screen === "race") renderHost(); if (soundOn) SFX.click(); }
-$("mSound").textContent = "Sound: " + (soundOn ? "on" : "off");
+function setSound(v) { soundOn = v; try { localStorage.setItem(SOUND_KEY, v ? "on" : "off"); } catch (_) {} }
+function toggleSound() { snd.cycle(setSound); $("mSound").textContent = snd.label(); if (S && S.screen === "race") renderHost(); if (soundOn) SFX.click(); }
+$("mSound").textContent = snd.label();
 // Browsers only play sound after a button press on the TV page itself.
-$("soundCheck").onclick = () => { ac(); if (!soundOn) toggleSound(); SFX.ding(); setTimeout(() => $("soundCheck").classList.toggle("done", AC?.state === "running"), 300); };
+$("soundCheck").onclick = () => { ac(); if (!soundOn) toggleSound(); SFX.ding(); snd.say("join", { delay: 700 }); setTimeout(() => $("soundCheck").classList.toggle("done", AC?.state === "running"), 300); };
 addEventListener("pointerdown", () => ac(), { passive: true });
 // A full-screen button the remote can reach (the corner one only shows when the mouse moves).
 if (document.fullscreenEnabled && TVNav.isTV) {

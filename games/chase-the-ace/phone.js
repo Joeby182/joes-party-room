@@ -20,16 +20,9 @@ body.cta{background:radial-gradient(120% 70% at 50% 30%,#0f5c38 0%,#083a23 55%,#
 .pc-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
 .pc.up .pc-in{transform:rotateY(180deg)}
 .pc-f,.pc-b{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 14px 36px rgba(0,0,0,.55)}
-.pc-b{background:repeating-linear-gradient(45deg,rgba(230,195,106,.38) 0 3px,transparent 3px 11px),repeating-linear-gradient(-45deg,rgba(230,195,106,.38) 0 3px,transparent 3px 11px) #7c1424;border:6px solid #f3ead2}
-.pc-b::after{content:"";position:absolute;inset:14px;border:2px solid rgba(230,195,106,.6);border-radius:8px}
-.pc-f{transform:rotateY(180deg);background:#fbf7ec;color:#141414;font-family:Cinzel,Georgia,serif;overflow:hidden;border:2px solid #e9dfc4}
+.pc-b{background:#7c1424 var(--card-back) center/100% 100%;border:6px solid #f3ead2}
+.pc-f{transform:rotateY(180deg);background:#fbf7ec;color:#141414;--disp:Cinzel,Georgia,serif;overflow:hidden;border:2px solid #e9dfc4}
 .pc-f.red{color:#c21d2f}
-.pc-f .ix{position:absolute;top:10px;left:12px;font:800 clamp(22px,7vw,34px)/1 Cinzel,Georgia,serif;text-align:center}
-.pc-f .ix.br{top:auto;left:auto;bottom:10px;right:12px;transform:rotate(180deg)}
-.pc-f .cv{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:0}
-.pc-f .cv b{font:900 clamp(80px,26vw,130px)/1 Cinzel,Georgia,serif}
-.pc-f .cv i{font-style:normal;font-size:clamp(46px,14vw,70px);line-height:1}
-.pc-f .crown{font-size:clamp(28px,9vw,42px);line-height:1;margin-bottom:-4px}
 .pc.glow .pc-f{box-shadow:0 0 0 4px #e6c36a,0 0 40px rgba(230,195,106,.8)}
 .ca-msg{font:700 clamp(24px,7vw,30px)/1.15 Cinzel,Georgia,serif;text-align:center;color:#e6c36a;min-height:1.2em}
 .ca-sub{font-size:19px;text-align:center;font-weight:500;color:#e8efe9;line-height:1.35;min-height:1.35em}
@@ -118,8 +111,7 @@ body.cta{background:radial-gradient(120% 70% at 50% 30%,#0f5c38 0%,#083a23 55%,#
   const el = id => document.getElementById(id);
   function faceHTML(c) {
     const v = VALS[c % 13], su = SUITS[Math.floor(c / 13) % 4];
-    const crown = v === 'K' ? '<span class="crown">👑</span>' : '';
-    return `<div class="ix">${v}<br>${su}</div><div class="cv">${crown}<b>${v}</b><i>${su}</i></div><div class="ix br">${v}<br>${su}</div>`;
+    return PartyCards.face(v, su);
   }
   function setFace(c) {
     const f = el('caFace'); if (!f || c === null || c === undefined || L.face === c) return;
