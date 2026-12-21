@@ -69,7 +69,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.05;font-weight:700}
 .pc i.br{top:auto;left:auto;bottom:6%;right:8%;transform:rotate(180deg)}
 .pc b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(var(--cw)*.42);line-height:1}
 .pc b span{font-size:.62em;margin-top:.08em}
-.back{background:#7c1424 repeating-linear-gradient(45deg,rgba(230,195,106,.35) 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,rgba(230,195,106,.35) 0 2px,transparent 2px 7px);border:3px solid #f3ead2;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.back{background:#7c1424 var(--card-back) center/100% 100%;border:3px solid #f3ead2;box-shadow:0 6px 16px rgba(0,0,0,.5)}
 .pc.back{border-width:calc(var(--cw)*.04)}
 .blank{width:var(--cw);aspect-ratio:5/7;border-radius:calc(var(--cw)*.08);border:2px dashed rgba(230,195,106,.35);display:grid;place-items:center;color:rgba(230,195,106,.5);font:700 calc(var(--cw)*.3) var(--disp)}
 
@@ -302,6 +302,8 @@ box-shadow:0 0 0 clamp(8px,1.4vw,14px) var(--wood),0 0 0 calc(clamp(8px,1.4vw,14
 <div id="win" hidden></div>
 <div id="fx"></div>
 
+<script src="../../live/audio.js"></script>
+<script src="../../live/cards.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -388,6 +390,10 @@ const SND = {
   win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i > 4 ? .7 : .22, 'triangle', .14, i * .13))
 };
 const play = k => { try { SND[k](); } catch (e) {} };
+// Recorded effects (sounds/), no announcer. The tones above are the fallback.
+const snd = PartyAudio.create({ pack: 'higher', voice: false, ctx: actx, on: () => !!S && !S.muted, synth: SND, map: {
+  flick: 'card-place', chip: 'chip', tick: 'tick', roll: 'drumroll-short', turn: 'chime', ok: 'right-soft', let: 'chime', lose: ['chips-lose', 'low-hit'], out: 'out-hit', win: ['win-casino', 'cheer-big']
+} });
 
 /* ---------------- wake lock ---------------- */
 let lock = null;
@@ -402,7 +408,7 @@ document.addEventListener('pointerdown', () => { actx(); wake(); }, { passive: t
 function cardHTML(c, extra) {
   if (!c) return '<div class="blank">?</div>';
   const L = LBL[c.v], s = c.s || '';
-  return `<div class="pc ${isRed(c) ? 'red' : ''} ${extra || ''}"><i>${L}${s ? '<br>' + s : ''}</i><b>${L}${s ? `<span>${s}</span>` : ''}</b><i class="br">${L}${s ? '<br>' + s : ''}</i></div>`;
+  return `<div class="pc ${isRed(c) ? 'red' : ''} ${extra || ''}">${PartyCards.face(L, s)}</div>`;
 }
 function miniCard(c) { return c ? `<span class="c ${isRed(c) ? 'red' : ''}">${LBL[c.v]}${c.s || ''}</span>` : ''; }
 function chips(n, max) {
@@ -448,7 +454,7 @@ function renderGame() {
     return `<li><span class="nm">${esc(q ? q.name : 'Removed')}</span>${miniCard(h.from)}<span class="g ${h.g}">${h.g === 'hi' ? '▲ HIGHER' : '▼ LOWER'}</span>${miniCard(h.to)}<span class="r ${h.res}">${h.res === 'ok' ? '✓' : h.res === 'bad' ? '✗' : '='}</span></li>`;
   }).join('') : '<li class="none">Every call shows up here.</li>';
   $('#undob').disabled = !S.undo.length;
-  $('#muteb').textContent = S.muted ? 'Muted' : 'Sound';
+  $('#muteb').textContent = snd.label();
   const can = S.phase === 'playing' && !!S.cur && !busy;
   $('#hib').disabled = !can; $('#lob').disabled = !can;
 }
@@ -508,6 +514,7 @@ function annOut(p, h, left) {
 }
 async function annOrder() {
   // quick name shuffle, then the order
+  snd.fx('card-shuffle'); snd.ambience('casino');
   ov.className = 'turn'; ov.innerHTML = `<div class="in"><div class="small">Shuffling the order</div><div class="spinname" id="spn"></div></div>`;
   void ov.offsetWidth; ov.classList.add('show');
   const names = S.players.map(p => p.name);
@@ -685,7 +692,7 @@ async function removePlayer(id) {
 }
 function newGame(same) {
   const keep = same ? S : { mode: S.mode, lives: S.lives, players: [], muted: S.muted };
-  S = fresh(keep);
+  S = fresh(keep); snd.ambience(null);
   $('#win').dataset.on = ''; $('#win').hidden = true;
   resetNext(); setVs(null);
   closeSheet(); save(); render();
@@ -761,7 +768,7 @@ $('#hib').onclick = () => guess('hi');
 $('#lob').onclick = () => guess('lo');
 $('#undob').onclick = undo;
 $('#menub').onclick = menuSheet;
-$('#muteb').onclick = () => { S.muted = !S.muted; save(); render(); play('chip'); };
+$('#muteb').onclick = () => { snd.cycle(v => S.muted = !v); save(); render(); play('chip'); };
 $('#order').addEventListener('click', e => { const li = e.target.closest('li[data-id]'); if (li && S.phase === 'playing') playerSheet(li.dataset.id); });
 $('#lastsub').addEventListener('click', e => { if (e.target.closest('#chgb')) changeCardSheet(); });
 addEventListener('keydown', e => {

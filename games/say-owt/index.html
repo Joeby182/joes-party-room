@@ -35,6 +35,8 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#888;vertical-align:middle}
 .dot.on{background:#3ee07a;box-shadow:0 0 8px #3ee07a}.dot.wait{background:var(--gold)}
 
+#game,#final{background:url(crowd.svg) center bottom/max(100%,1100px) auto no-repeat}
+
 /* logo */
 .logo{position:relative;display:inline-block;transform:rotate(-4deg)}
 .logo .bub{background:var(--gold);color:#2a1060;border-radius:28px;padding:.08em .45em .12em;font:400 1em/1 "Lilita One",system-ui;box-shadow:0 .08em 0 #b48600,0 0 0 .06em #fff,0 .12em 0 .06em var(--pink);white-space:nowrap}
@@ -140,6 +142,8 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
 @keyframes flashrow{50%{background:var(--lime);color:#123b00}}
 
 /* final */
+.trophy{height:min(18vh,190px);margin-bottom:-1.4vh;filter:drop-shadow(0 0 22px rgba(255,205,80,.55));animation:trophy 1s 1.1s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes trophy{from{opacity:0;transform:translateY(-60px) scale(.3) rotate(-14deg)}}
 #final{flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:3vh 3vw;text-align:center}
 #final .logo{font-size:clamp(36px,4vw,64px)}
 .champ{font:400 clamp(52px,7vw,120px)/1 "Lilita One";color:var(--gold);text-shadow:0 6px 0 #b4004f,0 0 40px rgba(255,210,63,.7);animation:pop .8s cubic-bezier(.3,1.6,.6,1) both}
@@ -191,7 +195,7 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
       <div class="settings">
         <span>Rounds</span><div class="seg" id="segRounds"></div>
         <span>Time to write</span><div class="seg" id="segTime"></div>
-        <span>Sound effects</span><div class="seg"><button type="button" id="sfxOn" aria-pressed="true">On</button></div>
+        <span>Sound</span><div class="seg"><button type="button" id="sfxOn" aria-pressed="true">On</button></div>
       </div>
       <div class="startrow">
         <button class="go" id="startBtn" type="button" disabled>Let's play ▶</button>
@@ -216,6 +220,7 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
 <!-- FINAL -->
 <section class="screen" id="final">
   <div class="logo"><span class="bub">Say <em>Owt!</em></span></div>
+  <img class="trophy" id="trophy" src="../../live/trophy.svg" alt="">
   <h2 style="font-size:clamp(28px,3vw,48px)" id="finalLead">And the winner is…</h2>
   <div class="champ" id="champ"></div>
   <div class="podium" id="podium"></div>
@@ -241,7 +246,7 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
       <button type="button" id="mResume" class="go">Carry on</button>
       <button type="button" id="mNewPrompt">Swap this sentence</button>
       <button type="button" id="mQr">Show join code</button>
-      <button type="button" id="mSfx">Sound effects: on</button>
+      <button type="button" id="mSfx">Sound: on</button>
       <button type="button" id="mEnd">End game now</button>
     </div>
     <h3 style="font-size:22px;margin-top:6px">Players</h3>
@@ -263,6 +268,7 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
 <script src="../../live/qrcode.js"></script>
 <script src="../../live/live.js"></script>
 <script src="../../live/tvnav.js"></script>
+<script src="../../live/audio.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -320,9 +326,15 @@ const SFX = {
   fanfare() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, .25, "square", .09)); tone(1047, .5, .7, "square", .08); },
   drum() { for (let i = 0; i < 14; i++) tone(90 + Math.random() * 30, i * .07, .06, "triangle", .2); }
 };
+// Recorded effects (sounds/), no announcer. The tones above are the fallback.
+const snd = PartyAudio.create({ pack: "sayowt", voice: false, ctx: ac, on: () => soundOn, synth: SFX, map: {
+  join: "join", ding: "round-bell", pop: "pop", boing: "boing", slide: "slide-whistle", horn: "party-horn", applause: "cheer-big",
+  sad: "trombone", tick: "tick", buzz: "wrong", got: "tap", whoosh: "whoosh", fanfare: "fanfare", drum: "drumroll"
+} });
 
-$("sfxOn").addEventListener("click", () => { setSfx(!soundOn); SFX.got(); });
-function setSfx(on) { soundOn = prefs.sfx = on; savePrefs(); $("sfxOn").textContent = on ? "On" : "Off"; $("sfxOn").setAttribute("aria-pressed", on); $("mSfx").textContent = "Sound effects: " + (on ? "on" : "off"); soundNote(); }
+const nextSfx = () => { snd.cycle(v => soundOn = v); setSfx(soundOn); SFX.got(); };
+$("sfxOn").addEventListener("click", nextSfx);
+function setSfx(on) { soundOn = prefs.sfx = on; savePrefs(); $("sfxOn").textContent = snd.label().replace("Sound: ", "").replace(/^./, c => c.toUpperCase()); $("sfxOn").setAttribute("aria-pressed", on); $("mSfx").textContent = snd.label(); soundNote(); }
 // TVs (Fire Stick) only allow sound after a button press on the page.
 function soundNote() { const el = $("soundNote"); if (!el) return; el.textContent = soundOn && (!AC || AC.state !== "running") ? "🔇 Press OK on the remote (or tap the screen) once to turn the sound on." : ""; }
 ["keydown", "pointerdown"].forEach(n => addEventListener(n, () => { ac(); setTimeout(soundNote, 300); }, { passive: true }));
@@ -685,6 +697,7 @@ function drawStage() {
 function drawFinal() {
   const order = ranking(), top = order[0]?.score ?? 0;
   const champs = order.filter(p => p.score === top && top > 0);
+  $("trophy").hidden = !champs.length || S.players.length > 6; // leave room for a long table
   $("finalLead").textContent = champs.length > 1 ? "And the winners are…" : "And the winner is…";
   $("champ").textContent = champs.length ? champs.map(p => p.name).join(" & ") : "Nobody!";
   let place = 0, prev = null;
@@ -741,7 +754,7 @@ $("mPlayers").addEventListener("click", e => { const b = e.target.closest("[data
 $("mNewPrompt").addEventListener("click", () => { closeOv("menuOv"); swapPrompt(); });
 $("mQr").addEventListener("click", () => { closeOv("menuOv"); room.qr($("bigQr")); $("bigTxt").innerHTML = `Go to <b>${esc(room.text())}</b><br>Code <b style="font-size:1.6em;color:var(--gold)">${esc(room.code)}</b>`; openOv("qrOv"); });
 $("qrClose").addEventListener("click", () => closeOv("qrOv"));
-$("mSfx").addEventListener("click", () => setSfx(!soundOn));
+$("mSfx").addEventListener("click", nextSfx);
 $("mEnd").addEventListener("click", () => { closeOv("menuOv"); finish(); });
 $("mQuit").addEventListener("click", () => { closeOv("menuOv"); toLobby(); });
 function toLobby() { readSeq++; S = fresh(S); S.players.forEach(p => p.score = 0); save(); draw(); publish(); }

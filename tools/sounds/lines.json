@@ -1,0 +1,141 @@
+{
+  "derby": {
+    "who": "A broad Lancashire bloke who has run the donkeys on Blackpool front all his life: loud, cheeky, warm, and never lost for words.",
+    "voice": "CykdO0j5SUxVoZ4PxHhQ",
+    "stability": 0.5,
+    "tag": "[strong Lancashire accent] [excited]",
+    "tags": {
+      "nobody": "[strong Lancashire accent] [disappointed]",
+      "off": "[strong Lancashire accent] [shouting]",
+      "photo": "[strong Lancashire accent] [shouting]",
+      "close": "[strong Lancashire accent] [breathless]"
+    },
+    "cues": {
+      "join": [
+        "Ey up, we've got a runner!",
+        "Another donkey in the paddock! Budge up!",
+        "Look at the lugs on that one!",
+        "Saddle up, me duck!",
+        "Plenty of room on the sands, love!",
+        "That one's had two breakfasts, greedy beggar!",
+        "Come in, come in, don't be shy!",
+        "By 'eck, that's a bonny donkey."
+      ],
+      "parade": [
+        "Ey up, ey up! Roll up for the Donkey Derby!",
+        "Right then, you 'orrible lot, 'ere's your runners and riders!",
+        "'Ere they come, the finest donkeys on Blackpool front!",
+        "Feast your eyes on this lot. Proper athletes, all of 'em. Well, nearly.",
+        "They've been brushed, they've been fed, and one of 'em's eaten me flat cap!",
+        "It's a grand day by the Tower, and it's only raining a bit!"
+      ],
+      "off": [
+        "And they're off!",
+        "They're away! Hold on to your ice creams!",
+        "And they're off, down the Golden Mile!",
+        "Flag's down, and the donkeys are away! Eventually!",
+        "Go on, lad! Give it some welly!",
+        "And we're racing! In no particular rush!"
+      ],
+      "fast": [
+        "Blimey, that were quick!",
+        "Ooh, 'e's got a right shift on!",
+        "Like a rocket off the end o' North Pier!",
+        "By 'eck, that's a canter and a half!",
+        "Did you see that? I blinked and missed it!",
+        "Somebody's had their porridge this morning!",
+        "Quicker than a seagull on a bag o' chips!",
+        "Now that's 'ow you ride a donkey!",
+        "Faster than the Big One, that!",
+        "Off like me nan at a buffet!"
+      ],
+      "lead": [
+        "Ey up, we've got a new leader!",
+        "All change at the front!",
+        "Oh, they've hit the front, the cheeky beggars!",
+        "Out in front, and looking right smug about it!",
+        "New leader! The crowd goes wild! Well, our Margaret does.",
+        "In front by a nose! And it's a big nose, that!",
+        "Well I never, look who's in front now!",
+        "There's a new gaffer on the beach!"
+      ],
+      "close": [
+        "They can smell the candyfloss!",
+        "I can see the finish from 'ere!",
+        "Nearly there! Don't stop for a paddle now!",
+        "One more big push and we can all go 'ome!",
+        "Ooh, I can 'ardly look!",
+        "They're nearly home! Get the kettle on, love!",
+        "This could be it, folks!"
+      ],
+      "nobody": [
+        "Nowt? Not one of yer?",
+        "Oh dear. Oh dear, oh dear.",
+        "Not a hoof's moved!",
+        "By 'eck, even the donkeys knew that one.",
+        "Well, that were embarrassing for everybody.",
+        "Donkeys have stopped for a sit down and a brew.",
+        "I've seen faster sandcastles.",
+        "Stumped the lot of yer!",
+        "Shall we just pretend that never happened?"
+      ],
+      "all": [
+        "Everybody got it! Whole field trots on!",
+        "Clean sweep! What a clever bunch!",
+        "All of 'em! Somebody's been reading!",
+        "They're all moving! It's a stampede! A slow one!",
+        "Full marks all round! Carrots for everybody!"
+      ],
+      "one": [
+        "Only one donkey moving!",
+        "All on their own out there, bless 'em!",
+        "Just the one! What a hero!",
+        "One clever clogs, and the rest of yer should be ashamed!",
+        "One trots on, the others are still 'aving a think!"
+      ],
+      "some": [
+        "On they trot!",
+        "Champion! Keep it moving!",
+        "Get in! Go on, you daft donkeys!",
+        "Steady as you go, love!",
+        "Some of yer are good at this. Some of yer are just 'ere for the snacks.",
+        "Clippety clop, past the chippy they go!",
+        "It's all going off on the sands!",
+        "Well ridden, that!",
+        "Mind that deckchair!",
+        "Never in doubt! Well, a bit in doubt.",
+        "Come on, you at the back! Shape yourselves!",
+        "That's put the cat among the seagulls!"
+      ],
+      "timeup": [
+        "Time's up!",
+        "Too late, love! Tide's come in!",
+        "'Old your 'orses! Time's up!",
+        "And that's your lot!",
+        "Hooves off! Time's up!"
+      ],
+      "neck": [
+        "Neck and neck out there!",
+        "You couldn't fit a chip fork between 'em!",
+        "Ooh, this is tight, this!",
+        "It's anybody's race!",
+        "Packed like sardines, they are!"
+      ],
+      "photo": [
+        "It's a photo finish!",
+        "Over the line! We've got a winner!",
+        "They've done it! They've only gone and done it!",
+        "What a race! What a donkey!",
+        "First past the post! Get that donkey a bag o' chips!",
+        "Stop the clock! The Derby's been won!",
+        "That's one for the history books! Sticks o' rock all round!"
+      ],
+      "rematch": [
+        "Go on then, one more race!",
+        "Back to the start, you lot!",
+        "'Ere we go again! The donkeys are thrilled!",
+        "Rematch! This time it's personal!"
+      ]
+    }
+  }
+}

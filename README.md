@@ -11,6 +11,10 @@ Family party games for the TV. Live at https://joeby182.github.io/joes-party-roo
 - `games/say-owt/phone.js` – the Say Owt! phone screens (loaded by `play/`).
 - `games/chase-the-ace/phone.js` – Chase the Ace phone screens for Phones mode (loaded by `play/`). The TV page works without phones in Real cards mode.
 - `games/donkey-derby/questions.json` – snapshot of the Quiz Night question bank.
+- `live/audio.js` – the shared sound player: recorded effects, announcer lines and background ambience, with each game's simple tones as a fallback.
+- `live/cards.js` – the playing card faces used by both card games, on the TV and on phones.
+- `sounds/` – the recorded files. `sounds/README.md` lists every line and effect, including characters ready for future games.
+- `tools/sounds/` – the scripts for the lines and effects, and the tools that record and build them. Sounds were made with ElevenLabs. No key is stored here.
 
 Not on the site yet (kept private until tested): the Question Bank editor and the Living Room Games.
 
