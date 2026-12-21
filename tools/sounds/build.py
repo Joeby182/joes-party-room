@@ -15,6 +15,7 @@ PACKS = {
     "chase": "card-slide card-shuffle chip tick chime chips-lose low-hit out-hit win-casino cheer-big",
     "higher": "card-place card-shuffle chip tick drumroll-short chime right-soft chips-lose low-hit out-hit win-casino cheer-big",
     "quizmaster": "join tap tick right wrong aww gasp ooh cash coins heartbeat drumroll-short whoosh low-hit out-hit level-up fanfare cheer-big applause",
+    "host": "join tap tick wrong aww ooh laugh gasp cheer flap flap-run disco-theme disco-sting right-soft low-hit drumroll-short klaxon trombone cheer-big applause",
 }
 def loudness(src, pre):
     e = subprocess.run(["ffmpeg", "-hide_banner", "-i", src, "-af", pre + "apad=whole_dur=1,ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr

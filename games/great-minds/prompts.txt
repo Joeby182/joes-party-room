@@ -1,0 +1,392 @@
+# Great Minds prompts. One per line. A line starting with ## begins a new subject.
+# To add more: type them under any subject (or start a new one) and push. Each one should
+# have a handful of obvious answers and no right or wrong one. Keep them under about 70 letters.
+# Prompts already played on a TV don't come up again there until all of them have been used.
+
+## Food
+Name a crisp flavour
+Name something you put on toast
+Name a pizza topping
+Name something you'd find in a full English breakfast
+Name a sandwich filling
+Name something you order at the chippy
+Name a vegetable kids refuse to eat
+Name something you dunk in a cup of tea
+Name a biscuit
+Name a chocolate bar
+Name something you put in a fruit salad
+Name an ice cream flavour
+Name something you eat with your hands
+Name a type of cheese
+Name something you'd put on a jacket potato
+Name something that goes in a curry
+Name a topping for a pancake
+Name something you'd eat at the cinema
+Name something you'd put in a trifle
+Name something you always have in the fridge
+Name something people put ketchup on
+Name a food that makes your breath smell
+Name something you'd eat when you're poorly
+Name a food that is messy to eat
+Name a type of pie
+Name something you'd take on a picnic
+Name a food that's hard to spell
+Name something you'd put on a burger
+Name a type of soup
+Name something that goes with custard
+Name something people eat too much of
+Name something green that you eat
+
+## Drinks
+Name a hot drink
+Name a fizzy drink
+Name something people put in their tea
+Name a drink you'd have on holiday
+Name a fruit juice
+Name something you drink at a party
+Name something you'd order in a café
+Name a drink kids love
+
+## Home
+Name something you'd find under the bed
+Name something you'd find down the back of the sofa
+Name a room people argue in
+Name something you'd find in a shed
+Name something in the kitchen drawer nobody uses
+Name something you'd find in a bathroom cabinet
+Name a job around the house everyone hates
+Name something you plug in
+Name something that's always getting lost at home
+Name something you do before going to bed
+Name something in the house that makes a noise
+Name something people keep in the loft
+Name something you'd find on a mantelpiece
+Name something you clean but hate cleaning
+Name something with a remote control
+Name something that always runs out
+Name something you'd find in a kitchen cupboard
+Name something you'd find on the bathroom floor
+Name something you'd hang on a wall
+Name a reason to call a plumber
+Name something you'd save if the house flooded
+Name something that needs batteries
+Name something you'd find on a doorstep
+Name something people hide from visitors
+
+## Garden and outdoors
+Name something you'd find in a garden
+Name a flower
+Name a tree
+Name something you'd find at the bottom of a pond
+Name something you'd do on a sunny day
+Name something you'd take on a long walk
+Name something you'd find in a park
+Name something you'd see in the sky
+Name a bird you'd see in the garden
+Name something you'd grow on an allotment
+Name something you'd take camping
+Name something that ruins a barbecue
+Name something you'd see on a farm
+Name something the neighbours do that's annoying
+
+## Animals
+Name an animal you'd see at the zoo
+Name a popular pet
+Name an animal you wouldn't want to meet at night
+Name an animal with a long neck, tail or nose
+Name a breed of dog
+Name something a cat does all day
+Name an animal that lives in the sea
+Name a popular name for a dog
+Name a popular name for a cat
+Name a noisy animal
+Name an animal that's faster than you
+Name a creepy-crawly people are scared of
+Name an animal with spots or stripes
+Name an animal in a nursery rhyme
+Name something a dog loves
+Name a farm animal
+Name a smelly animal
+Name an animal you'd love to have as a pet
+Name something you'd find in a rock pool
+Name an animal that lives in the woods
+
+## Holidays and seaside
+Name something you take to the beach
+Name somewhere British people go on holiday
+Name something you'd do in Blackpool
+Name something you always forget to pack
+Name something you'd find on a pier
+Name something you'd buy in a gift shop
+Name something you'd see from a plane window
+Name something people moan about on holiday
+Name something you'd do in a caravan when it's raining
+Name something you'd find in a hotel room
+Name a hot country
+Name a city people visit for a weekend
+Name something you'd build a sandcastle with
+Name something that ruins a day at the beach
+Name something you'd do at the airport
+Name a British seaside town
+Name something you'd put in a suitcase first
+Name something you'd eat at the seaside
+Name a country famous for its food
+Name something you'd do on a long car journey
+
+## Getting about
+Name a reason for being late
+Name something you'd find in a glovebox
+Name a make of car
+Name something that annoys drivers
+Name a colour of car you see everywhere
+Name something you'd find at a train station
+Name a way to get to work
+Name something people do in a traffic jam
+Name something you'd see on a motorway
+Name something you'd buy at the services
+Name something with wheels
+Name something people do on the bus
+
+## School and work
+Name a school subject
+Name something you'd find in a pencil case
+Name an excuse for not doing your homework
+Name something you'd find in a teacher's desk
+Name a job where you wear a uniform
+Name a job you'd hate to do
+Name a job kids want when they grow up
+Name something people do instead of working
+Name something you'd find on an office desk
+Name something kids do at playtime
+Name a reason to ring in sick
+Name something that was on the school dinner menu
+Name something a teacher says
+Name something you'd find in a school bag
+Name a job that needs a ladder
+Name a job that starts early in the morning
+
+## Telly and films
+Name a soap opera
+Name a TV quiz show
+Name a cartoon character
+Name a superhero
+Name a Disney film
+Name something you do while watching telly
+Name a film you've seen more than once
+Name a famous detective
+Name a TV programme that's been on for years
+Name a cooking programme
+Name a famous film monster or baddie
+Name a children's TV programme
+Name a film everybody cries at
+Name something people say when the telly goes off
+Name a TV presenter
+Name a Harry Potter character
+Name a James Bond actor
+
+## Music and parties
+Name a song everybody dances to at a wedding
+Name a musical instrument
+Name a British band
+Name a famous singer
+Name something you'd find at a children's party
+Name a party game
+Name something you'd take to a party
+Name a song people sing at karaoke
+Name something that happens at every wedding
+Name a dance move your dad does
+Name something you'd put on a party buffet
+Name something in a party bag
+Name a reason to have a party
+Name a Beatles song
+Name an ABBA song
+Name a musical
+Name a type of dance
+
+## Famous people and characters
+Name a member of the Royal Family, past or present
+Name a famous footballer
+Name a famous person called David
+Name a famous chef
+Name a famous comedian
+Name a famous person from Yorkshire
+Name a British Prime Minister
+Name a famous Queen or King
+Name a famous Elizabeth
+Name a famous bear
+Name a famous mouse
+Name a famous scientist
+Name someone famous with a beard
+Name a famous duo
+Name a character from a fairy tale
+Name someone who has a cape
+Name a famous Paul
+Name a famous dog
+
+## Sport and games
+Name a sport played with a ball
+Name a board game
+Name a football team
+Name an Olympic sport
+Name something you'd find in a gym
+Name a card game
+Name a playground game
+Name something a referee needs
+Name a sport that's boring to watch
+Name something people shout at a football match
+Name a sport you'd be rubbish at
+Name something you'd win at a fairground
+Name a fairground ride
+Name a sport you play in the snow or on ice
+Name a computer game
+Name a toy every child has had
+
+## Shopping and money
+Name a supermarket
+Name a shop on the high street
+Name something you'd buy at a car boot sale
+Name something people waste money on
+Name something you'd do if you won the lottery
+Name something you'd find in a handbag
+Name something you'd find in your pocket
+Name something people always buy in the sales
+Name something you can buy for a pound
+Name something that's got too expensive
+Name something you'd find at a jumble sale
+Name something you buy but never use
+Name something you'd find in a charity shop
+Name something you'd buy at the corner shop
+
+## Clothes and looks
+Name something you wear in winter
+Name something you'd wear on your head
+Name an item of clothing that goes missing
+Name something people wear to a wedding
+Name something with buttons
+Name a hair colour
+Name something you wear on your feet
+Name something grandads wear
+Name something nanas always carry
+Name something you'd wear to bed
+Name something from the 1970s that people wore
+Name something you'd wear with a kilt
+Name a fancy dress costume
+Name something that comes in pairs
+
+## Body and health
+Name a part of the face
+Name a part of your body you can't lick
+Name something you do every morning
+Name something that makes you sneeze
+Name something that makes people faint
+Name something that helps you get to sleep
+Name something that keeps you awake
+Name something you do when you've got a cold
+Name something you'd find in a first aid box
+Name a bone or a joint
+Name something that gets longer as you get older
+Name something people do to keep fit
+Name a bad habit
+Name something you do in the bath
+
+## Weather and seasons
+Name something you do when it snows
+Name something you'd carry in the rain
+Name a word for bad weather
+Name something people say about the weather
+Name something you do in autumn
+Name the best month of the year
+Name something that happens in spring
+Name something you'd do in a power cut
+Name something that melts
+Name something you'd see on Bonfire Night
+Name a Halloween costume
+Name something you'd do on a Bank Holiday
+
+## Family and people
+Name something mums always say
+Name something dads always say
+Name something grandparents always give you
+Name something families argue about
+Name something brothers and sisters fight over
+Name a popular name for a baby boy
+Name a popular name for a baby girl
+Name an old-fashioned name
+Name a pet name for someone you love
+Name something you'd do on a first date
+Name something people lie about
+Name something people do when they're nervous
+Name something that makes a baby laugh
+Name something babies do
+Name something you'd get told off for
+Name something people are scared of
+Name something you'd say to a cat
+Name something you do when nobody is looking
+Name something that makes people cry
+Name something you'd find in Grandad's shed
+
+## Places
+Name a city in England
+Name a famous building
+Name somewhere you have to be quiet
+Name somewhere you'd see a queue
+Name a place that smells lovely
+Name a place that smells awful
+Name something you'd find in a castle
+Name something you'd find in a church
+Name something you'd find in a pub
+Name something you'd find in a hospital
+Name something you'd find in a museum
+Name a planet
+Name a river
+Name a European country
+Name somewhere people fall asleep
+Name a tourist attraction in London
+Name something you'd see in Scotland
+Name something you'd see in Yorkshire
+Name something you'd find on a desert island
+Name somewhere you'd lose your keys
+
+## Odds and ends
+Name something that's round
+Name something that's yellow
+Name something that's red
+Name something sticky
+Name something cold
+Name something that flies
+Name something you can't live without
+Name something you'd find in a magician's hat
+Name something that smells
+Name something with a hole in it
+Name something you shut
+Name something you'd wish for from a genie
+Name something you break by accident
+Name something that goes up and down
+Name something people collect
+Name something you'd find in space
+Name something heavy
+Name something soft
+Name something that's hard to wrap
+Name something you'd write in a birthday card
+Name something you'd get for your birthday
+Name something a pirate has
+Name something a witch has
+Name something you'd find in a treasure chest
+Name something a robot would say
+Name something you do with a friend
+Name something you'd shout if you stubbed your toe
+Name something slippery
+Name something that takes ages
+Name something people do on New Year's Eve
+Name a number between one and ten
+Name a colour of the rainbow
+Name a day of the week people hate
+Name something you blow
+Name something you'd put in a time capsule
+Name something that has teeth
+Name something that ticks
+Name something you can hear at night
+Name something you peel
+Name something with a handle
+Name something you'd need to rob a bank
+Name something you'd do if you were invisible

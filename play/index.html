@@ -127,6 +127,8 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
 <script src="../games/chase-the-ace/phone.js"></script>
 <script src="../games/hold-your-nerve/art.js"></script>
 <script src="../games/hold-your-nerve/phone.js"></script>
+<script src="../games/great-minds/art.js"></script>
+<script src="../games/great-minds/phone.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -228,6 +230,7 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
     CelebImp.reset();
     ChaseAce.reset();
     HoldNerve.reset();
+    GreatMinds.reset();
     clearInterval(timer);
     document.body.className = '';
     PR.store('me', null);
@@ -247,6 +250,7 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
     else if (S.game === 'ci') CelebImp.render({ S, me, send, gotAt, esc, $ });
     else if (S.game === 'cta') ChaseAce.render({ S, me, send, gotAt, esc, $ });
     else if (S.game === 'nerve') HoldNerve.render({ S, me, send, gotAt, esc, $ });
+    else if (S.game === 'minds') GreatMinds.render({ S, me, send, gotAt, esc, $ });
     else buzzer();
   }
 

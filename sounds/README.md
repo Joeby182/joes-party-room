@@ -15,9 +15,9 @@ Keep lines generic: no player names, questions or answers.
 
 ## Characters for future games
 
-### `host` (129 lines)
+### `host` (160 lines)
 
-General game show host: an energetic, smiling British male presenter. The default for any new game.
+General game show host: an energetic, smiling British male presenter. The host of Great Minds, and the default for any new game.
 
 - **welcome**: Hello, hello, and welcome to the show! / Good evening, everybody! Are we ready to play? / Welcome, welcome, one and all! / It's party time! Let's get this show on the road! / Get comfy, grab a drink, and let's play! / The wait is over! It's game time!
 - **join**: Grab your phones and join in! / Room for one more! / We've got another player! / Welcome aboard! / Look who's here!
@@ -46,6 +46,15 @@ General game show host: an energetic, smiling British male presenter. The defaul
 - **win**: We have a winner! / Ladies and gentlemen, your champion! / Congratulations! What a performance! / Give it up for your winner! / They've done it! What a finish!
 - **bye**: Thanks for playing! Goodnight! / That's all from us! See you next time! / Who's up for another game? / Same again? Go on, one more!
 - **break**: Let's take a quick break! / Time to top up your drinks!
+- **minds-intro**: Don't be clever! Just say what everybody else would say! / Think alike, and you'll score. Think different, and you won't!
+- **minds-type**: Don't think too hard. Think like your family! / What would the person next to you say? / First thing that pops into your head! / Get typing, superstars! / What's everybody else going to put?
+- **minds-top**: What did most of you say? / Let's flip that board! / Round she goes! / The top answer, please!
+- **minds-match**: Great minds think alike! / Two brains, one thought! / It's like you're related! / Peas in a pod, you lot! / Now that's what I call teamwork! / Lovely stuff! Points all round!
+- **minds-all**: Every single one of you! Incredible! / One family, one brain!
+- **minds-none**: Not one match! Have you lot even met? / Nobody agrees on anything! Must be a family! / Not a single point! Marvellous!
+- **minds-alone**: Somebody's got to be different! / Well, I thought it was a lovely answer! / Out on a limb there, my friend! / All on your own! Never mind!
+- **minds-same**: Same thing? Captain, it's your call! / Over to our captain for the ruling! / Any of those really the same? Captain?
+- **minds-win**: Tonight's greatest mind! Take a bow! / You know this lot better than they know themselves!
 
 ### `quizmaster` (82 lines)
 
@@ -232,6 +241,11 @@ The croupier calling the game in one or two words: crisp, warm, a little theatri
 
 | Name | Takes | What it is |
 | --- | --- | --- |
+| `flap` | 3 | one single flap of an old mechanical split-flap departure board clacking over, crisp, close-mic, dry |
+| `flap-run` | 2 | old railway station split-flap display board rattling rapidly as all its letters flip over, then stopping, close-mic, dry |
+| `disco-theme` | 1 | 1970s Saturday night television game show theme, funky wah-wah guitar, punchy brass section and strings, short opening flourish ending on a big final hit, instrumental |
+| `disco-sting` | 2 | 1970s game show brass and wah-wah guitar sting, funky, two seconds, ends on a clean hit, instrumental |
+| `disco-think` | 1 | 1970s easy listening game show thinking music, light funky bass, bongos and electric piano, cheerful, instrumental, seamless loop (loops) |
 | `bray` | 3 | a single donkey braying loudly, comedic hee-haw, close up, dry |
 | `hooves` | 2 | several donkeys trotting on firm sand, light clip-clop hooves, steady rhythm, dry, no voices |
 | `bugle` | 1 | horse racing call to the post bugle fanfare, short, bright solo trumpet |
