@@ -16,6 +16,8 @@ body{background:var(--bg);color:var(--ink);font:800 18px/1.35 Nunito,system-ui,s
 body::before{content:"";position:fixed;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.045) 0 9deg,transparent 9deg 18deg);animation:spin 90s linear infinite;z-index:-2}
 body::after{content:"";position:fixed;inset:0;background:radial-gradient(70% 60% at 50% 40%,rgba(120,60,255,.35),transparent 70%),radial-gradient(40% 30% at 10% 100%,rgba(255,45,135,.25),transparent),radial-gradient(40% 30% at 90% 100%,rgba(34,225,255,.2),transparent);z-index:-1}
 @keyframes spin{to{transform:rotate(360deg)}}
+html.tv body::before{animation:none}
+html.tv .promptCard::before{animation:none}
 h1,h2,h3{margin:0;font-family:"Lilita One",system-ui;font-weight:400;letter-spacing:.01em;line-height:1.05}
 button,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:14px;padding:10px 18px;min-height:46px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);font-weight:900}
@@ -260,6 +262,7 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
 <script src="../../live/mqtt.min.js"></script>
 <script src="../../live/qrcode.js"></script>
 <script src="../../live/live.js"></script>
+<script src="../../live/tvnav.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -725,7 +728,7 @@ $("nextBtn").addEventListener("click", () => { ac(); next(); });
 addEventListener("keydown", e => {
   if (!S || S.screen !== "game" || document.querySelector(".ov.on") || e.target.closest("input,select,textarea")) return;
   if (e.target.closest("button")) return; // a focused button handles OK itself
-  if (e.key === "ArrowRight" || e.key === "Enter" || e.key.toLowerCase() === "n") { if (S.phase === "reveal" || (S.phase === "vote" && !S.readDone)) { e.preventDefault(); next(); } }
+  if (e.key === "Enter" || e.key.toLowerCase() === "n") { if (S.phase === "reveal" || (S.phase === "vote" && !S.readDone)) { e.preventDefault(); next(); } }
   else if (e.key === " " || e.key.toLowerCase() === "p") { e.preventDefault(); togglePause(); }
 });
 const openOv = id => $(id).classList.add("on"), closeOv = id => $(id).classList.remove("on");
