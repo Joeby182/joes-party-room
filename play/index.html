@@ -18,6 +18,7 @@ label{font-weight:600;display:grid;gap:6px}
 #codeIn{text-transform:uppercase;letter-spacing:.3em;font-size:30px;text-align:center;font-weight:700}
 #err{color:#ffb3c7;min-height:1.4em;text-align:center}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#leaveBtn.armed{background:#ff3b7a;border-color:#ff3b7a;color:#fff;max-width:150px;line-height:1.1}
 .who{font-size:24px;font-weight:700;display:flex;align-items:center;gap:8px}
 .status{font-size:15px}
 .spacer{flex:1}
@@ -412,7 +413,14 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
     render();
   });
 
-  $('leaveBtn').onclick = () => leave(true);
+  // Two taps to leave, so a stray tap mid-game doesn't drop anyone.
+  let leaveArm = null;
+  $('leaveBtn').onclick = () => {
+    const b = $('leaveBtn');
+    if (leaveArm) { clearTimeout(leaveArm); leaveArm = null; b.textContent = 'Leave'; b.classList.remove('armed'); leave(true); return; }
+    b.textContent = 'Tap again to leave'; b.classList.add('armed');
+    leaveArm = setTimeout(() => { leaveArm = null; b.textContent = 'Leave'; b.classList.remove('armed'); }, 3000);
+  };
   $('rejoinBtn').onclick = () => {
     $('kickedView').classList.add('hide');
     const id = PR.newId();
