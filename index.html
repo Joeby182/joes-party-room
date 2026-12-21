@@ -2,256 +2,227 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2a0b3d">
-<title>Joe's Party Room – join</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Joe's Party Room</title>
+<meta name="description" content="Party games for family get-togethers, played on the TV. Some games let everyone join on their phones.">
+<meta name="theme-color" content="#0c2e23">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect x=%2220%22 y=%2210%22 width=%2260%22 height=%2280%22 rx=%228%22 fill=%22%23fbf7ec%22/%3E%3Cpath d=%22M50 30 L64 50 L50 70 L36 50z%22 fill=%22%23e0344a%22/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%23ff3b30%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-body{min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-.wrap{max-width:480px;margin:0 auto;padding:20px;min-height:100dvh;display:flex;flex-direction:column;gap:18px}
-.title{font-size:40px;color:var(--gold);text-align:center;margin-top:4vh}
-form{display:grid;gap:14px}
-label{font-weight:600;display:grid;gap:6px}
-#codeIn{text-transform:uppercase;letter-spacing:.3em;font-size:30px;text-align:center;font-weight:700}
-#err{color:#ffb3c7;min-height:1.4em;text-align:center}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.who{font-size:24px;font-weight:700}
-.status{font-size:15px}
-#buzz{align-self:center;width:min(78vw,340px);aspect-ratio:1;border-radius:50%;border:0;font-size:44px;font-weight:700;letter-spacing:.04em;
-  background:radial-gradient(circle at 35% 30%,#ff7a70,var(--red) 55%,#a3150d);color:#fff;
-  box-shadow:0 14px 0 #6e0d08,0 20px 40px rgba(0,0,0,.5);transition:transform .06s,box-shadow .06s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#buzz:active,#buzz.pressed{transform:translateY(10px);box-shadow:0 4px 0 #6e0d08,0 8px 20px rgba(0,0,0,.5)}
-#buzz:disabled{background:radial-gradient(circle at 35% 30%,#8d7a99,#5b4a66 60%,#3a2d44);box-shadow:0 14px 0 #241a2c;opacity:1}
-#buzz.done{background:radial-gradient(circle at 35% 30%,#ffe08a,var(--gold) 55%,#b68400);color:#2a0b3d;box-shadow:0 4px 0 #6b4e00;transform:translateY(10px)}
-#bnote{text-align:center;font-size:22px;font-weight:600;min-height:1.5em}
-#msg{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;font-size:20px;text-align:center}
-#msg:empty{display:none}
-.spacer{flex:1}
-.small{font-size:14px;text-align:center}
+:root{color-scheme:dark;--bg:#0c2e23;--felt:#11402f;--deep:#081f18;--ink:#f6f0e1;--soft:#c9d6cc;--gold:#e2bf6b;--red:#e0344a;--card:#fbf7ec;--cardink:#1b1a17}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+
+/* hero */
+header{background:radial-gradient(120% 90% at 70% 40%,#18583f 0%,var(--felt) 45%,var(--deep) 100%);border-bottom:3px solid var(--gold);padding-top:max(clamp(28px,4vw,64px),env(safe-area-inset-top,0px))}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,4vw,56px);align-items:center}
+h1{font-size:clamp(40px,7vw,76px);color:var(--ink)}
+.lede{color:var(--soft);font-size:17px;max-width:34em;margin:16px 0 0}
+.count{display:flex;gap:28px;margin-top:24px;flex-wrap:wrap}
+.count b{display:block;font-family:Marcellus,serif;font-size:40px;font-weight:400;color:var(--gold);line-height:1}
+.count span{color:var(--soft);font-size:14px}
+.art svg{width:100%;height:auto;display:block;max-height:52vh}
+
+/* shelves */
+main .band:nth-child(even){background:var(--deep)}
+.shelf-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid rgba(226,191,107,.35);padding-bottom:12px;margin-bottom:24px}
+h2{font-size:clamp(30px,4vw,44px)}
+.shelf-head p{margin:0;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:clamp(16px,2vw,24px)}
+.game{display:flex;flex-direction:column;background:var(--card);color:var(--cardink);border-radius:14px;overflow:hidden;text-decoration:none;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.06);transition:transform .18s ease,box-shadow .18s ease}
+.game:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.45)}
+.game:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.pic{aspect-ratio:16/10;display:block}
+.pic svg{width:100%;height:100%;display:block}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+h3{font-size:26px}
+.body p{margin:0;color:#4a473f;font-size:15px}
+.play{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--red);color:#fff;font-weight:600;font-size:16px}
+.tag{font-size:13px;color:#6b665b}
+.ph{background:var(--red);color:#fff;border-radius:999px;padding:2px 8px;font-weight:600;margin-right:4px}
+footer a{color:var(--gold)}
+
+/* tips */
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px}
+.tips h3{font-size:22px;color:var(--gold);margin-bottom:6px}
+.tips p{margin:0;color:var(--soft);font-size:15px}
+kbd{font:inherit;font-size:14px;border:1px solid rgba(246,240,225,.35);border-bottom-width:2px;border-radius:6px;padding:0 6px;color:var(--ink)}
+footer{border-top:1px solid rgba(226,191,107,.25);color:var(--soft);font-size:14px}
+
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.art{order:-1}.art svg{max-height:34vh}}
+@media(prefers-reduced-motion:reduce){.game{transition:none}.game:hover{transform:none}}
 </style>
 </head>
 <body>
-<div class="wrap" id="joinView">
-  <h1 class="title">Joe's Party Room</h1>
-  <form id="joinForm" autocomplete="off">
-    <label>Room code
-      <input id="codeIn" inputmode="text" autocapitalize="characters" maxlength="4" placeholder="ABCD" required>
-    </label>
-    <label>Your name or team
-      <input id="nameIn" maxlength="16" placeholder="e.g. Nana Pat" required>
-    </label>
-    <button class="go" id="joinBtn" type="submit" style="font-size:22px">Join</button>
-    <div id="err" role="alert"></div>
-  </form>
-  <div class="spacer"></div>
-  <p class="small muted">The room code is on the TV.</p>
-</div>
 
-<div class="wrap hide" id="playView">
-  <div class="top">
+<header class="band">
+  <div class="wrap hero">
     <div>
-      <div class="who" id="who"></div>
-      <div class="status"><span class="dot wait" id="netDot"></span> <span id="netTxt">Connecting…</span> · Room <b id="roomTxt"></b></div>
+      <h1>Joe's Party Room</h1>
+      <p class="lede">Every game for family parties, in one place. Put this on the TV, pick a game and play. Games marked <b style="color:var(--gold)">Phones</b> let everyone join on their own phone.</p>
+      <div class="count" id="count"></div>
     </div>
-    <button id="leaveBtn" style="min-height:44px;padding:8px 14px;font-size:15px">Leave</button>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 600 400" role="img">
+        <defs>
+          <linearGradient id="chip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d58f"/><stop offset="1" stop-color="#b98d34"/></linearGradient>
+          <linearGradient id="chipR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ee5266"/><stop offset="1" stop-color="#a81d30"/></linearGradient>
+          <radialGradient id="glow" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#2a7a58" stop-opacity=".7"/><stop offset="1" stop-color="#2a7a58" stop-opacity="0"/></radialGradient>
+          <g id="card"><rect x="-58" y="-82" width="116" height="164" rx="10" fill="#fbf7ec"/><rect x="-58" y="-82" width="116" height="164" rx="10" fill="none" stroke="#d9d0bb" stroke-width="2"/></g>
+        </defs>
+        <ellipse cx="300" cy="220" rx="290" ry="170" fill="url(#glow)"/>
+        <ellipse cx="300" cy="352" rx="230" ry="26" fill="#000" opacity=".28"/>
+        <!-- card fan -->
+        <g transform="translate(300 230)">
+          <g transform="rotate(-30) translate(0 -70)"><use href="#card"/><text x="-44" y="-52" font-family="Marcellus,serif" font-size="26" fill="#1b1a17">K</text><path d="M0 -14 l14 14 -14 14 -14 -14z" fill="#1b1a17" transform="translate(0 8) scale(1.4)"/></g>
+          <g transform="rotate(-10) translate(0 -80)"><use href="#card"/><text x="-44" y="-52" font-family="Marcellus,serif" font-size="26" fill="#c8243a">Q</text><path d="M0 18 C-30 -4 -18 -26 0 -12 C18 -26 30 -4 0 18z" fill="#c8243a" transform="scale(1.3)"/></g>
+          <g transform="rotate(10) translate(0 -80)"><use href="#card"/><text x="-44" y="-52" font-family="Marcellus,serif" font-size="26" fill="#1b1a17">J</text><g fill="#1b1a17" transform="scale(1.2)"><circle cx="0" cy="-12" r="10"/><circle cx="-11" cy="4" r="10"/><circle cx="11" cy="4" r="10"/><path d="M-4 4 L4 4 L7 22 L-7 22z"/></g></g>
+          <g transform="rotate(30) translate(0 -70)"><use href="#card"/><text x="-44" y="-52" font-family="Marcellus,serif" font-size="26" fill="#c8243a">A</text><path d="M0 -30 L22 0 L0 30 L-22 0z" fill="#c8243a"/></g>
+        </g>
+        <!-- chip stacks -->
+        <g transform="translate(110 318)">
+          <ellipse cy="10" rx="44" ry="14" fill="#7c5d1f"/><rect x="-44" y="-22" width="88" height="32" fill="url(#chip)"/>
+          <ellipse cy="-22" rx="44" ry="14" fill="#f3dc9e"/><ellipse cy="-22" rx="28" ry="8" fill="none" stroke="#b98d34" stroke-width="3" stroke-dasharray="8 6"/>
+          <path d="M-44 -14h88M-44 -2h88" stroke="#fff6dc" stroke-width="2" opacity=".5"/>
+        </g>
+        <g transform="translate(492 330)">
+          <ellipse cy="6" rx="40" ry="13" fill="#6e1220"/><rect x="-40" y="-14" width="80" height="20" fill="url(#chipR)"/>
+          <ellipse cy="-14" rx="40" ry="13" fill="#f06a7c"/><ellipse cy="-14" rx="25" ry="7" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6" opacity=".8"/>
+        </g>
+        <g transform="translate(520 290) rotate(-12)">
+          <ellipse rx="34" ry="11" fill="url(#chip)"/><ellipse rx="22" ry="6.5" fill="none" stroke="#9c7426" stroke-width="3" stroke-dasharray="6 5"/>
+        </g>
+        <!-- sparkle -->
+        <g fill="#e2bf6b"><path d="M80 90 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4z"/><path d="M530 70 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z" opacity=".8"/><path d="M470 170 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" opacity=".6"/></g>
+      </svg>
+    </div>
   </div>
-  <div id="msg" aria-live="polite"></div>
-  <div class="spacer"></div>
-  <button id="buzz" disabled>BUZZ</button>
-  <div id="bnote" aria-live="polite"></div>
-  <div class="spacer"></div>
-</div>
+</header>
 
-<div class="overlay hide" id="kickedView">
-  <div class="box">
-    <h2>The host removed you from the room</h2>
-    <button class="go" id="rejoinBtn">Join again</button>
+<main id="shelves"></main>
+
+<section class="band" style="background:var(--felt)">
+  <div class="wrap">
+    <div class="shelf-head"><h2>Playing on the big screen</h2></div>
+    <div class="tips">
+      <div><h3>Full screen</h3><p>On a laptop or iPad, open a game and tap the round button in the bottom-left corner. Move the mouse or tap to bring it back, and tap it again to leave.</p></div>
+      <div><h3>Phone games</h3><p>The TV shows a QR code and a four-letter room code. Each team scans it with their phone camera, types a team name and they're in. No apps or sign-ins.</p></div>
+      <div><h3>Lost connection?</h3><p>If a phone drops out, just open the page again on that phone and it rejoins its team. A different phone can take over a team mid-race too.</p></div>
+      <div><h3>Before the party</h3><p>Open the phone test room and try joining from two phones, one on the Wi-Fi and one on mobile data.</p></div>
+      <div><h3>Quizzes</h3><p>Use the arrow keys, Space or a click to move on, or tap the right side of the screen (left side to go back) or swipe on an iPad.</p></div>
+    </div>
   </div>
-</div>
+</section>
 
-<script src="vendor/mqtt.min.js"></script>
-<script src="common.js"></script>
+<footer class="band"><div class="wrap">Joining a phone game? Scan the QR code on the TV, or go to <b id="playUrl">this site /play</b> and type the room code. · <a href="test/">Phone test room</a></div></footer>
+
 <script>
 {
-  const $ = id => document.getElementById(id);
-  let me = null;          // { room, id, name, url }
-  let client = null, S = null, lastHostTs = null, lastFlash = null, pressedAt = 0, hostOn = false;
+  /* To add a game: add a line to GAMES. To add a theme: add it to SHELVES, then use its id on the games. */
+  const SHELVES = [
+    { id: "quiz", name: "Quiz Night", note: "Everyone answers on their phone" },
+    { id: "cards", name: "Card Games", note: "Bring a real deck" },
+    { id: "sophia", name: "Sophia’s Christmas Collection", note: "Made for Sophia’s Christmas party" }
+  ];
+  const GAMES = [
+    { shelf: "quiz",   name: "Donkey Derby",           url: "games/donkey-derby/", phones: true, blurb: "Seaside arcade quiz race. Every team answers on their phone. Right answers trot your donkey up the beach, and the fastest goes further.", tag: "2 to 6 teams", art: "donkey" },
+    { shelf: "cards",  name: "Chase the Ace",          url: "games/chase-the-ace/", blurb: "Track lives, the dealer and every round while you play with real cards.", tag: "Any number of players", art: "ace" },
+    { shelf: "cards",  name: "Higher or Lower",        url: "games/higher-or-lower/", blurb: "Call higher or lower on the next card. Wrong calls cost a life, last one standing wins. Real deck or virtual.", tag: "Players or teams", art: "hilo" },
+    { shelf: "sophia", name: "Naughty or Nice",        url: "games/naughty-or-nice/", blurb: "Fold your arms or hands on head, then the drum roll reveals who’s out. Last one standing wins.", tag: "Any number of players", art: "star" },
+    { shelf: "sophia", name: "Christmas Heist",        url: "games/christmas-heist/", blurb: "Open numbered presents to win cash, steal, swap or find coal. Most money wins.", tag: "Four teams", art: "gift" },
+    { shelf: "sophia", name: "Catchphrase",            url: "games/catchphrase/", blurb: "Open tiles one at a time and guess the hidden phrase. Fewer tiles, more points.", tag: "Four teams", art: "grid" },
+    { shelf: "sophia", name: "Christmas Party Quiz",   url: "games/christmas-party-quiz/", blurb: "Closest Guess and Guess the Price rounds, with a slide for each answer.", tag: "Quiz slides", art: "quiz" },
+    { shelf: "sophia", name: "General Knowledge Quiz", url: "games/general-knowledge-quiz/", blurb: "Twenty questions in teams, then swap sheets for the answers.", tag: "Quiz slides", art: "quizgk" }
+  ];
 
-  const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
-
-  function show(view) {
-    $('joinView').classList.toggle('hide', view !== 'join');
-    $('playView').classList.toggle('hide', view !== 'play');
-  }
-  function setNet(state, txt) { $('netDot').className = 'dot ' + state; $('netTxt').textContent = txt; }
-
-  // Find which relay has this room's TV on it. Tries them all at once.
-  function findRoom(room, will) {
-    const urls = PR.params.get('broker') ? [PR.params.get('broker')]
-      : PR.params.get('b') && PR.BROKERS[+PR.params.get('b')] ? [PR.BROKERS[+PR.params.get('b')]]
-      : PR.BROKERS;
-    return new Promise(resolve => {
-      const clients = [];
-      let found = false, left = urls.length;
-      const finish = (win, url, hostMsg) => {
-        if (found) return;
-        found = true;
-        clients.forEach(c => { if (c !== win) c.end(true); });
-        resolve(win ? { client: win, url, hostMsg } : null);
-      };
-      const timer = setTimeout(() => finish(null), 9000);
-      urls.forEach(url => {
-        PR.connect(url, { will }).then(c => {
-          if (found) { c.end(true); return; }
-          clients.push(c);
-          const t = PR.topic(room, 'host');
-          c.subscribe(t, { qos: 1 });
-          c.on('message', function h(tp, buf) {
-            const m = PR.parse(buf);
-            if (tp === t && m && m.on === 1) { c.removeListener('message', h); clearTimeout(timer); finish(c, url, m); }
-          });
-        }).catch(() => { if (--left === 0 && !clients.length) { clearTimeout(timer); finish(null); } });
-      });
-    });
-  }
-
-  async function join(session) {
-    me = session;
-    PR.store('me', me);
-    $('who').textContent = me.name;
-    $('roomTxt').textContent = me.room;
-    $('joinBtn').disabled = true;
-    $('err').textContent = 'Finding the room…';
-    const will = { topic: PR.topic(me.room, 'in'), payload: JSON.stringify({ t: 'drop', id: me.id }), qos: 1, retain: false };
-    const got = await findRoom(me.room, will);
-    $('joinBtn').disabled = false;
-    if (!got) {
-      $('err').textContent = `Can't find room ${me.room}. Check the code on the TV and that the TV page is open.`;
-      show('join');
-      return;
-    }
-    $('err').textContent = '';
-    client = got.client;
-    hostOn = true; lastHostTs = got.hostMsg.ts;
-    show('play');
-    keepAwake();
-    const c = client;
-    const hello = () => {
-      c.subscribe([PR.topic(me.room, 'host'), PR.topic(me.room, 'state')], { qos: 1 });
-      c.publish(PR.topic(me.room, 'in'), JSON.stringify({ t: 'join', id: me.id, name: me.name }), { qos: 1 });
-      setNet('on', 'Connected');
-    };
-    c.on('connect', hello);
-    c.on('reconnect', () => setNet('wait', 'Reconnecting…'));
-    c.on('offline', () => setNet('wait', 'Offline, retrying…'));
-    c.on('message', (t, buf) => {
-      if (!me || c !== client) return;
-      const m = PR.parse(buf);
-      if (t === PR.topic(me.room, 'host')) {
-        hostOn = !!(m && m.on === 1);
-        if (hostOn && m.ts !== lastHostTs) {
-          // The TV page (re)started: say hello again so it lists us.
-          if (lastHostTs !== null) c.publish(PR.topic(me.room, 'in'), JSON.stringify({ t: 'join', id: me.id, name: me.name }), { qos: 1 });
-          lastHostTs = m.ts;
-        }
-        render();
-      } else if (t === PR.topic(me.room, 'state') && m) {
-        S = m; render();
-      }
-    });
-    hello();
-  }
-
-  function render() {
-    if (!me) return;
-    if (!hostOn) {
-      setNet('wait', 'TV not connected');
-    } else if (client && client.connected) setNet('on', 'Connected');
-    if (!S) return;
-    if ((S.kicked || []).includes(me.id)) { leave(false); $('kickedView').classList.remove('hide'); return; }
-    $('msg').textContent = S.msg ? S.msg.text : '';
-    if (lastFlash === null) lastFlash = S.flash;
-    else if (S.flash !== lastFlash) {
-      lastFlash = S.flash;
-      document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash');
-      try { navigator.vibrate && navigator.vibrate([150, 80, 150]); } catch (e) {}
-    }
-    const listed = (S.players || []).some(p => p.id === me.id);
-    const pos = (S.order || []).findIndex(b => b.id === me.id) + 1;
-    const b = $('buzz');
-    b.classList.remove('pressed');
-    if (pos) {
-      b.disabled = true; b.classList.add('done'); b.textContent = ord(pos);
-      $('bnote').textContent = pos === 1 ? 'You were first!' : `You buzzed ${ord(pos)}`;
-    } else {
-      b.classList.remove('done');
-      b.textContent = 'BUZZ';
-      b.disabled = !S.open || !listed || !hostOn;
-      $('bnote').textContent = !listed ? 'Joining…' : !S.open ? 'Buzzers are locked' : (Date.now() - pressedAt < 3000 ? 'Sending…' : '');
-    }
-  }
-
-  function buzz(e) {
-    e.preventDefault();
-    const b = $('buzz');
-    if (b.disabled || !client) return;
-    pressedAt = Date.now();
-    b.classList.add('pressed');
-    $('bnote').textContent = 'Sending…';
-    try { navigator.vibrate && navigator.vibrate(60); } catch (e2) {}
-    client.publish(PR.topic(me.room, 'in'), JSON.stringify({ t: 'buzz', id: me.id }), { qos: 1 });
-  }
-
-  function leave(sayBye) {
-    if (client) {
-      const c = client; client = null;
-      if (sayBye && me) c.publish(PR.topic(me.room, 'in'), JSON.stringify({ t: 'bye', id: me.id }), { qos: 1 }, () => c.end());
-      else c.end(true);
-    }
-    S = null; lastHostTs = null; lastFlash = null; hostOn = false;
-    PR.store('me', null);
-    show('join');
-  }
-
-  $('buzz').addEventListener('pointerdown', buzz);
-  $('buzz').addEventListener('click', e => e.preventDefault());
-  $('leaveBtn').onclick = () => leave(true);
-  $('rejoinBtn').onclick = () => {
-    $('kickedView').classList.add('hide');
-    join({ room: me.room, id: PR.newId(), name: me.name });
+  const ART = {
+    ace: `<rect width="320" height="200" fill="#11402f"/><ellipse cx="160" cy="210" rx="190" ry="70" fill="#18583f"/>
+      <g transform="translate(130 100) rotate(-12)"><rect x="-40" y="-56" width="80" height="112" rx="8" fill="#fbf7ec"/><text x="-30" y="-34" font-family="Marcellus,serif" font-size="20" fill="#1b1a17">K</text><path d="M0 -14 l14 14 -14 14 -14 -14z" fill="#1b1a17"/></g>
+      <g transform="translate(190 96) rotate(10)"><rect x="-40" y="-56" width="80" height="112" rx="8" fill="#fbf7ec"/><text x="-30" y="-34" font-family="Marcellus,serif" font-size="20" fill="#c8243a">A</text><path d="M0 -22 L16 0 L0 22 L-16 0z" fill="#c8243a"/></g>
+      <g transform="translate(62 168)"><ellipse rx="26" ry="9" fill="#e2bf6b"/><ellipse rx="16" ry="5" fill="none" stroke="#9c7426" stroke-width="2.5" stroke-dasharray="5 4"/></g>
+      <g transform="translate(270 172)"><ellipse rx="22" ry="8" fill="#e0344a"/><ellipse rx="13" ry="4.5" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4"/></g>`,
+    star: `<rect width="320" height="200" fill="#7d1426"/><circle cx="160" cy="100" r="92" fill="#951b30"/>
+      <path d="M160 34 l17 36 40 5 -29 27 8 39 -36 -20 -36 20 8 -39 -29 -27 40 -5z" fill="#e2bf6b"/><path d="M160 34 l17 36 40 5 -29 27 8 39 -36 -20z" fill="#f2d99a"/>
+      <g fill="#fbf7ec"><circle cx="48" cy="40" r="3"/><circle cx="280" cy="56" r="2.5"/><circle cx="262" cy="160" r="3"/><circle cx="64" cy="150" r="2"/><circle cx="100" cy="24" r="2"/></g>
+      <text x="40" y="186" font-family="Outfit,sans-serif" font-weight="600" font-size="15" fill="#f2d99a">NICE</text><text x="234" y="186" font-family="Outfit,sans-serif" font-weight="600" font-size="15" fill="#fbf7ec" opacity=".7">NAUGHTY</text>`,
+    gift: `<rect width="320" height="200" fill="#0f2a44"/><circle cx="250" cy="44" r="22" fill="#fbf7ec" opacity=".9"/><circle cx="260" cy="38" r="20" fill="#0f2a44"/>
+      <ellipse cx="160" cy="182" rx="110" ry="12" fill="#000" opacity=".3"/>
+      <rect x="96" y="84" width="128" height="96" rx="4" fill="#c8243a"/><rect x="96" y="84" width="128" height="96" rx="4" fill="#000" opacity=".12" clip-path="inset(0 0 0 50%)"/>
+      <rect x="86" y="68" width="148" height="26" rx="4" fill="#e0344a"/><rect x="150" y="68" width="20" height="112" fill="#e2bf6b"/>
+      <path d="M160 68 C130 30 104 54 132 66z M160 68 C190 30 216 54 188 66z" fill="none" stroke="#e2bf6b" stroke-width="9" stroke-linejoin="round"/>
+      <g transform="translate(160 132)"><circle r="16" fill="#0f2a44"/><circle r="10" fill="none" stroke="#e2bf6b" stroke-width="3"/><path d="M0 -10 v6" stroke="#e2bf6b" stroke-width="3"/></g>
+      <g fill="#fbf7ec" opacity=".8"><circle cx="40" cy="30" r="2"/><circle cx="70" cy="70" r="1.5"/><circle cx="30" cy="120" r="2"/><circle cx="290" cy="120" r="1.5"/></g>`,
+    grid: `<rect width="320" height="200" fill="#1d5f8a"/>
+      ${Array.from({length:9},(_,i)=>{const c=i%3,r=Math.floor(i/3),x=80+c*56,y=30+r*48,open=[1,4,8].includes(i);return open?`<rect x="${x}" y="${y}" width="52" height="44" rx="4" fill="#f2d99a"/>`:`<rect x="${x}" y="${y}" width="52" height="44" rx="4" fill="#e2bf6b"/><rect x="${x}" y="${y+36}" width="52" height="8" rx="2" fill="#b98d34"/><text x="${x+26}" y="${y+30}" text-anchor="middle" font-family="Marcellus,serif" font-size="20" fill="#7c5d1f">${i+1}</text>`}).join('')}
+      <circle cx="162" cy="52" r="11" fill="#e0344a"/><path d="M148 100 q14 -14 28 0 q-14 14 -28 0z" fill="#11402f"/><path d="M218 140 l8 8 -8 8 -8 -8z" fill="#11402f"/>`
   };
-  $('codeIn').addEventListener('input', e => { e.target.value = PR.cleanCode(e.target.value); });
-  $('joinForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const room = PR.cleanCode($('codeIn').value), name = $('nameIn').value.trim().slice(0, 16);
-    if (room.length !== 4) { $('err').textContent = 'The room code is 4 letters.'; return; }
-    if (!name) { $('err').textContent = 'Type your name first.'; return; }
-    PR.store('name', name);
-    const prev = PR.store('lastId');
-    // Keep the same player id for the same room so a refresh rejoins as the same player.
-    const id = prev && prev.room === room ? prev.id : PR.newId();
-    PR.store('lastId', { room, id });
-    join({ room, id, name });
-  });
 
-  let lock = null;
-  async function keepAwake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch (e) {} }
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible' || !me) return;
-    keepAwake();
-    if (client && !client.connected) client.reconnect();
-  });
+  const quiz = (bg, ring, mark) => `<rect width="320" height="200" fill="${bg}"/>
+      <rect x="78" y="34" width="164" height="104" rx="8" fill="#fbf7ec"/><rect x="78" y="34" width="164" height="104" rx="8" fill="#000" opacity=".08" clip-path="inset(85% 0 0 0)"/>
+      <rect x="150" y="138" width="20" height="26" fill="#d9d0bb"/><rect x="118" y="162" width="84" height="8" rx="4" fill="#d9d0bb"/>
+      <circle cx="160" cy="86" r="34" fill="${ring}"/><text x="160" y="104" text-anchor="middle" font-family="Marcellus,serif" font-size="52" fill="#fbf7ec">${mark}</text>
+      <g fill="#e2bf6b"><path d="M48 50 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4z"/><path d="M272 130 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"/></g>`;
+  ART.hilo = `<rect width="320" height="200" fill="#11402f"/><ellipse cx="160" cy="210" rx="190" ry="70" fill="#18583f"/>
+      <g transform="translate(108 98) rotate(-6)"><rect x="-40" y="-56" width="80" height="112" rx="8" fill="#fbf7ec"/><text x="-30" y="-34" font-family="Marcellus,serif" font-size="20" fill="#c8243a">7</text><text x="0" y="16" text-anchor="middle" font-family="Marcellus,serif" font-size="48" fill="#c8243a">7</text></g>
+      <g transform="translate(212 98) rotate(6)"><rect x="-40" y="-56" width="80" height="112" rx="8" fill="#7c1424"/><rect x="-34" y="-50" width="68" height="100" rx="5" fill="none" stroke="#e2bf6b" stroke-width="2" opacity=".7"/><text x="0" y="16" text-anchor="middle" font-family="Marcellus,serif" font-size="48" fill="#e2bf6b">?</text></g>
+      <path d="M160 62 l14 16 h-28z" fill="#3fcf86"/><path d="M160 138 l14 -16 h-28z" fill="#e0344a"/>
+      <g transform="translate(52 172)"><ellipse rx="24" ry="8" fill="#e2bf6b"/><ellipse rx="15" ry="4.5" fill="none" stroke="#9c7426" stroke-width="2.5" stroke-dasharray="5 4"/></g>`;
+  ART.panto = `<rect width="320" height="200" fill="#2a0d17"/><path d="M118 0 L60 200 H260 L202 0z" fill="#fff3d6" opacity=".08"/>
+      <g transform="translate(160 96) rotate(-3)"><rect x="-72" y="-40" width="144" height="80" rx="10" fill="#fff3d6" stroke="#f6c64f" stroke-width="5"/><text x="0" y="-14" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="10" fill="#a3172a" letter-spacing="2">ANIMAL</text><text x="0" y="20" text-anchor="middle" font-family="Marcellus,serif" font-size="30" fill="#2a0710">Penguin</text></g>
+      <circle cx="160" cy="176" r="14" fill="#1b0a10"/><path d="M132 200 q28 -30 56 0z" fill="#1b0a10"/>
+      <rect width="46" height="200" fill="#8e1022"/><rect x="274" width="46" height="200" fill="#8e1022"/>
+      ${[6,18,30].map(x=>`<rect x="${x}" width="6" height="200" fill="#5a0714"/><rect x="${314-x}" width="6" height="200" fill="#5a0714"/>`).join('')}
+      <path d="M0 0 H320 V14 ${Array.from({length:10},(_,i)=>`Q${304-i*32} 30 ${288-i*32} 14`).join(' ')} V0z" fill="#a3172a"/><rect y="0" width="320" height="4" fill="#f6c64f"/>`;
+  ART.split = `<rect width="320" height="200" fill="#140a3a"/>${Array.from({length:7},(_,i)=>`<path d="M${160+(i-3)*20} 120 L${160+(i-3)*90} 200" stroke="#6a4fd6" stroke-width="1.5" opacity=".5"/>`).join('')}<path d="M0 140 H320 M0 165 H320" stroke="#6a4fd6" stroke-width="1.5" opacity=".5"/>
+      <rect x="22" y="28" width="128" height="104" rx="14" fill="#ff3d9a"/><rect x="170" y="28" width="128" height="104" rx="14" fill="#21d4fd"/>
+      <text x="86" y="88" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="24" fill="#fff">Cats</text><text x="234" y="88" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="24" fill="#04223d">Dogs</text>
+      <circle cx="160" cy="80" r="20" fill="#140a3a" stroke="#ffe14d" stroke-width="3"/><text x="160" y="86" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="15" fill="#ffe14d">OR</text>
+      ${[[60,'#ff3d9a'],[84,'#ff3d9a'],[108,'#ff3d9a'],[214,'#21d4fd'],[240,'#21d4fd']].map(([x,c])=>`<circle cx="${x}" cy="160" r="8" fill="${c}"/><path d="M${x-10} 186 q10 -22 20 0z" fill="${c}"/>`).join('')}`;
+  ART.bingo = `<rect width="320" height="200" fill="#0b3b3c"/>${[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect x="${i*32}" width="16" height="200" fill="#fff4dc" opacity=".04"/>`).join('')}
+      ${[[78,96,40,'#e63946','88'],[168,82,46,'#2fbf71','11'],[252,110,34,'#2b7de9','34'],[118,160,26,'#f4a300','17'],[214,168,22,'#8e5bd9','66']].map(([x,y,r,c,n])=>`<circle cx="${x}" cy="${y+6}" r="${r}" fill="#000" opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r*.58}" fill="#fff"/><circle cx="${x-r*.5}" cy="${y-r*.55}" r="${r*.16}" fill="#fff" opacity=".7"/><text x="${x}" y="${y+r*.24}" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="${r*.66}" fill="#1c1c1c">${n}</text>`).join('')}`;
+  ART.donkey = `<rect width="320" height="200" fill="#3a0f63"/><rect y="138" width="320" height="62" fill="#f6e2b3"/><circle cx="58" cy="46" r="22" fill="#ffd23f"/>
+      <rect x="262" y="60" width="12" height="110" fill="#111"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${262+(i%2)*6}" y="${60+i*6}" width="6" height="6" fill="#fff"/>`).join('')}
+      <g transform="translate(96 56)"><rect x="34" y="66" width="9" height="34" rx="4" fill="#7d7068"/><rect x="86" y="66" width="9" height="34" rx="4" fill="#7d7068"/><ellipse cx="62" cy="56" rx="42" ry="22" fill="#9c9088"/><rect x="44" y="66" width="9" height="34" rx="4" fill="#9c9088"/><rect x="78" y="66" width="9" height="34" rx="4" fill="#9c9088"/><path d="M88 44 C96 30 104 22 112 20 L122 36 C114 40 104 50 100 60 Z" fill="#9c9088"/><path d="M104 18 L100 -2 C99 -6 104 -7 106 -3 L113 16 Z" fill="#8a7e76"/><path d="M113 17 L116 -4 C117 -8 122 -7 121 -3 L119 19 Z" fill="#9c9088"/><ellipse cx="118" cy="30" rx="14" ry="12" fill="#9c9088"/><ellipse cx="128" cy="40" rx="11" ry="9" fill="#e9e2dc"/><circle cx="117" cy="27" r="3.4" fill="#2a211d"/><circle cx="111" cy="14" r="6" fill="#ff2d87" stroke="#fff" stroke-width="1.5"/><path d="M40 36 L88 36 L92 66 L36 66 Z" fill="#ff2d87" stroke="#fff" stroke-width="2.5"/><circle cx="64" cy="50" r="9" fill="#fff"/></g>
+      ${Array.from({length:14},(_,i)=>`<circle cx="${12+i*23}" cy="10" r="4" fill="#ffd23f"/>`).join('')}`;
+  ART.qbank = `<rect width="320" height="200" fill="#0fa5a5"/>${Array.from({length:14},(_,i)=>`<circle cx="${12+i*23}" cy="10" r="4" fill="#ffd23f"/>`).join('')}
+      <g transform="rotate(-6 150 104)"><rect x="62" y="50" width="150" height="96" rx="12" fill="#fff"/><rect x="80" y="72" width="110" height="10" rx="5" fill="#7b2ff0"/><rect x="80" y="94" width="80" height="10" rx="5" fill="#e8197a"/><rect x="80" y="116" width="96" height="10" rx="5" fill="#e9a400"/></g>
+      <g transform="rotate(7 200 110)"><rect x="128" y="64" width="150" height="96" rx="12" fill="#fff" stroke="#ff2d87" stroke-width="5"/><text x="203" y="128" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="54" fill="#ff2d87">?</text></g>`;
+  ART.beetle = `<rect width="320" height="200" fill="#bfe8ff"/><rect y="120" width="320" height="80" fill="#6cb83a"/><circle cx="280" cy="34" r="20" fill="#ffd23f"/>
+      <g transform="translate(70 30) scale(.62)" stroke="#2b2414" stroke-linecap="round">${[[-1,110],[-1,140],[-1,170],[1,110],[1,140],[1,170]].map(([s,y])=>`<path d="M${100+s*44} ${y} q${s*26} -8 ${s*46} 8" fill="none" stroke-width="8"/>`).join('')}<path d="M90 44 q-12 -30 -34 -30M110 44 q12 -30 34 -30" fill="none" stroke-width="6"/><ellipse cx="100" cy="142" rx="54" ry="70" fill="#e8453c" stroke-width="6"/><path d="M100 76 V210" stroke-width="5"/><circle cx="100" cy="62" r="30" fill="#2b2414"/><circle cx="88" cy="58" r="9" fill="#fff" stroke="none"/><circle cx="112" cy="58" r="9" fill="#fff" stroke="none"/></g>
+      <g transform="translate(196 92) rotate(12)"><rect width="64" height="64" rx="12" fill="#fff" stroke="#2b2414" stroke-width="5"/>${[[16,16],[48,16],[16,32],[48,32],[16,48],[48,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#2b2414"/>`).join('')}</g>`;
+  ART.quiz = quiz("#1c6847", "#c8243a", "?");
+  ART.quizgk = quiz("#7d1426", "#1c6847", "!");
 
-  // Prefill from the QR link and from last time.
-  const r = PR.cleanCode(PR.params.get('r'));
-  $('codeIn').value = r;
-  $('nameIn').value = PR.store('name') || '';
-  const back = PR.store('me');
-  if (back && back.room && (!r || r === back.room)) join(back);
-  else (r ? $('nameIn') : $('codeIn')).focus();
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  document.getElementById("shelves").innerHTML = SHELVES.map(s => {
+    const games = GAMES.filter(g => g.shelf === s.id);
+    if (!games.length) return "";
+    return `<section class="band" id="${esc(s.id)}"><div class="wrap">
+      <div class="shelf-head"><h2>${esc(s.name)}</h2><p>${esc(s.note || "")}</p></div>
+      <div class="grid">${games.map(g => `
+        <a class="game" href="${esc(g.url)}">
+          <span class="pic" aria-hidden="true"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">${ART[g.art] || ART.ace}</svg></span>
+          <span class="body"><h3>${esc(g.name)}</h3><p>${esc(g.blurb)}</p>
+            <span class="play"><span class="btn">Play ▸</span><span class="tag">${g.phones ? '<b class="ph">Phones</b> ' : ""}${esc(g.tag || "")}</span></span></span>
+        </a>`).join("")}</div>
+    </div></section>`;
+  }).join("");
+
+  document.getElementById("count").innerHTML =
+    `<div><b>${GAMES.length}</b><span>games</span></div><div><b>${SHELVES.filter(s => GAMES.some(g => g.shelf === s.id)).length}</b><span>collections</span></div>`;
+  const pu = new URL("play", location.href.split("#")[0].split("?")[0].replace(/index\.html$/, ""));
+  document.getElementById("playUrl").textContent = pu.host + pu.pathname;
 }
 </script>
 </body>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a0b3d">
+<title>Join – Joe's Party Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Bungee&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../live/room.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%23ff3b30%22/%3E%3C/svg%3E">
+<style>
+body{min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:480px;margin:0 auto;padding:20px;min-height:100dvh;display:flex;flex-direction:column;gap:16px}
+.title{font-size:40px;color:var(--gold);text-align:center;margin-top:4vh}
+form{display:grid;gap:14px}
+label{font-weight:600;display:grid;gap:6px}
+#codeIn{text-transform:uppercase;letter-spacing:.3em;font-size:30px;text-align:center;font-weight:700}
+#err{color:#ffb3c7;min-height:1.4em;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.who{font-size:24px;font-weight:700;display:flex;align-items:center;gap:8px}
+.status{font-size:15px}
+.spacer{flex:1}
+.small{font-size:14px;text-align:center}
+.center{text-align:center}
+.big{font-size:28px;font-weight:700;line-height:1.15}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+#msg{font-size:20px;text-align:center}
+#msg:empty{display:none}
+
+/* buzzer test */
+#buzz{align-self:center;width:min(78vw,340px);aspect-ratio:1;border-radius:50%;border:0;font-size:44px;font-weight:700;letter-spacing:.04em;
+  background:radial-gradient(circle at 35% 30%,#ff7a70,var(--red) 55%,#a3150d);color:#fff;
+  box-shadow:0 14px 0 #6e0d08,0 20px 40px rgba(0,0,0,.5);transition:transform .06s,box-shadow .06s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#buzz:active,#buzz.pressed{transform:translateY(10px);box-shadow:0 4px 0 #6e0d08,0 8px 20px rgba(0,0,0,.5)}
+#buzz:disabled{background:radial-gradient(circle at 35% 30%,#8d7a99,#5b4a66 60%,#3a2d44);box-shadow:0 14px 0 #241a2c;opacity:1}
+#buzz.done{background:radial-gradient(circle at 35% 30%,#ffe08a,var(--gold) 55%,#b68400);color:#2a0b3d;box-shadow:0 4px 0 #6b4e00;transform:translateY(10px)}
+#bnote{text-align:center;font-size:22px;font-weight:600;min-height:1.5em}
+
+/* donkey derby */
+body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20%,#6a1fa8 0,transparent 55%),radial-gradient(circle,rgba(255,210,63,.12) 2px,transparent 3px);background-size:auto,34px 34px}
+.derby .title{font-family:Bungee,system-ui;font-weight:400}
+.saddle{display:inline-block;width:18px;height:18px;border-radius:5px;background:var(--c);border:2px solid #fff}
+.dk{width:min(70vw,260px);margin:0 auto}
+.dk svg{width:100%;height:auto;display:block}
+.qtxt{font-size:22px;font-weight:700;line-height:1.2;text-align:center}
+.clock{font-family:Bungee,system-ui;font-size:30px;color:var(--gold);text-align:center}
+.clock.low{color:#ff5b6b}
+.bar{height:10px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:calc(var(--p)*100%)}
+.ans{display:grid;gap:12px}
+.ans button{display:flex;align-items:center;gap:12px;text-align:left;min-height:68px;border-radius:18px;border:0;padding:10px 14px;font-size:21px;font-weight:700;color:#fff;background:var(--oc);box-shadow:0 5px 0 rgba(0,0,0,.3);touch-action:manipulation}
+.ans button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.ans button i{font:400 20px/1 Bungee,system-ui;font-style:normal;background:rgba(255,255,255,.25);border-radius:10px;padding:7px 10px;flex:none}
+.ans button:nth-child(1){--oc:#e8197a}.ans button:nth-child(2){--oc:#0fa5a5}.ans button:nth-child(3){--oc:#e9a400}.ans button:nth-child(4){--oc:#7b2ff0}
+.ans.locked button{filter:grayscale(.85) brightness(.7)}
+.ans.locked button.mine{filter:none;outline:4px solid #fff;outline-offset:2px}
+.ans.reveal button{filter:grayscale(.9) brightness(.6)}
+.ans.reveal button.right{filter:none;background:#22d37a}
+.ans.reveal button.mine:not(.right){filter:none;background:#ff3b4e}
+.result{border-radius:22px;padding:18px;text-align:center;font-family:Bungee,system-ui;font-size:30px;line-height:1.1}
+.result small{display:block;font:600 18px/1.3 Fredoka,system-ui;margin-top:8px}
+.result.ok{background:#22d37a;color:#06371f}.result.no{background:#ff3b4e;color:#fff}.result.none{background:rgba(255,255,255,.12)}
+.steps{display:flex;gap:4px}
+.steps i{flex:1;height:14px;border-radius:4px;background:rgba(255,255,255,.15)}
+.steps i.on{background:var(--c)}
+.teams{display:grid;gap:10px}
+.teams button{display:flex;align-items:center;gap:10px;justify-content:flex-start;font-size:20px;background:var(--c);border:0;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.places{display:grid;gap:8px}
+.places div{border-left:8px solid var(--c);background:var(--card);border-radius:12px;padding:8px 12px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap" id="joinView">
+  <h1 class="title">Joe's Party Room</h1>
+  <form id="joinForm" autocomplete="off">
+    <label>Room code
+      <input id="codeIn" inputmode="text" autocapitalize="characters" maxlength="4" placeholder="ABCD" required>
+    </label>
+    <label>Your name or team
+      <input id="nameIn" maxlength="16" placeholder="e.g. Nana Pat" required>
+    </label>
+    <button class="go" id="joinBtn" type="submit" style="font-size:22px">Join</button>
+    <div id="err" role="alert"></div>
+  </form>
+  <div class="spacer"></div>
+  <p class="small muted">The room code is on the TV.</p>
+</div>
+
+<div class="wrap hide" id="playView">
+  <div class="top">
+    <div>
+      <div class="who" id="who"></div>
+      <div class="status"><span class="dot wait" id="netDot"></span> <span id="netTxt">Connecting…</span> · Room <b id="roomTxt"></b></div>
+    </div>
+    <button id="leaveBtn" style="min-height:44px;padding:8px 14px;font-size:15px">Leave</button>
+  </div>
+  <div id="game" style="display:flex;flex-direction:column;gap:16px;flex:1"></div>
+</div>
+
+<div class="overlay hide" id="kickedView">
+  <div class="box">
+    <h2>The host removed you from the room</h2>
+    <button class="go" id="rejoinBtn">Join again</button>
+  </div>
+</div>
+
+<script src="../live/mqtt.min.js"></script>
+<script src="../live/live.js"></script>
+<script src="../games/donkey-derby/donkey.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = PR.esc;
+  let me = null;          // { room, id, name }
+  let client = null, S = null, gotAt = 0, lastHostTs = null, hostOn = false, timer = null;
+  const local = { flash: null, pressedAt: 0, picked: {} };
+
+  const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+  function show(view) {
+    $('joinView').classList.toggle('hide', view !== 'join');
+    $('playView').classList.toggle('hide', view !== 'play');
+  }
+  function setNet(state, txt) { $('netDot').className = 'dot ' + state; $('netTxt').textContent = txt; }
+  function send(m) { if (client && me) client.publish(PR.topic(me.room, 'in'), JSON.stringify(Object.assign({ id: me.id }, m)), { qos: 1 }); }
+
+  // Find which relay has this room's TV on it. Tries them all at once.
+  function findRoom(room, will) {
+    const b = PR.params.get('b');
+    const urls = PR.params.get('broker') ? [PR.params.get('broker')] : b && PR.BROKERS[+b] ? [PR.BROKERS[+b]] : PR.BROKERS;
+    return new Promise(resolve => {
+      const clients = [];
+      let found = false, left = urls.length;
+      const finish = (win, url, hostMsg) => {
+        if (found) return;
+        found = true;
+        clients.forEach(c => { if (c !== win) c.end(true); });
+        resolve(win ? { client: win, url, hostMsg } : null);
+      };
+      const timer = setTimeout(() => finish(null), 9000);
+      urls.forEach(url => {
+        PR.connect(url, { will }).then(c => {
+          if (found) { c.end(true); return; }
+          clients.push(c);
+          const t = PR.topic(room, 'host');
+          c.subscribe(t, { qos: 1 });
+          c.on('message', function h(tp, buf) {
+            const m = PR.parse(buf);
+            if (tp === t && m && m.on === 1) { c.removeListener('message', h); clearTimeout(timer); finish(c, url, m); }
+          });
+        }).catch(() => { if (--left === 0 && !clients.length) { clearTimeout(timer); finish(null); } });
+      });
+    });
+  }
+
+  async function join(session) {
+    me = session;
+    PR.store('me', me);
+    $('roomTxt').textContent = me.room;
+    $('joinBtn').disabled = true;
+    $('err').textContent = 'Finding the room…';
+    const will = { topic: PR.topic(me.room, 'in'), payload: JSON.stringify({ t: 'drop', id: me.id }), qos: 1, retain: false };
+    const got = await findRoom(me.room, will);
+    $('joinBtn').disabled = false;
+    if (!got) {
+      $('err').textContent = `Can't find room ${me.room}. Check the code on the TV and that the game is open there.`;
+      PR.store('me', null);
+      show('join');
+      return;
+    }
+    $('err').textContent = '';
+    client = got.client;
+    hostOn = true; lastHostTs = got.hostMsg.ts;
+    show('play');
+    render();
+    keepAwake();
+    const c = client;
+    const hello = () => {
+      c.subscribe([PR.topic(me.room, 'host'), PR.topic(me.room, 'state')], { qos: 1 });
+      send({ t: 'join', name: me.name });
+      setNet('on', 'Connected');
+    };
+    c.on('connect', hello);
+    c.on('reconnect', () => setNet('wait', 'Reconnecting…'));
+    c.on('offline', () => setNet('wait', 'Offline, retrying…'));
+    c.on('message', (t, buf) => {
+      if (!me || c !== client) return;
+      const m = PR.parse(buf);
+      if (t === PR.topic(me.room, 'host')) {
+        hostOn = !!(m && m.on === 1);
+        if (hostOn && m.ts !== lastHostTs) { send({ t: 'join', name: me.name }); lastHostTs = m.ts; }
+        render();
+      } else if (t === PR.topic(me.room, 'state')) {
+        if (!m) return;
+        S = m; gotAt = Date.now(); render();
+      }
+    });
+    hello();
+  }
+
+  function leave(sayBye) {
+    if (client) {
+      const c = client; client = null;
+      if (sayBye && me) c.publish(PR.topic(me.room, 'in'), JSON.stringify({ t: 'bye', id: me.id }), { qos: 1 }, () => c.end());
+      else c.end(true);
+    }
+    S = null; lastHostTs = null; hostOn = false; local.flash = null; local.picked = {};
+    clearInterval(timer);
+    document.body.className = '';
+    PR.store('me', null);
+    show('join');
+  }
+
+  /* ---------- drawing ---------- */
+  function render() {
+    if (!me) return;
+    if (!hostOn) setNet('wait', 'TV not connected');
+    else if (client && client.connected) setNet('on', 'Connected');
+    $('who').textContent = me.name;
+    if (!S) { $('game').innerHTML = '<div class="spacer"></div><p class="center big">Joining…</p><div class="spacer"></div>'; return; }
+    if ((S.kicked || []).includes(me.id)) { leave(false); $('kickedView').classList.remove('hide'); return; }
+    if (S.game === 'derby') derby(); else buzzer();
+  }
+
+  // Phone test: a big buzzer.
+  function buzzer() {
+    document.body.className = '';
+    if (!$('buzz')) $('game').innerHTML = '<div class="card" id="msg" aria-live="polite"></div><div class="spacer"></div><button id="buzz" disabled>BUZZ</button><div id="bnote" aria-live="polite"></div><div class="spacer"></div>';
+    $('msg').textContent = S.msg ? S.msg.text : '';
+    if (local.flash === null) local.flash = S.flash;
+    else if (S.flash !== local.flash) {
+      local.flash = S.flash;
+      document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash');
+      try { navigator.vibrate && navigator.vibrate([150, 80, 150]); } catch (e) {}
+    }
+    const listed = (S.players || []).some(p => p.id === me.id);
+    const pos = (S.order || []).findIndex(b => b.id === me.id) + 1;
+    const b = $('buzz');
+    b.classList.remove('pressed');
+    if (pos) {
+      b.disabled = true; b.classList.add('done'); b.textContent = ord(pos);
+      $('bnote').textContent = pos === 1 ? 'You were first!' : `You buzzed ${ord(pos)}`;
+    } else {
+      b.classList.remove('done'); b.textContent = 'BUZZ';
+      b.disabled = !S.open || !listed || !hostOn;
+      $('bnote').textContent = !listed ? 'Joining…' : !S.open ? 'Buzzers are locked' : (Date.now() - local.pressedAt < 3000 ? 'Sending…' : '');
+    }
+  }
+  $('game').addEventListener('pointerdown', e => {
+    if (e.target.id !== 'buzz') return;
+    e.preventDefault();
+    const b = e.target;
+    if (b.disabled) return;
+    local.pressedAt = Date.now(); b.classList.add('pressed'); $('bnote').textContent = 'Sending…';
+    try { navigator.vibrate && navigator.vibrate(60); } catch (e2) {}
+    send({ t: 'buzz' });
+  });
+
+  // Donkey Derby: answer on the phone.
+  function derby() {
+    document.body.className = 'derby';
+    clearInterval(timer);
+    const g = $('game');
+    const teams = S.teams || [];
+    const ti = teams.findIndex(t => t.id === me.id);
+    const t = teams[ti];
+    if (t) $('who').innerHTML = `<span class="saddle" style="--c:${t.col}"></span>${esc(t.name)}`;
+
+    if (!t) {
+      if (S.screen === 'setup') {
+        g.innerHTML = S.full
+          ? '<div class="spacer"></div><p class="center big">This race is full (6 teams).</p><p class="center muted">Team up with someone who has already joined.</p><div class="spacer"></div>'
+          : '<div class="spacer"></div><p class="center big">Joining the race…</p><div class="spacer"></div>';
+        return;
+      }
+      g.innerHTML = `<p class="big center">The race has started.</p><p class="center muted">If your team's phone has gone, pick your team to carry on from this phone.</p>
+        <div class="teams">${teams.map((x, i) => `<button data-claim="${i}" style="--c:${x.col}"><span class="saddle" style="--c:${x.col}"></span>${esc(x.name)}</button>`).join('')}</div>`;
+      return;
+    }
+
+    const stepBar = `<div class="steps" style="--c:${t.col}">${Array.from({ length: S.steps || 8 }, (_, k) => `<i class="${k < Math.floor(t.pos + 1e-9) ? 'on' : ''}"></i>`).join('')}</div>
+      <p class="center muted" style="margin:-6px 0 0">${fmt(t.pos)} of ${S.steps || 8} steps</p>`;
+
+    if (S.screen === 'setup' || S.screen === 'parade') {
+      g.innerHTML = `<div class="spacer"></div><div class="dk">${donkeySVG(t.col, ti + 1)}</div>
+        <p class="big center">You're in!</p>
+        <p class="center">You've got the <b>${esc(t.cn)}</b> saddle.</p>
+        <p class="center muted">${S.screen === 'setup' ? 'Waiting for the host to start the race.' : 'Meet the runners on the TV. The race starts soon.'}</p><div class="spacer"></div>`;
+      return;
+    }
+    if (S.screen === 'win') {
+      const order = teams.map((x, i) => ({ ...x, i })).sort((a, b) => b.pos - a.pos);
+      const place = order.findIndex(x => x.i === ti) + 1;
+      const won = S.winner === ti;
+      g.innerHTML = `<div class="dk">${donkeySVG(t.col, ti + 1, won ? '' : 'sad')}</div>
+        <div class="result ${won ? 'ok' : 'none'}">${won ? 'You won!' : `You came ${ord(place)}`}<small>${won ? 'Donkey rides all round!' : esc(teams[S.winner]?.name || '') + ' won the race.'}</small></div>
+        <div class="places">${order.map((x, k) => `<div style="--c:${x.col}">${k + 1}. ${esc(x.name)} · ${fmt(x.pos)} steps</div>`).join('')}</div>`;
+      return;
+    }
+
+    // race screen
+    const q = S.q;
+    if (!q || S.phase === 'idle') {
+      g.innerHTML = `${stepBar}<div class="spacer"></div><p class="big center">${S.qn ? 'Get ready for the next question…' : 'Get ready for the first question…'}</p><div class="spacer"></div>`;
+      return;
+    }
+    const answered = (S.answered || []).includes(me.id);
+    const mine = S.phase === 'reveal' ? S.res?.[me.id]?.o ?? -1 : answered ? local.picked[q.n] ?? -1 : -1;
+    const opts = q.opts.map((o, i) => {
+      const cls = [S.phase === 'reveal' && i === S.correct ? 'right' : '', i === mine ? 'mine' : ''].join(' ');
+      return `<button type="button" data-o="${i}" class="${cls}"><i>${'ABCD'[i]}</i><span>${esc(o)}</span></button>`;
+    }).join('');
+
+    if (S.phase === 'reveal') {
+      const r = S.res?.[me.id];
+      const box = !r || r.o < 0 ? `<div class="result none">No answer<small>The answer was ${'ABCD'[S.correct]}: ${esc(q.opts[S.correct])}</small></div>`
+        : r.ok ? `<div class="result ok">${r.fast ? 'Fastest!' : 'Correct!'}<small>+${fmt(r.gain)} step${r.gain === 1 ? '' : 's'} (${(r.ms / 1000).toFixed(1)}s)</small></div>`
+        : `<div class="result no">Wrong!<small>The answer was ${'ABCD'[S.correct]}: ${esc(q.opts[S.correct])}</small></div>`;
+      g.innerHTML = `${box}${stepBar}<p class="qtxt">${esc(q.text)}</p><div class="ans reveal">${opts}</div>`;
+      return;
+    }
+    const paused = S.phase === 'paused';
+    g.innerHTML = `<div class="clock" id="pclock"></div><div class="bar"><i id="pbar"></i></div>
+      <p class="qtxt">${esc(q.text)}</p>
+      ${answered ? '<p class="center" style="margin:0;font-weight:600">Answer locked in! Wait for the reveal on the TV.</p>' : paused ? '<p class="center muted" style="margin:0">Paused by the host</p>' : ''}
+      <div class="ans ${answered || paused ? 'locked' : ''}" id="ans">${opts}</div>`;
+    const tickClock = () => {
+      const left = paused ? S.rem : Math.max(0, S.rem - (Date.now() - gotAt));
+      const c = $('pclock'); if (!c) return;
+      c.textContent = paused ? 'Paused' : Math.ceil(left / 1000);
+      c.classList.toggle('low', left <= 5000);
+      $('pbar').style.setProperty('--p', left / (S.total || 20000));
+    };
+    tickClock();
+    if (!paused) timer = setInterval(tickClock, 200);
+  }
+  const fmt = n => (Math.round(n * 10) / 10).toString();
+
+  $('game').addEventListener('click', e => {
+    const c = e.target.closest('[data-claim]');
+    if (c) { send({ t: 'claim', team: +c.dataset.claim, name: me.name }); return; }
+    const b = e.target.closest('[data-o]');
+    if (!b || !S || S.game !== 'derby' || S.phase !== 'live' || !S.q) return;
+    if ((S.answered || []).includes(me.id) || local.picked[S.q.n] !== undefined) return;
+    local.picked[S.q.n] = +b.dataset.o;
+    try { navigator.vibrate && navigator.vibrate(40); } catch (e2) {}
+    send({ t: 'ans', n: S.q.n, o: +b.dataset.o });
+    // Show it as locked straight away; the TV confirms a moment later.
+    S.answered = (S.answered || []).concat(me.id);
+    render();
+  });
+
+  $('leaveBtn').onclick = () => leave(true);
+  $('rejoinBtn').onclick = () => {
+    $('kickedView').classList.add('hide');
+    const id = PR.newId();
+    PR.store('lastId', { room: me.room, id });
+    join({ room: me.room, id, name: me.name });
+  };
+  $('codeIn').addEventListener('input', e => { e.target.value = PR.cleanCode(e.target.value); });
+  $('joinForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const room = PR.cleanCode($('codeIn').value), name = $('nameIn').value.trim().slice(0, 16);
+    if (room.length !== 4) { $('err').textContent = 'The room code is 4 letters.'; return; }
+    if (!name) { $('err').textContent = 'Type your name first.'; return; }
+    PR.store('name', name);
+    const prev = PR.store('lastId');
+    // Same room again keeps the same player id, so a refresh rejoins as the same player.
+    const id = prev && prev.room === room ? prev.id : PR.newId();
+    PR.store('lastId', { room, id });
+    join({ room, id, name });
+  });
+
+  let lock = null;
+  async function keepAwake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !me) return;
+    keepAwake();
+    if (client && !client.connected) client.reconnect();
+  });
+
+  // Prefill from the QR link and from last time.
+  const r = PR.cleanCode(PR.params.get('r'));
+  $('codeIn').value = r;
+  $('nameIn').value = PR.store('name') || '';
+  const back = PR.store('me');
+  if (back && back.room && (!r || r === back.room)) join(back);
+  else (r ? $('nameIn') : $('codeIn')).focus();
+}
+</script>
+</body>
+</html>

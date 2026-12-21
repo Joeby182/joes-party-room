@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Joe's Party Room – TV screen</title>
+<title>Phone test – Joe's Party Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../live/room.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%23ff3b30%22/%3E%3C/svg%3E">
 <style>
 body{overflow:hidden}
@@ -52,7 +52,7 @@ section h3{font-size:clamp(18px,1.7vw,32px);color:var(--dim);font-weight:600}
   </div>
   <div class="right">
     <header>
-      <h1>Joe's Party Room</h1>
+      <h1>Phone test</h1>
       <div id="net"><span class="dot wait" id="netDot"></span> <span id="netTxt">Connecting…</span></div>
     </header>
     <section>
@@ -77,7 +77,7 @@ section h3{font-size:clamp(18px,1.7vw,32px);color:var(--dim);font-weight:600}
 <div class="overlay" id="start">
   <div class="box">
     <h1 style="font-size:44px">Joe's Party Room</h1>
-    <p class="muted">Test room for phone buzzers. Put this screen on the TV, then tap start.</p>
+    <p class="muted">Check phones can join and buzz before a party. Put this screen on the TV, then tap start.</p>
     <button class="go" id="startBtn" style="font-size:24px">Start the room</button>
   </div>
 </div>
@@ -93,41 +93,26 @@ section h3{font-size:clamp(18px,1.7vw,32px);color:var(--dim);font-weight:600}
 </div>
 <button id="fsBtn" type="button">Full screen</button>
 
-<script src="vendor/mqtt.min.js"></script>
-<script src="vendor/qrcode.js"></script>
-<script src="common.js"></script>
+<script src="../live/mqtt.min.js"></script>
+<script src="../live/qrcode.js"></script>
+<script src="../live/live.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
-  const saved = PR.store('host') || {};
-  let room = saved.room || PR.newCode();
+  const saved = PR.store('test') || {};
   let S = saved.state || blankState();
-  let client = null, brokerIdx = 0, sessionTs = Date.now();
+  let room = null;
 
   function blankState() {
-    return { v: 1, players: [], open: true, openAt: Date.now(), order: [], msg: null, flash: 0, kicked: [] };
+    return { players: [], open: true, openAt: Date.now(), order: [], msg: null, flash: 0, kicked: [] };
   }
-  function save() { PR.store('host', { room, state: S }); }
-
-  function joinLink() {
-    const u = new URL('./', location.href);
-    u.search = '';
-    u.searchParams.set('r', room);
-    if (PR.params.get('broker')) u.searchParams.set('broker', PR.params.get('broker'));
-    else if (brokerIdx > 0) u.searchParams.set('b', brokerIdx);
-    return u.toString();
-  }
+  function save() { PR.store('test', { state: S }); }
 
   function drawJoin() {
-    $('code').textContent = room;
-    const base = new URL('./', location.href);
-    $('url').textContent = (base.host + base.pathname).replace(/\/$/, '');
-    const q = qrcode(0, 'M');
-    q.addData(joinLink());
-    q.make();
-    $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    $('code').textContent = room.code;
+    $('url').textContent = room.text();
+    room.qr($('qr'));
   }
-
   function setNet(state, txt) {
     $('netDot').className = 'dot ' + state;
     $('netTxt').textContent = txt;
@@ -153,14 +138,11 @@ section h3{font-size:clamp(18px,1.7vw,32px);color:var(--dim);font-weight:600}
   function publishState() {
     save();
     render();
-    if (!client || !client.connected) return;
-    const out = { v: 1, ts: Date.now(), players: S.players.map(p => ({ id: p.id, name: p.name, on: p.on })),
-      open: S.open, order: S.order.map(b => ({ id: b.id, ms: b.ms })), msg: S.msg, flash: S.flash, kicked: S.kicked };
-    client.publish(PR.topic(room, 'state'), JSON.stringify(out), { qos: 1, retain: true });
+    room.send({ game: 'buzz', ts: Date.now(), players: S.players.map(p => ({ id: p.id, name: p.name, on: p.on })),
+      open: S.open, order: S.order.map(b => ({ id: b.id, ms: b.ms })), msg: S.msg, flash: S.flash, kicked: S.kicked });
   }
 
   function onInbox(m) {
-    if (!m || typeof m.id !== 'string' || m.id.length > 40) return;
     let p = S.players.find(x => x.id === m.id);
     if (m.t === 'join') {
       if (S.kicked.includes(m.id)) return;
@@ -179,43 +161,9 @@ section h3{font-size:clamp(18px,1.7vw,32px);color:var(--dim);font-weight:600}
     publishState();
   }
 
-  async function goLive() {
-    if (client) { const old = client; client = null; old.end(true); }
-    setNet('wait', 'Connecting…');
-    const will = { topic: PR.topic(room, 'host'), payload: JSON.stringify({ on: 0 }), qos: 1, retain: true };
-    const myRoom = room;
-    // Phones say hello again when they see the TV come back, so start everyone as offline.
-    S.players.forEach(p => p.on = false);
-    render();
-    for (let i = 0; i < PR.brokerList.length; i++) {
-      try {
-        const c = await PR.connect(PR.brokerList[i], { will });
-        if (myRoom !== room) { c.end(true); return; }
-        client = c; brokerIdx = i; break;
-      } catch (e) { /* try the next relay */ }
-    }
-    drawJoin();
-    if (!client) { setNet('', 'Can\'t reach the live relay. Check the Wi-Fi, then refresh.'); return; }
-    const c = client;
-    const hello = () => {
-      c.subscribe(PR.topic(room, 'in'), { qos: 1 });
-      c.publish(PR.topic(room, 'host'), JSON.stringify({ on: 1, ts: sessionTs }), { qos: 1, retain: true });
-      publishState();
-      setNet('on', 'Live');
-    };
-    c.on('connect', hello);
-    c.on('reconnect', () => setNet('wait', 'Reconnecting…'));
-    c.on('offline', () => setNet('wait', 'Offline, retrying…'));
-    c.on('message', (t, buf) => { if (t === PR.topic(room, 'in')) onInbox(PR.parse(buf)); });
-    hello();
-  }
-
-  function clearRoom(code) {
-    // Wipe the old room's saved messages on the relay.
-    if (!client || !client.connected) return;
-    client.publish(PR.topic(code, 'state'), '', { retain: true });
-    client.publish(PR.topic(code, 'host'), '', { retain: true });
-  }
+  // Phones say hello again when they see the TV come back, so start everyone as offline.
+  S.players.forEach(p => p.on = false);
+  room = PR.host({ key: 'test', onMessage: onInbox, onStatus: setNet, onReady: () => { drawJoin(); publishState(); } });
 
   $('players').addEventListener('click', e => {
     const id = e.target.closest('[data-kick]')?.dataset.kick;
@@ -235,9 +183,8 @@ section h3{font-size:clamp(18px,1.7vw,32px);color:var(--dim);font-weight:600}
   $('noNew').onclick = () => $('confirmNew').classList.add('hide');
   $('yesNew').onclick = () => {
     $('confirmNew').classList.add('hide');
-    clearRoom(room);
-    room = PR.newCode(); S = blankState(); sessionTs = Date.now();
-    publishState(); goLive();
+    S = blankState(); save(); render();
+    room.newRoom();
   };
   $('startBtn').onclick = () => {
     PR.unlockSound(); PR.beep(523, .1); setTimeout(() => PR.beep(784, .15), 100);
@@ -274,7 +221,6 @@ section h3{font-size:clamp(18px,1.7vw,32px);color:var(--dim);font-weight:600}
 
   render();
   drawJoin();
-  goLive();
 }
 </script>
 </body>
