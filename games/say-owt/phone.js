@@ -23,6 +23,11 @@ body.sayowt{background:#1a0b4d;background-image:radial-gradient(90% 60% at 50% 0
 .so .send{min-height:70px;font:400 30px "Lilita One",Fredoka,system-ui;background:#ffd23f;color:#2a1060;border:0;border-radius:20px;box-shadow:0 6px 0 #b48600}
 .so .send:active{transform:translateY(3px);box-shadow:0 3px 0 #b48600}
 .so .pass{min-height:54px;font-size:20px;background:transparent;border:2px solid rgba(255,255,255,.35);border-radius:16px;color:#d9c2ef}
+.so .reader{background:#ff2d87;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700;font-size:19px;text-align:center;margin:0}
+.so .sentence.big{font-size:24px;line-height:1.35}
+.so .sentence .letter{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#7b2ff0;color:#fff;font:400 22px "Lilita One",Fredoka,system-ui;vertical-align:middle;margin-right:4px}
+.so .sentence .fillin{min-width:0;border-bottom:3px solid #ff2d87;color:#d1005f;padding:0 2px}
+.so .send:disabled{opacity:.5}
 .so .err{color:#ffb3c7;text-align:center;font-weight:700;min-height:1.3em;font-size:18px}
 .so .votes{display:grid;gap:12px}
 .so .votes button{display:flex;align-items:center;gap:14px;text-align:left;min-height:74px;border:0;border-radius:18px;padding:12px 14px;font-size:21px;font-weight:700;color:#fff;background:var(--kc);box-shadow:0 5px 0 rgba(0,0,0,.35);line-height:1.25}
@@ -71,22 +76,33 @@ body.sayowt{background:#1a0b4d;background-image:radial-gradient(90% 60% at 50% 0
     }
     let key, html;
     clearInterval(timer);
+    const players = S.players || [];
+    const isVip = S.vip === me.id;
+    const rdr = players.find(x => x.id === S.reader);
+    const isReader = S.reader === me.id;
+    // Who taps "Next" on the results: the reader, or the first player if the reader's phone has gone.
+    const canMoveOn = isReader || (isVip && (!rdr || !rdr.on));
+    const go = (id, label) => `<button type="button" class="send" id="${id}">${label}</button>`;
 
     if (!p) {
       key = "joining" + !!S.full;
       html = S.full ? `<div class="sp"></div><p class="bigmsg">Sorry, the game is full</p><p class="mid">Share a phone with someone who's already in.</p><div class="sp"></div>`
         : `<div class="sp"></div><p class="bigmsg">Joining…</p><div class="sp"></div>`;
     } else if (S.screen === "lobby") {
-      key = "lobby";
-      html = `<div class="sp"></div><p class="bigmsg">You're in!</p><p class="mid">Look at the TV.<br>The game starts when everyone's joined.</p><div class="sp"></div>`;
+      const n = players.length, min = S.minP || 3;
+      key = "lobby" + isVip + (n >= min);
+      html = isVip
+        ? `<div class="sp"></div><p class="bigmsg">You're in!</p><p class="mid">You're in charge of starting the game.</p>
+           ${n >= min ? `<p class="mid" style="font-size:18px;opacity:.85">When everyone's joined, tap Start.</p>${go("soStart", "Start the game ▶")}` : `<p class="tv">Waiting for at least ${min} players…</p>`}<div class="sp"></div>`
+        : `<div class="sp"></div><p class="bigmsg">You're in!</p><p class="mid">Look at the TV.<br>The game starts when everyone's joined.</p><div class="sp"></div>`;
     } else if (S.screen === "final") {
       const order = S.players.slice().sort((a, b) => b.score - a.score);
       const top = order[0]?.score || 0;
       const won = top > 0 && p.score === top;
-      key = "final" + S.round + p.score;
+      key = "final" + S.round + p.score + isVip;
       html = `${won ? `<div class="won">You won!<small>${p.score} point${p.score === 1 ? "" : "s"}. Absolute legend.</small></div>` : `<p class="bigmsg">Game over!</p><p class="score">You got <b>${p.score}</b> point${p.score === 1 ? "" : "s"}</p>`}
         <div class="rows">${order.map((x, i) => `<div class="${x.id === me.id ? "me" : ""}"><span>${esc(x.name)}</span><span>${x.score}</span></div>`).join("")}</div>
-        <p class="tv">Look at the TV</p>`;
+        ${isVip ? go("soAgain", "Play again ▶") : `<p class="tv">Look at the TV</p>`}`;
     } else if (S.phase === "write") {
       const done = (S.done || []).includes(me.id) || R(S.round).sent || R(S.round).passed;
       if (done) {
@@ -96,10 +112,11 @@ body.sayowt{background:#1a0b4d;background-image:radial-gradient(90% 60% at 50% 0
       } else if (!S.prompt) {
         key = "wait"; html = `<div class="sp"></div><p class="tv">Look at the TV</p><div class="sp"></div>`;
       } else {
-        key = "write" + S.round + S.prompt.segs.join("_");
+        key = "write" + S.round + S.prompt.segs.join("_") + isReader;
         const n = S.prompt.blanks;
         const sentence = S.prompt.segs.map((s, i) => esc(s) + (i < n ? `<span class="gap">${n > 1 ? i + 1 : "?"}</span>` : "")).join("");
         html = `<div class="clockrow"><div class="bar"><i id="soBar"></i></div><b id="soClock"></b></div>
+          ${isReader ? `<p class="reader">📣 You're the reader! Read this out loud first.</p>` : ""}
           <div class="sentence">${sentence}</div>
           ${Array.from({ length: n }, (_, i) => `<label>${n > 1 ? `Gap ${i + 1}` : "Your answer"}<textarea id="soIn${i}" maxlength="80" rows="2" enterkeyhint="${i < n - 1 ? "next" : "send"}" autocomplete="off" autocapitalize="sentences"></textarea></label>`).join("")}
           <button type="button" class="send" id="soSend">Send</button>
@@ -110,25 +127,40 @@ body.sayowt{background:#1a0b4d;background-image:radial-gradient(90% 60% at 50% 0
       const r = R(S.round);
       const voted = (S.voted || []).includes(me.id) || r.vote;
       const choices = (S.entries || []).filter(e => !r.tok || e.tok !== r.tok);
-      if (voted) {
+      if (S.reading) {
+        const e = (S.entries || [])[S.step];
+        const last = S.step >= (S.entries || []).length - 1;
+        if (isReader || (canMoveOn && !isReader)) {
+          key = "read" + S.round + "_" + S.step;
+          const full = e ? S.prompt.segs.map((sg, i) => esc(sg) + (i < S.prompt.blanks ? `<span class="gap fillin">${esc(e.parts[i])}</span>` : "")).join("") : "";
+          html = `<p class="reader">📣 ${isReader ? "You're the reader!" : `${esc(rdr ? rdr.name : "The reader")}'s phone has gone, so you're reading.`}</p>
+            <p class="mid" style="margin:0">Read this out loud:</p>
+            <div class="sentence big"><b class="letter">${esc(e ? e.k : "")}</b> ${full}</div>
+            <p class="mid" style="font-size:17px;opacity:.8;margin:0">Answer ${S.step + 1} of ${(S.entries || []).length}</p>
+            <div class="sp"></div>${go("soNext", last ? "Start the vote ▶" : "Next answer ▶")}`;
+        } else {
+          key = "listen" + S.round;
+          html = `<div class="sp"></div><p class="bigmsg">Listen up!</p><p class="mid">${esc(rdr ? rdr.name : "The reader")} is reading out the answers.</p><p class="tv">Look at the TV</p><p class="mid" style="font-size:17px;opacity:.8">You'll vote in a moment.</p><div class="sp"></div>`;
+        }
+      } else if (voted) {
         key = "voted" + S.round;
         html = `<div class="sp"></div><div class="tick">✓</div><p class="bigmsg">Vote in!</p><p class="tv">Look at the TV</p><div class="sp"></div>`;
       } else if (!choices.length) {
         key = "novote" + S.round;
         html = `<div class="sp"></div><p class="tv">Look at the TV</p><div class="sp"></div>`;
       } else {
-        key = "vote" + S.round + choices.map(e => e.k).join("") + S.reading;
+        key = "vote" + S.round + choices.map(e => e.k).join("");
         html = `${S.clock ? `<div class="clockrow"><div class="bar"><i id="soBar"></i></div><b id="soClock"></b></div>` : ""}
           <p class="bigmsg" style="font-size:30px">Which is funniest?</p>
-          ${S.reading ? `<p class="mid" style="font-size:17px;margin-top:-8px">Listen to them on the TV, then tap one</p>` : ""}
           <div class="votes">${choices.map(e => `<button type="button" data-k="${esc(e.k)}" style="--kc:${KCOL[LETTERS.indexOf(e.k) % KCOL.length]}"><i>${esc(e.k)}</i><span>${e.parts.map(esc).join(" … ")}</span></button>`).join("")}</div>`;
       }
     } else {
       const res = S.res || { winners: [] };
       const won = (res.winners || []).some(w => w.id === me.id);
-      key = "reveal" + S.round + won;
+      key = "reveal" + S.round + won + canMoveOn;
       html = `<div class="sp"></div>${won ? `<div class="won">You won the round!<small>+1 point</small></div>` : `<p class="tv" style="font-size:30px">Look at the TV</p>`}
-        <p class="score">Your score: <b>${p.score}</b></p><div class="sp"></div>`;
+        <p class="score">Your score: <b>${p.score}</b></p><div class="sp"></div>
+        ${canMoveOn ? `<p class="mid" style="font-size:17px;opacity:.8;margin:0">Everyone had a good laugh? Tap to move on.</p>${go("soNext", S.round >= S.rounds ? "Final scores ▶" : "Next round ▶")}` : ""}`;
     }
 
     let box = g.firstElementChild;
@@ -192,6 +224,10 @@ body.sayowt{background:#1a0b4d;background-image:radial-gradient(90% 60% at 50% 0
     if (!ctx || !ctx.S || ctx.S.game !== "sayowt") return;
     const { S, send } = ctx;
     if (e.target.closest("#soSend")) { submit(false); return; }
+    const one = (sel, msg) => { const b = e.target.closest(sel); if (!b || b.disabled) return false; b.disabled = true; try { navigator.vibrate && navigator.vibrate(40); } catch (e3) {} send(msg); setTimeout(() => { b.disabled = false; }, 2500); return true; };
+    if (one("#soStart", { t: "start" })) return;
+    if (one("#soAgain", { t: "again" })) return;
+    if (one("#soNext", { t: "next", r: S.round, step: S.step })) return;
     if (e.target.closest("#soPass")) {
       const r = R(S.round); if (r.sent || r.passed) return;
       r.passed = true; persist(); send({ t: "ans", r: S.round, pass: true }); render(ctx); return;

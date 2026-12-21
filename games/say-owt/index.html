@@ -121,6 +121,8 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
 .settled .acard,.settled .banner{animation:none}
 .acard.reading{transform:scale(1.04);box-shadow:0 0 0 6px var(--gold),0 0 40px rgba(255,210,63,.7)}
 .acard.dim{opacity:.55}
+.acard.unread{visibility:hidden;animation:none}
+.nextbar{font-size:clamp(16px,1.4vw,22px);color:var(--dim);text-align:center}
 .acard .votes{position:absolute;right:-10px;top:-14px;background:var(--pink);color:#fff;border:3px solid #fff;border-radius:999px;padding:2px 14px;font:400 clamp(18px,1.7vw,26px) "Lilita One"}
 .acard.win{box-shadow:0 0 0 7px var(--gold),0 0 60px rgba(255,210,63,.8);opacity:1}
 .acard .by{display:block;margin-top:8px;font:400 clamp(20px,1.9vw,30px) "Lilita One";color:#7b2ff0}
@@ -169,7 +171,7 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
 <!-- LOBBY -->
 <section class="screen on" id="lobby">
   <div class="logo"><span class="bub">Say <em>Owt!</em></span></div>
-  <div class="tagline">Fill in the blanks on your phone. Funniest answer wins. Grown-ups only!</div>
+  <div class="tagline">Fill in the blanks on your phone. Funniest answer wins. Grown-ups only!<br><span style="font-size:.8em">The first person to join starts the game from their phone.</span></div>
   <div class="resume" id="resumeBox"><span id="resumeText">There's a game in progress.</span><span><button type="button" id="resumeBtn">Carry on</button> <button type="button" id="discardBtn">Start fresh</button></span></div>
   <div class="lgrid">
     <div class="panel joinbox">
@@ -187,15 +189,13 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
       <div class="settings">
         <span>Rounds</span><div class="seg" id="segRounds"></div>
         <span>Time to write</span><div class="seg" id="segTime"></div>
-        <span>Voice</span>
-        <div class="vrow"><select id="voiceSel" aria-label="Voice"></select><button type="button" id="testVoice">▶ Test</button><button type="button" id="voiceOn" aria-pressed="true">On</button></div>
-        <p class="vnote" id="voiceNote"></p>
         <span>Sound effects</span><div class="seg"><button type="button" id="sfxOn" aria-pressed="true">On</button></div>
       </div>
       <div class="startrow">
         <button class="go" id="startBtn" type="button" disabled>Let's play ▶</button>
         <span class="muted" id="startNote">Needs at least 3 players.</span>
       </div>
+      <p class="vnote" id="soundNote" style="margin-top:12px"></p>
     </div>
   </div>
   <div class="links"><a href="../../">← All games</a><button type="button" id="newRoomBtn">New room code</button></div>
@@ -239,7 +239,6 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
       <button type="button" id="mResume" class="go">Carry on</button>
       <button type="button" id="mNewPrompt">Swap this sentence</button>
       <button type="button" id="mQr">Show join code</button>
-      <button type="button" id="mVoice">Voice: on</button>
       <button type="button" id="mSfx">Sound effects: on</button>
       <button type="button" id="mEnd">End game now</button>
     </div>
@@ -271,7 +270,7 @@ const LETTERS = "ABCDEFGHJKLMNP";
 const KCOL = ["#ff2d87", "#0fa5d8", "#ff8a00", "#7b2ff0", "#12b76a", "#e5385a", "#00a3a3", "#c2410c", "#6d28d9", "#0e7490", "#be185d", "#4d7c0f", "#b45309", "#1d4ed8"];
 const PCOL = ["#ffd23f", "#22e1ff", "#7dff6a", "#ff9cc6", "#ffb86b", "#c4a8ff", "#9ff5e6", "#ffef8a", "#b3f0ff", "#ffc2a8", "#d6ff9e", "#f2b8ff"];
 
-let S = null, room = null, BANK = [], soundOn = true, voiceOn = true, voiceURI = "", readSeq = 0;
+let S = null, room = null, BANK = [], soundOn = true, readSeq = 0;
 let lastT = performance.now(), lastSec = -1, lastPub = 0;
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -279,8 +278,9 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (_) { return null; } };
 
 /* ================= prefs ================= */
-const prefs = Object.assign({ rounds: 8, secs: 60, voice: "", voiceOn: true, sfx: true }, store(PREF) || {});
-soundOn = prefs.sfx; voiceOn = prefs.voiceOn; voiceURI = prefs.voice;
+const prefs = Object.assign({ rounds: 8, secs: 60, sfx: true }, store(PREF) || {});
+soundOn = prefs.sfx;
+const READ_STEP_MS = 25000, READ_STEP_OFFLINE_MS = 6000, REVEAL_MS = 20000;
 const savePrefs = () => store(PREF, prefs);
 
 /* ================= sound ================= */
@@ -293,8 +293,23 @@ function tone(f, t0, dur, type = "square", vol = .1, slide) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .02);
 }
+function noise(t0, dur, vol = .2, hp = 800, crackle) {
+  if (!soundOn) return; const a = ac(); if (!a) return;
+  const len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) { const env = Math.min(1, i / (a.sampleRate * .15)) * Math.min(1, (len - i) / (a.sampleRate * .6)); d[i] = (Math.random() * 2 - 1) * env * (crackle ? (Math.random() < .08 ? 1 : .25) : 1); }
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + t0;
+  f.type = "highpass"; f.frequency.value = hp; g.gain.value = vol;
+  src.buffer = buf; src.connect(f); f.connect(g); g.connect(a.destination); src.start(t);
+}
 const SFX = {
   join() { tone(660, 0, .1, "triangle", .15); tone(990, .08, .14, "triangle", .15); },
+  ding() { tone(988, 0, .5, "sine", .2); tone(784, .32, .7, "sine", .2); },
+  pop() { tone(420, 0, .09, "sine", .25, 900); },
+  boing() { tone(140, 0, .45, "sine", .22, 520); tone(150, .05, .35, "triangle", .06, 600); },
+  slide() { tone(500, 0, .5, "sine", .14, 1500); },
+  horn() { [233, 294, 349].forEach(f => tone(f, 0, .9, "sawtooth", .07)); },
+  applause() { noise(0, 2.6, .22, 1200, true); },
+  sad() { [392, 370, 349, 330].forEach((f, i) => tone(f, i * .35, i === 3 ? .9 : .32, "triangle", .14, i === 3 ? 300 : undefined)); },
   tick() { tone(1200, 0, .05, "square", .05); },
   buzz() { tone(160, 0, .5, "sawtooth", .12, 90); },
   got() { tone(880, 0, .07, "triangle", .1); },
@@ -303,79 +318,12 @@ const SFX = {
   drum() { for (let i = 0; i < 14; i++) tone(90 + Math.random() * 30, i * .07, .06, "triangle", .2); }
 };
 
-/* ================= voice ================= */
-const synth = window.speechSynthesis;
-function allVoices() { try { return synth ? synth.getVoices() : []; } catch (_) { return []; } }
-function voiceScore(v) {
-  const n = v.name, l = (v.lang || "").replace("_", "-").toLowerCase();
-  let s = 0;
-  if (l === "en-gb") s += 60; else if (l.startsWith("en")) s += 25; else s -= 100;
-  if (/natural|neural|online/i.test(n)) s += 45;
-  if (/premium/i.test(n)) s += 40;
-  if (/enhanced/i.test(n)) s += 32;
-  if (/google uk english/i.test(n)) s += 12;
-  if (/sonia|ryan|libby|maisie|thomas|serena|daniel|arthur|martha|kate|oliver|stephanie/i.test(n)) s += 6;
-  if (/compact|espeak/i.test(n)) s -= 20;
-  return s;
-}
-function sortedVoices() { return allVoices().slice().sort((a, b) => voiceScore(b) - voiceScore(a) || a.name.localeCompare(b.name)); }
-function currentVoice() { const vs = sortedVoices(); return vs.find(v => v.voiceURI === voiceURI) || vs[0] || null; }
-function fillVoices() {
-  const vs = sortedVoices(), sel = $("voiceSel");
-  if (!vs.length) {
-    sel.innerHTML = `<option>No voices on this device</option>`; sel.disabled = true;
-    $("voiceNote").textContent = synth ? "Voices are still loading, or this browser has none." : "This browser can't speak. The game still works without the voice.";
-    return;
-  }
-  sel.disabled = false;
-  const cur = currentVoice();
-  sel.innerHTML = vs.map(v => `<option value="${esc(v.voiceURI)}"${v === cur ? " selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("");
-  const good = vs.some(v => /^en.gb$/i.test(v.lang) && /natural|neural|online|premium|enhanced/i.test(v.name));
-  $("voiceNote").textContent = good ? "The best British voice on this device is picked for you. Tap Test to hear it."
-    : "Tip: for a more natural voice, use Microsoft Edge on a laptop, or on an iPad download an Enhanced or Premium UK voice in Settings > Accessibility > Spoken Content > Voices.";
-}
-if (synth) { fillVoices(); synth.onvoiceschanged = fillVoices; setTimeout(fillVoices, 600); setTimeout(fillVoices, 2000); }
-else fillVoices();
-$("voiceSel").addEventListener("change", e => { voiceURI = prefs.voice = e.target.value; savePrefs(); speak("Ey up! This is how I sound."); });
-$("testVoice").addEventListener("click", () => { ac(); speak("Ey up! Welcome to Say Owt, the game where you can say owt you like. Keep it filthy."); });
-function setVoiceOn(on) { voiceOn = prefs.voiceOn = on; savePrefs(); if (!on && synth) synth.cancel(); $("voiceOn").textContent = on ? "On" : "Off"; $("voiceOn").setAttribute("aria-pressed", on); $("mVoice").textContent = "Voice: " + (on ? "on" : "off"); }
-$("voiceOn").addEventListener("click", () => setVoiceOn(!voiceOn));
-function setSfx(on) { soundOn = prefs.sfx = on; savePrefs(); $("sfxOn").textContent = on ? "On" : "Off"; $("sfxOn").setAttribute("aria-pressed", on); $("mSfx").textContent = "Sound effects: " + (on ? "on" : "off"); }
 $("sfxOn").addEventListener("click", () => { setSfx(!soundOn); SFX.got(); });
-
-// Speak a line. Resolves when finished (or after a safety timeout, as some browsers never fire onend).
-function speak(text, opt = {}) {
-  return new Promise(resolve => {
-    if (!voiceOn || !synth || !text) { resolve(); return; }
-    let done = false;
-    const fin = () => { if (!done) { done = true; clearTimeout(t); resolve(); } };
-    const words = text.split(/\s+/).length;
-    const t = setTimeout(fin, 2500 + words * 480);
-    try {
-      if (!opt.queue) synth.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      const v = currentVoice();
-      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
-      u.rate = opt.rate || 1; u.pitch = opt.pitch || 1.05; u.volume = 1;
-      u.onend = fin; u.onerror = fin;
-      synth.speak(u);
-      if (synth.paused) synth.resume();
-    } catch (_) { fin(); }
-  });
-}
+function setSfx(on) { soundOn = prefs.sfx = on; savePrefs(); $("sfxOn").textContent = on ? "On" : "Off"; $("sfxOn").setAttribute("aria-pressed", on); $("mSfx").textContent = "Sound effects: " + (on ? "on" : "off"); soundNote(); }
+// TVs (Fire Stick) only allow sound after a button press on the page.
+function soundNote() { const el = $("soundNote"); if (!el) return; el.textContent = soundOn && (!AC || AC.state !== "running") ? "🔇 Press OK on the remote (or tap the screen) once to turn the sound on." : ""; }
+["keydown", "pointerdown"].forEach(n => addEventListener(n, () => { ac(); setTimeout(soundNote, 300); }, { passive: true }));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const QUIPS = {
-  round: ["Right then. Round {n}.", "Round {n}. Here we go.", "Ooh, round {n}. This is a good one.", "Round {n}. Get your thinking caps on, you filthy lot.", "Round {n}. Keep it clean. Only joking."],
-  vote: ["Let's see what you lot came up with.", "Right, let's hear them.", "Here are your answers. Brace yourselves."],
-  win: ["And the winner is... {w}!", "Winner winner! It's {w}!", "Take a bow, {w}!", "The people have spoken. It's {w}!"],
-  tie: ["It's a tie! A point each for {w}.", "We can't split them! {w} both get a point."],
-  none: ["Nobody had owt to say! On to the next one.", "Silence. Absolutely nothing. Moving on."],
-  novote: ["Nobody voted! No points this time."],
-  solo: ["Only one answer came in, so {w} gets the point."],
-  timeup: ["Time's up!", "Pens down!", "That's your lot!"]
-};
-const quip = (k, map = {}) => pick(QUIPS[k]).replace(/\{(\w)\}/g, (_, x) => map[x] ?? "");
-
 /* ================= prompts ================= */
 async function loadBank() {
   if (BANK.length) return;
@@ -421,7 +369,8 @@ function publish() {
     game: "sayowt", gid: S.gid, ts: Date.now(), screen: S.screen, minP: MINP, full: S.players.length >= MAXP, kicked: S.kicked,
     players: S.players.map(p => ({ id: p.id, name: p.name, score: p.score, on: p.on })),
     round: S.round, rounds: S.rounds, phase: S.phase, paused: S.paused, clock: S.clock, rem: Math.max(0, Math.round(S.rem)), total: S.total,
-    reading: !S.readDone,
+    reading: !S.readDone, step: S.reading, reader: S.reader || null, vip: vipP()?.id || null,
+    nextIn: S.phase === "reveal" && S.nextAt ? Math.max(0, S.nextAt - Date.now()) : 0,
     prompt: S.prompt ? { segs: S.prompt.segs, blanks: S.prompt.blanks } : null,
     done: Object.keys(S.ans), passed: Object.keys(S.ans).filter(id => S.ans[id].pass),
     entries: showEntries ? S.entries.map(e => ({ k: e.k, tok: e.tok, parts: e.parts })) : null,
@@ -467,6 +416,19 @@ function onPhone(m) {
     }
     SFX.got();
     checkAllIn();
+  } else if (m.t === "start") {
+    if (!p || p !== vipP()) return;
+    startGame(); return;
+  } else if (m.t === "next") {
+    // The reader moves things on; anyone can if the reader's phone has gone.
+    const r = readerP(), ok = p && (p === r || !r || !r.on || p === vipP());
+    if (!ok || S.screen !== "game" || m.r !== S.round) return;
+    if (S.phase === "vote" && !S.readDone && m.step === S.reading) readNext();
+    else if (S.phase === "reveal") next();
+    return;
+  } else if (m.t === "again") {
+    if (!p || p !== vipP() || S.screen !== "final") return;
+    playAgain(); return;
   } else if (m.t === "vote") {
     if (!p || S.screen !== "game" || S.phase !== "vote" || m.r !== S.round || S.votes[m.id]) return;
     const e = S.entries.find(x => x.k === m.k);
@@ -506,7 +468,7 @@ function drawLobby() {
   $("segRounds").innerHTML = [5, 8, 10, 12].map(r => `<button type="button" data-r="${r}" aria-pressed="${S.rounds === r}">${r}</button>`).join("");
   $("segTime").innerHTML = [45, 60, 90].map(r => `<button type="button" data-s="${r}" aria-pressed="${S.secs === r}">${r} sec</button>`).join("");
   $("startBtn").disabled = n < MINP;
-  $("startNote").textContent = n < MINP ? `Needs at least ${MINP} players.` : `${n} players ready.`;
+  $("startNote").textContent = n < MINP ? `Needs at least ${MINP} players.` : `${n} players ready. ${esc(vipP().name)} can start it from their phone.`;
 }
 $("segRounds").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (!b) return; S.rounds = prefs.rounds = +b.dataset.r; savePrefs(); save(); drawLobby(); publish(); });
 $("segTime").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; S.secs = prefs.secs = +b.dataset.s; savePrefs(); save(); drawLobby(); });
@@ -520,15 +482,16 @@ function kick(id) {
 }
 $("players").addEventListener("click", e => { const b = e.target.closest("[data-kick]"); if (b) kick(b.dataset.kick); });
 $("newRoomBtn").addEventListener("click", () => { room.newRoom(); drawJoin(); S.players = []; save(); drawLobby(); });
-$("startBtn").addEventListener("click", async () => {
-  ac();
-  if (S.players.length < MINP) return;
-  try { await loadBank(); } catch (_) { toast("Couldn't load the sentences. Check the internet and try again."); return; }
-  if (synth && voiceOn) { try { synth.cancel(); synth.speak(new SpeechSynthesisUtterance(" ")); } catch (_) {} } // unlocks speech on iPad
+async function startGame() {
+  if (S.screen !== "lobby" || S.players.length < MINP || startGame.busy) return;
+  startGame.busy = true;
+  try { await loadBank(); } catch (_) { toast("Couldn't load the sentences. Check the internet and try again."); startGame.busy = false; return; }
+  startGame.busy = false;
   keepAwake();
-  S.screen = "game"; S.round = 0;
+  S.screen = "game"; S.round = 0; S.reader = null;
   nextRound();
-});
+}
+$("startBtn").addEventListener("click", () => { ac(); startGame(); });
 
 /* ================= rounds ================= */
 function show(id) {
@@ -537,32 +500,38 @@ function show(id) {
   $("hostBar").classList.toggle("hide", id !== "game");
 }
 function startClock(ms) { S.total = ms; S.rem = ms; S.clock = true; S.paused = false; lastT = performance.now(); lastSec = -1; }
-async function nextRound() {
+// The reader takes turns: the next online player after last round's reader.
+function pickReader() {
+  const ps = S.players, n = ps.length;
+  if (!n) return null;
+  const last = ps.findIndex(p => p.id === S.reader);
+  for (let k = 1; k <= n; k++) { const p = ps[(last + k + n) % n]; if (p.on) return p.id; }
+  return ps[(last + 1 + n) % n].id;
+}
+const readerP = () => S.players.find(p => p.id === S.reader);
+const vipP = () => S.players.find(p => p.on) || S.players[0];
+function nextRound() {
+  readSeq++;
   S.round++;
-  S.phase = "write"; S.ans = {}; S.entries = []; S.votes = {}; S.res = null; S.ending = false; S.readDone = true; S.reading = -1; S.userPaused = false;
+  S.phase = "write"; S.ans = {}; S.entries = []; S.votes = {}; S.res = null; S.ending = false; S.readDone = true; S.reading = -1; S.userPaused = false; S.nextAt = 0;
+  S.reader = pickReader();
   S.prompt = choosePrompt();
   startClock(S.secs * 1000);
-  S.paused = true; // hold the clock while the sentence is read out
   save(); draw(); publish();
-  SFX.whoosh();
-  const seq = ++readSeq;
-  await speak(quip("round", { n: S.round }));
-  if (seq !== readSeq) return;
-  await speak(sentenceText(S.prompt), { queue: true, rate: .98 });
-  if (seq !== readSeq || S.phase !== "write") return;
-  if (S.paused && !S.userPaused) { S.paused = false; lastT = performance.now(); save(); draw(); publish(); }
+  SFX.ding(); setTimeout(() => SFX.whoosh(), 500);
 }
 function swapPrompt() {
   if (S.screen !== "game" || S.phase !== "write" || S.ending) return;
+  const r = S.reader;
   S.round--; // nextRound adds it back
-  readSeq++;
   nextRound();
+  S.reader = r; save(); draw(); publish();
 }
 async function endWrite(early) {
   if (S.phase !== "write" || S.ending) return;
   S.ending = "wait";
   S.clock = false;
-  if (!early) { SFX.buzz(); speak(quip("timeup")); }
+  if (!early) SFX.buzz();
   draw(); publish();
   const seq = readSeq;
   await sleep(early ? 400 : GRACE); // late answers already on their way still count
@@ -571,28 +540,29 @@ async function endWrite(early) {
   const list = shuffle(S.players.filter(p => S.ans[p.id] && !S.ans[p.id].pass).map(p => ({ id: p.id, tok: S.ans[p.id].tok, parts: S.ans[p.id].parts })));
   list.forEach((e, i) => e.k = LETTERS[i]);
   S.entries = list;
-  if (list.length === 0) { S.phase = "reveal"; S.res = { none: true, counts: {}, winners: [] }; save(); draw(); publish(); speak(quip("none")); return; }
+  if (list.length === 0) { S.phase = "reveal"; S.res = { none: true, counts: {}, winners: [] }; S.nextAt = Date.now() + REVEAL_MS; save(); draw(); publish(); SFX.sad(); return; }
   if (list.length === 1) { award({ [list[0].k]: 0 }, true); return; }
-  S.phase = "vote"; S.ending = false; S.readDone = false; S.reading = -1;
+  // The reader reads each answer out, tapping Next on their phone to show the next one.
+  S.phase = "vote"; S.ending = false; S.readDone = false; S.reading = 0; S.stepAt = Date.now();
   save(); draw(); publish();
-  const seq2 = ++readSeq;
-  await speak(quip("vote"));
-  for (let i = 0; i < S.entries.length; i++) {
-    if (seq2 !== readSeq || S.phase !== "vote") return;
-    S.reading = i; drawStage();
-    const e = S.entries[i];
-    if (voiceOn && synth) await speak(`${e.k}. ${sentenceText(S.prompt, e.parts)}`, { queue: true, rate: .97, pitch: 1 + (i % 3) * .04 });
-    else await sleep(1600);
-    await sleep(250);
+  SFX.pop();
+}
+// Show the next answer, or open the vote after the last one.
+function readNext() {
+  if (S.phase !== "vote" || S.readDone) return;
+  if (S.reading < S.entries.length - 1) {
+    S.reading++; S.stepAt = Date.now();
+    pick([SFX.pop, SFX.boing, SFX.slide])();
+    save(); drawStage(); publish();
+    return;
   }
-  if (seq2 !== readSeq || S.phase !== "vote") return;
   S.reading = -1; S.readDone = true;
   startClock(VOTE_MS);
-  speak("Vote now on your phones!");
+  SFX.horn();
   save(); draw(); publish();
   checkAllVoted();
 }
-function skipReading() { readSeq++; if (synth) synth.cancel(); S.reading = -1; S.readDone = true; startClock(VOTE_MS); save(); draw(); publish(); checkAllVoted(); }
+function skipReading() { S.reading = S.entries.length - 1; readNext(); }
 function endVote() {
   if (S.phase !== "vote" || S.ending) return;
   S.ending = "done"; S.clock = false;
@@ -608,23 +578,20 @@ async function award(counts, solo) {
     if (p) p.score++;
     return { k: e.k, id: e.id, name: p ? p.name : "Someone who left" };
   });
-  S.phase = "reveal"; S.ending = false;
+  S.phase = "reveal"; S.ending = false; S.nextAt = Date.now() + REVEAL_MS;
   S.res = { counts, winners, solo: !!solo, novote: !solo && max === 0 };
   save(); draw(); publish();
   const seq = ++readSeq;
-  if (!winners.length) { speak(quip("novote")); return; }
+  if (!winners.length) { SFX.sad(); return; }
   SFX.drum();
   await sleep(1100);
   if (seq !== readSeq) return;
-  SFX.fanfare(); confetti(60);
-  const names = winners.map(w => w.name);
-  const w = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.slice(-1) : names[0];
-  speak(quip(solo ? "solo" : names.length > 1 ? "tie" : "win", { w }));
+  SFX.fanfare(); SFX.applause(); confetti(60);
 }
 function next() {
   if (S.screen !== "game") return;
   if (S.phase === "write") { if (!S.ending) endWrite(false); return; }
-  if (S.phase === "vote") { if (!S.readDone) skipReading(); else endVote(); return; }
+  if (S.phase === "vote") { if (!S.readDone) readNext(); else endVote(); return; }
   if (S.round >= S.rounds) finish(); else nextRound();
 }
 function finish() {
@@ -635,9 +602,7 @@ function finish() {
   const champs = order.filter(p => p.score === top && top > 0);
   SFX.drum();
   setTimeout(() => {
-    SFX.fanfare(); confetti(160);
-    const names = champs.map(p => p.name);
-    speak(champs.length ? `And the winner of Say Owt is... ${names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.slice(-1) : names[0]}! With ${top} point${top === 1 ? "" : "s"}. Congratulations, you absolute legend.` : "Nobody scored a single point. Shocking.");
+    if (champs.length) { SFX.fanfare(); SFX.applause(); confetti(160); } else SFX.sad();
   }, 1200);
 }
 const ranking = () => S.players.slice().sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
@@ -653,8 +618,9 @@ function draw() {
 }
 function drawTop() {
   $("roundTxt").textContent = `Round ${S.round} of ${S.rounds}`;
-  $("phaseTxt").innerHTML = S.phase === "write" ? (S.ending ? "Time's up!" : "Fill in the blank on your phone")
-    : S.phase === "vote" ? (S.readDone ? "Vote for the funniest on your phone" : "Here's what you said…")
+  const r = readerP(), rn = r ? `<b style="color:var(--gold)">${esc(r.name)}</b>` : "";
+  $("phaseTxt").innerHTML = S.phase === "write" ? (S.ending ? "Time's up!" : r ? `${rn}, read it out! Everyone fill in the blank on your phone.` : "Fill in the blank on your phone")
+    : S.phase === "vote" ? (S.readDone ? "Vote for the funniest on your phone" : r ? `${rn} is reading out your answers…` : "Here's what you said…")
     : "The results";
 }
 function drawClock() {
@@ -670,10 +636,10 @@ function drawClock() {
 }
 function drawBar() {
   const w = S.phase === "write", v = S.phase === "vote";
-  $("pauseBtn").classList.toggle("hide", !(w || (v && S.readDone)) || !!S.ending);
+  $("pauseBtn").classList.toggle("hide", !!S.ending);
   $("pauseBtn").textContent = S.userPaused ? "Resume" : "Pause";
   $("skipBtn").classList.toggle("hide", !(w || v) || !!S.ending);
-  $("skipBtn").textContent = w ? "Stop the clock" : S.readDone ? "End voting" : "Skip the reading";
+  $("skipBtn").textContent = w ? "Stop the clock" : S.readDone ? "End voting" : "Next answer";
   $("nextBtn").classList.toggle("hide", S.phase !== "reveal");
   $("nextBtn").textContent = S.round >= S.rounds ? "Final scores ▶" : "Next round ▶";
 }
@@ -693,7 +659,8 @@ function drawStage() {
   const card = (e, i, extra = "", after = "") => `<div class="acard ${extra}" style="--kc:${KCOL[LETTERS.indexOf(e.k) % KCOL.length]};animation-delay:${i * .06}s"><span class="k">${e.k}</span>${sentenceHTML(S.prompt, e.parts)}${after}</div>`;
   if (S.phase === "vote") {
     st.innerHTML = `<div class="promptCard small">${sentenceHTML(S.prompt)}</div>
-      <div class="answers" style="--cols:${cols};--fs:${fs}">${S.entries.map((e, i) => card(e, i, S.reading === i ? "reading" : "")).join("")}</div>
+      <div class="answers" style="--cols:${cols};--fs:${fs}">${S.entries.map((e, i) => card(e, i, S.readDone ? "" : S.reading === i ? "reading" : i > S.reading ? "unread" : "")).join("")}</div>
+      ${S.readDone ? "" : `<div class="hint">${readerP() ? `<b>${esc(readerP().name)}</b>, read it out, then tap <b>Next</b> on your phone` : "Tap Next to see the next answer"}</div>`}
       ${S.readDone ? `<div class="roster">${S.players.filter(p => S.entries.some(e => e.id !== p.id)).map(p => `<span class="rchip${S.votes[p.id] ? " done" : ""}${p.on ? "" : " off"}"><i>${S.votes[p.id] ? "✓" : "…"}</i>${esc(p.name)}</span>`).join("")}</div>` : ""}`;
     return;
   }
@@ -709,7 +676,7 @@ function drawStage() {
   st.innerHTML = `${head}<div class="revealWrap">
       <div class="answers" style="--cols:${Math.min(cols, 3)};--fs:${fs}">${sorted.map(({ e, i }) => card(e, i, wk.has(e.k) ? "win" : "dim",
         (r.solo ? "" : `<span class="votes">${r.counts[e.k] || 0} vote${r.counts[e.k] === 1 ? "" : "s"}</span>`) + (wk.has(e.k) ? `<span class="by">${esc(r.winners.find(w => w.k === e.k).name)}</span>` : ""))).join("")}</div>
-      <div class="panel board"><h3>Scores</h3>${ranking().map((p, i) => `<div class="brow${i === 0 && p.score > 0 ? " top1" : ""}${win.has(p.id) ? " up" : ""}"><span>${esc(p.name)}</span><b>${p.score}</b></div>`).join("")}</div>
+      <div class="panel board"><p class="nextbar" id="nextIn"></p><h3>Scores</h3>${ranking().map((p, i) => `<div class="brow${i === 0 && p.score > 0 ? " top1" : ""}${win.has(p.id) ? " up" : ""}"><span>${esc(p.name)}</span><b>${p.score}</b></div>`).join("")}</div>
     </div>`;
 }
 function drawFinal() {
@@ -724,6 +691,16 @@ function drawFinal() {
 /* ================= clock loop ================= */
 setInterval(() => {
   const now = performance.now(), dt = now - lastT; lastT = now;
+  if (S && S.screen === "game" && !S.userPaused) {
+    if (S.phase === "vote" && !S.readDone) {
+      const r = readerP();
+      if (Date.now() - S.stepAt > (r && r.on ? READ_STEP_MS : READ_STEP_OFFLINE_MS)) readNext();
+    } else if (S.phase === "reveal" && S.nextAt) {
+      const left = S.nextAt - Date.now(), el = $("nextIn");
+      if (el) el.textContent = `${S.round >= S.rounds ? "Final scores" : "Next round"} in ${Math.max(0, Math.ceil(left / 1000))}…`;
+      if (left <= 0) { S.nextAt = 0; next(); }
+    }
+  }
   if (!S || S.screen !== "game" || !S.clock || S.paused) return;
   S.rem -= dt;
   const sec = Math.ceil(S.rem / 1000);
@@ -737,9 +714,9 @@ setInterval(() => {
 
 /* ================= host controls ================= */
 function togglePause() {
-  if (!(S.phase === "write" || S.phase === "vote") || S.ending) return;
+  if (S.ending) return;
   S.userPaused = !S.userPaused; S.paused = S.userPaused;
-  if (!S.paused) lastT = performance.now();
+  if (!S.paused) { lastT = performance.now(); if (S.phase === "reveal" && S.nextAt) S.nextAt = Date.now() + 8000; if (S.phase === "vote" && !S.readDone) S.stepAt = Date.now(); }
   save(); drawClock(); drawBar(); publish();
 }
 $("pauseBtn").addEventListener("click", togglePause);
@@ -747,7 +724,8 @@ $("skipBtn").addEventListener("click", () => { S.userPaused = false; next(); });
 $("nextBtn").addEventListener("click", () => { ac(); next(); });
 addEventListener("keydown", e => {
   if (!S || S.screen !== "game" || document.querySelector(".ov.on") || e.target.closest("input,select,textarea")) return;
-  if (e.key === "ArrowRight" || e.key === "Enter" || e.key.toLowerCase() === "n") { if (S.phase === "reveal") { e.preventDefault(); next(); } }
+  if (e.target.closest("button")) return; // a focused button handles OK itself
+  if (e.key === "ArrowRight" || e.key === "Enter" || e.key.toLowerCase() === "n") { if (S.phase === "reveal" || (S.phase === "vote" && !S.readDone)) { e.preventDefault(); next(); } }
   else if (e.key === " " || e.key.toLowerCase() === "p") { e.preventDefault(); togglePause(); }
 });
 const openOv = id => $(id).classList.add("on"), closeOv = id => $(id).classList.remove("on");
@@ -760,12 +738,12 @@ $("mPlayers").addEventListener("click", e => { const b = e.target.closest("[data
 $("mNewPrompt").addEventListener("click", () => { closeOv("menuOv"); swapPrompt(); });
 $("mQr").addEventListener("click", () => { closeOv("menuOv"); room.qr($("bigQr")); $("bigTxt").innerHTML = `Go to <b>${esc(room.text())}</b><br>Code <b style="font-size:1.6em;color:var(--gold)">${esc(room.code)}</b>`; openOv("qrOv"); });
 $("qrClose").addEventListener("click", () => closeOv("qrOv"));
-$("mVoice").addEventListener("click", () => setVoiceOn(!voiceOn));
 $("mSfx").addEventListener("click", () => setSfx(!soundOn));
-$("mEnd").addEventListener("click", () => { closeOv("menuOv"); if (synth) synth.cancel(); finish(); });
+$("mEnd").addEventListener("click", () => { closeOv("menuOv"); finish(); });
 $("mQuit").addEventListener("click", () => { closeOv("menuOv"); toLobby(); });
-function toLobby() { readSeq++; if (synth) synth.cancel(); S = fresh(S); S.players.forEach(p => p.score = 0); save(); draw(); publish(); }
-$("againBtn").addEventListener("click", () => { ac(); readSeq++; if (synth) synth.cancel(); const keep = S; S = fresh(keep); S.screen = "game"; nextRound(); });
+function toLobby() { readSeq++; S = fresh(S); S.players.forEach(p => p.score = 0); save(); draw(); publish(); }
+function playAgain() { readSeq++; const keep = S; S = fresh(keep); S.screen = "game"; nextRound(); }
+$("againBtn").addEventListener("click", () => { ac(); playAgain(); });
 $("lobbyBtn").addEventListener("click", toLobby);
 
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2600); }
@@ -787,7 +765,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 /* ================= boot ================= */
 function boot() {
-  setVoiceOn(voiceOn); setSfx(soundOn);
+  setSfx(soundOn); ac(); soundNote(); if (AC) AC.onstatechange = soundNote;
   const saved = store(SAVE);
   S = fresh();
   if (saved && saved.players) {
@@ -806,7 +784,8 @@ function boot() {
         S = saved; holdPub = false; $("resumeBox").classList.remove("on");
         if (S.screen === "game") {
           if (S.phase === "write") { S.ending = false; if (S.clock || S.rem > 0) { S.clock = true; S.paused = S.userPaused = true; } }
-          if (S.phase === "vote") { S.ending = false; S.reading = -1; S.readDone = true; if (!S.clock) startClock(VOTE_MS); S.paused = S.userPaused = true; }
+          if (S.phase === "vote") { S.ending = false; if (S.readDone && !S.clock) startClock(VOTE_MS); S.stepAt = Date.now(); S.paused = S.userPaused = true; }
+          if (S.phase === "reveal") S.nextAt = Date.now() + REVEAL_MS;
         }
         keepAwake(); save(); draw(); publish();
       };
