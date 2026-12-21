@@ -7,8 +7,42 @@
    which pages use for a lighter look (fewer always-running animations). */
 window.TVNav = (function () {
   const ua = navigator.userAgent || '';
-  const isTV = /\bAFT[A-Z0-9]+\b|FireTV|Fire TV|SmartTV|SMART-TV/i.test(ua) || new URLSearchParams(location.search).get('tv') === '1';
+  const params = new URLSearchParams(location.search);
+  const touch = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+  const isTV = /\bAFT[A-Z0-9]+\b|FireTV|Fire TV|SmartTV|SMART-TV/i.test(ua) || (/Silk/.test(ua) && !touch) || params.get('tv') === '1';
   if (isTV) document.documentElement.classList.add('tv');
+
+  /* ---------- Picture size ----------
+     A Fire TV tells web pages its screen is small (often 960 x 540), so our pages came out huge and didn't fit.
+     On a TV we lay the page out at a laptop-like width and let the browser scale it to fill the screen.
+     The size can be changed on the hub (saved on this device), or with ?tvw=1280 / ?tvw=auto in the address. */
+  const SIZE_KEY = 'pr.tvsize', DEFAULT_TV = 1280;
+  const readSize = v => v === 'auto' ? 'auto' : (+v >= 640 && +v <= 3840 ? Math.round(+v) : null);
+  function savedSize() { try { return readSize(localStorage.getItem(SIZE_KEY)); } catch (e) { return null; } }
+  function wantSize() { return readSize(params.get('tvw')) || savedSize() || (isTV ? DEFAULT_TV : 'auto'); }
+  let meta = document.querySelector('meta[name=viewport]');
+  const DEVICE = meta ? meta.content : 'width=device-width, initial-scale=1, viewport-fit=cover';
+  function applySize() {
+    const w = wantSize(), root = document.documentElement;
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'viewport'; (document.head || root).appendChild(meta); }
+    const c = w === 'auto' ? DEVICE : 'width=' + w + ', viewport-fit=cover';
+    if (meta.content !== c) meta.content = c;
+    root.style.zoom = '';
+    root.classList.toggle('tvsized', w !== 'auto');
+    // Some browsers ignore that setting. If the page is still narrower than asked, shrink it ourselves.
+    if (w !== 'auto') setTimeout(() => {
+      if (wantSize() !== w) return;
+      const iw = innerWidth;
+      if (iw < w - 40) root.style.zoom = String(iw / w);
+    }, 250);
+    dispatchEvent(new Event('resize'));
+  }
+  function setSize(v) {
+    const w = readSize(v) || 'auto';
+    try { localStorage.setItem(SIZE_KEY, String(w)); } catch (e) {}
+    applySize();
+  }
+  applySize();
 
   const css = `
 html.tvkeys :focus{outline:5px solid #ffd23f!important;outline-offset:4px!important;box-shadow:0 0 0 10px rgba(255,210,63,.35)!important;position:relative;z-index:5}
@@ -98,5 +132,5 @@ html.tv #fsBtn{display:none!important}`;
     focus(preferred(list));
   }
 
-  return { isTV, move, focus, autofocus };
+  return { isTV, move, focus, autofocus, setSize, get size() { return wantSize(); }, SIZES: ['auto', 1280, 1600, 1920] };
 })();

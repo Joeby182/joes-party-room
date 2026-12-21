@@ -118,6 +118,9 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
 .lane .tag::before{content:attr(data-n);position:absolute;left:clamp(6px,.6vw,10px);top:50%;transform:translateY(-50%);width:clamp(22px,2.4vw,34px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;font:400 clamp(12px,1.3vw,19px)/1 Bungee,system-ui;text-shadow:none;box-shadow:0 0 0 3px #ffd23f}
 .lane .tag span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(12px,1.25vw,20px);line-height:1.05;overflow-wrap:anywhere}
 .lane .tag small{font:900 clamp(11px,1vw,15px)/1.2 Nunito,sans-serif;opacity:.95;margin-top:3px}
+/* Short lanes (6 teams on a TV or a short laptop screen): one line for the name, and drop the step count (the track shows it). */
+.lane .tag{container-type:size}
+@container (max-height:62px){.lane .tag span{-webkit-line-clamp:1;overflow-wrap:normal;white-space:nowrap;text-overflow:ellipsis;display:block}.lane .tag small{display:none}}
 .run{position:relative}
 .run .trail{position:absolute;left:0;top:18%;bottom:18%;width:calc((100% - var(--dw)) * var(--pos) / 8 + var(--dw)/2);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 30%,transparent));border-radius:0 999px 999px 0}
 .run .marks{position:absolute;inset:0 calc(var(--dw)/2);display:flex;justify-content:space-between}
@@ -217,6 +220,17 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
 .answered{font:900 clamp(14px,1.4vw,20px)/1.2 Nunito,sans-serif;color:#6d5a86;text-align:center}
 #qrOv .card svg{width:min(60vh,320px);height:auto}
 @media(max-width:900px){.lobby{grid-template-columns:minmax(0,1fr)}}
+/* Wide, short screens (a TV, a laptop): shrink the lobby by height so it fits without scrolling. */
+@media(orientation:landscape) and (min-width:901px) and (max-height:1000px){
+#setup{gap:min(28px,2.4vh);padding-top:max(min(28px,2.6vh),env(safe-area-inset-top));padding-bottom:min(40px,2vh)}
+#setup .sign h1{font-size:min(clamp(34px,7vw,96px),8.5vh)}
+#setup .sign p{font-size:min(clamp(13px,1.6vw,20px),2.2vh)}
+.joinbox{gap:min(10px,.9vh);padding:min(clamp(16px,2vw,26px),2.2vh)}
+#qr{width:min(100%,300px,31vh)}
+#roomCode{font-size:min(clamp(52px,6.5vw,96px),8.5vh)}
+.booth{gap:min(22px,2vh);padding:min(clamp(18px,3vw,32px),2.8vh) clamp(18px,3vw,32px)}
+.go{min-height:min(68px,7vh)}
+}
 /* captain + auto-advance */
 .tj .cap,.lane .tag .cap{display:inline-block;background:var(--sun);color:var(--dark);border-radius:999px;font:900 12px/1 Nunito,sans-serif;padding:4px 8px;margin-top:4px;text-shadow:none}
 .lane .tag .cap{margin:2px 0;align-self:flex-start;width:fit-content;font-style:normal;font-size:clamp(9px,.8vw,12px);padding:3px 7px}
