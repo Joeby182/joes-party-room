@@ -84,9 +84,9 @@ Stern, immaculate English butler as quizmaster: dry, faintly disappointed in eve
 - **wiped**: Every last one of you. Gone. / An empty stage. How peaceful.
 - **top**: All five. Somebody fetch me a chair. / The top of the ladder. I did not see that coming. / Nerves of steel. I am quite unsettled.
 
-### `commentator` (55 lines)
+### `commentator` (110 lines)
 
-Live TV football-style commentator: patient build-up, then an explosion. For races, darts, sports and anything head to head.
+Live TV football-style commentator: patient build-up, then an explosion. For races, darts, sports and anything head to head. The voice of Reel It Off (the reel-* lines).
 
 - **welcome**: Good evening and welcome to a sold out living room! / What an atmosphere we have here tonight! / The crowd are in, the snacks are out, and we are ready to go!
 - **start**: And we're under way! / They're off and running! / Here we go, then! / And that's the whistle!
@@ -102,6 +102,22 @@ Live TV football-style commentator: patient build-up, then an explosion. For rac
 - **win**: It's all over! What a champion! / They have done it! Scenes! Absolute scenes! / Remember where you were tonight, because history has been made! / The trophy is coming home!
 - **lose**: Heartbreak! / They gave it everything, but it wasn't enough.
 - **darts**: One hundred and eighty! / Game shot! / Bullseye!
+- **reel-rules**: Thirty seconds on the clock. One category. Name as many as you can! / It's simple. Shout your answers, and don't stop for breath!
+- **reel-up**: Next team, out of the tunnel you come! / Here they come, onto the pitch! / And up steps our next team! / All eyes on this team now! / Look at the focus on those faces! / They've been training for this. Mostly on the sofa.
+- **reel-ten-left**: Ten seconds! / Ten seconds to go! / Into the last ten seconds!
+- **reel-quiet**: They've gone very quiet! / Somebody say something! / The crowd are getting restless! / Come on, think! / They've hit the wall!
+- **reel-five**: That's five! / Five on the board! / Five already!
+- **reel-ten**: Ten! Ten on the board! / Double figures! / That's ten! Unbelievable scenes!
+- **reel-over**: And there's the hooter! / Full time! / That's the end of that one! / It's all over!
+- **reel-poor**: Oh dear, oh dear. The manager won't be happy. / A quiet day at the office. / They'll want to forget that one. / Well, they turned up. That's the main thing.
+- **reel-fair**: A solid performance, that. / They'll take that. / A good, honest shift. / Nothing wrong with that at all!
+- **reel-great**: What a performance! They're on their feet in here! / Sensational! Absolutely sensational! / That is a masterclass! / You will not see better than that tonight!
+- **reel-best**: That's the best score of the night! / A new record in this stadium!
+- **reel-table**: Let's have a look at the table. / So here's how things stand. / Let's see what that does to the table.
+- **reel-double-intro**: Double or bust! Name eight and your score doubles! / This is where legends are made. It's double or bust!
+- **reel-eight**: Eight! They've done it! It's double! / That's the eight! Double! Double! / They've got there! What a moment!
+- **reel-bust**: Bust! Oh, that is heartbreaking! / So close, and yet, bust! / They went for glory, and they got nothing! / Bust! You have to feel for them!
+- **reel-win**: It's all over! We have our champions! / Champions! They've reeled off the lot! / Lift that trophy! What a night!
 
 ### `spooky` (34 lines)
 
@@ -241,6 +257,15 @@ The croupier calling the game in one or two words: crisp, warm, a little theatri
 
 | Name | Takes | What it is |
 | --- | --- | --- |
+| `stadium` | 1 | large football stadium crowd ambience before a match, steady excited murmur, no music, no announcer, seamless loop (loops) |
+| `stadium-clap` | 1 | football stadium crowd clapping in rhythm and shouting encouragement, building excitement, no music, no words, seamless loop (loops) |
+| `stadium-roar` | 1 | huge football stadium crowd roaring and cheering continuously at full volume, ecstatic, no music, seamless loop (loops) |
+| `hooter` | 1 | very loud ice hockey arena goal horn, one long deep blast, end of the game |
+| `floodlight` | 1 | huge stadium floodlights switching on, heavy electrical clunk then a low hum, dry |
+| `reel-click` | 3 | mechanical number counter wheel clicking round by one digit, crisp heavy clunk, close-mic, dry |
+| `crowd-hey` | 3 | football crowd shouting one short sharp hey together, dry, very short |
+| `match-theme` | 1 | rousing brass and drums theme tune for a Saturday night sports highlights programme, bright, triumphant, short opening ending on a big final hit, instrumental, original |
+| `match-sting` | 2 | short punchy brass and snare sports television sting, two seconds, ends on a clean hit, instrumental |
 | `flap` | 3 | one single flap of an old mechanical split-flap departure board clacking over, crisp, close-mic, dry |
 | `flap-run` | 2 | old railway station split-flap display board rattling rapidly as all its letters flip over, then stopping, close-mic, dry |
 | `disco-theme` | 1 | 1970s Saturday night television game show theme, funky wah-wah guitar, punchy brass section and strings, short opening flourish ending on a big final hit, instrumental |

@@ -380,7 +380,7 @@
     "captions": true
   },
   "commentator": {
-    "who": "Live TV football-style commentator: patient build-up, then an explosion. For races, darts, sports and anything head to head.",
+    "who": "Live TV football-style commentator: patient build-up, then an explosion. For races, darts, sports and anything head to head. The voice of Reel It Off (the reel-* lines).",
     "voice": "9rR45HW0vcBmpCbkc4m9",
     "stability": 0.5,
     "tag": "[excited]",
@@ -468,8 +468,96 @@
         "One hundred and eighty!",
         "Game shot!",
         "Bullseye!"
+      ],
+      "reel-rules": [
+        "Thirty seconds on the clock. One category. Name as many as you can!",
+        "It's simple. Shout your answers, and don't stop for breath!"
+      ],
+      "reel-up": [
+        "Next team, out of the tunnel you come!",
+        "Here they come, onto the pitch!",
+        "And up steps our next team!",
+        "All eyes on this team now!",
+        "Look at the focus on those faces!",
+        "They've been training for this. Mostly on the sofa."
+      ],
+      "reel-ten-left": [
+        "Ten seconds!",
+        "Ten seconds to go!",
+        "Into the last ten seconds!"
+      ],
+      "reel-quiet": [
+        "They've gone very quiet!",
+        "Somebody say something!",
+        "The crowd are getting restless!",
+        "Come on, think!",
+        "They've hit the wall!"
+      ],
+      "reel-five": [
+        "That's five!",
+        "Five on the board!",
+        "Five already!"
+      ],
+      "reel-ten": [
+        "Ten! Ten on the board!",
+        "Double figures!",
+        "That's ten! Unbelievable scenes!"
+      ],
+      "reel-over": [
+        "And there's the hooter!",
+        "Full time!",
+        "That's the end of that one!",
+        "It's all over!"
+      ],
+      "reel-poor": [
+        "Oh dear, oh dear. The manager won't be happy.",
+        "A quiet day at the office.",
+        "They'll want to forget that one.",
+        "Well, they turned up. That's the main thing."
+      ],
+      "reel-fair": [
+        "A solid performance, that.",
+        "They'll take that.",
+        "A good, honest shift.",
+        "Nothing wrong with that at all!"
+      ],
+      "reel-great": [
+        "What a performance! They're on their feet in here!",
+        "Sensational! Absolutely sensational!",
+        "That is a masterclass!",
+        "You will not see better than that tonight!"
+      ],
+      "reel-best": [
+        "That's the best score of the night!",
+        "A new record in this stadium!"
+      ],
+      "reel-table": [
+        "Let's have a look at the table.",
+        "So here's how things stand.",
+        "Let's see what that does to the table."
+      ],
+      "reel-double-intro": [
+        "Double or bust! Name eight and your score doubles!",
+        "This is where legends are made. It's double or bust!"
+      ],
+      "reel-eight": [
+        "Eight! They've done it! It's double!",
+        "That's the eight! Double! Double!",
+        "They've got there! What a moment!"
+      ],
+      "reel-bust": [
+        "Bust! Oh, that is heartbreaking!",
+        "So close, and yet, bust!",
+        "They went for glory, and they got nothing!",
+        "Bust! You have to feel for them!"
+      ],
+      "reel-win": [
+        "It's all over! We have our champions!",
+        "Champions! They've reeled off the lot!",
+        "Lift that trophy! What a night!"
       ]
-    }
+    },
+    "captions": true
   },
   "spooky": {
     "who": "Silky, sinister British storyteller. For Halloween, mystery and hidden-role games.",

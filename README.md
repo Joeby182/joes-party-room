@@ -15,6 +15,8 @@ Family party games for the TV. Live at https://joeby182.github.io/joes-party-roo
 - `games/great-minds/prompts.txt` – the Great Minds questions, one per line under a `## Subject`. Add lines and push.
 - `games/great-minds/same-words.txt` – different words that count as the same answer (`tv = telly`). Add lines and push. `real-words.txt` stops real words being taken for misspellings of each other.
 - `games/great-minds/` – `game.js` runs the show on the TV, `match.js` decides which answers are the same, `phone.js` is the phone screens (loaded by `play/`), `art.js` draws everything.
+- `games/reel-it-off/categories.txt` – the Reel It Off categories, one per line under `## Easy`, `## Medium`, `## Tricky` or `## Double or Bust`. Add lines and push.
+- `games/reel-it-off/` – `game.js` runs the game on the TV and takes the score by touch, `phone.js` is the scorer's phone screen (loaded by `play/`), `art.js` draws the logo, the commentator and the stadium.
 - `live/audio.js` – the shared sound player: recorded effects, announcer lines and background ambience, with each game's simple tones as a fallback.
 - `live/cards.js` – the playing card faces used by both card games, on the TV and on phones.
 - `sounds/` – the recorded files. `sounds/README.md` lists every line and effect, including characters ready for future games.
