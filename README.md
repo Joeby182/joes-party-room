@@ -6,9 +6,10 @@ Family party games for the TV. Live at https://joeby182.github.io/joes-party-roo
 - `play/` – the phone page. Players scan the QR code on the TV or type the 4-letter room code.
 - `test/` – phone test room (join and buzz) to check phones work before a party.
 - `live/` – shared live-room code. Phones and the TV talk through a free public MQTT relay (HiveMQ, backup EMQX). `live.js` has `PR.host()` for TV pages.
-- `games/` – one folder per game. Donkey Derby and Say Owt! use phones.
+- `games/` – one folder per game. Donkey Derby, Say Owt! and Celebrity Imposter use phones; Chase the Ace can.
 - `games/say-owt/prompts.txt` – the Say Owt! sentences, one per line. `___` is a blank, `{A}` and `{B}` become players' names. Add lines and push.
 - `games/say-owt/phone.js` – the Say Owt! phone screens (loaded by `play/`).
+- `games/chase-the-ace/phone.js` – Chase the Ace phone screens for Phones mode (loaded by `play/`). The TV page works without phones in Real cards mode.
 - `games/donkey-derby/questions.json` – snapshot of the Quiz Night question bank.
 
 Not on the site yet (kept private until tested): the Question Bank editor and the Living Room Games.
