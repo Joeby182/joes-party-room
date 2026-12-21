@@ -70,6 +70,16 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
 .teams button{display:flex;align-items:center;gap:10px;justify-content:flex-start;font-size:20px;background:var(--c);border:0;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3)}
 .places{display:grid;gap:8px}
 .places div{border-left:8px solid var(--c);background:var(--card);border-radius:12px;padding:8px 12px;font-weight:600}
+/* captain controls (the first phone to join runs the game) */
+.capbox{background:rgba(255,200,61,.12);border:2px solid var(--gold);border-radius:18px;padding:12px;display:grid;gap:10px}
+.caphead{font:400 16px/1.2 Bungee,system-ui;color:var(--gold);text-align:center}
+.capbox button{min-height:60px;font-size:20px;font-weight:700}
+.capbox .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mixes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mixes button{min-height:54px;font-size:18px}
+.mixes button[aria-pressed=true]{background:var(--pink);border-color:var(--pink)}
+.capbox button.end{background:transparent;border-color:#ff8a96;color:#ffc2c9;min-height:48px;font-size:17px}
+.pauto{text-align:center;font-weight:700;color:var(--gold);font-size:20px;margin:0}
 </style>
 </head>
 <body>
@@ -269,6 +279,12 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
   });
 
   // Donkey Derby: answer on the phone.
+  // "Next question in 5": the TV sends how long is left; count down from when it arrived.
+  function autoLeft() { return S && S.auto ? Math.max(0, Math.ceil((S.auto.in - (Date.now() - gotAt)) / 1000)) : null; }
+  setInterval(() => { const n = autoLeft(); document.querySelectorAll('[data-pauto]').forEach(el => { el.textContent = n == null ? '' : n; }); }, 250);
+  let endArmed = false;
+  const DMIX = [['kids', 'Kids'], ['family', 'Family'], ['adults', 'Grown-ups'], ['all', 'Everything']];
+
   function derby() {
     document.body.className = 'derby';
     clearInterval(timer);
@@ -290,14 +306,28 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
       return;
     }
 
+    const isCap = S.captain === me.id;
+    const capName = (teams.find(x => x.id === S.captain) || {}).name || 'the captain';
+    const capBox = inner => isCap ? `<div class="capbox"><div class="caphead">★ You're the captain</div>${inner}</div>` : '';
+    const paused = S.hold || S.phase === 'paused';
+    if (!paused) endArmed = false;
+    const endBtn = `<button type="button" class="end" data-cap="end">${endArmed ? 'Tap again to end the race' : 'End the race'}</button>`;
     const stepBar = `<div class="steps" style="--c:${t.col}">${Array.from({ length: S.steps || 8 }, (_, k) => `<i class="${k < Math.floor(t.pos + 1e-9) ? 'on' : ''}"></i>`).join('')}</div>
       <p class="center muted" style="margin:-6px 0 0">${fmt(t.pos)} of ${S.steps || 8} steps</p>`;
 
     if (S.screen === 'setup' || S.screen === 'parade') {
-      g.innerHTML = `<div class="spacer"></div><div class="dk">${donkeySVG(t.col, ti + 1)}</div>
+      const lobby = S.screen === 'setup';
+      const note = lobby
+        ? (isCap ? 'Wait for everyone to join, then start the race.' : `Waiting for ${esc(capName)} (the captain) to start the race.`)
+        : (S.auto ? 'Meet the runners on the TV. The race starts in <b data-pauto></b>.' : 'Meet the runners on the TV.');
+      const cap = lobby
+        ? capBox(`<p class="center" style="margin:0">Questions for</p><div class="mixes">${DMIX.map(([k, l]) => `<button type="button" data-cap="mix" data-mix="${k}" aria-pressed="${(S.mix || 'family') === k}">${l}</button>`).join('')}</div>
+            <button type="button" class="go" data-cap="start">Start the race ▶</button>`)
+        : capBox(`<button type="button" class="go" data-cap="start">Start now ▶</button>`);
+      g.innerHTML = `<div class="spacer"></div><div class="dk${isCap && lobby ? ' small' : ''}">${donkeySVG(t.col, ti + 1)}</div>
         <p class="big center">You're in!</p>
         <p class="center">You've got the <b>${esc(t.cn)}</b> saddle.</p>
-        <p class="center muted">${S.screen === 'setup' ? 'Waiting for the host to start the race.' : 'Meet the runners on the TV. The race starts soon.'}</p><div class="spacer"></div>`;
+        <p class="center muted">${note}</p>${cap}<div class="spacer"></div>`;
       return;
     }
     if (S.screen === 'win') {
@@ -306,14 +336,21 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
       const won = S.winner === ti;
       g.innerHTML = `<div class="dk">${donkeySVG(t.col, ti + 1, won ? '' : 'sad')}</div>
         <div class="result ${won ? 'ok' : 'none'}">${won ? 'You won!' : `You came ${ord(place)}`}<small>${won ? 'Donkey rides all round!' : esc(teams[S.winner]?.name || '') + ' won the race.'}</small></div>
-        <div class="places">${order.map((x, k) => `<div style="--c:${x.col}">${k + 1}. ${esc(x.name)} · ${fmt(x.pos)} steps</div>`).join('')}</div>`;
+        <div class="places">${order.map((x, k) => `<div style="--c:${x.col}">${k + 1}. ${esc(x.name)} · ${fmt(x.pos)} steps</div>`).join('')}</div>
+        ${capBox(`<div class="row"><button type="button" class="go" data-cap="rematch">Rematch</button><button type="button" data-cap="new">New race</button></div>`)}`;
       return;
     }
 
     // race screen
     const q = S.q;
+    const between = S.winner >= 0 ? ''
+      : S.hold ? `<p class="pauto">${S.hold && isCap ? 'Paused' : `Paused by ${esc(capName)}`}</p>`
+      : S.auto ? `<p class="pauto">Next question in <span data-pauto></span></p>` : '';
+    const betweenCap = S.winner >= 0 ? ''
+      : S.hold ? capBox(`<button type="button" class="go" data-cap="resume">▶ Carry on</button>${endBtn}`)
+      : capBox(`<div class="row"><button type="button" data-cap="pause">❚❚ Pause</button><button type="button" class="go" data-cap="next">Next now ▶</button></div>`);
     if (!q || S.phase === 'idle') {
-      g.innerHTML = `${stepBar}<div class="spacer"></div><p class="big center">${S.qn ? 'Get ready for the next question…' : 'Get ready for the first question…'}</p><div class="spacer"></div>`;
+      g.innerHTML = `${stepBar}<div class="spacer"></div><p class="big center">${S.qn ? 'Get ready for the next question…' : 'Get ready for the first question…'}</p>${between}<div class="spacer"></div>${betweenCap}`;
       return;
     }
     const answered = (S.answered || []).includes(me.id);
@@ -329,14 +366,15 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
         : r.ok ? `<div class="result ok">${r.fast ? 'Fastest!' : 'Correct!'}<small>+${fmt(r.gain)} step${r.gain === 1 ? '' : 's'} (${(r.ms / 1000).toFixed(1)}s)</small></div>`
         : `<div class="result no">Wrong!<small>The answer was ${'ABCD'[S.correct]}: ${esc(q.opts[S.correct])}</small></div>`;
       const mood = r && r.ok ? 'trotting' : '';
-      g.innerHTML = `<div class="dk small ${mood}">${donkeySVG(t.col, ti + 1, r && r.ok ? '' : 'sad')}</div>${box}${stepBar}<p class="qtxt">${esc(q.text)}</p><div class="ans reveal">${opts}</div>`;
+      g.innerHTML = `<div class="dk small ${mood}">${donkeySVG(t.col, ti + 1, r && r.ok ? '' : 'sad')}</div>${box}${between}${stepBar}<p class="qtxt">${esc(q.text)}</p><div class="ans reveal">${opts}</div>${betweenCap}`;
       return;
     }
-    const paused = S.phase === 'paused';
     g.innerHTML = `<div class="clock" id="pclock"></div><div class="bar"><i id="pbar"></i></div>
       <p class="qtxt">${esc(q.text)}</p>
-      ${answered ? '<p class="center" style="margin:0;font-weight:600">Answer locked in! Wait for the reveal on the TV.</p>' : paused ? '<p class="center muted" style="margin:0">Paused by the host</p>' : ''}
-      <div class="ans ${answered || paused ? 'locked' : ''}" id="ans">${opts}</div>`;
+      ${answered ? '<p class="center" style="margin:0;font-weight:600">Answer locked in! Wait for the reveal on the TV.</p>' : paused ? `<p class="center muted" style="margin:0">Paused${isCap ? '' : ' by ' + esc(capName)}</p>` : ''}
+      <div class="ans ${answered || paused ? 'locked' : ''}" id="ans">${opts}</div>
+      ${paused ? capBox(`<div class="row"><button type="button" class="go" data-cap="resume">▶ Resume</button><button type="button" data-cap="skip">Skip question</button></div>${endBtn}`)
+               : capBox(`<button type="button" data-cap="pause">❚❚ Pause</button>`)}`;
     const tickClock = () => {
       const left = paused ? S.rem : Math.max(0, S.rem - (Date.now() - gotAt));
       const c = $('pclock'); if (!c) return;
@@ -350,6 +388,17 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
   const fmt = n => (Math.round(n * 10) / 10).toString();
 
   $('game').addEventListener('click', e => {
+    const cb = e.target.closest('[data-cap]');
+    if (cb && S && S.game === 'derby') {
+      const a = cb.dataset.cap;
+      // Ending the race needs a second tap, so it can't happen by accident.
+      if (a === 'end' && !endArmed) { endArmed = true; render(); return; }
+      endArmed = false;
+      try { navigator.vibrate && navigator.vibrate(30); } catch (e2) {}
+      send({ t: 'cap', a, mix: cb.dataset.mix });
+      cb.disabled = true; setTimeout(() => { cb.disabled = false; }, 1200);
+      return;
+    }
     const c = e.target.closest('[data-claim]');
     if (c) { send({ t: 'claim', team: +c.dataset.claim, name: me.name }); return; }
     const b = e.target.closest('[data-o]');
