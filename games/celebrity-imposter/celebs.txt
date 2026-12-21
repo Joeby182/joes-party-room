@@ -1,0 +1,488 @@
+# Celebrity Imposter: the celebrity list.
+#
+# A category starts with:   ## id | Name shown on the TV | on   (or off = a tick-box extra)
+# Then one celebrity per line:   Name | Country or region | Difficulty | Other names, split by ;
+# Difficulty: 1 = easy (everyone knows them), 2 = medium, 3 = hard.
+# Other names are what a caught Imposter can type and still be right (surnames, nicknames).
+# Lines starting with # are notes and are ignored. Add new people anywhere and push.
+
+## film | Film stars | on
+Tom Hanks | USA | 1 | Hanks
+Julia Roberts | USA | 1 |
+Tom Cruise | USA | 1 | Cruise
+Brad Pitt | USA | 1 | Pitt
+Angelina Jolie | USA | 1 | Jolie
+Leonardo DiCaprio | USA | 1 | DiCaprio; Leo DiCaprio
+Meryl Streep | USA | 2 | Streep
+Johnny Depp | USA | 1 | Depp
+Will Smith | USA | 1 | Fresh Prince
+Denzel Washington | USA | 2 | Denzel
+Morgan Freeman | USA | 1 | Freeman
+Harrison Ford | USA | 1 |
+Arnold Schwarzenegger | USA | 1 | Arnie; Schwarzenegger
+Sylvester Stallone | USA | 1 | Stallone; Sly Stallone
+Dwayne Johnson | USA | 1 | The Rock; Rock
+Jennifer Aniston | USA | 1 | Aniston; Jen Aniston
+Nicole Kidman | Australia | 1 | Kidman
+Keanu Reeves | Canada | 1 | Keanu
+Robert De Niro | USA | 2 | De Niro; Deniro
+Al Pacino | USA | 2 | Pacino
+Jack Nicholson | USA | 2 | Nicholson
+Clint Eastwood | USA | 1 | Eastwood
+Marilyn Monroe | USA | 1 | Monroe
+Audrey Hepburn | UK | 2 | Hepburn
+Charlie Chaplin | UK | 1 | Chaplin
+Sean Connery | UK | 1 | Connery
+Daniel Craig | UK | 1 |
+Judi Dench | UK | 1 | Dench; Dame Judi
+Helen Mirren | UK | 1 | Mirren
+Maggie Smith | UK | 2 | Dame Maggie
+Michael Caine | UK | 1 | Caine
+Anthony Hopkins | UK | 1 | Hopkins
+Hugh Grant | UK | 1 |
+Colin Firth | UK | 1 | Firth
+Emma Watson | UK | 1 |
+Daniel Radcliffe | UK | 1 | Radcliffe
+Kate Winslet | UK | 1 | Winslet
+Keira Knightley | UK | 1 | Knightley
+Benedict Cumberbatch | UK | 1 | Cumberbatch
+Tom Hardy | UK | 2 |
+Idris Elba | UK | 1 | Elba
+Emma Thompson | UK | 2 |
+Julie Andrews | UK | 1 |
+Orlando Bloom | UK | 2 | Bloom
+Margot Robbie | Australia | 1 | Robbie
+Ryan Reynolds | Canada | 1 | Reynolds
+Scarlett Johansson | USA | 1 | Johansson
+Robert Downey Jr | USA | 1 | Robert Downey; Downey; RDJ
+Chris Hemsworth | Australia | 1 | Hemsworth
+Jim Carrey | Canada | 1 | Carrey
+Eddie Murphy | USA | 1 |
+Whoopi Goldberg | USA | 2 | Whoopi; Goldberg
+Cameron Diaz | USA | 2 | Diaz
+Sandra Bullock | USA | 1 | Bullock
+Jackie Chan | Hong Kong | 1 |
+Bruce Willis | USA | 1 | Willis
+Mel Gibson | Australia | 2 | Gibson
+Samuel L Jackson | USA | 1 | Samuel Jackson; Sam Jackson
+Jamie Lee Curtis | USA | 2 |
+Zendaya | USA | 2 |
+Timothee Chalamet | USA | 2 | Chalamet
+Tom Holland | UK | 1 |
+Florence Pugh | UK | 2 | Pugh
+Cillian Murphy | Ireland | 2 |
+Ewan McGregor | UK | 2 | McGregor
+Liam Neeson | UK | 1 | Neeson
+Pierce Brosnan | Ireland | 2 | Brosnan
+Roger Moore | UK | 2 |
+Danny DeVito | USA | 2 | DeVito
+Will Ferrell | USA | 2 | Ferrell
+Sigourney Weaver | USA | 2 | Weaver
+Ralph Fiennes | UK | 3 | Fiennes
+Gary Oldman | UK | 2 | Oldman
+Dev Patel | UK | 2 |
+Olivia Colman | UK | 1 | Colman
+Hugh Jackman | Australia | 1 | Jackman
+Michelle Keegan | UK | 2 |
+Sean Bean | UK | 2 |
+Judy Garland | USA | 2 | Garland
+John Wayne | USA | 2 |
+
+## music | Musicians | on
+Elvis Presley | USA | 1 | Elvis; Presley; The King
+Paul McCartney | UK | 1 | McCartney; Macca
+John Lennon | UK | 1 | Lennon
+Ringo Starr | UK | 1 | Ringo
+The Beatles | UK | 1 | Beatles
+Mick Jagger | UK | 1 | Jagger
+Freddie Mercury | UK | 1 | Mercury
+David Bowie | UK | 1 | Bowie
+Elton John | UK | 1 | Elton; Sir Elton
+Madonna | USA | 1 |
+Michael Jackson | USA | 1 | MJ; Jacko
+Whitney Houston | USA | 1 | Whitney
+Tina Turner | USA | 1 |
+Beyonce | USA | 1 | Beyonce Knowles; Queen B
+Taylor Swift | USA | 1 | Taylor; Swift; T Swift
+Ed Sheeran | UK | 1 | Sheeran
+Adele | UK | 1 |
+Harry Styles | UK | 1 | Styles
+Rihanna | Barbados | 1 | RiRi
+Lady Gaga | USA | 1 | Gaga
+Kylie Minogue | Australia | 1 | Kylie
+Robbie Williams | UK | 1 | Robbie
+Tom Jones | UK | 1 |
+Shirley Bassey | UK | 2 | Bassey
+Cher | USA | 1 |
+Dolly Parton | USA | 1 | Dolly
+Bob Marley | Jamaica | 1 | Marley
+Stevie Wonder | USA | 1 |
+Prince | USA | 2 |
+Britney Spears | USA | 1 | Britney
+Justin Bieber | Canada | 1 | Bieber
+Ariana Grande | USA | 1 | Ariana
+Billie Eilish | USA | 2 | Eilish
+Dua Lipa | UK | 2 | Dua
+Lewis Capaldi | UK | 2 | Capaldi
+Stormzy | UK | 2 |
+Amy Winehouse | UK | 1 | Winehouse
+George Michael | UK | 1 |
+Rod Stewart | UK | 1 |
+Ozzy Osbourne | UK | 1 | Ozzy
+Cliff Richard | UK | 1 | Cliff; Sir Cliff
+Lionel Richie | USA | 2 | Richie
+Celine Dion | Canada | 1 | Celine
+Mariah Carey | USA | 1 | Mariah
+Eminem | USA | 1 | Slim Shady
+Snoop Dogg | USA | 1 | Snoop
+Bruno Mars | USA | 2 |
+Katy Perry | USA | 1 |
+Shakira | Colombia | 1 |
+ABBA | Sweden | 1 |
+Spice Girls | UK | 1 | The Spice Girls
+Oasis | UK | 1 |
+Take That | UK | 1 |
+One Direction | UK | 1 | 1D
+Queen | UK | 1 |
+Liam Gallagher | UK | 2 |
+Noel Gallagher | UK | 2 |
+Bob Dylan | USA | 2 | Dylan
+Frank Sinatra | USA | 1 | Sinatra; Ol Blue Eyes
+Johnny Cash | USA | 2 |
+Aretha Franklin | USA | 2 | Aretha
+Kate Bush | UK | 2 |
+Gary Barlow | UK | 2 | Barlow
+Boy George | UK | 2 |
+Sting | UK | 2 |
+Jon Bon Jovi | USA | 2 | Bon Jovi
+Bruce Springsteen | USA | 2 | Springsteen; The Boss
+Olly Murs | UK | 2 | Murs
+Mel B | UK | 2 | Scary Spice; Melanie Brown
+Arctic Monkeys | UK | 2 |
+Little Mix | UK | 2 |
+Michael Buble | Canada | 2 | Buble
+Kanye West | USA | 2 | Kanye; Ye
+Coldplay | UK | 2 |
+Chris Martin | UK | 2 |
+
+## tv | British TV faces | on
+Ant and Dec | UK | 1 | Ant & Dec; Ant McPartlin and Declan Donnelly
+David Attenborough | UK | 1 | Attenborough; Sir David
+Holly Willoughby | UK | 1 | Willoughby
+Gordon Ramsay | UK | 1 | Ramsay
+Mary Berry | UK | 1 |
+Paul Hollywood | UK | 1 | Hollywood
+Simon Cowell | UK | 1 | Cowell
+Alan Sugar | UK | 1 | Lord Sugar; Sugar
+Davina McCall | UK | 1 | Davina
+Graham Norton | UK | 1 | Norton
+Jonathan Ross | UK | 1 | Wossy
+Michael McIntyre | UK | 1 | McIntyre
+Peter Kay | UK | 1 |
+Billy Connolly | UK | 1 | Connolly; The Big Yin
+Rowan Atkinson | UK | 1 | Mr Bean; Atkinson
+Lenny Henry | UK | 2 |
+Dawn French | UK | 2 |
+Jeremy Clarkson | UK | 1 | Clarkson
+Richard Hammond | UK | 2 | Hammond; Hamster
+James May | UK | 2 |
+Bradley Walsh | UK | 1 |
+Alan Carr | UK | 1 |
+Paul O'Grady | UK | 2 | O'Grady; Lily Savage
+Lorraine Kelly | UK | 1 | Lorraine
+Piers Morgan | UK | 1 | Piers
+Jamie Oliver | UK | 1 |
+Nigella Lawson | UK | 2 | Nigella
+Bruce Forsyth | UK | 1 | Brucie; Forsyth
+Terry Wogan | UK | 2 | Wogan
+Cilla Black | UK | 2 | Cilla
+Noel Edmonds | UK | 2 | Edmonds
+Tess Daly | UK | 2 |
+Claudia Winkleman | UK | 2 | Winkleman
+Joe Wicks | UK | 2 | The Body Coach
+Chris Packham | UK | 2 | Packham
+Kirstie Allsopp | UK | 2 | Allsopp
+Romesh Ranganathan | UK | 2 | Romesh; Ranganathan
+Lee Mack | UK | 2 |
+Rylan Clark | UK | 2 | Rylan
+Dermot O'Leary | UK | 2 | Dermot; O'Leary
+Richard Osman | UK | 2 | Osman
+Anne Robinson | UK | 2 |
+Zoe Ball | UK | 2 |
+Bear Grylls | UK | 2 | Grylls
+Ricky Gervais | UK | 2 | Gervais
+James Corden | UK | 1 | Corden
+David Walliams | UK | 1 | Walliams
+Matt Lucas | UK | 2 |
+Alison Hammond | UK | 2 |
+Fred Dibnah | UK | 3 | Dibnah
+Dynamo | UK | 2 |
+Brendan O'Carroll | Ireland | 2 | Mrs Brown
+Martin Clunes | UK | 2 | Clunes
+Joanna Lumley | UK | 2 | Lumley
+Stephen Fry | UK | 2 |
+Gary Lineker | UK | 1 | Lineker
+Monty Don | UK | 3 |
+Alan Titchmarsh | UK | 2 | Titchmarsh
+Gregg Wallace | UK | 2 |
+
+## sport | Sports stars | on
+David Beckham | UK | 1 | Becks
+Lionel Messi | Argentina | 1 | Messi
+Cristiano Ronaldo | Portugal | 1 | Ronaldo; CR7
+Usain Bolt | Jamaica | 1 | Bolt
+Serena Williams | USA | 1 | Serena
+Roger Federer | Switzerland | 1 | Federer
+Andy Murray | UK | 1 |
+Lewis Hamilton | UK | 1 |
+Michael Schumacher | Germany | 2 | Schumacher
+Muhammad Ali | USA | 1 | Ali; Cassius Clay
+Mo Farah | UK | 1 | Farah
+Jessica Ennis-Hill | UK | 2 | Jessica Ennis; Jess Ennis; Ennis
+Tom Daley | UK | 1 | Daley
+Wayne Rooney | UK | 1 | Rooney
+Harry Kane | UK | 1 |
+Marcus Rashford | UK | 2 | Rashford
+Paul Gascoigne | UK | 1 | Gazza; Gascoigne
+Tiger Woods | USA | 1 | Tiger
+Michael Jordan | USA | 2 |
+Mike Tyson | USA | 1 |
+Anthony Joshua | UK | 2 | AJ
+Tyson Fury | UK | 1 |
+Frankie Dettori | Italy | 2 | Dettori
+Emma Raducanu | UK | 2 | Raducanu
+Jonny Wilkinson | UK | 2 | Wilkinson
+Kelly Holmes | UK | 2 |
+Chris Hoy | UK | 2 |
+Bradley Wiggins | UK | 2 | Wiggins; Wiggo
+Ian Botham | UK | 2 | Botham; Beefy
+Freddie Flintoff | UK | 1 | Flintoff; Andrew Flintoff
+Geoffrey Boycott | UK | 2 | Boycott; Boycs
+Ronnie O'Sullivan | UK | 2 | O'Sullivan; The Rocket
+Phil Taylor | UK | 2 | The Power
+Luke Littler | UK | 2 | Littler; Luke the Nuke
+Pele | Brazil | 1 |
+Diego Maradona | Argentina | 2 | Maradona
+Bobby Moore | UK | 2 |
+Simone Biles | USA | 2 | Biles
+Erling Haaland | Norway | 2 | Haaland
+Jurgen Klopp | Germany | 2 | Klopp
+Alex Ferguson | UK | 2 | Fergie; Sir Alex
+Rafael Nadal | Spain | 1 | Nadal; Rafa
+Novak Djokovic | Serbia | 1 | Djokovic
+Virgil van Dijk | Netherlands | 2 | Van Dijk
+Mohamed Salah | Egypt | 2 | Salah; Mo Salah
+Steve Redgrave | UK | 3 | Redgrave
+Torvill and Dean | UK | 2 | Torvill & Dean
+Paula Radcliffe | UK | 2 |
+Nicola Adams | UK | 3 |
+Dickie Bird | UK | 3 |
+
+## history | Historical figures | on
+William Shakespeare | UK | 1 | Shakespeare; The Bard
+Queen Victoria | UK | 1 | Victoria
+Henry VIII | UK | 1 | Henry the Eighth; King Henry; Henry 8
+Elizabeth I | UK | 2 | Queen Elizabeth the First; Elizabeth the First
+Winston Churchill | UK | 1 | Churchill
+Albert Einstein | Germany | 1 | Einstein
+Isaac Newton | UK | 1 | Newton
+Charles Darwin | UK | 1 | Darwin
+Napoleon | France | 1 | Napoleon Bonaparte; Bonaparte
+Cleopatra | Egypt | 1 |
+Julius Caesar | Italy | 1 | Caesar
+Abraham Lincoln | USA | 1 | Lincoln; Abe Lincoln
+Martin Luther King | USA | 1 | MLK
+Nelson Mandela | South Africa | 1 | Mandela
+Mahatma Gandhi | India | 1 | Gandhi
+Leonardo da Vinci | Italy | 1 | Da Vinci
+Florence Nightingale | UK | 1 | Nightingale
+Christopher Columbus | Italy | 1 | Columbus
+Neil Armstrong | USA | 1 | Armstrong
+Princess Diana | UK | 1 | Diana; Lady Di; Princess Di
+Queen Elizabeth II | UK | 1 | The Queen; Elizabeth II; Queen Elizabeth; Elizabeth the Second
+King Charles III | UK | 1 | King Charles; Charles III; Prince Charles
+Wolfgang Amadeus Mozart | Austria | 1 | Mozart
+Ludwig van Beethoven | Germany | 1 | Beethoven
+Pablo Picasso | Spain | 1 | Picasso
+Vincent van Gogh | Netherlands | 1 | Van Gogh
+Marie Curie | Poland | 2 | Curie
+Captain Cook | UK | 2 | James Cook
+Guy Fawkes | UK | 1 | Fawkes
+Robin Hood | UK | 1 |
+Emmeline Pankhurst | UK | 2 | Pankhurst
+Anne Frank | Netherlands | 2 |
+Amelia Earhart | USA | 2 | Earhart
+Walt Disney | USA | 1 | Disney
+Charles Dickens | UK | 1 | Dickens
+Jane Austen | UK | 1 | Austen
+Charlotte Bronte | UK | 2 | Bronte
+Tutankhamun | Egypt | 1 | King Tut; Tutankhamen
+Galileo | Italy | 2 | Galileo Galilei
+Alexander the Great | Greece | 2 |
+Joan of Arc | France | 2 |
+Thomas Edison | USA | 2 | Edison
+Margaret Thatcher | UK | 1 | Thatcher; Maggie Thatcher
+Mother Teresa | India | 2 |
+Rosa Parks | USA | 2 |
+Stephen Hawking | UK | 1 | Hawking
+Yuri Gagarin | Russia | 2 | Gagarin
+Agatha Christie | UK | 2 |
+Roald Dahl | UK | 1 | Dahl
+John F Kennedy | USA | 1 | JFK; Kennedy; John Kennedy
+Boudicca | UK | 2 | Boadicea
+King Arthur | UK | 2 |
+Horatio Nelson | UK | 2 | Lord Nelson; Admiral Nelson
+Isambard Kingdom Brunel | UK | 2 | Brunel
+Grace Darling | UK | 3 |
+Captain Scott | UK | 3 | Robert Falcon Scott
+Frida Kahlo | Mexico | 3 | Kahlo
+Marco Polo | Italy | 2 |
+Genghis Khan | Mongolia | 2 |
+
+## reality | Reality TV | on
+Gemma Collins | UK | 1 | The GC
+Katie Price | UK | 1 | Jordan
+Kim Kardashian | USA | 1 | Kim K
+Joey Essex | UK | 2 |
+Peter Andre | UK | 2 |
+Stacey Solomon | UK | 1 |
+Paris Hilton | USA | 1 |
+Molly-Mae Hague | UK | 2 | Molly Mae
+Tommy Fury | UK | 2 |
+Kris Jenner | USA | 2 |
+Kylie Jenner | USA | 2 |
+Mark Wright | UK | 2 |
+Olivia Attwood | UK | 3 | Attwood
+Jade Goody | UK | 2 |
+Susan Boyle | UK | 1 | SuBo
+Kerry Katona | UK | 2 | Katona
+Vicky Pattison | UK | 2 | Pattison
+Sharon Osbourne | UK | 1 |
+Kelly Osbourne | UK | 2 |
+Prue Leith | UK | 2 | Leith
+Kim Woodburn | UK | 3 | Woodburn
+Jedward | Ireland | 2 |
+Gino D'Acampo | Italy | 2 | Gino
+Christine McGuinness | UK | 3 |
+Jacqueline Jossa | UK | 3 | Jossa
+Spencer Matthews | UK | 3 |
+Dani Dyer | UK | 3 |
+Pete Wicks | UK | 3 |
+
+## world | Around the world | off
+Shah Rukh Khan | India | 2 | SRK
+Priyanka Chopra | India | 2 | Chopra
+Aishwarya Rai | India | 3 |
+Amitabh Bachchan | India | 3 | Bachchan
+Bruce Lee | Hong Kong | 1 |
+Penelope Cruz | Spain | 2 |
+Antonio Banderas | Spain | 2 | Banderas
+Sophia Loren | Italy | 2 | Loren
+Andrea Bocelli | Italy | 2 | Bocelli
+Luciano Pavarotti | Italy | 2 | Pavarotti
+Bjork | Iceland | 2 |
+Greta Thunberg | Sweden | 2 | Greta; Thunberg
+Malala Yousafzai | Pakistan | 2 | Malala
+Dalai Lama | Tibet | 2 |
+Steve Irwin | Australia | 2 | Crocodile Hunter; Irwin
+Bad Bunny | Puerto Rico | 2 |
+Rosalia | Spain | 3 |
+Stromae | Belgium | 3 |
+Lang Lang | China | 3 |
+Yao Ming | China | 3 |
+Ronaldinho | Brazil | 2 |
+Kylian Mbappe | France | 2 | Mbappe
+Zinedine Zidane | France | 2 | Zidane; Zizou
+Edith Piaf | France | 3 | Piaf
+
+## kpop | K-pop | off
+BTS | South Korea | 1 | Bangtan Boys; Bangtan Sonyeondan
+BLACKPINK | South Korea | 1 | Black Pink
+Jungkook | South Korea | 2 | Jeon Jungkook; Jung Kook
+Jimin | South Korea | 2 | Park Jimin
+V | South Korea | 2 | Kim Taehyung; Taehyung
+RM | South Korea | 2 | Kim Namjoon; Namjoon; Rap Monster
+Suga | South Korea | 2 | Min Yoongi; Agust D
+Jin | South Korea | 2 | Kim Seokjin
+J-Hope | South Korea | 2 | Jung Hoseok; Hobi
+Jennie | South Korea | 2 | Jennie Kim
+Lisa | Thailand | 2 | Lalisa
+Rose | New Zealand | 2 | Rosé; Roseanne Park
+Jisoo | South Korea | 2 | Kim Jisoo
+PSY | South Korea | 1 | Gangnam Style
+TWICE | South Korea | 2 |
+Stray Kids | South Korea | 2 | SKZ
+SEVENTEEN | South Korea | 2 | SVT
+NewJeans | South Korea | 2 | New Jeans
+EXO | South Korea | 2 |
+BIGBANG | South Korea | 3 | Big Bang
+G-Dragon | South Korea | 3 | GD; Kwon Ji-yong
+aespa | South Korea | 2 |
+IVE | South Korea | 3 |
+ENHYPEN | South Korea | 3 |
+TXT | South Korea | 3 | Tomorrow X Together
+ATEEZ | South Korea | 3 |
+Red Velvet | South Korea | 3 |
+IU | South Korea | 3 | Lee Ji-eun
+Girls' Generation | South Korea | 3 | SNSD
+LE SSERAFIM | South Korea | 3 | Le Sserafim
+NCT | South Korea | 3 |
+ITZY | South Korea | 3 |
+
+## japan | Japanese stars | off
+Hayao Miyazaki | Japan | 2 | Miyazaki
+Yoko Ono | Japan | 1 |
+Hikaru Utada | Japan | 3 | Utada
+Kyary Pamyu Pamyu | Japan | 3 | Kyary
+BABYMETAL | Japan | 2 | Baby Metal
+Ken Watanabe | Japan | 2 | Watanabe
+Hiroyuki Sanada | Japan | 3 | Sanada
+Naomi Osaka | Japan | 2 | Osaka
+Shohei Ohtani | Japan | 2 | Ohtani
+Takeshi Kitano | Japan | 3 | Beat Takeshi; Kitano
+Ryuichi Sakamoto | Japan | 3 | Sakamoto
+Shigeru Miyamoto | Japan | 3 | Miyamoto
+Hideo Kojima | Japan | 3 | Kojima
+Marie Kondo | Japan | 2 | Kondo
+Yoshiki | Japan | 3 |
+Gackt | Japan | 3 |
+Namie Amuro | Japan | 3 | Amuro
+Ayumi Hamasaki | Japan | 3 | Ayu; Hamasaki
+Akira Toriyama | Japan | 3 | Toriyama
+Eiichiro Oda | Japan | 3 | Oda
+Kenshi Yonezu | Japan | 3 | Yonezu
+YOASOBI | Japan | 3 |
+Joe Hisaishi | Japan | 3 | Hisaishi
+Rina Sawayama | UK / Japan | 3 | Sawayama
+Toshiro Mifune | Japan | 3 | Mifune
+Ichiro Suzuki | Japan | 3 | Ichiro
+Hello Kitty | Japan | 1 | Kitty
+
+## internet | Internet stars | off
+MrBeast | USA | 1 | Mr Beast; Jimmy Donaldson
+KSI | UK | 1 | JJ Olatunji
+Logan Paul | USA | 2 |
+Jake Paul | USA | 2 |
+PewDiePie | Sweden | 2 | Pewds; Felix Kjellberg
+Zoella | UK | 2 | Zoe Sugg
+Mrs Hinch | UK | 2 | Sophie Hinchliffe; Hinch
+Khaby Lame | Italy | 2 | Khaby
+Charli D'Amelio | USA | 2 | Charli
+Addison Rae | USA | 3 |
+Markiplier | USA | 3 |
+Ninja | USA | 2 |
+DanTDM | UK | 2 | Dan TDM
+Stampy | UK | 3 | Stampylongnose; Stampy Cat
+Sidemen | UK | 2 | The Sidemen
+Miniminter | UK | 3 | Simon Minter
+Chunkz | UK | 3 |
+iShowSpeed | USA | 2 | Speed; IShowSpeed
+Kai Cenat | USA | 3 |
+Mark Rober | USA | 3 |
+Dude Perfect | USA | 2 |
+Emma Chamberlain | USA | 3 |
+Lilly Singh | Canada | 3 | Superwoman
+Alfie Deyes | UK | 3 |
+Dan and Phil | UK | 3 | Dan & Phil
+Ms Rachel | USA | 2 | Miss Rachel
+Bella Poarch | USA | 3 |
