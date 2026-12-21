@@ -55,6 +55,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
 .runners{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px;width:min(1200px,100%)}
 .runner{background:#fff;color:var(--dark);border-radius:22px;padding:14px 14px 18px;text-align:center;border:6px solid var(--c);box-shadow:0 14px 30px rgba(0,0,0,.35);animation:pop .5s backwards}
 .runner svg{width:100%;height:auto;max-height:150px}
+.runner{padding-top:26px!important;background:linear-gradient(#fff 58%,#f6e2b3 58%)!important}
 .runner b{display:block;font:400 22px/1.1 Bungee,system-ui;margin-top:6px}
 .runner span{font-weight:900;color:var(--c);filter:brightness(.8)}
 @keyframes pop{from{transform:scale(.6) translateY(30px);opacity:0}}
@@ -93,33 +94,48 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
 .opt .who b{background:var(--c);border:2px solid #fff;border-radius:999px;font:800 13px/1 Nunito,sans-serif;padding:4px 8px}
 .qpanel .ready{font:400 clamp(26px,4vw,56px)/1 Bungee,system-ui;color:var(--pink);text-align:center;margin:clamp(10px,3vh,30px) 0}
 
-/* track */
-.track{flex:1;display:grid;grid-auto-rows:minmax(0,1fr);gap:clamp(3px,.5vh,6px);background:#ffcf2e;border-radius:22px;padding:clamp(6px,.8vw,10px);box-shadow:0 0 0 5px var(--pink),0 12px 28px rgba(0,0,0,.4);min-height:clamp(200px,38vh,560px);position:relative}
-.lane{position:relative;display:grid;grid-template-columns:clamp(96px,13vw,190px) minmax(0,1fr);border-radius:12px;overflow:hidden;background:var(--sand)}
-.lane:nth-child(even){background:var(--sand2)}
-.lane .tag{display:flex;flex-direction:column;justify-content:center;padding:4px 10px;background:var(--c);color:#fff;font:400 clamp(13px,1.5vw,22px)/1 Bungee,system-ui;text-shadow:0 2px 0 rgba(0,0,0,.25);position:relative;overflow:hidden}
-.lane .tag span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* track: a seaside derby machine */
+.track{flex:1;display:flex;flex-direction:column;position:relative;min-height:clamp(220px,40vh,600px);border-radius:24px;padding:clamp(6px,.7vw,10px);
+  background:linear-gradient(#ffe066,#ffbf1f);box-shadow:0 0 0 5px var(--pink),0 0 0 9px #8a0050,0 14px 30px rgba(0,0,0,.45)}
+.track::before{content:"";position:absolute;inset:-9px;border-radius:30px;padding:5px;pointer-events:none;
+  background:radial-gradient(circle,#fff6c0 0 3px,transparent 4px) 0 0/24px 24px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:chase 1s steps(2) infinite}
+.scene{position:relative;display:grid;grid-template-columns:var(--tagw) minmax(0,1fr);height:clamp(44px,8.5vh,96px);border-radius:16px 16px 6px 6px;overflow:hidden;flex:none;margin-bottom:clamp(3px,.5vh,6px);
+  background:linear-gradient(#55c8ff 0%,#a9e6ff 62%,#1b8fd6 62%,#1679bd 100%)}
+.scene .sea{position:absolute;left:0;right:0;bottom:0;height:42%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='12'%3E%3Cpath d='M0 6 Q15 0 30 6 T60 6' fill='none' stroke='%23ffffff' stroke-opacity='.55' stroke-width='2'/%3E%3C/svg%3E") repeat-x 0 30%/60px 12px;animation:waves 6s linear infinite}
+@keyframes waves{to{background-position:60px 30%}}
+.scene .bunting{position:absolute;left:0;right:0;top:0;height:30%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='22'%3E%3Cpath d='M0 2 Q48 8 96 2' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M4 3 L20 4.5 L12 20Z' fill='%23ff2d87'/%3E%3Cpath d='M28 5 L44 6 L36 21Z' fill='%23ffd23f'/%3E%3Cpath d='M52 6 L68 5 L60 21Z' fill='%2316c7c7'/%3E%3Cpath d='M76 4.5 L92 3 L84 20Z' fill='%238e44d8'/%3E%3C/svg%3E") repeat-x 0 0/96px 100%}
+.scene svg.prom{position:absolute;bottom:0;height:100%;width:auto}
+.scene .plate{display:flex;align-items:center;justify-content:center;font:400 clamp(11px,1.2vw,18px)/1 Bungee,system-ui;color:#fff;text-shadow:0 2px 0 #8a0050;background:var(--pink);position:relative;z-index:1;border-radius:12px 0 0 0;letter-spacing:.04em}
+.scene .finban{position:absolute;top:22%;bottom:0;right:calc(var(--dw)/2 - 26px);width:52px;display:flex;flex-direction:column;align-items:center;z-index:1}
+.scene .finban b{background:#fff;color:#111;border:3px solid #111;border-radius:6px;font:400 clamp(9px,.9vw,13px)/1 Bungee,system-ui;padding:3px 5px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.lanes{flex:1;display:grid;grid-auto-rows:minmax(0,1fr);gap:clamp(3px,.5vh,6px);min-height:0}
+.track{--tagw:clamp(104px,13.5vw,200px);--dw:clamp(64px,8.4vw,140px)}
+.lane{position:relative;display:grid;grid-template-columns:var(--tagw) minmax(0,1fr);border-radius:12px;overflow:hidden;
+  background:radial-gradient(circle,rgba(160,112,40,.18) 1.2px,transparent 1.6px) 0 0/14px 10px,linear-gradient(#f9e7bd,#efd394);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(150,100,30,.2)}
+.lane:nth-child(even){background:radial-gradient(circle,rgba(160,112,40,.18) 1.2px,transparent 1.6px) 7px 5px/14px 10px,linear-gradient(#f4dca6,#e8c67e)}
+.lane .tag{display:flex;flex-direction:column;justify-content:center;padding:4px 10px 4px clamp(34px,3.6vw,52px);background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 78%,#000));color:#fff;font:400 clamp(13px,1.5vw,22px)/1 Bungee,system-ui;text-shadow:0 2px 0 rgba(0,0,0,.3);position:relative;overflow:hidden;
+  box-shadow:inset -4px 0 0 rgba(0,0,0,.18)}
+.lane .tag::before{content:attr(data-n);position:absolute;left:clamp(6px,.6vw,10px);top:50%;transform:translateY(-50%);width:clamp(22px,2.4vw,34px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;font:400 clamp(12px,1.3vw,19px)/1 Bungee,system-ui;text-shadow:none;box-shadow:0 0 0 3px #ffd23f}
+.lane .tag span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(12px,1.25vw,20px);line-height:1.05;overflow-wrap:anywhere}
 .lane .tag small{font:900 clamp(11px,1vw,15px)/1.2 Nunito,sans-serif;opacity:.95;margin-top:3px}
-.lane.barred .tag::after{content:"✗";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:1.4em}
-.lane.barred{filter:saturate(.35)}
-.run{position:relative;--dw:clamp(52px,7vw,118px)}
-.run .holes{position:absolute;inset:0 calc(var(--dw)/2);display:flex;justify-content:space-between;align-items:center}
-.run .holes i{width:clamp(14px,1.6vw,24px);aspect-ratio:1;border-radius:50%;background:#c9a55e;box-shadow:inset 0 3px 4px rgba(0,0,0,.35);display:grid;place-items:center;font:900 clamp(9px,.8vw,12px) Nunito,sans-serif;color:#7a5a20;font-style:normal}
-.run .finish{position:absolute;top:0;bottom:0;right:calc(var(--dw)/2 - 7px);width:14px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/14px 14px}
-.donkey{position:absolute;bottom:2%;height:96%;width:var(--dw);left:calc((100% - var(--dw)) * var(--pos) / 8);transition:left 1.4s cubic-bezier(.3,.1,.3,1);z-index:2}
-.donkey svg{width:100%;height:100%;overflow:visible}
-.donkey.trot svg{animation:hop .28s 5}
-.donkey.trot .legA{animation:legA .28s 5}
-.donkey.trot .legB{animation:legB .28s 5}
-.donkey.sad svg{animation:sad .5s 2}
-@keyframes hop{50%{transform:translateY(-8%)}}
-@keyframes legA{50%{transform:rotate(22deg)}}
-@keyframes legB{50%{transform:rotate(-22deg)}}
-@keyframes sad{25%{transform:rotate(-8deg)}75%{transform:rotate(6deg)}}
-.legA,.legB{transform-box:fill-box;transform-origin:top center}
-.gain{position:absolute;bottom:70%;left:calc((100% - var(--dw)) * var(--pos) / 8 + var(--dw)/2);transform:translateX(-50%);font:400 clamp(14px,1.6vw,24px) Bungee,system-ui;color:var(--good);text-shadow:0 2px 0 #064d2b,0 0 10px #fff;animation:rise 1.8s forwards;z-index:3;white-space:nowrap}
-.gain.neg{color:var(--bad);text-shadow:0 2px 0 #5a0010}
-@keyframes rise{to{transform:translate(-50%,-90%);opacity:0}}
+.run{position:relative}
+.run .trail{position:absolute;left:0;top:18%;bottom:18%;width:calc((100% - var(--dw)) * var(--pos) / 8 + var(--dw)/2);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 30%,transparent));border-radius:0 999px 999px 0}
+.run .marks{position:absolute;inset:0 calc(var(--dw)/2);display:flex;justify-content:space-between}
+.run .marks i{position:relative;width:2px;height:100%;background:repeating-linear-gradient(rgba(140,95,30,.25) 0 6px,transparent 6px 12px);font-style:normal}
+.run .marks i b{position:absolute;top:6%;left:50%;transform:translateX(-50%);min-width:clamp(16px,1.6vw,24px);padding:2px 4px;border-radius:6px;background:#fff8e1;border:2px solid #d9a441;color:#8a5a12;font:900 clamp(9px,.85vw,12px)/1 Nunito,sans-serif;text-align:center}
+.run .marks i:first-child{width:4px;background:#fff}
+.run .marks i:first-child b{display:none}
+.run .finish{position:absolute;top:0;bottom:0;right:calc(var(--dw)/2 - 9px);width:18px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/18px 18px;box-shadow:0 0 0 2px rgba(0,0,0,.15)}
+.donkey{position:absolute;bottom:3%;height:94%;width:var(--dw);left:calc((100% - var(--dw)) * var(--pos) / 8);z-index:2}
+.donkey svg{width:100%;height:100%}
+.dust{position:absolute;bottom:6%;width:clamp(10px,1.2vw,18px);aspect-ratio:1;border-radius:50%;background:#e6c98a;opacity:.85;z-index:1;animation:dust .8s ease-out forwards;pointer-events:none}
+@keyframes dust{to{transform:translate(-120%,-60%) scale(2.2);opacity:0}}
+.gain{position:absolute;bottom:24%;left:calc((100% - var(--dw)) * var(--pos) / 8 + var(--dw) * 1.15);transform:translateX(-50%);font:400 clamp(13px,1.6vw,26px) Bungee,system-ui;color:#fff;background:var(--good);border:3px solid #fff;border-radius:999px;padding:2px 12px;box-shadow:0 4px 12px rgba(0,0,0,.3);animation:rise 2.4s forwards;z-index:4;white-space:nowrap}
+.gain.fast{background:var(--pink)}
+@keyframes rise{0%{transform:translate(-50%,30%) scale(.4);opacity:0}15%{transform:translate(-50%,0) scale(1.1);opacity:1}25%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-70%);opacity:0}}
+.lane .tag .ok{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:#fff;color:var(--dark);border-radius:999px;font:900 clamp(11px,1vw,14px)/1 Nunito,sans-serif;padding:5px 8px;text-shadow:none;animation:pop .3s}
+.lane .tag .gone{opacity:.8;font-size:.7em}
+.lane.lead .tag span::after{content:" ★";color:#ffd23f}
 
 /* host bar */
 .host{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -194,8 +210,6 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
 .tj .x{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--dark);font:900 18px/1 Nunito,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .empty{color:#6d5a86;font-weight:800;padding:18px 0}
 .go:disabled{opacity:.4;cursor:default}
-.lane .tag .ok{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:#fff;color:var(--dark);border-radius:999px;font:900 clamp(11px,1vw,14px)/1 Nunito,sans-serif;padding:5px 8px;text-shadow:none}
-.lane .tag .gone{opacity:.8;font-size:.7em}
 .roomtag{font:400 clamp(12px,1.2vw,16px) Bungee,system-ui;background:#fff;color:var(--night2);border-radius:999px;padding:6px 12px;white-space:nowrap}
 .roomtag b{color:var(--pink);font-weight:400}
 .opt .who b.ok{background:var(--c)}
@@ -246,7 +260,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
     <div class="clock" id="clock"><span id="clockN">20</span></div>
   </div>
   <div class="qpanel" id="qpanel"></div>
-  <div class="track" id="track"></div>
+  <div class="track" id="trackBox"><div class="scene" id="scene"></div><div class="lanes" id="track"></div></div>
   <div class="host" id="host"></div>
 </section>
 
@@ -448,31 +462,101 @@ $("startBtn").addEventListener("click", async () => {
   undoStack = []; show("parade"); renderParade(); save(); publish(); keepAwake(); SFX.hee();
 });
 function renderParade() {
-  $("runners").innerHTML = S.teams.map((t, i) => `<div class="runner" style="--c:${t.col};animation-delay:${i * .15}s">${donkeySVG(t.col, i + 1)}<b>${esc(t.name)}</b><span>${t.cn} saddle</span></div>`).join("");
+  $("runners").innerHTML = S.teams.map((t, i) => `<div class="runner" style="--c:${t.col};animation-delay:${i * .15}s"><div class="trotting">${donkeySVG(t.col, i + 1)}</div><b>${esc(t.name)}</b><span>${t.cn} saddle</span></div>`).join("");
 }
 $("offBtn").addEventListener("click", () => { show("race"); $("track").innerHTML = ""; renderRace(); SFX.start(); say("start"); save(); publish(); });
 
 /* ======================= race screen ======================= */
 function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); if (S) S.screen = id; }
 
-function renderTrack(anim = {}) {
-  const tr = $("track");
-  if (tr.children.length !== S.teams.length) {
-    tr.innerHTML = S.teams.map((t, i) => `<div class="lane" style="--c:${t.col}" id="lane${i}"><div class="tag"><span>${esc(t.name)}</span><small id="ls${i}"></small><b class="ok" id="ok${i}" hidden>✓ In</b></div><div class="run" id="run${i}"><div class="holes">${Array.from({ length: STEPS + 1 }, (_, k) => `<i>${k || ""}</i>`).join("")}</div><div class="finish"></div><div class="donkey" id="dk${i}" style="--pos:0">${donkeySVG(t.col, i + 1)}</div></div></div>`).join("");
-  }
-  S.teams.forEach((t, i) => {
+/* ---- seaside backdrop above the lanes ---- */
+const TOWER = `<svg class="prom" viewBox="0 0 60 120" style="left:22%"><path d="M22 120 L27 30 L33 30 L38 120 Z" fill="#c8243a" stroke="#7a1020" stroke-width="1.5"/>
+  ${[40, 52, 64, 76, 88, 100, 112].map(y => `<path d="M${22 + (120 - y) * .05} ${y} L${38 - (120 - y) * .05} ${y - 10} M${38 - (120 - y) * .05} ${y} L${22 + (120 - y) * .05} ${y - 10}" stroke="#ffd9a0" stroke-width="1"/>`).join("")}
+  <rect x="24" y="22" width="12" height="9" fill="#e9a400" stroke="#7a1020" stroke-width="1.2"/><path d="M24 22 L30 8 L36 22Z" fill="#c8243a" stroke="#7a1020" stroke-width="1.2"/><path d="M30 8 V0" stroke="#7a1020" stroke-width="1.5"/><path d="M30 1 l8 3 -8 3z" fill="#ff2d87"/>
+  <rect x="4" y="104" width="52" height="16" fill="#e9d3a0" stroke="#a5824a" stroke-width="1.2"/>${[10, 22, 34, 46].map(x => `<rect x="${x}" y="108" width="5" height="7" fill="#7ad0ff"/>`).join("")}</svg>`;
+const PIER = `<svg class="prom" viewBox="0 0 220 120" style="left:44%"><path d="M0 86 H220" stroke="#6b4a2b" stroke-width="5"/>
+  ${Array.from({ length: 12 }, (_, k) => `<path d="M${8 + k * 18} 86 V120" stroke="#6b4a2b" stroke-width="3"/>`).join("")}
+  <rect x="150" y="58" width="56" height="26" fill="#fff4dc" stroke="#a5824a" stroke-width="1.5"/><path d="M146 58 L178 40 L210 58Z" fill="#16c7c7" stroke="#0b7d7d" stroke-width="1.5"/>
+  ${[156, 168, 180, 192].map(x => `<rect x="${x}" y="64" width="7" height="12" rx="3" fill="#ff2d87"/>`).join("")}
+  <circle cx="60" cy="58" r="22" fill="none" stroke="#ff2d87" stroke-width="3"/>${Array.from({ length: 8 }, (_, k) => `<path d="M60 58 L${60 + 22 * Math.cos(k * .785)} ${58 + 22 * Math.sin(k * .785)}" stroke="#ff2d87" stroke-width="1.5"/><circle cx="${60 + 22 * Math.cos(k * .785)}" cy="${58 + 22 * Math.sin(k * .785)}" r="3.4" fill="${["#ffd23f", "#16c7c7", "#8e44d8", "#fff"][k % 4]}"/>`).join("")}
+  <path d="M52 86 L60 58 L68 86" stroke="#7a1020" stroke-width="2.5" fill="none"/></svg>`;
+const SUNGULL = `<svg class="prom" viewBox="0 0 120 120" style="left:auto;right:8%"><circle cx="60" cy="40" r="22" fill="#ffd23f"/><circle cx="60" cy="40" r="30" fill="#ffd23f" opacity=".25"/>
+  <path d="M10 30 q8 -8 14 0 q6 -8 14 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M86 18 q6 -6 11 0 q5 -6 11 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+function drawScene() {
+  $("scene").innerHTML = `<div class="plate">The Prom</div><div style="position:relative"><div class="bunting"></div>${SUNGULL}${TOWER}${PIER}<div class="sea"></div><div class="finban"><b>Finish</b></div></div>`;
+}
+
+/* ---- donkeys trot gradually to their new spot ---- */
+const shown = [];        // where each donkey is drawn now (steps)
+const trotting = [];     // running animation per lane
+function placeDonkey(i, pos) {
+  shown[i] = pos;
+  $("dk" + i)?.style.setProperty("--pos", Math.min(pos, STEPS));
+  $("tr" + i)?.style.setProperty("--pos", Math.min(pos, STEPS));
+}
+function trotTo(i, to, delay = 0) {
+  const from = shown[i] ?? 0;
+  if (Math.abs(to - from) < 1e-6) return 0;
+  const dur = 700 + 1100 * Math.abs(to - from);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { placeDonkey(i, to); return 0; }
+  const token = {};
+  trotting[i] = token;
+  setTimeout(() => {
+    if (trotting[i] !== token) return;
     const dk = $("dk" + i);
-    dk.style.setProperty("--pos", Math.min(t.pos, STEPS));
+    if (!dk) { placeDonkey(i, to); return; }
+    dk.classList.add("trotting");
+    const t0 = performance.now();
+    let lastDust = 0;
+    const step = now => {
+      if (trotting[i] !== token) return;
+      const p = Math.min(1, (now - t0) / dur);
+      const e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;   // ease in and out
+      placeDonkey(i, from + (to - from) * e);
+      if (now - lastDust > 160 && p < .95) {
+        lastDust = now;
+        const d = document.createElement("i"); d.className = "dust";
+        d.style.left = `calc((100% - var(--dw)) * ${Math.min(shown[i], STEPS)} / 8 + var(--dw) * .18)`;
+        $("run" + i)?.appendChild(d); setTimeout(() => d.remove(), 850);
+      }
+      if (p < 1) requestAnimationFrame(step);
+      else { dk.classList.remove("trotting"); trotting[i] = null; placeDonkey(i, to); }
+    };
+    requestAnimationFrame(step);
+  }, delay);
+  return delay + dur;
+}
+
+// anim: {laneIndex: stepsGained}; sad: [laneIndex] for wrong answers. Returns ms until every donkey has stopped.
+function renderTrack(anim = {}, sad = []) {
+  const tr = $("track");
+  if (!$("scene").firstChild) drawScene();
+  if (tr.children.length !== S.teams.length) {
+    shown.length = 0; trotting.length = 0;
+    tr.innerHTML = S.teams.map((t, i) => `<div class="lane" style="--c:${t.col}" id="lane${i}"><div class="tag" data-n="${i + 1}"><span>${esc(t.name)}</span><small id="ls${i}"></small><b class="ok" id="ok${i}" hidden>✓ In</b></div><div class="run" id="run${i}"><div class="trail" id="tr${i}" style="--pos:0"></div><div class="marks">${Array.from({ length: STEPS + 1 }, (_, k) => `<i><b>${k}</b></i>`).join("")}</div><div class="finish"></div><div class="donkey" id="dk${i}" style="--pos:0">${donkeySVG(t.col, i + 1)}</div></div></div>`).join("");
+  }
+  const lead = leader();
+  let longest = 0;
+  S.teams.forEach((t, i) => {
     $("ls" + i).innerHTML = `${fmt(t.pos)} / ${STEPS} steps${t.on ? "" : ' <span class="gone">· phone offline</span>'}`;
     $("ok" + i).hidden = !(S.phase === "live" || S.phase === "paused") || !S.ans[t.id];
+    $("lane" + i).classList.toggle("lead", lead === i && t.pos > 0);
     if (anim[i]) {
-      dk.classList.remove("trot", "sad"); void dk.offsetWidth; dk.classList.add(anim[i] > 0 ? "trot" : "sad");
-      dk.innerHTML = donkeySVG(t.col, i + 1, anim[i] > 0 ? "" : "sad");
-      const g = document.createElement("div"); g.className = "gain"; g.style.setProperty("--pos", Math.min(t.pos, STEPS));
-      g.textContent = "+" + fmt(anim[i]); $("run" + i).appendChild(g); setTimeout(() => g.remove(), 1900);
-      setTimeout(() => { dk.classList.remove("trot", "sad"); dk.innerHTML = donkeySVG(t.col, i + 1); }, 1500);
+      const order = Object.keys(anim).map(Number).sort((a, b) => anim[b] - anim[a] || a - b).indexOf(i);
+      const end = trotTo(i, t.pos, order * 140);
+      longest = Math.max(longest, end);
+      setTimeout(() => {
+        const g = document.createElement("div"); g.className = "gain" + (anim[i] > STEP ? " fast" : ""); g.style.setProperty("--pos", Math.min(t.pos, STEPS));
+        g.textContent = "+" + fmt(anim[i]) + (anim[i] > STEP ? " ⚡" : ""); $("run" + i)?.appendChild(g); setTimeout(() => g.remove(), 2500);
+      }, Math.max(0, end - 500));
+    } else if (!trotting[i]) placeDonkey(i, t.pos);
+    if (sad.includes(i)) {
+      const dk = $("dk" + i);
+      dk.innerHTML = donkeySVG(t.col, i + 1, "sad"); dk.classList.add("sadshake");
+      setTimeout(() => { if (dk.isConnected) { dk.classList.remove("sadshake"); dk.innerHTML = donkeySVG(t.col, i + 1); } }, 2600);
     }
   });
+  return longest;
 }
 
 function renderQuestion() {
@@ -514,9 +598,10 @@ function renderClock() {
   c.classList.toggle("paused", S.phase === "paused");
 }
 
-function renderRace(anim) {
+function renderRace(anim, sad) {
   $("qno").textContent = "Q" + Math.max(1, S.qn);
-  renderTrack(anim); renderQuestion(); renderHost(); renderClock();
+  const ms = renderTrack(anim, sad); renderQuestion(); renderHost(); renderClock();
+  return ms;
 }
 
 /* ======================= question flow ======================= */
@@ -571,11 +656,12 @@ function reveal() {
     anim[x.i] = gain;
   });
   S.res = res; S.phase = "reveal";
-  if (right.length) { SFX.ding(); setTimeout(() => SFX.clop(7), 250); } else SFX.buzz();
-  renderRace(anim);
+  const sad = S.teams.map((t, i) => i).filter(i => S.ans[S.teams[i].id] && S.ans[S.teams[i].id].o !== S.correct);
+  if (right.length) { SFX.ding(); setTimeout(() => SFX.clop(12), 250); } else SFX.buzz();
+  const trotMs = renderRace(anim, sad);
   // Winner: furthest up the beach, then the fastest answer this round.
   const home = right.filter(x => x.t.pos >= STEPS);
-  if (home.length) { S.winner = home[0].i; save(); publish(); setTimeout(photoFinish, 1700); return; }
+  if (home.length) { S.winner = home[0].i; save(); publish(); setTimeout(photoFinish, trotMs + 900); return; }
   const lead = leader();
   if (!right.length) say("nobody");
   else if (lead >= 0 && lead !== leaderBefore && S.teams.length > 1) say("lead", S.teams[lead].name);

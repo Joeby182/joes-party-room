@@ -43,6 +43,8 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
 .saddle{display:inline-block;width:18px;height:18px;border-radius:5px;background:var(--c);border:2px solid #fff}
 .dk{width:min(70vw,260px);margin:0 auto}
 .dk svg{width:100%;height:auto;display:block}
+.dk{padding:14px 10px 6px;border-radius:50%;background:radial-gradient(closest-side,#f6e2b3 0 70%,transparent 72%)}
+.dk.small{width:150px;padding:8px}
 .qtxt{font-size:22px;font-weight:700;line-height:1.2;text-align:center}
 .clock{font-family:Bungee,system-ui;font-size:30px;color:var(--gold);text-align:center}
 .clock.low{color:#ff5b6b}
@@ -323,7 +325,8 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
       const box = !r || r.o < 0 ? `<div class="result none">No answer<small>The answer was ${'ABCD'[S.correct]}: ${esc(q.opts[S.correct])}</small></div>`
         : r.ok ? `<div class="result ok">${r.fast ? 'Fastest!' : 'Correct!'}<small>+${fmt(r.gain)} step${r.gain === 1 ? '' : 's'} (${(r.ms / 1000).toFixed(1)}s)</small></div>`
         : `<div class="result no">Wrong!<small>The answer was ${'ABCD'[S.correct]}: ${esc(q.opts[S.correct])}</small></div>`;
-      g.innerHTML = `${box}${stepBar}<p class="qtxt">${esc(q.text)}</p><div class="ans reveal">${opts}</div>`;
+      const mood = r && r.ok ? 'trotting' : '';
+      g.innerHTML = `<div class="dk small ${mood}">${donkeySVG(t.col, ti + 1, r && r.ok ? '' : 'sad')}</div>${box}${stepBar}<p class="qtxt">${esc(q.text)}</p><div class="ans reveal">${opts}</div>`;
       return;
     }
     const paused = S.phase === 'paused';
