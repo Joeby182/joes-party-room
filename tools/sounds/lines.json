@@ -137,5 +137,50 @@
         "Rematch! This time it's personal!"
       ]
     }
+  },
+  "higher": {
+    "who": "The croupier calling the game in one or two words: crisp, warm, a little theatrical. Short calls only, no chat.",
+    "voice": "j9jfwdrw7BRfcR43Qohk",
+    "stability": 0.5,
+    "tag": "[excited, clear game show call]",
+    "tags": {
+      "wrong": "[disappointed, sympathetic]",
+      "out": "[dramatic]"
+    },
+    "cues": {
+      "higher": [
+        "Higher!",
+        "Going higher!",
+        "Higher it is!"
+      ],
+      "lower": [
+        "Lower!",
+        "Going lower!",
+        "Lower it is!"
+      ],
+      "right": [
+        "Correct!",
+        "Yes!",
+        "Spot on!",
+        "Well called!",
+        "Still in!"
+      ],
+      "wrong": [
+        "Wrong!",
+        "Oh no!",
+        "Unlucky!",
+        "Not this time!"
+      ],
+      "let": [
+        "It's a let!",
+        "Snap! Go again!",
+        "Same again!"
+      ],
+      "out": [
+        "You're out!",
+        "And you're out!",
+        "Out of the game!"
+      ]
+    }
   }
 }
