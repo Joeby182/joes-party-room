@@ -9,6 +9,8 @@
   const LS_USED = "quiznight-used-v1", LS_FLAGS = "quiznight-flags-v1";
   const AGE = { k: "Kids", f: "Family", a: "Adults" };
   const DIFF = { 1: "Easy", 2: "Medium", 3: "Hard" };
+  // questions.json sits next to this file, so quizzes in other folders can share it.
+  const QUESTIONS = new URL("questions.json", document.currentScript ? document.currentScript.src : location.href);
   let base = [], edits = {}, flags = {}, used = new Set(), db = null, online = false, ready = null;
 
   const ls = {
@@ -43,7 +45,7 @@
   function load() {
     if (ready) return ready;
     ready = (async () => {
-      const res = await fetch("questions.json");
+      const res = await fetch(QUESTIONS);
       base = await res.json();
       online = await connect();
       if (!online) {
