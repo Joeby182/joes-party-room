@@ -390,8 +390,8 @@ const SND = {
   win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i > 4 ? .7 : .22, 'triangle', .14, i * .13))
 };
 const play = k => { try { SND[k](); } catch (e) {} };
-// Recorded effects (sounds/), no announcer. The tones above are the fallback.
-const snd = PartyAudio.create({ pack: 'higher', voice: false, ctx: actx, on: () => !!S && !S.muted, synth: SND, map: {
+// Recorded effects and short calls such as "Higher!" (sounds/), no chat. The tones above are the fallback.
+const snd = PartyAudio.create({ pack: 'higher', ctx: actx, on: () => !!S && !S.muted, synth: SND, map: {
   flick: 'card-place', chip: 'chip', tick: 'tick', roll: 'drumroll-short', turn: 'chime', ok: 'right-soft', let: 'chime', lose: ['chips-lose', 'low-hit'], out: 'out-hit', win: ['win-casino', 'cheer-big']
 } });
 
@@ -508,7 +508,7 @@ function annLose(p, h) {
     <div class="small">${left === 1 ? 'Last life left. One more wrong call and they’re out!' : `${left} lives left`}</div>`, 3200);
 }
 function annOut(p, h, left) {
-  play('out');
+  play('out'); snd.say('out', { delay: 500 });
   return announce('elim', `<div class="pair">${cardHTML(h.from)}<span class="gpill ${h.g}">${gWord(h.g)}</span>${cardHTML(h.to)}</div><div class="big">${esc(p.name)}</div><div class="stamp">Eliminated</div>
     <div class="small">${left} still in the game</div>`, 3400);
 }
@@ -573,6 +573,7 @@ async function verdict(res) {
   const t = { ok: 'Correct', bad: 'Wrong', let: 'Let' }[res];
   const v = document.createElement('div'); v.className = 'verdict ' + res; v.textContent = t; nx.appendChild(v);
   play(res === 'ok' ? 'ok' : res === 'let' ? 'let' : 'flick');
+  snd.say({ ok: 'right', bad: 'wrong', let: 'let' }[res]);
   await sleep(res === 'ok' ? 1100 : 900);
 }
 async function slideToLast() {
@@ -645,6 +646,7 @@ function undo() {
 }
 async function guess(g) {
   if (busy || S.phase !== 'playing' || !S.cur) return;
+  snd.say(g === 'hi' ? 'higher' : 'lower');
   if (S.mode === 'physical') { valueSheet(g); return; }
   busy = true; render();
   pushUndo();

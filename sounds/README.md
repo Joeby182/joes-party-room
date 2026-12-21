@@ -217,6 +217,17 @@ A broad Lancashire bloke who has run the donkeys on Blackpool front all his life
 - **photo**: It's a photo finish! / Over the line! We've got a winner! / They've done it! They've only gone and done it! / What a race! What a donkey! / First past the post! Get that donkey a bag o' chips! / Stop the clock! The Derby's been won! / That's one for the history books! Sticks o' rock all round!
 - **rematch**: Go on then, one more race! / Back to the start, you lot! / 'Ere we go again! The donkeys are thrilled! / Rematch! This time it's personal!
 
+### `higher` (21 lines)
+
+The croupier calling the game in one or two words: crisp, warm, a little theatrical. Short calls only, no chat.
+
+- **higher**: Higher! / Going higher! / Higher it is!
+- **lower**: Lower! / Going lower! / Lower it is!
+- **right**: Correct! / Yes! / Spot on! / Well called! / Still in!
+- **wrong**: Wrong! / Oh no! / Unlucky! / Not this time!
+- **let**: It's a let! / Snap! Go again! / Same again!
+- **out**: You're out! / And you're out! / Out of the game!
+
 ## Effects
 
 | Name | Takes | What it is |
