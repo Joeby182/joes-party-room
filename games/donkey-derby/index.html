@@ -217,6 +217,18 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
 .answered{font:900 clamp(14px,1.4vw,20px)/1.2 Nunito,sans-serif;color:#6d5a86;text-align:center}
 #qrOv .card svg{width:min(60vh,320px);height:auto}
 @media(max-width:900px){.lobby{grid-template-columns:minmax(0,1fr)}}
+/* captain + auto-advance */
+.tj .cap,.lane .tag .cap{display:inline-block;background:var(--sun);color:var(--dark);border-radius:999px;font:900 12px/1 Nunito,sans-serif;padding:4px 8px;margin-top:4px;text-shadow:none}
+.lane .tag .cap{margin:2px 0;align-self:flex-start;width:fit-content;font-style:normal;font-size:clamp(9px,.8vw,12px);padding:3px 7px}
+.ready .autonote{color:#6d5a86;margin-top:8px}
+.autonote{font:900 clamp(15px,1.6vw,22px)/1.2 Nunito,sans-serif;color:#ffe9a8;text-align:center;min-height:1.2em}
+.hb.big small{font:900 clamp(12px,1.1vw,16px)/1 Nunito,sans-serif;opacity:.75;margin-left:6px}
+.sndbtn{background:var(--teal);color:var(--dark);border-radius:999px;min-height:48px;padding:0 20px;font-weight:900}
+.sndbtn.done{display:none}
+/* Fire TV (Silk): fewer always-running animations so a cheap stick stays smooth. The trot itself stays. */
+html.tv .sign::before,html.tv .track::before,html.tv .scene .sea,html.tv .clock.low span,html.tv .opts.choose .opt,html.tv .hb.buzz{animation:none!important}
+html.tv .dsv .eye,html.tv :not(.trotting)>.dsv .tail,html.tv :not(.trotting)>.dsv .ear.e2{animation:none}
+html.tv .card,html.tv .joinbox,html.tv .photo{box-shadow:none}
 </style>
 </head>
 <body>
@@ -236,19 +248,20 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
       <div id="net"><span class="dot wait" id="netDot"></span> <span id="netTxt">Connecting…</span></div>
     </div>
     <div class="booth">
-      <div><h2>Runners <span id="tcount"></span></h2><div class="teamsj" id="teamsJ"></div><p class="hint">One phone per team, up to 6 teams. Saddle colours are drawn as each team joins.</p></div>
+      <div><h2>Runners <span id="tcount"></span></h2><div class="teamsj" id="teamsJ"></div><p class="hint">One phone per team, up to 6 teams. Saddle colours are drawn as each team joins. The first phone to join is the <b>captain</b>: they can start and pause the race from their phone.</p></div>
       <div class="mix"><h2>Questions for</h2><div class="pills" id="mix"></div></div>
-      <button class="go" id="startBtn" type="button" disabled>Meet the runners ▶</button>
+      <button class="go" id="startBtn" type="button" data-tvfirst disabled>Meet the runners ▶</button>
     </div>
   </div>
-  <div class="small-links"><a href="../../">← All games</a><button type="button" id="newRoomBtn" style="background:none;color:#e8d8ff;font-weight:800;text-decoration:underline">New room code</button></div>
+  <div class="small-links"><button type="button" class="sndbtn" id="soundCheck">🔊 Sound check</button><button type="button" class="sndbtn" id="tvFull" hidden>⛶ Full screen</button><a href="../../">← All games</a><button type="button" id="newRoomBtn" style="background:none;color:#e8d8ff;font-weight:800;text-decoration:underline">New room code</button></div>
 </section>
 
 <!-- PARADE -->
 <section class="screen" id="parade">
   <div class="sign"><h1 style="font-size:clamp(28px,5vw,64px)">Meet the runners</h1></div>
   <div class="runners" id="runners"></div>
-  <button class="go" id="offBtn" type="button">And they're off! ▶</button>
+  <button class="go" id="offBtn" type="button" data-tvfirst>And they're off! ▶</button>
+  <div class="autonote" id="paradeAuto"></div>
 </section>
 
 <!-- RACE -->
@@ -269,7 +282,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
 <section class="screen" id="win">
   <div class="photo" id="photo"></div>
   <div class="places" id="places"></div>
-  <div class="winbtns"><button class="go" id="rematchBtn" type="button">Rematch</button><button class="go" style="background:#fff" id="newBtn" type="button">New race</button></div>
+  <div class="winbtns"><button class="go" id="rematchBtn" type="button" data-tvfirst>Rematch</button><button class="go" style="background:#fff" id="newBtn" type="button">New race</button></div>
 </section>
 
 <div class="ov" id="menuOv"><div class="card"><h2>Menu</h2><div class="menu">
@@ -278,7 +291,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
   <button type="button" id="mFlagged">Flag this question</button>
   <button type="button" id="mSkip">Skip this question (nobody moves)</button>
   <button type="button" class="danger" id="mNew">End race and go back to the lobby</button>
-  <button type="button" id="mClose">Back to the race</button>
+  <button type="button" id="mClose" data-tvfirst>Back to the race</button>
 </div></div></div>
 <div class="ov" id="qrOv"><div class="card"><h2>Join or rejoin</h2><div id="qr2"></div><p style="font-weight:900;font-size:20px;margin:10px 0 0" id="qrTxt"></p><button class="cancel" type="button" id="qrClose">Close</button></div></div>
 <div class="ov" id="flagOv"><div class="card"><h2>Flag this question</h2><p style="margin:0 0 14px;font-weight:800" id="flagQ"></p><div class="reasons">
@@ -294,6 +307,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
 <script src="../../live/mqtt.min.js"></script>
 <script src="../../live/qrcode.js"></script>
 <script src="../../live/live.js"></script>
+<script src="../../live/tvnav.js"></script>
 <script src="donkey.js"></script>
 <script src="qbank.js"></script>
 <script>
@@ -326,7 +340,10 @@ let S = null, undoStack = [], tick = null, liveStart = 0, bankReady = false, roo
 function freshState(mix) {
   return { v: 2, screen: "setup", mix: mix || "family", teams: [], kicked: [],
     q: null, opts: [], correct: -1, qn: 0, phase: "idle", remaining: QTIME,
-    ans: {}, res: null, winner: -1, asked: [] };
+    ans: {}, res: null, winner: -1, asked: [],
+    captain: null,   // id of the captain's phone (the first to join): they get Start, Pause and Skip on their phone
+    hold: false,     // true = paused between questions; "nophones" = waiting because every phone is offline
+    auto: null };    // { what: "off" | "next", at: time } = what happens next by itself
 }
 
 /* ======================= persistence ======================= */
@@ -387,7 +404,9 @@ function publish() {
     answered: Object.keys(S.ans || {}),
     correct: reveal ? S.correct : -1,
     res: reveal ? S.res : null,
-    winner: S.winner
+    winner: S.winner,
+    captain: S.captain, mix: S.mix, hold: !!S.hold,
+    auto: S.auto ? { what: S.auto.what, in: Math.max(0, S.auto.at - Date.now()) } : null
   });
 }
 
@@ -416,6 +435,11 @@ function onPhone(m) {
   } else if (m.t === "drop") {
     if (!t) return;
     t.on = false;
+  } else if (m.t === "cap") {
+    fixCaptain();
+    if (m.id !== S.captain) return;
+    captain(m);
+    return;
   } else if (m.t === "ans") {
     if (!t || S.phase !== "live" || m.n !== S.qn || S.ans[m.id] || !(m.o >= 0 && m.o < 4)) return;
     S.ans[m.id] = { o: m.o | 0, ms: Math.max(0, Math.round(QTIME - S.remaining)) };
@@ -423,10 +447,41 @@ function onPhone(m) {
     const waiting = S.teams.filter(x => x.on && !S.ans[x.id]);
     if (!waiting.length) { setTimeout(() => { if (S.phase === "live") { freeze(); reveal(); } }, 600); }
   } else return;
+  fixCaptain();
+  // Every phone had gone; one is back, so carry on by ourselves.
+  if (S.hold === "nophones" && S.teams.some(x => x.on) && S.screen === "race" && S.winner < 0) { S.hold = false; schedule("next", AUTO.resume); }
   save();
   if (S.screen === "setup") renderLobby();
-  else if (S.screen === "race") { renderTrack(); renderQuestion(); }
+  else if (S.screen === "race") { renderTrack(); renderQuestion(); renderHost(); }
   publish();
+}
+// The captain is the first phone that joined. If their phone goes offline, the next online team takes over.
+function fixCaptain() {
+  if (!S) return;
+  const cur = S.teams.find(t => t.id === S.captain);
+  if (cur && cur.on) return;
+  const next = S.teams.find(t => t.on);
+  S.captain = next ? next.id : cur ? cur.id : (S.teams[0]?.id || null);
+}
+// Buttons on the captain's phone.
+function captain(m) {
+  const a = m.a, sc = S.screen;
+  if (sc === "setup") {
+    if (a === "mix" && MIXES[m.mix]) { S.mix = m.mix; renderLobby(); save(); publish(); }
+    else if (a === "start") startRace();
+  } else if (sc === "parade") {
+    if (a === "start" || a === "next") goOff();
+    else if (a === "end") endRace();
+  } else if (sc === "race") {
+    if (a === "pause") pauseAll();
+    else if (a === "resume") resumeAll();
+    else if (a === "next" && (S.phase === "idle" || S.phase === "reveal") && S.winner < 0) nextQuestion();
+    else if (a === "skip" && (S.phase === "live" || S.phase === "paused")) skip();
+    else if (a === "end") endRace();
+  } else if (sc === "win") {
+    if (a === "rematch") rematch();
+    else if (a === "new" || a === "end") endRace();
+  }
 }
 const cleanName = (n, i) => String(n || "").trim().slice(0, 16) || `Team ${i + 1}`;
 
@@ -437,38 +492,99 @@ function drawJoin() {
   $("roomTag").innerHTML = `Room <b>${esc(room.code)}</b>`;
 }
 function renderLobby() {
-  const n = S.teams.length;
+  const n = S.teams.length, ae = document.activeElement, hadMix = ae?.dataset?.mix, hadKick = ae?.dataset?.kick;
   $("tcount").textContent = n ? `(${n} of ${MAXT})` : "";
   $("teamsJ").innerHTML = n ? S.teams.map((t, i) => `<div class="tj${t.on ? "" : " off"}" style="--c:${t.col};animation-delay:${i * .05}s">
-      <button type="button" class="x" data-kick="${i}" aria-label="Remove ${esc(t.name)}">×</button>${donkeySVG(t.col, i + 1)}<b>${esc(t.name)}</b><span>${t.cn} saddle${t.on ? "" : " · phone offline"}</span></div>`).join("")
+      <button type="button" class="x" data-kick="${i}" aria-label="Remove ${esc(t.name)}">×</button>${donkeySVG(t.col, i + 1)}<b>${esc(t.name)}</b><span>${t.cn} saddle${t.on ? "" : " · phone offline"}</span>${t.id === S.captain ? `<br><span class="cap">★ Captain</span>` : ""}</div>`).join("")
     : `<div class="empty">Waiting for phones to join… Scan the code with your phone camera.</div>`;
   $("mix").innerHTML = Object.entries(MIXES).map(([k, m]) => `<button type="button" class="pill" data-mix="${k}" aria-pressed="${S.mix === k}">${m.label}<small>${m.sub}</small></button>`).join("");
   $("startBtn").disabled = !n;
+  // Keep the remote's highlight in place when the list redraws.
+  const back = hadMix ? document.querySelector(`[data-mix="${hadMix}"]`) : hadKick != null ? (document.querySelector(`[data-kick="${hadKick}"]`) || document.querySelector("[data-kick]")) : null;
+  if (back) TVNav.focus(back);
+  else if (ae && !ae.isConnected && S.screen === "setup") TVNav.autofocus($("setup"));
 }
 $("mix").addEventListener("click", e => { const b = e.target.closest("[data-mix]"); if (!b) return; S.mix = b.dataset.mix; renderLobby(); save(); SFX.click(); });
 $("teamsJ").addEventListener("click", e => {
   const b = e.target.closest("[data-kick]"); if (!b) return;
   const [t] = S.teams.splice(+b.dataset.kick, 1);
   if (t) S.kicked = S.kicked.concat(t.id).slice(-30);
-  renderLobby(); save(); publish();
+  fixCaptain(); renderLobby(); save(); publish(); TVNav.autofocus($("setup"));
 });
 $("newRoomBtn").addEventListener("click", () => {
   S = freshState(S.mix); undoStack = []; save(); renderLobby(); room.newRoom(); drawJoin();
 });
 
-$("startBtn").addEventListener("click", async () => {
-  ac();
-  if (!S.teams.length) return;
-  if (!bankReady) { toast("Loading the questions..."); try { await QBank.load(); bankReady = true; } catch (_) { toast("Couldn't load the questions. Check the connection and try again."); return; } }
-  undoStack = []; show("parade"); renderParade(); save(); publish(); keepAwake(); SFX.hee();
-});
+$("startBtn").addEventListener("click", () => { ac(); startRace(); });
+let starting = false;
+async function startRace() {
+  if (!S.teams.length || S.screen !== "setup" || starting) return;
+  if (!bankReady) {
+    starting = true; toast("Loading the questions...");
+    try { await QBank.load(); bankReady = true; } catch (_) { toast("Couldn't load the questions. Check the connection and try again."); return; } finally { starting = false; }
+  }
+  undoStack = []; S.hold = false; show("parade"); renderParade(); keepAwake(); SFX.hee();
+  schedule("off", AUTO.parade); save(); publish();
+}
 function renderParade() {
   $("runners").innerHTML = S.teams.map((t, i) => `<div class="runner" style="--c:${t.col};animation-delay:${i * .15}s"><div class="trotting">${donkeySVG(t.col, i + 1)}</div><b>${esc(t.name)}</b><span>${t.cn} saddle</span></div>`).join("");
 }
-$("offBtn").addEventListener("click", () => { show("race"); $("track").innerHTML = ""; renderRace(); SFX.start(); say("start"); save(); publish(); });
+$("offBtn").addEventListener("click", () => goOff());
+function goOff() {
+  if (S.screen !== "parade") return;
+  cancelAuto(); show("race"); $("track").innerHTML = ""; SFX.start(); say("start");
+  schedule("next", AUTO.first); renderRace(); save(); publish();
+}
+
+/* ======================= runs by itself ======================= */
+// The game moves on with timers, so nobody has to hold a remote: the parade, the first question,
+// and the next question after each reveal. The captain's phone (or the TV) can pause or skip.
+const AUTO = { parade: 7000, first: 4000, after: 7000, skip: 3000, resume: 3000 };
+let autoT = null;
+function cancelAuto() { clearTimeout(autoT); autoT = null; if (S) S.auto = null; }
+function schedule(what, ms) {
+  cancelAuto();
+  if (S.hold) return;
+  S.auto = { what, at: Date.now() + ms };
+  autoT = setTimeout(runAuto, ms);
+  autoLeft();
+}
+function runAuto() {
+  const what = S.auto?.what; S.auto = null; autoT = null;
+  if (S.hold || !what) return;
+  if (what === "off") goOff();
+  else if (what === "next" && S.screen === "race" && S.winner < 0 && (S.phase === "idle" || S.phase === "reveal")) {
+    if (!S.teams.some(t => t.on)) { S.hold = "nophones"; renderRace(); save(); publish(); return; }
+    nextQuestion();
+  }
+}
+// Pause works at any point: the clock stops mid-question, or the next question waits.
+function pauseAll() {
+  if (S.screen !== "race" || S.winner >= 0) return;
+  if (S.phase === "live") { pause(); return; }
+  if (S.phase === "paused" || S.hold === true) return;
+  S.hold = true; cancelAuto(); renderRace(); save(); publish();
+}
+function resumeAll() {
+  if (S.screen !== "race" || S.winner >= 0) return;
+  if (S.phase === "paused") { startLive(); return; }
+  if (!S.hold) return;
+  S.hold = false; schedule("next", AUTO.resume); renderRace(); save(); publish();
+}
+// Countdown text ("next question in 5") on the TV.
+function autoLeft() {
+  const left = S?.auto ? Math.max(0, Math.ceil((S.auto.at - Date.now()) / 1000)) : null;
+  document.querySelectorAll("[data-autoleft]").forEach(el => { el.textContent = left == null ? "" : left; });
+  const pa = $("paradeAuto");
+  pa.textContent = S?.screen === "parade" && S.auto ? `The race starts in ${left}...` : "";
+}
+setInterval(autoLeft, 250);
 
 /* ======================= race screen ======================= */
-function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); if (S) S.screen = id; }
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); if (S) S.screen = id;
+  if (!document.querySelector(".ov.on")) setTimeout(() => TVNav.autofocus($(id)), 0);
+}
 
 /* ---- seaside backdrop above the lanes ---- */
 const TOWER = `<svg class="prom" viewBox="0 0 60 120" style="left:22%"><path d="M22 120 L27 30 L33 30 L38 120 Z" fill="#c8243a" stroke="#7a1020" stroke-width="1.5"/>
@@ -533,7 +649,7 @@ function renderTrack(anim = {}, sad = []) {
   if (!$("scene").firstChild) drawScene();
   if (tr.children.length !== S.teams.length) {
     shown.length = 0; trotting.length = 0;
-    tr.innerHTML = S.teams.map((t, i) => `<div class="lane" style="--c:${t.col}" id="lane${i}"><div class="tag" data-n="${i + 1}"><span>${esc(t.name)}</span><small id="ls${i}"></small><b class="ok" id="ok${i}" hidden>✓ In</b></div><div class="run" id="run${i}"><div class="trail" id="tr${i}" style="--pos:0"></div><div class="marks">${Array.from({ length: STEPS + 1 }, (_, k) => `<i><b>${k}</b></i>`).join("")}</div><div class="finish"></div><div class="donkey" id="dk${i}" style="--pos:0">${donkeySVG(t.col, i + 1)}</div></div></div>`).join("");
+    tr.innerHTML = S.teams.map((t, i) => `<div class="lane" style="--c:${t.col}" id="lane${i}"><div class="tag" data-n="${i + 1}"><span>${esc(t.name)}</span>${t.id === S.captain ? `<i class="cap">★ Captain</i>` : ""}<small id="ls${i}"></small><b class="ok" id="ok${i}" hidden>✓ In</b></div><div class="run" id="run${i}"><div class="trail" id="tr${i}" style="--pos:0"></div><div class="marks">${Array.from({ length: STEPS + 1 }, (_, k) => `<i><b>${k}</b></i>`).join("")}</div><div class="finish"></div><div class="donkey" id="dk${i}" style="--pos:0">${donkeySVG(t.col, i + 1)}</div></div></div>`).join("");
   }
   const lead = leader();
   let longest = 0;
@@ -561,7 +677,7 @@ function renderTrack(anim = {}, sad = []) {
 
 function renderQuestion() {
   const p = $("qpanel");
-  if (!S.q) { p.innerHTML = `<div class="ready">${S.qn ? "Ready for the next one?" : "Ready, steady..."}</div>`; return; }
+  if (!S.q) { p.innerHTML = `<div class="ready">${S.qn ? "Ready for the next one?" : "Ready, steady..."}<div class="autonote">${S.hold ? "Paused" : S.auto ? `First question in <span data-autoleft></span>` : ""}</div></div>`; return; }
   const reveal = S.phase === "reveal";
   const by = [[], [], [], []];
   if (reveal) S.teams.forEach((t, i) => { const a = S.ans[t.id]; if (a) by[a.o].push(i); });
@@ -579,15 +695,26 @@ function renderQuestion() {
 
 function renderHost() {
   const h = $("host"), ph = S.phase, canUndo = undoStack.length > 0;
+  // Keep the remote's highlight on the same button after redrawing.
+  const had = h.contains(document.activeElement) ? document.activeElement.id : null;
   let main = "";
-  if (ph === "idle" || ph === "reveal") main = `<button class="hb big" type="button" id="hNext">${S.qn ? "Next question ▶" : "First question ▶"} <kbd>N</kbd></button>`;
-  else if (ph === "live") main = `<button class="hb" type="button" id="hPause">Pause <kbd>P</kbd></button><button class="hb big" type="button" id="hReveal">Reveal now <kbd>R</kbd></button>`;
-  else if (ph === "paused") main = `<button class="hb big" type="button" id="hResume">Resume the clock ▶ <kbd>P</kbd></button><button class="hb" type="button" id="hReveal">Reveal now</button>`;
+  if (S.winner >= 0) main = `<button class="hb big" type="button" disabled>We have a winner!</button>`;
+  else if ((ph === "idle" || ph === "reveal") && S.hold === "nophones") main = `<button class="hb big" type="button" id="hHoldOff" data-tvfirst>Waiting for phones... Carry on anyway ▶</button>`;
+  else if ((ph === "idle" || ph === "reveal") && S.hold) main = `<button class="hb big" type="button" id="hHoldOff" data-tvfirst>Paused. Carry on ▶ <kbd>P</kbd></button><button class="hb" type="button" id="hNext">Next question now <kbd>N</kbd></button>`;
+  else if (ph === "idle" || ph === "reveal") main = `<button class="hb big" type="button" id="hNext" data-tvfirst>${S.qn ? "Next question ▶" : "First question ▶"}${S.auto ? ` <small>in <span data-autoleft></span></small>` : ""} <kbd>N</kbd></button><button class="hb" type="button" id="hHold">❚❚ Pause <kbd>P</kbd></button>`;
+  else if (ph === "live") main = `<button class="hb" type="button" id="hPause">❚❚ Pause <kbd>P</kbd></button><button class="hb big" type="button" id="hReveal" data-tvfirst>Reveal now <kbd>R</kbd></button>`;
+  else if (ph === "paused") main = `<button class="hb big" type="button" id="hResume" data-tvfirst>Resume the clock ▶ <kbd>P</kbd></button><button class="hb" type="button" id="hReveal">Reveal now</button>`;
   h.innerHTML = `${main}
     <button class="hb" type="button" id="hUndo" ${canUndo && ph !== "live" ? "" : "disabled"} title="Undo">↶ <span class="lbl">Undo</span></button>
     <button class="hb" type="button" id="hFlag" ${S.q ? "" : "disabled"} title="Flag this question">⚑ <span class="lbl">Flag</span></button>
     <button class="hb" type="button" id="hSound" title="Sound">${soundOn ? "🔊" : "🔇"}</button>
     <button class="hb" type="button" id="hMenu" title="Menu">☰</button>`;
+  autoLeft();
+  if (document.querySelector(".ov.on") || S.screen !== "race") return;
+  // The small buttons keep the highlight; otherwise it jumps to the main button for this moment.
+  const again = had && ["hUndo", "hFlag", "hSound", "hMenu"].includes(had) && $(had);
+  if (again && !again.disabled) TVNav.focus(again);
+  else if (had || document.activeElement === document.body) TVNav.autofocus(h);
 }
 
 function renderClock() {
@@ -611,6 +738,7 @@ function nextQuestion() {
   let [q] = QBank.pick(1, { ages: mix.ages, diffs: mix.diffs, exclude: S.asked });
   if (!q) [q] = QBank.pick(1, { ages: mix.ages, diffs: mix.diffs });
   if (!q) { toast("No questions found for this mix."); return; }
+  cancelAuto(); S.hold = false;
   pushUndo();
   const { opts, correct } = QBank.options(q);
   S.q = { id: q.id, q: q.q, c: q.c, d: q.d, ans: q.ans };
@@ -661,7 +789,8 @@ function reveal() {
   const trotMs = renderRace(anim, sad);
   // Winner: furthest up the beach, then the fastest answer this round.
   const home = right.filter(x => x.t.pos >= STEPS);
-  if (home.length) { S.winner = home[0].i; save(); publish(); setTimeout(photoFinish, trotMs + 900); return; }
+  if (home.length) { cancelAuto(); S.winner = home[0].i; renderHost(); save(); publish(); setTimeout(photoFinish, trotMs + 900); return; }
+  schedule("next", (trotMs || 0) + AUTO.after); renderHost();
   const lead = leader();
   if (!right.length) say("nobody");
   else if (lead >= 0 && lead !== leaderBefore && S.teams.length > 1) say("lead", S.teams[lead].name);
@@ -671,25 +800,27 @@ function reveal() {
   if (right.length) $("say").textContent += `  Fastest: ${right[0].t.name} in ${(right[0].a.ms / 1000).toFixed(1)}s`;
   save(); publish();
 }
-function skip() { if (!S.q) return; freeze(); pushUndo(); S.res = {}; S.phase = "reveal"; renderRace(); save(); publish(); }
+function skip() { if (!S.q) return; freeze(); pushUndo(); S.res = {}; S.phase = "reveal"; schedule("next", AUTO.skip); renderRace(); save(); publish(); }
 function leader() { let b = -1, bp = -1; S.teams.forEach((t, i) => { if (t.pos > bp) { bp = t.pos; b = i; } else if (t.pos === bp) b = -1; }); return b; }
 
 function undo() {
   if (!undoStack.length || S.phase === "live") return;
   cancelAnimationFrame(tick);
-  const ids = S.teams.map(t => ({ id: t.id, on: t.on })), kicked = S.kicked;
+  const ids = S.teams.map(t => ({ id: t.id, on: t.on })), kicked = S.kicked, cap = S.captain;
   S = JSON.parse(undoStack.pop());
   // Keep today's phones: only the race moves back.
   S.teams.forEach((t, i) => { if (ids[i]) { t.id = ids[i].id; t.on = ids[i].on; } });
-  S.kicked = kicked;
+  S.kicked = kicked; S.captain = cap;
   if (S.phase === "live") S.phase = "paused";
   S.winner = -1;
+  // After an undo, wait: the captain or the TV carries on when ready.
+  cancelAuto(); S.hold = S.phase === "paused" ? false : true;
   show("race"); renderRace(); save(); publish(); toast("Undone");
 }
 
 /* ======================= photo finish ======================= */
 function photoFinish() {
-  show("win");
+  cancelAuto(); show("win");
   const w = S.teams[S.winner];
   $("flashbang").classList.remove("go2"); void $("flashbang").offsetWidth; $("flashbang").classList.add("go2");
   $("photo").style.setProperty("--c", w.col);
@@ -699,16 +830,18 @@ function photoFinish() {
   $("places").innerHTML = order.map((t, k) => `<div style="--c:${t.col}">${k + 1}. ${esc(t.name)} · ${fmt(t.pos)} steps</div>`).join("");
   SFX.fanfare(); confetti(); save(); publish();
 }
-$("rematchBtn").addEventListener("click", () => {
-  const keep = S.teams.map(t => ({ ...t, pos: 0, right: 0 })), mix = S.mix, kicked = S.kicked;
-  undoStack = []; S = freshState(mix); S.teams = keep; S.kicked = kicked;
-  show("race"); $("track").innerHTML = ""; renderRace(); SFX.start(); say("start"); save(); publish();
-});
+$("rematchBtn").addEventListener("click", () => rematch());
+function rematch() {
+  cancelAuto();
+  const keep = S.teams.map(t => ({ ...t, pos: 0, right: 0 })), mix = S.mix, kicked = S.kicked, cap = S.captain;
+  undoStack = []; S = freshState(mix); S.teams = keep; S.kicked = kicked; S.captain = cap;
+  show("race"); $("track").innerHTML = ""; SFX.start(); say("start"); schedule("next", AUTO.first); renderRace(); save(); publish();
+}
 $("newBtn").addEventListener("click", () => endRace());
 function endRace() {
-  cancelAnimationFrame(tick);
-  const keep = S.teams.map(t => ({ ...t, pos: 0, right: 0 })), mix = S.mix, kicked = S.kicked;
-  undoStack = []; S = freshState(mix); S.teams = keep; S.kicked = kicked;
+  cancelAnimationFrame(tick); cancelAuto();
+  const keep = S.teams.map(t => ({ ...t, pos: 0, right: 0 })), mix = S.mix, kicked = S.kicked, cap = S.captain;
+  undoStack = []; S = freshState(mix); S.teams = keep; S.kicked = kicked; S.captain = cap;
   $("track").innerHTML = ""; ["menuOv", "flagOv", "qrOv"].forEach(o => $(o).classList.remove("on")); $("resumeBox").classList.remove("on");
   show("setup"); renderLobby(); save(); publish();
 }
@@ -716,7 +849,7 @@ function endRace() {
 function confetti() {
   const cv = $("confetti"), x = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
   const cols = ["#ff2d87", "#ffd23f", "#16c7c7", "#8e44d8", "#fff", S.teams[S.winner].col];
-  const P = Array.from({ length: 220 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: Math.random() * 6.28, s: 6 + Math.random() * 8, c: pickOne(cols) }));
+  const P = Array.from({ length: TVNav.isTV ? 90 : 220 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: Math.random() * 6.28, s: 6 + Math.random() * 8, c: pickOne(cols) }));
   let t0 = performance.now();
   const f = now => {
     x.clearRect(0, 0, cv.width, cv.height);
@@ -729,8 +862,14 @@ function confetti() {
 
 /* ======================= menus, flag, toast ======================= */
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2400); }
-function openOv(id) { if (S?.phase === "live") pause(); $(id).classList.add("on"); }
-function closeOv(id) { $(id).classList.remove("on"); }
+function openOv(id) { if (S?.phase === "live") pause(); $(id).classList.add("on"); TVNav.autofocus($(id)); }
+function closeOv(id) {
+  const el = $(id); if (!el.classList.contains("on")) return;
+  el.classList.remove("on");
+  if (!document.querySelector(".ov.on") && S) TVNav.autofocus($(S.screen));
+}
+// The remote's Back button closes a menu.
+addEventListener("tvback", e => { const open = document.querySelector(".ov.on"); if (open) { e.preventDefault(); closeOv(open.id); } });
 function openFlag() { if (!S?.q) return; $("flagQ").textContent = S.q.q; closeOv("menuOv"); openOv("flagOv"); }
 $("flagOv").addEventListener("click", async e => {
   const b = e.target.closest("[data-r]"); if (!b) return;
@@ -748,18 +887,32 @@ $("mSkip").onclick = () => { closeOv("menuOv"); skip(); };
 $("mNew").onclick = () => endRace();
 function toggleSound() { soundOn = !soundOn; try { localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); } catch (_) {} $("mSound").textContent = "Sound: " + (soundOn ? "on" : "off"); if (S && S.screen === "race") renderHost(); if (soundOn) SFX.click(); }
 $("mSound").textContent = "Sound: " + (soundOn ? "on" : "off");
+// Browsers only play sound after a button press on the TV page itself.
+$("soundCheck").onclick = () => { ac(); if (!soundOn) toggleSound(); SFX.ding(); setTimeout(() => $("soundCheck").classList.toggle("done", AC?.state === "running"), 300); };
+addEventListener("pointerdown", () => ac(), { passive: true });
+// A full-screen button the remote can reach (the corner one only shows when the mouse moves).
+if (document.fullscreenEnabled && TVNav.isTV) {
+  $("tvFull").hidden = false;
+  $("tvFull").onclick = () => { document.documentElement.requestFullscreen?.().catch(() => {}); };
+  document.addEventListener("fullscreenchange", () => { $("tvFull").hidden = !!document.fullscreenElement; });
+}
 
 $("host").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; ac();
-  ({ hNext: nextQuestion, hReveal: () => { freeze(); reveal(); }, hPause: pause, hResume: startLive, hUndo: undo, hFlag: openFlag, hSound: toggleSound, hMenu: () => openOv("menuOv") }[b.id] || (() => {}))();
+  ({ hNext: nextQuestion, hReveal: () => { freeze(); reveal(); }, hPause: pause, hResume: startLive, hHold: pauseAll, hHoldOff: resumeAll, hUndo: undo, hFlag: openFlag, hSound: toggleSound, hMenu: () => openOv("menuOv") }[b.id] || (() => {}))();
 });
 
 addEventListener("keydown", e => {
+  ac(); // any key press (the TV remote too) lets the TV play sound
   if (!S || S.screen !== "race" || e.target.matches("input,textarea")) return;
-  const k = e.key.toLowerCase();
+  const k = (e.key || "").toLowerCase();
   if (document.querySelector(".ov.on")) { if (k === "escape") ["flagOv", "menuOv", "qrOv"].forEach(closeOv); return; }
+  // OK / Enter / Space on a highlighted button just presses that button.
+  if ((k === "enter" || k === " ") && e.target.closest("button,a")) return;
+  // The Fire TV remote's play/pause button.
+  if (k === "mediaplaypause" || e.keyCode === 179) { e.preventDefault(); if (S.phase === "live" || (!S.hold && S.phase !== "paused")) pauseAll(); else resumeAll(); return; }
   if ((k === "n" || k === "enter") && (S.phase === "idle" || S.phase === "reveal")) { e.preventDefault(); nextQuestion(); }
-  else if (k === "p" || (k === " " && S.phase !== "idle" && S.phase !== "reveal")) { e.preventDefault(); if (S.phase === "live") pause(); else if (S.phase === "paused") startLive(); }
+  else if (k === "p" || (k === " " && S.phase !== "idle" && S.phase !== "reveal")) { e.preventDefault(); if (S.phase === "live") pause(); else if (S.phase === "paused") startLive(); else if (S.hold) resumeAll(); else pauseAll(); }
   else if (k === "r" && (S.phase === "live" || S.phase === "paused")) { freeze(); reveal(); }
   else if (k === "u") undo();
 });
@@ -773,9 +926,10 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 function resumeFrom(data) {
   S = data.S; undoStack = data.undo || [];
   if (S.phase === "live") S.phase = "paused";
+  S.auto = null; if (S.screen === "race" && S.phase !== "paused" && S.winner < 0) S.hold = true;
   $("resumeBox").classList.remove("on");
   keepAwake();
-  if (S.screen === "parade") { show("parade"); renderParade(); }
+  if (S.screen === "parade") { show("parade"); renderParade(); schedule("off", AUTO.parade); }
   else if (S.screen === "win" && S.winner >= 0) { show("race"); renderRace(); photoFinish(); }
   else { show("race"); renderRace(); }
   publish();
@@ -799,7 +953,8 @@ function boot() {
   }
 }
 boot();
-window.__derby = { get S() { return S; }, nextQuestion, reveal, undo };
+TVNav.autofocus($("setup"));
+window.__derby = { get S() { return S; }, nextQuestion, reveal, undo, AUTO };
 }
 </script>
 <!-- Full-screen button: shows on mouse move or tap, fades after 3s. Hidden where the browser can't go full screen (iPhone). -->
