@@ -108,6 +108,7 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
 <script src="../live/mqtt.min.js"></script>
 <script src="../live/live.js"></script>
 <script src="../games/donkey-derby/donkey.js"></script>
+<script src="../games/say-owt/phone.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -205,6 +206,7 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
       else c.end(true);
     }
     S = null; lastHostTs = null; hostOn = false; local.flash = null; local.picked = {};
+    SayOwt.reset();
     clearInterval(timer);
     document.body.className = '';
     PR.store('me', null);
@@ -219,7 +221,9 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
     $('who').textContent = me.name;
     if (!S) { $('game').innerHTML = '<div class="spacer"></div><p class="center big">Joining…</p><div class="spacer"></div>'; return; }
     if ((S.kicked || []).includes(me.id)) { leave(false); $('kickedView').classList.remove('hide'); return; }
-    if (S.game === 'derby') derby(); else buzzer();
+    if (S.game === 'derby') derby();
+    else if (S.game === 'sayowt') SayOwt.render({ S, me, send, gotAt, esc, $ });
+    else buzzer();
   }
 
   // Phone test: a big buzzer.
