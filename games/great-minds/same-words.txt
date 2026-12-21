@@ -1,0 +1,165 @@
+# Different words for the same answer, so they match by themselves in Great Minds.
+# One set per line, split with = signs. Capitals, plurals, "the" and small typing slips are
+# handled already, so one spelling of each is enough. Add lines and push.
+tv = telly = television = tele
+toilet = loo = lavatory = lav = bog = wc
+sofa = settee = couch
+fridge = refrigerator = fridge freezer
+hoover = vacuum = vacuum cleaner = vac
+hoovering = vacuuming
+washing up = washing the dishes = doing the dishes = dishes = washing pots = doing the washing up
+washing = laundry = doing the washing
+phone = mobile = mobile phone = telephone = smartphone = iphone = cell phone
+remote = remote control = tv remote = telly remote = clicker
+computer = pc
+car = motor
+bike = bicycle = push bike
+motorbike = motorcycle
+plane = aeroplane = airplane = aircraft
+train = choo choo
+lorry = truck
+photo = photograph = picture = pic
+present = gift
+sweet = sweetie = candy
+mum = mam = mom = mother = mummy = mommy
+dad = father = daddy
+nana = nan = grandma = granny = gran = grandmother = nanna = nannan
+grandad = grandpa = grandfather = granddad = gramps = grampa
+trousers = slacks
+trainers = sneakers = running shoes
+wellies = wellington boots = wellingtons = welly boots
+jumper = sweater = pullover = woolly jumper
+coat = jacket = big coat = winter coat
+pyjamas = pjs = jim jams = pajamas = jammies = pyjama
+slippers = slipper
+swimming costume = swimsuit = cossie = swimming cossie = bathers
+sunglasses = shades = sunnies
+sun cream = suncream = sunscreen = sun lotion = suntan lotion
+umbrella = brolly
+handbag = bag
+specs = glasses = spectacles
+chips = fries = french fries
+crisps = packet of crisps = bag of crisps
+ketchup = tomato ketchup = tomato sauce = red sauce = catsup
+brown sauce = hp sauce
+mayo = mayonnaise
+salt and vinegar = salt n vinegar crisps
+cheese and onion = cheese n onion crisps
+beans = baked beans = heinz beans
+sausage = banger
+egg = fried egg
+bacon = rasher
+black pudding = blood pudding
+spag bol = spaghetti bolognese = spaghetti
+burger = hamburger = beefburger
+pepperoni = peperoni
+prawn = shrimp
+sprouts = brussels sprouts = brussel sprouts = brussels
+potato = spud = tattie
+roast potatoes = roasties
+cup of tea = tea = brew = cuppa
+coffee = cup of coffee
+hot chocolate = cocoa = drinking chocolate
+coke = coca cola = cola
+orange juice = oj = orange
+squash = cordial
+beer = pint = pint of beer = cold beer
+wine = glass of wine
+prosecco = champagne = fizz = bubbly
+gin = gin and tonic = g and t
+cake = birthday cake
+biscuit = cookie
+choc chip = chocolate chip = chocolate chip cookie
+ice lolly = lolly = lollipop
+ice cream = 99 = cornet
+99 flake = flake
+jam = strawberry jam
+marmite = vegemite
+peanut butter = pb
+autumn = fall
+football = footy = soccer
+rugby = rugby league = rugby union
+table tennis = ping pong
+swimming = swim
+noughts and crosses = tic tac toe
+hide and seek = hide n seek
+tig = tag = tiggy
+man united = man utd = manchester united = man u
+man city = manchester city
+leeds = leeds united = leeds utd
+spurs = tottenham = tottenham hotspur
+eastenders = east enders = eastender
+coronation street = corrie = coro street
+who wants to be a millionaire = millionaire
+the chase = chase
+bake off = great british bake off = gbbo
+strictly = strictly come dancing
+christmas = xmas
+new year = new years eve
+bank holiday = bank holiday monday
+queen elizabeth = the queen = elizabeth ii = queen elizabeth ii = queen elizabeth the second
+king charles = charles = prince charles = king charles iii
+prince william = william
+prince harry = harry
+maths = math = mathematics
+pe = physical education
+english = english literature
+pen = biro
+rubber = eraser
+police = policeman = police officer = bobby = copper = policewoman
+fireman = firefighter = firewoman
+postman = postie = post person
+doctor = gp
+nurse = matron
+dustman = bin man = binman = refuse collector
+spider = spiders web
+dog = puppy = doggy = pup
+cat = kitten = kitty = pussycat
+rabbit = bunny = bunny rabbit
+hedgehog = hedge hog
+hippo = hippopotamus
+rhino = rhinoceros
+croc = crocodile
+seagull = gull
+robin = robin redbreast
+labrador = lab
+alsatian = german shepherd
+staffie = staffy = staffordshire bull terrier
+poo = poop = number two
+wee = pee = urine
+fart = farting = trump = trumping = pass wind = passing wind
+bum = bottom = backside = bum bum
+belly = tummy = stomach
+nose bogey = bogey = bogie = snot
+have a cold = cold
+rain = raining = its raining = rainy
+snow = snowing
+sunshine = sun
+thunder = thunder and lightning
+nice weather for ducks = lovely weather for ducks
+fancy dress = costume
+wedding cake = cutting the cake
+usa = america = united states = the states = united states of america
+uk = united kingdom = britain = great britain = gb
+big ben = elizabeth tower
+london eye = the eye = millennium wheel
+tower of london = the tower
+rollercoaster = roller coaster = big dipper = big one
+big wheel = ferris wheel
+dodgems = bumper cars
+waltzers = waltzer
+merry go round = carousel
+candyfloss = candy floss = cotton candy
+stick of rock = rock = blackpool rock
+bucket and spade = bucket n spade
+asda = asdas
+marks and spencer = m and s = marks and sparks = marks
+sainsburys = sainos
+cash = money
+tenner = ten pounds
+sleep = sleeping = having a nap = nap = kip = snooze
+eat = eating
+sing = singing
+dance = dancing
+read = reading = read a book = reading a book
+underpants = pants = boxers = undies = underwear = knickers

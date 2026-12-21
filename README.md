@@ -6,12 +6,15 @@ Family party games for the TV. Live at https://joeby182.github.io/joes-party-roo
 - `play/` – the phone page. Players scan the QR code on the TV or type the 4-letter room code.
 - `test/` – phone test room (join and buzz) to check phones work before a party.
 - `live/` – shared live-room code. Phones and the TV talk through a free public MQTT relay (HiveMQ, backup EMQX). `live.js` has `PR.host()` for TV pages.
-- `games/` – one folder per game. Donkey Derby, Hold Your Nerve, Say Owt! and Celebrity Imposter use phones; Chase the Ace can.
+- `games/` – one folder per game. Donkey Derby, Hold Your Nerve, Great Minds, Say Owt! and Celebrity Imposter use phones; Chase the Ace can.
 - `games/say-owt/prompts.txt` – the Say Owt! sentences, one per line. `___` is a blank, `{A}` and `{B}` become players' names. Add lines and push.
 - `games/say-owt/phone.js` – the Say Owt! phone screens (loaded by `play/`).
 - `games/chase-the-ace/phone.js` – Chase the Ace phone screens for Phones mode (loaded by `play/`). The TV page works without phones in Real cards mode.
 - `games/donkey-derby/questions.json` – snapshot of the Quiz Night question bank. `qbank.js` next to it is shared by every quiz here, so a question used in one doesn't repeat in another.
 - `games/hold-your-nerve/` – `game.js` runs the quiz on the TV, `phone.js` is the phone screens (loaded by `play/`), `art.js` draws everything.
+- `games/great-minds/prompts.txt` – the Great Minds questions, one per line under a `## Subject`. Add lines and push.
+- `games/great-minds/same-words.txt` – different words that count as the same answer (`tv = telly`). Add lines and push. `real-words.txt` stops real words being taken for misspellings of each other.
+- `games/great-minds/` – `game.js` runs the show on the TV, `match.js` decides which answers are the same, `phone.js` is the phone screens (loaded by `play/`), `art.js` draws everything.
 - `live/audio.js` – the shared sound player: recorded effects, announcer lines and background ambience, with each game's simple tones as a fallback.
 - `live/cards.js` – the playing card faces used by both card games, on the TV and on phones.
 - `sounds/` – the recorded files. `sounds/README.md` lists every line and effect, including characters ready for future games.

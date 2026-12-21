@@ -1,5 +1,5 @@
 // Records the announcer lines (lines.json, and lines-library.json for future games) and made-to-order effects (effects.json) with ElevenLabs.
-//   node tools/sounds/record.mjs voices [pack ...]   |   node tools/sounds/record.mjs effects [name ...]
+//   node tools/sounds/record.mjs voices [pack or pack:cue ...]   |   node tools/sounds/record.mjs effects [name ...]
 // Raw takes go to tools/sounds/raw/ (not committed) and existing ones are kept, so a re-run only
 // records what is new. Then run build.py. The API key is never stored here: set ELEVENLABS_API_KEY,
 // or let the environment add the xi-api-key header.
@@ -22,8 +22,8 @@ const post = (url, body, out) => new Promise((res, rej) => {
 const jobs = [];
 if (what === "voices") {
   for (const [pack, d] of Object.entries({ ...read("lines.json"), ...read("lines-library.json") })) {
-    if (only.length && !only.includes(pack)) continue;
     for (const [cue, lines] of Object.entries(d.cues)) for (const text of lines) {
+      if (only.length && !only.includes(pack) && !only.includes(pack + ":" + cue)) continue; // host:minds-top records just that cue
       const out = path.join(RAW, "voice", pack, `${cue}-${takeName(text)}.mp3`);
       const say = [(d.tags && d.tags[cue]) ?? d.tag, text].filter(Boolean).join(" ");
       if (!fs.existsSync(out)) jobs.push(() => post(`text-to-speech/${d.voice}?output_format=mp3_44100_128`, { text: say, model_id: "eleven_v3", language_code: "en", voice_settings: { stability: d.stability ?? .5 } }, out));

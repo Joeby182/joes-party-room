@@ -1,6 +1,6 @@
 {
   "host": {
-    "who": "General game show host: an energetic, smiling British male presenter. The default for any new game.",
+    "who": "General game show host: an energetic, smiling British male presenter. The host of Great Minds, and the default for any new game.",
     "voice": "AKvWoJqSJof60xDVs07I",
     "stability": 0.5,
     "tag": "[excited]",
@@ -188,8 +188,58 @@
       "break": [
         "Let's take a quick break!",
         "Time to top up your drinks!"
+      ],
+      "minds-intro": [
+        "Don't be clever! Just say what everybody else would say!",
+        "Think alike, and you'll score. Think different, and you won't!"
+      ],
+      "minds-type": [
+        "Don't think too hard. Think like your family!",
+        "What would the person next to you say?",
+        "First thing that pops into your head!",
+        "Get typing, superstars!",
+        "What's everybody else going to put?"
+      ],
+      "minds-top": [
+        "What did most of you say?",
+        "Let's flip that board!",
+        "Round she goes!",
+        "The top answer, please!"
+      ],
+      "minds-match": [
+        "Great minds think alike!",
+        "Two brains, one thought!",
+        "It's like you're related!",
+        "Peas in a pod, you lot!",
+        "Now that's what I call teamwork!",
+        "Lovely stuff! Points all round!"
+      ],
+      "minds-all": [
+        "Every single one of you! Incredible!",
+        "One family, one brain!"
+      ],
+      "minds-none": [
+        "Not one match! Have you lot even met?",
+        "Nobody agrees on anything! Must be a family!",
+        "Not a single point! Marvellous!"
+      ],
+      "minds-alone": [
+        "Somebody's got to be different!",
+        "Well, I thought it was a lovely answer!",
+        "Out on a limb there, my friend!",
+        "All on your own! Never mind!"
+      ],
+      "minds-same": [
+        "Same thing? Captain, it's your call!",
+        "Over to our captain for the ruling!",
+        "Any of those really the same? Captain?"
+      ],
+      "minds-win": [
+        "Tonight's greatest mind! Take a bow!",
+        "You know this lot better than they know themselves!"
       ]
-    }
+    },
+    "captions": true
   },
   "quizmaster": {
     "who": "Stern, immaculate English butler as quizmaster: dry, faintly disappointed in everyone. The host of Hold Your Nerve.",
