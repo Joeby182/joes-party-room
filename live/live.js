@@ -132,7 +132,7 @@ window.PR = (function () {
       if (!c) { status('', 'Can\'t reach the live relay. Check the Wi-Fi, then refresh.'); return; }
       client = c;
       const hello = () => {
-        c.subscribe(topic(code, 'in'), { qos: 1 });
+        c.subscribe([topic(code, 'in'), topic(code, 'host')], { qos: 1 });
         c.publish(topic(code, 'host'), JSON.stringify({ on: 1, ts: sessionTs }), { qos: 1, retain: true });
         if (last) c.publish(topic(code, 'state'), JSON.stringify(last), { qos: 1, retain: true });
         status('on', 'Live');
@@ -141,7 +141,15 @@ window.PR = (function () {
       c.on('reconnect', () => status('wait', 'Reconnecting…'));
       c.on('offline', () => status('wait', 'Offline, retrying…'));
       c.on('message', (t, buf) => {
-        if (c !== client || t !== topic(code, 'in')) return;
+        if (c !== client || !alive) return;
+        // After a refresh, the relay can drop the old page's connection a little later and mark the
+        // room as closed. This page is still running it, so say the room is open again.
+        if (t === topic(code, 'host')) {
+          const h = parse(buf);
+          if (!h || h.on !== 1) c.publish(topic(code, 'host'), JSON.stringify({ on: 1, ts: sessionTs }), { qos: 1, retain: true });
+          return;
+        }
+        if (t !== topic(code, 'in')) return;
         const m = parse(buf);
         if (m && typeof m.id === 'string' && m.id.length <= 40) opts.onMessage(m);
       });
