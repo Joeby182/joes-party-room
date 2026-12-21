@@ -131,11 +131,13 @@ footer{border-top:1px solid rgba(226,191,107,.25);color:var(--soft);font-size:14
   /* To add a game: add a line to GAMES. To add a theme: add it to SHELVES, then use its id on the games. */
   const SHELVES = [
     { id: "quiz", name: "Quiz Night", note: "Everyone answers on their phone" },
+    { id: "adults", name: "After the Kids Go to Bed", note: "Grown-ups only" },
     { id: "cards", name: "Card Games", note: "Bring a real deck" },
     { id: "sophia", name: "Sophia’s Christmas Collection", note: "Made for Sophia’s Christmas party" }
   ];
   const GAMES = [
     { shelf: "quiz",   name: "Donkey Derby",           url: "games/donkey-derby/", phones: true, blurb: "Seaside arcade quiz race. Every team answers on their phone. Right answers trot your donkey up the beach, and the fastest goes further.", tag: "2 to 6 teams", art: "donkey" },
+    { shelf: "adults", name: "Say Owt!",               url: "games/say-owt/", phones: true, blurb: "Fill in the blanks on your phone, then everyone votes for the funniest. Answers stay anonymous until the winner is revealed. Anything goes.", tag: "3 to 12 players", art: "sayowt" },
     { shelf: "cards",  name: "Chase the Ace",          url: "games/chase-the-ace/", blurb: "Track lives, the dealer and every round while you play with real cards.", tag: "Any number of players", art: "ace" },
     { shelf: "cards",  name: "Higher or Lower",        url: "games/higher-or-lower/", blurb: "Call higher or lower on the next card. Wrong calls cost a life, last one standing wins. Real deck or virtual.", tag: "Players or teams", art: "hilo" },
     { shelf: "sophia", name: "Naughty or Nice",        url: "games/naughty-or-nice/", blurb: "Fold your arms or hands on head, then the drum roll reveals who’s out. Last one standing wins.", tag: "Any number of players", art: "star" },
@@ -200,6 +202,10 @@ footer{border-top:1px solid rgba(226,191,107,.25);color:var(--soft);font-size:14
   ART.beetle = `<rect width="320" height="200" fill="#bfe8ff"/><rect y="120" width="320" height="80" fill="#6cb83a"/><circle cx="280" cy="34" r="20" fill="#ffd23f"/>
       <g transform="translate(70 30) scale(.62)" stroke="#2b2414" stroke-linecap="round">${[[-1,110],[-1,140],[-1,170],[1,110],[1,140],[1,170]].map(([s,y])=>`<path d="M${100+s*44} ${y} q${s*26} -8 ${s*46} 8" fill="none" stroke-width="8"/>`).join('')}<path d="M90 44 q-12 -30 -34 -30M110 44 q12 -30 34 -30" fill="none" stroke-width="6"/><ellipse cx="100" cy="142" rx="54" ry="70" fill="#e8453c" stroke-width="6"/><path d="M100 76 V210" stroke-width="5"/><circle cx="100" cy="62" r="30" fill="#2b2414"/><circle cx="88" cy="58" r="9" fill="#fff" stroke="none"/><circle cx="112" cy="58" r="9" fill="#fff" stroke="none"/></g>
       <g transform="translate(196 92) rotate(12)"><rect width="64" height="64" rx="12" fill="#fff" stroke="#2b2414" stroke-width="5"/>${[[16,16],[48,16],[16,32],[48,32],[16,48],[48,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#2b2414"/>`).join('')}</g>`;
+  ART.sayowt = `<rect width="320" height="200" fill="#1a0b4d"/>${Array.from({length:12},(_,i)=>`<path d="M160 100 L${160+260*Math.cos(i*Math.PI/6)} ${100+260*Math.sin(i*Math.PI/6)} L${160+260*Math.cos(i*Math.PI/6+.26)} ${100+260*Math.sin(i*Math.PI/6+.26)}z" fill="#fff" opacity=".05"/>`).join('')}
+      <g transform="rotate(-5 160 90)"><path d="M58 40 h204 a16 16 0 0 1 16 16 v58 a16 16 0 0 1 -16 16 h-150 l-26 24 v-24 h-28 a16 16 0 0 1 -16 -16 v-58 a16 16 0 0 1 16 -16z" fill="#ffd23f" stroke="#ff2d87" stroke-width="5"/>
+      <text x="160" y="102" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="44" fill="#2a1060">Say <tspan fill="#ff2d87">Owt!</tspan></text></g>
+      <rect x="92" y="160" width="136" height="12" rx="6" fill="#fff" opacity=".9"/><rect x="132" y="160" width="46" height="12" rx="6" fill="#ff2d87"/>`;
   ART.quiz = quiz("#1c6847", "#c8243a", "?");
   ART.quizgk = quiz("#7d1426", "#1c6847", "!");
 
