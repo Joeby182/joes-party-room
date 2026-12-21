@@ -142,6 +142,8 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
 @keyframes flashrow{50%{background:var(--lime);color:#123b00}}
 
 /* final */
+.trophy{height:min(18vh,190px);margin-bottom:-1.4vh;filter:drop-shadow(0 0 22px rgba(255,205,80,.55));animation:trophy 1s 1.1s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes trophy{from{opacity:0;transform:translateY(-60px) scale(.3) rotate(-14deg)}}
 #final{flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:3vh 3vw;text-align:center}
 #final .logo{font-size:clamp(36px,4vw,64px)}
 .champ{font:400 clamp(52px,7vw,120px)/1 "Lilita One";color:var(--gold);text-shadow:0 6px 0 #b4004f,0 0 40px rgba(255,210,63,.7);animation:pop .8s cubic-bezier(.3,1.6,.6,1) both}
@@ -218,6 +220,7 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
 <!-- FINAL -->
 <section class="screen" id="final">
   <div class="logo"><span class="bub">Say <em>Owt!</em></span></div>
+  <img class="trophy" id="trophy" src="../../live/trophy.svg" alt="">
   <h2 style="font-size:clamp(28px,3vw,48px)" id="finalLead">And the winner is…</h2>
   <div class="champ" id="champ"></div>
   <div class="podium" id="podium"></div>
@@ -697,6 +700,7 @@ function drawStage() {
 function drawFinal() {
   const order = ranking(), top = order[0]?.score ?? 0;
   const champs = order.filter(p => p.score === top && top > 0);
+  $("trophy").hidden = !champs.length || S.players.length > 6; // leave room for a long table
   $("finalLead").textContent = champs.length > 1 ? "And the winners are…" : "And the winner is…";
   $("champ").textContent = champs.length ? champs.map(p => p.name).join(" & ") : "Nobody!";
   let place = 0, prev = null;

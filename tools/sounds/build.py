@@ -24,6 +24,8 @@ def make(job):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     # Cut the silence at both ends so a sound starts the moment it is asked for.
     cut = "silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.01,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.06,areverse," if trim else ""
+    i, peak = loudness(src, "")
+    if peak < -35: sys.exit(f"{src} is close to silent: delete it and record it again")
     i, _ = loudness(src, cut)
     gain = max(-24, min(30, target - i))
     af = f"{cut}volume={gain:.1f}dB,alimiter=limit=0.84:level=false"

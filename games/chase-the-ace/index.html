@@ -552,8 +552,10 @@ function announce(kind, html, ms) {
     setTimeout(() => { if (!done) ov.onclick = fin; }, 250);
   });
 }
-function cardFace(v) {
-  const s = SUITS[(Math.random() * 4) | 0], red = s === '♥' || s === '♦';
+function cardFace(v, id) {
+  // On phones we know the real suit; with real cards any suit will do.
+  const c = id && virt() && S.V ? S.V.hands[id] : undefined;
+  const s = c !== undefined ? SUITS[Math.floor(c / 13) % 4] : SUITS[(Math.random() * 4) | 0], red = s === '♥' || s === '♦';
   return `<div class="card ${red ? 'red' : ''}">${PartyCards.face(v, s)}</div>`;
 }
 function annDealer() {
@@ -566,13 +568,13 @@ function annDealer() {
 function annLose(p, v) {
   play('lose'); snd.say(p.lives === 1 ? 'last' : 'lose', { delay: 600 });
   const left = p.lives;
-  return announce('lose', `${v ? cardFace(v) : ''}<div class="big">${esc(p.name)}</div><div class="mid">loses a life</div>
+  return announce('lose', `${v ? cardFace(v, p.id) : ''}<div class="big">${esc(p.name)}</div><div class="mid">loses a life</div>
     <div class="bchips">${Array.from({ length: Math.min(left + 1, 12) }, (_, i) => `<span class="chip ${i === left ? 'pop' : ''}"></span>`).join('')}</div>
     <div class="small">${left === 1 ? 'Last life left. One more and they’re out!' : `${left} lives left`}</div>`, 3000);
 }
 function annOut(p, v, left) {
   play('out'); if (left > 1) snd.say(left === 2 ? 'two' : 'out', { delay: 700 });
-  return announce('elim', `${v ? cardFace(v) : ''}<div class="big">${esc(p.name)}</div><div class="stamp">Eliminated</div>
+  return announce('elim', `${v ? cardFace(v, p.id) : ''}<div class="big">${esc(p.name)}</div><div class="stamp">Eliminated</div>
     <div class="small">${left} player${left === 1 ? '' : 's'} still in the game</div>`, 3200);
 }
 
@@ -939,7 +941,7 @@ async function vAct(a) {
       V.phase = 'busy'; V.log = `${t.name}’s King blocked ${p.name}`;
       setFx('block', { a: id, b: tid }); commit();
       play('draw'); snd.say('king', { delay: 400 });
-      await announce('deal', `${cardFace('K')}<div class="big">${esc(t.name)}</div><div class="mid">has a King! No swap</div><div class="small">${esc(p.name)} keeps their card.</div>`, 2600);
+      await announce('deal', `${cardFace('K', tid)}<div class="big">${esc(t.name)}</div><div class="mid">has a King! No swap</div><div class="small">${esc(p.name)} keeps their card.</div>`, 2600);
     } else {
       [V.hands[id], V.hands[tid]] = [V.hands[tid], V.hands[id]];
       V.phase = 'busy'; V.log = `${p.name} swapped with ${t.name}`;

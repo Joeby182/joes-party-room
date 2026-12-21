@@ -143,7 +143,7 @@
   "who": "A smooth, velvet-voiced British casino croupier: dry, elegant, quietly amused.",
   "voice": "j9jfwdrw7BRfcR43Qohk",
   "stability": 0.5,
-  "tag": "",
+  "tag": "[slow, smooth, unhurried]",
   "tags": {},
   "cues": {
    "spin": [
@@ -231,7 +231,7 @@
   "who": "The same velvet-voiced casino croupier as Chase the Ace.",
   "voice": "j9jfwdrw7BRfcR43Qohk",
   "stability": 0.5,
-  "tag": "",
+  "tag": "[slow, smooth, unhurried]",
   "tags": {},
   "cues": {
    "order": [

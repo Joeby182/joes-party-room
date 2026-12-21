@@ -290,4 +290,4 @@ A hushed, theatrical British mystery narrator with a twinkle in the eye, as if h
 | `chip` | 4 | two clay poker chips clicking together once, close-mic, crisp, dry |
 | `chips-lose` | 2 | stack of clay poker chips being pushed and collected across a felt table, close-mic, dry |
 | `tap` | 2 | very soft short user interface click, wooden, warm |
-| `tick` | 1 | single soft clock tick, woodblock, dry |
+| `tick` | 1 | one loud woodblock hit, percussive tock, close-mic, dry |

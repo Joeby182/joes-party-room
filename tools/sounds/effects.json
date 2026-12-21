@@ -68,5 +68,5 @@
  "chip": {"prompt": "two clay poker chips clicking together once, close-mic, crisp, dry", "secs": 0.5, "vol": 0.6, "takes": 4, "wobble": 0.05},
  "chips-lose": {"prompt": "stack of clay poker chips being pushed and collected across a felt table, close-mic, dry", "secs": 1.2, "vol": 0.7, "takes": 2, "wobble": 0.03},
  "tap": {"prompt": "very soft short user interface click, wooden, warm", "secs": 0.5, "vol": 0.35, "takes": 2, "wobble": 0.03},
- "tick": {"prompt": "single soft clock tick, woodblock, dry", "secs": 0.5, "vol": 0.4, "takes": 1}
+ "tick": {"prompt": "one loud woodblock hit, percussive tock, close-mic, dry", "secs": 0.5, "vol": 0.4, "takes": 1}
 }
