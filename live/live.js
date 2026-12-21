@@ -1,5 +1,5 @@
 // Shared live-room code for Joe's Party Room.
-// The TV page (host) and phones talk through a free public MQTT relay.
+// The TV page (host) and phones talk through an MQTT relay (our own first, free public ones as backup).
 // Each room has its own channel name, so rooms never see each other.
 //
 // Topics, under NS + ROOM + "/":
@@ -7,7 +7,13 @@
 //   state  retained, the whole game state as the TV sees it (phones draw from it)
 //   in     messages from phones to the TV: {t:"join"|"bye"|"drop"|..., id, ...}
 window.PR = (function () {
+  // Our own relay (an EMQX Serverless deployment on Joe's free account). Its username and password are
+  // visible to anyone who reads this file: they only let someone send messages through this relay,
+  // nothing else. Leave url empty to use only the free public relays below.
+  const OWN = { url: '', username: '', password: '' };
+  // Tried in order by the TV. Phones try them all at once and use whichever has the room.
   const BROKERS = [
+    ...(OWN.url ? [OWN] : []),
     'wss://broker.hivemq.com:8884/mqtt',
     'wss://broker.emqx.io:8084/mqtt'
   ];
@@ -46,12 +52,15 @@ window.PR = (function () {
 
   // Connect to one relay. Resolves once connected; rejects after a timeout.
   // After that the client reconnects by itself whenever it drops.
+  // url is a relay address, or { url, username, password } for a relay that needs a login.
   function connect(url, opts) {
+    const login = typeof url === 'object' && url ? { username: url.username, password: url.password } : {};
+    if (typeof url === 'object' && url) url = url.url;
     return new Promise((resolve, reject) => {
       const c = mqtt.connect(url, Object.assign({
         clientId: 'pr_' + newId(), clean: true, keepalive: 20,
         reconnectPeriod: 2000, connectTimeout: 6000, protocolVersion: 4
-      }, opts || {}));
+      }, login, opts || {}));
       let done = false;
       const t = setTimeout(() => { if (!done) { done = true; c.end(true); reject(new Error('timeout')); } }, 7000);
       c.once('connect', () => { if (!done) { done = true; clearTimeout(t); resolve(c); } });
