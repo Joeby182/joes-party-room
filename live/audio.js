@@ -3,6 +3,7 @@
  *   const snd = PartyAudio.create({ pack: "derby", ctx: ac, on: () => soundOn, synth: SFX, map: { ding: "right" } });
  *   snd.fx("cheer");  snd.say("win", { p: 3 });  snd.ambience("seaside");
  *
+ * voice: false makes a game effects only: no announcer, and the sound button is just on and off.
  * sounds/manifest.json lists the files. A sound that is missing or hasn't loaded falls back to the
  * game's own synthesised one (synth), and a missing announcer line is simply not said, so a game
  * never waits for a sound. ctx() returns the game's AudioContext (or null before the first tap).
@@ -19,9 +20,9 @@
   const manifest = () => manifestP || (manifestP = fetch(BASE + "manifest.json", { cache: "no-cache" })
     .then(r => r.ok ? r.json() : null).catch(() => null));
 
-  function create({ pack, ctx, on, synth, map }) {
+  function create({ pack, ctx, on, synth, map, voice = true }) {
     let M = null, voiceOn = true, chain = null, current = null, amb = null, lastSaid = 0, waiting = null;
-    try { voiceOn = localStorage.getItem(VKEY) !== "off"; } catch (_) {}
+    try { voiceOn = voice && localStorage.getItem(VKEY) !== "off"; } catch (_) { voiceOn = voice; }
     const raw = new Map(), decoded = new Map(), bags = {};
 
     const load = f => {
@@ -124,9 +125,10 @@
     }
     const refresh = () => { if (!on()) { waiting = null; hush(); } ambience(wantAmb); };
 
-    // One button steps through: everything, effects only, off.
+    // One button steps through: everything, effects only, off. Without an announcer it is just on and off.
     function cycle(setOn) {
       const isOn = on();
+      if (!voice) { setOn(!isOn); return refresh(); }
       if (isOn && voiceOn) voiceOn = false;
       else if (isOn) setOn(false);
       else { voiceOn = true; setOn(true); }
@@ -134,7 +136,7 @@
       if (!voiceOn) { waiting = null; hush(); }
       refresh();
     }
-    const label = () => !on() ? "Sound: off" : voiceOn ? "Sound: on" : "Sound: no announcer";
+    const label = () => !on() ? "Sound: off" : voiceOn || !voice ? "Sound: on" : "Sound: no announcer";
 
     // Swap the game's synthesised effects for the recorded ones, keeping the originals as the fallback.
     if (synth && map) Object.keys(map).forEach(k => {
@@ -150,7 +152,7 @@
       await Promise.all(effects.map(load));
       warm();
       // The announcer's lines come in after, a few at a time, so they don't slow the game down.
-      const lines = Object.values(m.voice[pack] || {}).flat();
+      const lines = Object.values((voice && m.voice[pack]) || {}).flat();
       const next = async () => { while (lines.length) await load(lines.shift()); };
       next(); next(); next();
     });

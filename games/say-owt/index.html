@@ -326,8 +326,8 @@ const SFX = {
   fanfare() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, .25, "square", .09)); tone(1047, .5, .7, "square", .08); },
   drum() { for (let i = 0; i < 14; i++) tone(90 + Math.random() * 30, i * .07, .06, "triangle", .2); }
 };
-// Recorded effects and the compere (sounds/). The tones above are the fallback.
-const snd = PartyAudio.create({ pack: "sayowt", ctx: ac, on: () => soundOn, synth: SFX, map: {
+// Recorded effects (sounds/), no announcer. The tones above are the fallback.
+const snd = PartyAudio.create({ pack: "sayowt", voice: false, ctx: ac, on: () => soundOn, synth: SFX, map: {
   join: "join", ding: "round-bell", pop: "pop", boing: "boing", slide: "slide-whistle", horn: "party-horn", applause: "cheer-big",
   sad: "trombone", tick: "tick", buzz: "wrong", got: "tap", whoosh: "whoosh", fanfare: "fanfare", drum: "drumroll"
 } });
@@ -534,7 +534,6 @@ function nextRound() {
   startClock(S.secs * 1000);
   save(); draw(); publish();
   SFX.ding(); setTimeout(() => SFX.whoosh(), 500);
-  snd.say(S.round === 1 ? "start" : S.round === S.rounds ? "last" : "write", { delay: 900 });
 }
 function swapPrompt() {
   if (S.screen !== "game" || S.phase !== "write" || S.ending) return;
@@ -548,7 +547,6 @@ async function endWrite(early) {
   S.ending = "wait";
   S.clock = false;
   if (!early) SFX.buzz();
-  snd.say(early ? "allin" : "timeup", { delay: 200 });
   draw(); publish();
   const seq = readSeq;
   await sleep(early ? 400 : GRACE); // late answers already on their way still count
@@ -557,25 +555,25 @@ async function endWrite(early) {
   const list = shuffle(S.players.filter(p => S.ans[p.id] && !S.ans[p.id].pass).map(p => ({ id: p.id, tok: S.ans[p.id].tok, parts: S.ans[p.id].parts })));
   list.forEach((e, i) => e.k = LETTERS[i]);
   S.entries = list;
-  if (list.length === 0) { S.phase = "reveal"; S.res = { none: true, counts: {}, winners: [] }; S.nextAt = Date.now() + REVEAL_MS; save(); draw(); publish(); SFX.sad(); snd.say("none", { delay: 1500 }); return; }
+  if (list.length === 0) { S.phase = "reveal"; S.res = { none: true, counts: {}, winners: [] }; S.nextAt = Date.now() + REVEAL_MS; save(); draw(); publish(); SFX.sad(); return; }
   if (list.length === 1) { award({ [list[0].k]: 0 }, true); return; }
   // The reader reads each answer out, tapping Next on their phone to show the next one.
   S.phase = "vote"; S.ending = false; S.readDone = false; S.reading = 0; S.stepAt = Date.now();
   save(); draw(); publish();
-  SFX.pop(); snd.say("read", { delay: 700 });
+  SFX.pop();
 }
 // Show the next answer, or open the vote after the last one.
 function readNext() {
   if (S.phase !== "vote" || S.readDone) return;
   if (S.reading < S.entries.length - 1) {
-    S.reading++; S.stepAt = Date.now(); snd.hush(); // a person is reading aloud now
+    S.reading++; S.stepAt = Date.now();
     pick([SFX.pop, SFX.boing, SFX.slide])();
     save(); drawStage(); publish();
     return;
   }
   S.reading = -1; S.readDone = true;
   startClock(VOTE_MS);
-  SFX.horn(); snd.say("vote", { delay: 700 });
+  SFX.horn();
   save(); draw(); publish();
   checkAllVoted();
 }
@@ -599,12 +597,11 @@ async function award(counts, solo) {
   S.res = { counts, winners, solo: !!solo, novote: !solo && max === 0 };
   save(); draw(); publish();
   const seq = ++readSeq;
-  if (!winners.length) { SFX.sad(); snd.say("none", { delay: 1500 }); return; }
+  if (!winners.length) { SFX.sad(); return; }
   SFX.drum();
   await sleep(1100);
   if (seq !== readSeq) return;
   SFX.fanfare(); SFX.applause(); confetti(60);
-  snd.say(winners.length > 1 ? "tie" : "win", { delay: 1300 });
 }
 function next() {
   if (S.screen !== "game") return;
@@ -620,7 +617,7 @@ function finish() {
   const champs = order.filter(p => p.score === top && top > 0);
   SFX.drum();
   setTimeout(() => {
-    if (champs.length) { SFX.fanfare(); SFX.applause(); confetti(160); snd.say("champ", { p: 3, delay: 1500 }); } else SFX.sad();
+    if (champs.length) { SFX.fanfare(); SFX.applause(); confetti(160); } else SFX.sad();
   }, 1200);
 }
 const ranking = () => S.players.slice().sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));

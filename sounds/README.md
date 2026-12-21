@@ -133,60 +133,29 @@ Joyful, giggly children's party entertainer. For games the little ones lead.
 - **win**: You're the winner! Hooray! / Everybody's a winner! / Three cheers for the champion!
 - **bye**: Bye bye, everybody! / That was so much fun! Let's play again!
 
-## Characters in the current games
+### `croupier` (94 lines)
 
-### `derby` (97 lines)
-
-A larger-than-life British seaside race caller at a donkey derby on the prom: loud, warm, breathless and a bit daft.
-
-- **join**: Ooh, we've got a runner! / Another donkey in the paddock! / Look at the ears on that one! / Saddle up, my lovely! / Plenty of room on the sands! / That one's had two breakfasts! / Welcome to the paddock! / Now that is a handsome donkey.
-- **parade**: Roll up, roll up! It's the Donkey Derby! / Ladies and gentlemen, please welcome your runners and riders! / Here they come, the finest donkeys on the coast! / Feast your eyes on this lot. Athletes, every one of them. Well, nearly. / They've been brushed, they've been fed, and one of them's eaten my hat! / It's a glorious day at the seaside, and the donkeys are looking frisky!
-- **off**: And they're off! / They're away! Hold on to your ice creams! / And they're off along the prom! / The flag's down, and the donkeys are away! Eventually! / Go on, my beauties! / And we are racing! In no particular hurry!
-- **fast**: Blimey, that was quick! / Lightning hooves! / Like a rocket off the end of the pier! / Oh, that's a canter and a half! / Did you see that? I barely did! / Somebody's had their oats this morning! / Quicker than a seagull on a bag of chips! / Now that is how you ride a donkey! / What a turn of speed! / Off like a pensioner at a buffet!
-- **lead**: We have a new leader! / There's a change at the front! / Oh, they've hit the front! / Out in front, and looking smug about it! / New leader! The crowd goes wild! Well, Margaret does. / They've taken the lead by a nose! And it's a big nose! / Look who's in front now! / There's a new donkey in charge!
-- **close**: They can smell the candyfloss! / The finish line's in sight! / Nearly there! Don't stop for a paddle now! / One big push and this is over! / Ooh, I can hardly look! / They're nearly home! Get the kettle on! / This could be it, folks!
-- **nobody**: Nobody? Not one of you? / Oh dear. Oh dear, oh dear. / Not a hoof has moved! / Even the donkeys knew that one. / Well, that was embarrassing for everybody. / The donkeys have stopped for a sit down. / I've seen faster sandcastles. / Stumped the lot of you! / Shall we all pretend that didn't happen?
-- **all**: Everybody got it! The whole field trots on! / A clean sweep! What a clever bunch! / All of them! I'm giving this lot too much credit! / They're all moving! It's a stampede! A gentle one! / Full marks all round! Carrots for everybody!
-- **one**: Only one donkey moving! / All on their own out there! / Just the one! What a hero! / One clever clogs, and the rest of you should be ashamed! / One trots on, the others have a think about it!
-- **some**: On they trot! / Lovely stuff, keep it moving! / And the hooves are flying! / Steady as you go! / Some of you are good at this. Some of you are here for the snacks. / Clippety clop, up the beach they go! / It's all happening on the sands! / Well ridden! / Mind that deckchair! / Never in doubt! / Come on, you at the back! / That's thrown the cat among the seagulls!
-- **timeup**: Time's up! / Too late! The tide's come in! / Stop right there! Time's up! / And that's your lot! / Hooves off! Time's up!
-- **neck**: Neck and neck out there! / You couldn't fit a chip fork between them! / Oh, this is tight! / It's anybody's race! / Close as sardines in a tin!
-- **photo**: It's a photo finish! / Over the line! We have a winner! / They've done it! They've only gone and done it! / What a race! What a donkey! / First past the post! Get that donkey a carrot! / Stop the clock! The Derby has been won! / That's one for the history books! Donkey rides all round!
-- **rematch**: Go on then, one more race! / Back to the start, my lovelies! / Here we go again! The donkeys are thrilled! / Rematch! This time it's personal!
-
-### `chase` (59 lines)
-
-A smooth, velvet-voiced British casino croupier: dry, elegant, quietly amused.
+A smooth, velvet-voiced British casino croupier: dry, elegant, quietly amused. (Recorded for a current game, then left out: a spare.)
 
 - **spin**: Let's find ourselves a dealer. / Round and round it goes. / Who will be dealing tonight? / Good evening. Shall we play?
 - **deal**: Cards, please. / And the cards are out. / One card each. Choose wisely. / A fresh round. Good luck, everyone. / Eyes on your own card, please. / Here we go again. / Let's see who's lucky. / No peeking. / Keep those faces straight. / The table is open.
 - **king**: The King says no. / Blocked, by royal appointment. / Ah. You've met the King. / No deal. The King stays put. / Denied. How terribly awkward.
 - **reveal**: Cards on the table, please. / Let's see them. / Moment of truth. / Turn them over. / And now, we find out.
-- **lose**: Oh, that's unfortunate. / Lowest card. That'll cost you. / One life, thank you very much. / The house sends its sympathies. / Better luck next round. / Oh dear. Pay up. / That was not a good card. / Somebody had to. / Ouch. / We've all been there. Usually not this often.
+- **lose**: Oh, that's unfortunate. / Lowest card. That'll cost you. / One life, thank you very much. / The house sends its sympathies. / Better luck next round. / Oh dear. Pay up. / That was not a good card. / Somebody had to. / Ouch. / We've all been there. Usually not this often. / Ah. No. / The cards disagree. / That'll be one life, thank you. / Oh, so close. Well, not really. / Wrong way, I'm afraid. / Bold. Wrong, but bold.
 - **last**: Last life. No pressure. / One life left. Do be careful. / Hanging on by a thread. / Just the one left. Make it count. / I'd be nervous, if I were you.
 - **out**: And that's you out. / Thank you for playing. / The bar is that way. / Eliminated. Do leave your chips. / Goodnight, and safe journey home. / Out. But with such style. / And then there was one fewer.
 - **two**: And then there were two. / Head to head. This is it. / Just two left. Nobody blink. / The final two. How delicious.
 - **draw**: A dead heat. We go again. / Nobody goes home yet. / All square. Same again, please. / Well, well. Let's do that one again.
 - **win**: Ladies and gentlemen, we have a winner. / Last one standing. Beautifully played. / The table is yours. Congratulations. / Winner takes all. Very nicely done. / A round of applause, please. We have our champion.
-
-### `higher` (53 lines)
-
-The same velvet-voiced casino croupier as Chase the Ace.
-
 - **order**: Shuffling the order. / Let's see who goes first. / Good evening. Shall we play? / Fate will decide the order.
 - **ask**: Higher, or lower? / What's it to be? / Your call. / Take your time. But not too much. / Trust your instincts. / Up, or down? / Higher or lower? No conferring. / The card is waiting.
 - **ok**: Correct. / Very good. / Nicely called. / Well played. / You make it look easy. / Right again. / Lucky, or clever? I shan't ask. / Safe. For now.
 - **streak**: You're on a roll. / Somebody is feeling it tonight. / I'm starting to get suspicious. / Are you counting cards? / That is quite a run.
-- **lose**: Ah. No. / The cards disagree. / That'll be one life, thank you. / Oh, so close. Well, not really. / Wrong way, I'm afraid. / The house sends its sympathies. / Bold. Wrong, but bold. / Ouch.
-- **last**: Last life. No pressure. / One life left. Do be careful. / Hanging on by a thread. / Just the one left. Make it count.
-- **out**: And that's you out. / Thank you for playing. / The bar is that way. / Goodnight, and safe journey home. / Out. But with such style.
-- **two**: And then there were two. / Head to head. This is it. / The final two. How delicious.
 - **let**: The same card. Go again. / A let. How very British. / Well, what are the odds? Again, please. / Snap. Wrong game. Go again.
-- **win**: Ladies and gentlemen, we have a winner. / Last one standing. Beautifully played. / The table is yours. Congratulations. / A round of applause, please. We have our champion.
 
-### `sayowt` (53 lines)
+### `compere` (53 lines)
 
-A cheeky northern English working men's club compere: warm, mischievous, a bit world-weary. Grown-ups only game.
+A cheeky northern English working men's club compere: warm, mischievous, a bit world-weary. Grown-ups only game. (Recorded for a current game, then left out: a spare.)
 
 - **start**: Welcome to Say Owt! Leave your dignity at the door. / Right then, you horrible lot. Let's play. / Evening all! If you're easily offended, there's the door. / Phones out, standards down. Off we go.
 - **write**: Get typing! / Fill in the blanks, and make it filthy. / Say owt! Anything! Go! / First thing that comes into your head. Yes, even that. / Thumbs at the ready. / Make your mother ashamed. / Remember, nobody knows it's you. Yet. / Come on, be funny. Or be disgusting. Both's fine. / Here's another one for you. / Off you go. Dig deep.
@@ -200,9 +169,9 @@ A cheeky northern English working men's club compere: warm, mischievous, a bit w
 - **last**: Last round! Go out with a bang. / Final round! Hold nothing back. / This is the last one. Make it count.
 - **champ**: And that's your champion! Lock up your grandmas! / We have a winner! Somebody have a word with them. / Tonight's champion, ladies and gentlemen! Absolutely shameless! / Give it up for your winner! What a wonderful, horrible person!
 
-### `imposter` (47 lines)
+### `narrator` (47 lines)
 
-A hushed, theatrical British mystery narrator with a twinkle in the eye, as if hosting a murder mystery weekend.
+A hushed, theatrical British mystery narrator with a twinkle in the eye, as if hosting a murder mystery weekend. (Recorded for a current game, then left out: a spare.)
 
 - **deal**: Somebody in this room is not what they seem. / Check your phones. And hide your faces. / One of you is an imposter. Try not to look guilty. / Secrets have been dealt. Keep yours. / Look at your phone. Say nothing. / Another round, another liar.
 - **clues**: Time for your clues. Choose your words carefully. / One clue each. Don't give it away. / Let the bluffing begin. / Speak carefully. The imposter is listening. / Clues, please. And listen closely.
@@ -216,6 +185,27 @@ A hushed, theatrical British mystery narrator with a twinkle in the eye, as if h
 - **escaped**: The imposter walks free! / They fooled every last one of you. / Got away with it. Beautifully done. / The perfect crime.
 - **crew**: Justice is served. / The imposter is beaten. Sleep soundly. / Case closed. Well done, detectives.
 - **champ**: And tonight's greatest mind, or finest liar, is this one. / We have a champion. Never trust them again. / The game is over. The grudges have just begun.
+
+## Characters in the current games
+
+### `derby` (97 lines)
+
+A broad Lancashire bloke who has run the donkeys on Blackpool front all his life: loud, cheeky, warm, and never lost for words.
+
+- **join**: Ey up, we've got a runner! / Another donkey in the paddock! Budge up! / Look at the lugs on that one! / Saddle up, me duck! / Plenty of room on the sands, love! / That one's had two breakfasts, greedy beggar! / Come in, come in, don't be shy! / By 'eck, that's a bonny donkey.
+- **parade**: Ey up, ey up! Roll up for the Donkey Derby! / Right then, you 'orrible lot, 'ere's your runners and riders! / 'Ere they come, the finest donkeys on Blackpool front! / Feast your eyes on this lot. Proper athletes, all of 'em. Well, nearly. / They've been brushed, they've been fed, and one of 'em's eaten me flat cap! / It's a grand day by the Tower, and it's only raining a bit!
+- **off**: And they're off! / They're away! Hold on to your ice creams! / And they're off, down the Golden Mile! / Flag's down, and the donkeys are away! Eventually! / Go on, lad! Give it some welly! / And we're racing! In no particular rush!
+- **fast**: Blimey, that were quick! / Ooh, 'e's got a right shift on! / Like a rocket off the end o' North Pier! / By 'eck, that's a canter and a half! / Did you see that? I blinked and missed it! / Somebody's had their porridge this morning! / Quicker than a seagull on a bag o' chips! / Now that's 'ow you ride a donkey! / Faster than the Big One, that! / Off like me nan at a buffet!
+- **lead**: Ey up, we've got a new leader! / All change at the front! / Oh, they've hit the front, the cheeky beggars! / Out in front, and looking right smug about it! / New leader! The crowd goes wild! Well, our Margaret does. / In front by a nose! And it's a big nose, that! / Well I never, look who's in front now! / There's a new gaffer on the beach!
+- **close**: They can smell the candyfloss! / I can see the finish from 'ere! / Nearly there! Don't stop for a paddle now! / One more big push and we can all go 'ome! / Ooh, I can 'ardly look! / They're nearly home! Get the kettle on, love! / This could be it, folks!
+- **nobody**: Nowt? Not one of yer? / Oh dear. Oh dear, oh dear. / Not a hoof's moved! / By 'eck, even the donkeys knew that one. / Well, that were embarrassing for everybody. / Donkeys have stopped for a sit down and a brew. / I've seen faster sandcastles. / Stumped the lot of yer! / Shall we just pretend that never happened?
+- **all**: Everybody got it! Whole field trots on! / Clean sweep! What a clever bunch! / All of 'em! Somebody's been reading! / They're all moving! It's a stampede! A slow one! / Full marks all round! Carrots for everybody!
+- **one**: Only one donkey moving! / All on their own out there, bless 'em! / Just the one! What a hero! / One clever clogs, and the rest of yer should be ashamed! / One trots on, the others are still 'aving a think!
+- **some**: On they trot! / Champion! Keep it moving! / Get in! Go on, you daft donkeys! / Steady as you go, love! / Some of yer are good at this. Some of yer are just 'ere for the snacks. / Clippety clop, past the chippy they go! / It's all going off on the sands! / Well ridden, that! / Mind that deckchair! / Never in doubt! Well, a bit in doubt. / Come on, you at the back! Shape yourselves! / That's put the cat among the seagulls!
+- **timeup**: Time's up! / Too late, love! Tide's come in! / 'Old your 'orses! Time's up! / And that's your lot! / Hooves off! Time's up!
+- **neck**: Neck and neck out there! / You couldn't fit a chip fork between 'em! / Ooh, this is tight, this! / It's anybody's race! / Packed like sardines, they are!
+- **photo**: It's a photo finish! / Over the line! We've got a winner! / They've done it! They've only gone and done it! / What a race! What a donkey! / First past the post! Get that donkey a bag o' chips! / Stop the clock! The Derby's been won! / That's one for the history books! Sticks o' rock all round!
+- **rematch**: Go on then, one more race! / Back to the start, you lot! / 'Ere we go again! The donkeys are thrilled! / Rematch! This time it's personal!
 
 ## Effects
 
