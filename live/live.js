@@ -10,7 +10,7 @@ window.PR = (function () {
   // Our own relay (an EMQX Serverless deployment on Joe's free account). Its username and password are
   // visible to anyone who reads this file: they only let someone send messages through this relay,
   // nothing else. Leave url empty to use only the free public relays below.
-  const OWN = { url: '', username: '', password: '' };
+  const OWN = { url: 'wss://zd161166.aka.eu-central-1.emqxsl.com:8084/mqtt', username: 'Joeby182', password: 'joesgamesroom' };
   // Tried in order by the TV. Phones try them all at once and use whichever has the room.
   const BROKERS = [
     ...(OWN.url ? [OWN] : []),
