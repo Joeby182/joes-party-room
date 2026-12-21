@@ -47,9 +47,9 @@ General game show host: an energetic, smiling British male presenter. The defaul
 - **bye**: Thanks for playing! Goodnight! / That's all from us! See you next time! / Who's up for another game? / Same again? Go on, one more!
 - **break**: Let's take a quick break! / Time to top up your drinks!
 
-### `quizmaster` (44 lines)
+### `quizmaster` (82 lines)
 
-Stern, immaculate English butler as quizmaster: dry, faintly disappointed in everyone.
+Stern, immaculate English butler as quizmaster: dry, faintly disappointed in everyone. The host of Hold Your Nerve.
 
 - **welcome**: Good evening. Do sit up straight. / Welcome. I shall be your quizmaster. You have my sympathy. / Let us begin. Quietly, if at all possible.
 - **question**: Your next question. / Pay attention. I shall not repeat myself. / Another question. Do try. / Consider this one carefully. / A simple one. In theory.
@@ -64,6 +64,16 @@ Stern, immaculate English butler as quizmaster: dry, faintly disappointed in eve
 - **draw**: A tie. How tiresome. / Level. We shall need another question.
 - **win**: We have a winner. You may applaud. Briefly. / Congratulations. You are the least wrong. / The victor. I am almost impressed.
 - **bye**: Goodnight. Mind the step. / That will be all.
+- **intro**: Five questions. Each one harder than the last. Do keep up. / The rules are simple. Bank your points, or risk the lot.
+- **round**: A fresh round. Everybody back in. / Back to the bottom of the ladder. / All is forgiven. Begin again. / Once more, from the bottom.
+- **last-round**: The final round. Do make an effort. / The last round. Mercifully.
+- **last-rung**: The top of the ladder. Try not to look down. / Eight points. Steady, now. / This is the hard one. I did warn you.
+- **sure**: Are you sure about that? / Bank it, or risk it? / Do you feel lucky? I wouldn't. / A sensible person would stop now. / Greed, or good sense? / How steady are those hands? / Think of what you could lose. / Decide. We haven't got all night.
+- **banked**: Banked. How very prudent. / Safe. And a little dull. / Wise. Cowardly, but wise. / Into the vault it goes. / A sensible choice. I am almost proud.
+- **brave**: Brave. Or foolish. We shall see. / Nobody? My word. / On your own heads be it. / Courage, or poor judgement?
+- **lost**: And there goes everything. / All gone. Such a pity. / You really should have banked. / Greed. It gets them every time. / And it was all going so well.
+- **wiped**: Every last one of you. Gone. / An empty stage. How peaceful.
+- **top**: All five. Somebody fetch me a chair. / The top of the ladder. I did not see that coming. / Nerves of steel. I am quite unsettled.
 
 ### `commentator` (55 lines)
 

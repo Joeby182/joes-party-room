@@ -2,6 +2,7 @@
  *
  *   const snd = PartyAudio.create({ pack: "derby", ctx: ac, on: () => soundOn, synth: SFX, map: { ding: "right" } });
  *   snd.fx("cheer");  snd.say("win", { p: 3 });  snd.ambience("seaside");
+ *   const l = snd.line("sure"); if (l) { bubble(l.text); snd.say("sure", { n: l.n }); }   // words on screen too
  *
  * voice: false makes a game effects only: no announcer, and the sound button is just on and off.
  * sounds/manifest.json lists the files. A sound that is missing or hasn't loaded falls back to the
@@ -73,6 +74,15 @@
       return true;
     }
 
+    // Picks a line for a game that also shows the words on screen (characters marked "captions" in
+    // tools/sounds): { n, text }. Pass n on to say() so the voice matches the words. Works with the sound off.
+    function line(cue) {
+      const list = M && M.text && M.text[pack] && M.text[pack][cue];
+      if (!list || !list.length) return null;
+      const n = draw("t:" + cue, list.map((_, i) => i));
+      return { n, text: list[n] };
+    }
+
     // p: 1 = chatter, 2 = part of the game, 3 = big moment. A line cuts off one of the same or lower p.
     // Chatter keeps quiet if anything was said in the last few seconds.
     async function say(cue, o = {}) {
@@ -87,7 +97,7 @@
       let c = ready();
       if (waiting !== mine) return;
       if (!c || !voiceOn || (current && current.p > p) || (p === 1 && (current || Date.now() - lastSaid < 5000))) return drop();
-      const b = await buffer(c, draw("v:" + cue, lines), false);
+      const b = await buffer(c, o.n != null && lines[o.n] || draw("v:" + cue, lines), false);
       c = ready();
       if (waiting !== mine) return;
       drop();
@@ -102,6 +112,7 @@
         current = null; ramp(ch.fx.gain, c, 1, .4); ramp(ch.amb.gain, c, 1, .6);
       };
       s.start();
+      if (o.onStart) o.onStart(b.duration * 1000);
     }
     function hush() {
       if (!current) return;
@@ -164,7 +175,7 @@
     }
     ["pointerdown", "keydown"].forEach(e => addEventListener(e, () => setTimeout(warm, 250), { passive: true }));
 
-    return { fx, say, hush, ambience, refresh, cycle, label };
+    return { fx, say, line, hush, ambience, refresh, cycle, label };
   }
   window.PartyAudio = { create };
 })();
