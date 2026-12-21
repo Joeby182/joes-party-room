@@ -49,6 +49,9 @@ h3{font-size:26px}
 .play{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--red);color:#fff;font-weight:600;font-size:16px}
 .tag{font-size:13px;color:#6b665b}
+.who{align-self:flex-start;display:inline-block;margin:6px 0 2px;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;letter-spacing:.02em}
+.who.family{background:#2f9e5b;color:#fff}
+.who.adults{background:#1b1a17;color:#ffd23f}
 .ph{background:var(--red);color:#fff;border-radius:999px;padding:2px 8px;font-weight:600;margin-right:4px}
 footer a{color:var(--gold)}
 
@@ -128,16 +131,17 @@ footer{border-top:1px solid rgba(226,191,107,.25);color:var(--soft);font-size:14
 
 <script>
 {
-  /* To add a game: add a line to GAMES. To add a theme: add it to SHELVES, then use its id on the games. */
+  /* To add a game: add a line to GAMES. To add a theme: add it to SHELVES, then use its id on the games.
+     Phone games go on the "phones" shelf with phones: true and who: "family" or "adults" (the tag under the name). */
   const SHELVES = [
+    { id: "phones", name: "Phone Games", note: "Everyone plays on their own phone" },
     { id: "quiz", name: "Quiz Night", note: "Everyone answers on their phone" },
-    { id: "adults", name: "After the Kids Go to Bed", note: "Grown-ups only" },
     { id: "cards", name: "Card Games", note: "Bring a real deck" },
     { id: "sophia", name: "Sophia’s Christmas Collection", note: "Made for Sophia’s Christmas party" }
   ];
   const GAMES = [
-    { shelf: "quiz",   name: "Donkey Derby",           url: "games/donkey-derby/", phones: true, blurb: "Seaside arcade quiz race. Every team answers on their phone. Right answers trot your donkey up the beach, and the fastest goes further.", tag: "2 to 6 teams", art: "donkey" },
-    { shelf: "adults", name: "Say Owt!",               url: "games/say-owt/", phones: true, blurb: "Fill in the blanks on your phone, then everyone votes for the funniest. Answers stay anonymous until the winner is revealed. Anything goes.", tag: "3 to 12 players", art: "sayowt" },
+    { shelf: "phones", name: "Donkey Derby",           url: "games/donkey-derby/", phones: true, who: "family", blurb: "Seaside arcade quiz race. Every team answers on their phone. Right answers trot your donkey up the beach, and the fastest goes further.", tag: "2 to 6 teams", art: "donkey" },
+    { shelf: "phones", name: "Say Owt!",               url: "games/say-owt/", phones: true, who: "adults", blurb: "Fill in the blanks on your phone, then everyone votes for the funniest. Answers stay anonymous until the winner is revealed. Anything goes.", tag: "3 to 12 players", art: "sayowt" },
     { shelf: "cards",  name: "Chase the Ace",          url: "games/chase-the-ace/", blurb: "Track lives, the dealer and every round while you play with real cards.", tag: "Any number of players", art: "ace" },
     { shelf: "cards",  name: "Higher or Lower",        url: "games/higher-or-lower/", blurb: "Call higher or lower on the next card. Wrong calls cost a life, last one standing wins. Real deck or virtual.", tag: "Players or teams", art: "hilo" },
     { shelf: "sophia", name: "Naughty or Nice",        url: "games/naughty-or-nice/", blurb: "Fold your arms or hands on head, then the drum roll reveals who’s out. Last one standing wins.", tag: "Any number of players", art: "star" },
@@ -219,7 +223,7 @@ footer{border-top:1px solid rgba(226,191,107,.25);color:var(--soft);font-size:14
       <div class="grid">${games.map(g => `
         <a class="game" href="${esc(g.url)}">
           <span class="pic" aria-hidden="true"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">${ART[g.art] || ART.ace}</svg></span>
-          <span class="body"><h3>${esc(g.name)}</h3><p>${esc(g.blurb)}</p>
+          <span class="body"><h3>${esc(g.name)}</h3>${g.who ? `<span class="who ${g.who}">${g.who === "adults" ? "Adults only" : "Family game"}</span>` : ""}<p>${esc(g.blurb)}</p>
             <span class="play"><span class="btn">Play ▸</span><span class="tag">${g.phones ? '<b class="ph">Phones</b> ' : ""}${esc(g.tag || "")}</span></span></span>
         </a>`).join("")}</div>
     </div></section>`;
