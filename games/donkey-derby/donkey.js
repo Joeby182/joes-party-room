@@ -38,7 +38,6 @@
 @keyframes dsvFlick{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(18deg)}90%{transform:rotate(-8deg)}}
 @keyframes dsvTwitch{0%,70%,100%{transform:rotate(0)}74%{transform:rotate(-16deg)}78%{transform:rotate(4deg)}}
 @keyframes dsvShake{25%{transform:rotate(-6deg)}75%{transform:rotate(5deg)}}
-@media (prefers-reduced-motion:reduce){.dsv *{animation:none!important}}
 `;
   const st = document.createElement('style');
   st.textContent = css;

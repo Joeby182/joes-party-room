@@ -186,7 +186,8 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
 .toast.on{opacity:1}
 
 @media(max-width:700px){.opts{grid-template-columns:minmax(0,1fr)}.rtop .say{display:none}#race{height:auto;min-height:100dvh}.track{min-height:320px}.hb{padding:0 12px;font-size:15px}.hb .lbl{display:none}.hb.big{flex-basis:100%}}
-@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+/* Donkeys always trot, even with the device's Reduce Motion setting on: the movement is the game. Only the flashing decorations calm down. */
+@media(prefers-reduced-motion:reduce){.sign::before,.track::before,.scene .sea,.hb.buzz,.clock.low span,.opts.choose .opt{animation:none!important}}
 
 /* ---------- lobby (phones join here) ---------- */
 #setup{flex-direction:column;align-items:center;gap:22px;padding:max(22px,env(safe-area-inset-top)) 16px 30px}
@@ -498,7 +499,6 @@ function trotTo(i, to, delay = 0) {
   const from = shown[i] ?? 0;
   if (Math.abs(to - from) < 1e-6) return 0;
   const dur = 700 + 1100 * Math.abs(to - from);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { placeDonkey(i, to); return 0; }
   const token = {};
   trotting[i] = token;
   setTimeout(() => {
@@ -715,7 +715,6 @@ function endRace() {
 
 function confetti() {
   const cv = $("confetti"), x = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cols = ["#ff2d87", "#ffd23f", "#16c7c7", "#8e44d8", "#fff", S.teams[S.winner].col];
   const P = Array.from({ length: 220 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: Math.random() * 6.28, s: 6 + Math.random() * 8, c: pickOne(cols) }));
   let t0 = performance.now();
