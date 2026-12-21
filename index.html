@@ -40,7 +40,9 @@ h2{font-size:clamp(30px,4vw,44px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:clamp(16px,2vw,24px)}
 .game{display:flex;flex-direction:column;background:var(--card);color:var(--cardink);border-radius:14px;overflow:hidden;text-decoration:none;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.06);transition:transform .18s ease,box-shadow .18s ease}
 .game:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.45)}
-.game:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.game:focus-visible,.game:focus{outline:5px solid var(--gold);outline-offset:5px}
+html.tvkeys .game:focus{transform:translateY(-6px) scale(1.03);box-shadow:0 24px 44px rgba(0,0,0,.5)}
+html.tv .game{transition:none}
 .pic{aspect-ratio:16/10;display:block}
 .pic svg{width:100%;height:100%;display:block}
 .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
@@ -118,6 +120,7 @@ footer{border-top:1px solid rgba(226,191,107,.25);color:var(--soft);font-size:14
   <div class="wrap">
     <div class="shelf-head"><h2>Playing on the big screen</h2></div>
     <div class="tips">
+      <div><h3>Fire TV Stick</h3><p>Open this site in the Silk browser. Use the arrows on the remote to move between games and press the middle button to play. In phone games the first phone to join is the captain and runs the game, so the remote can go down.</p></div>
       <div><h3>Full screen</h3><p>On a laptop or iPad, open a game and tap the round button in the bottom-left corner. Move the mouse or tap to bring it back, and tap it again to leave.</p></div>
       <div><h3>Phone games</h3><p>The TV shows a QR code and a four-letter room code. Each team scans it with their phone camera, types a team name and they're in. No apps or sign-ins.</p></div>
       <div><h3>Lost connection?</h3><p>If a phone drops out, just open the page again on that phone and it rejoins its team. A different phone can take over a team mid-race too.</p></div>
@@ -129,6 +132,7 @@ footer{border-top:1px solid rgba(226,191,107,.25);color:var(--soft);font-size:14
 
 <footer class="band"><div class="wrap">Joining a phone game? Scan the QR code on the TV, or go to <b id="playUrl">this site /play</b> and type the room code. · <a href="test/">Phone test room</a></div></footer>
 
+<script src="live/tvnav.js"></script>
 <script>
 {
   /* To add a game: add a line to GAMES. To add a theme: add it to SHELVES, then use its id on the games.
@@ -221,13 +225,14 @@ footer{border-top:1px solid rgba(226,191,107,.25);color:var(--soft);font-size:14
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+  let tileN = 0;
   document.getElementById("shelves").innerHTML = SHELVES.map(s => {
     const games = GAMES.filter(g => g.shelf === s.id);
     if (!games.length) return "";
     return `<section class="band" id="${esc(s.id)}"><div class="wrap">
       <div class="shelf-head"><h2>${esc(s.name)}</h2><p>${esc(s.note || "")}</p></div>
       <div class="grid">${games.map(g => `
-        <a class="game" href="${esc(g.url)}">
+        <a class="game" href="${esc(g.url)}"${tileN++ ? "" : " data-tvfirst"}>
           <span class="pic" aria-hidden="true"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">${ART[g.art] || ART.ace}</svg></span>
           <span class="body"><h3>${esc(g.name)}</h3>${g.who ? `<span class="who ${g.who}">${g.who === "adults" ? "Adults only" : "Family game"}</span>` : ""}<p>${esc(g.blurb)}</p>
             <span class="play"><span class="btn">Play ▸</span><span class="tag">${g.phones ? '<b class="ph">Phones</b> ' : ""}${esc(g.tag || "")}</span></span></span>
@@ -239,6 +244,7 @@ footer{border-top:1px solid rgba(226,191,107,.25);color:var(--soft);font-size:14
     `<div><b>${GAMES.length}</b><span>games</span></div><div><b>${SHELVES.filter(s => GAMES.some(g => g.shelf === s.id)).length}</b><span>collections</span></div>`;
   const pu = new URL("play", location.href.split("#")[0].split("?")[0].replace(/index\.html$/, ""));
   document.getElementById("playUrl").textContent = pu.host + pu.pathname;
+  TVNav.autofocus();
 }
 </script>
 </body>
