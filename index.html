@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a0b3d">
+<title>Joe's Party Room – join</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%23ff3b30%22/%3E%3C/svg%3E">
+<style>
+body{min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:480px;margin:0 auto;padding:20px;min-height:100dvh;display:flex;flex-direction:column;gap:18px}
+.title{font-size:40px;color:var(--gold);text-align:center;margin-top:4vh}
+form{display:grid;gap:14px}
+label{font-weight:600;display:grid;gap:6px}
+#codeIn{text-transform:uppercase;letter-spacing:.3em;font-size:30px;text-align:center;font-weight:700}
+#err{color:#ffb3c7;min-height:1.4em;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.who{font-size:24px;font-weight:700}
+.status{font-size:15px}
+#buzz{align-self:center;width:min(78vw,340px);aspect-ratio:1;border-radius:50%;border:0;font-size:44px;font-weight:700;letter-spacing:.04em;
+  background:radial-gradient(circle at 35% 30%,#ff7a70,var(--red) 55%,#a3150d);color:#fff;
+  box-shadow:0 14px 0 #6e0d08,0 20px 40px rgba(0,0,0,.5);transition:transform .06s,box-shadow .06s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#buzz:active,#buzz.pressed{transform:translateY(10px);box-shadow:0 4px 0 #6e0d08,0 8px 20px rgba(0,0,0,.5)}
+#buzz:disabled{background:radial-gradient(circle at 35% 30%,#8d7a99,#5b4a66 60%,#3a2d44);box-shadow:0 14px 0 #241a2c;opacity:1}
+#buzz.done{background:radial-gradient(circle at 35% 30%,#ffe08a,var(--gold) 55%,#b68400);color:#2a0b3d;box-shadow:0 4px 0 #6b4e00;transform:translateY(10px)}
+#bnote{text-align:center;font-size:22px;font-weight:600;min-height:1.5em}
+#msg{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;font-size:20px;text-align:center}
+#msg:empty{display:none}
+.spacer{flex:1}
+.small{font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap" id="joinView">
+  <h1 class="title">Joe's Party Room</h1>
+  <form id="joinForm" autocomplete="off">
+    <label>Room code
+      <input id="codeIn" inputmode="text" autocapitalize="characters" maxlength="4" placeholder="ABCD" required>
+    </label>
+    <label>Your name or team
+      <input id="nameIn" maxlength="16" placeholder="e.g. Nana Pat" required>
+    </label>
+    <button class="go" id="joinBtn" type="submit" style="font-size:22px">Join</button>
+    <div id="err" role="alert"></div>
+  </form>
+  <div class="spacer"></div>
+  <p class="small muted">The room code is on the TV.</p>
+</div>
+
+<div class="wrap hide" id="playView">
+  <div class="top">
+    <div>
+      <div class="who" id="who"></div>
+      <div class="status"><span class="dot wait" id="netDot"></span> <span id="netTxt">Connecting…</span> · Room <b id="roomTxt"></b></div>
+    </div>
+    <button id="leaveBtn" style="min-height:44px;padding:8px 14px;font-size:15px">Leave</button>
+  </div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="spacer"></div>
+  <button id="buzz" disabled>BUZZ</button>
+  <div id="bnote" aria-live="polite"></div>
+  <div class="spacer"></div>
+</div>
+
+<div class="overlay hide" id="kickedView">
+  <div class="box">
+    <h2>The host removed you from the room</h2>
+    <button class="go" id="rejoinBtn">Join again</button>
+  </div>
+</div>
+
+<script src="vendor/mqtt.min.js"></script>
+<script src="common.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  let me = null;          // { room, id, name, url }
+  let client = null, S = null, lastHostTs = null, lastFlash = null, pressedAt = 0, hostOn = false;
+
+  const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+
+  function show(view) {
+    $('joinView').classList.toggle('hide', view !== 'join');
+    $('playView').classList.toggle('hide', view !== 'play');
+  }
+  function setNet(state, txt) { $('netDot').className = 'dot ' + state; $('netTxt').textContent = txt; }
+
+  // Find which relay has this room's TV on it. Tries them all at once.
+  function findRoom(room, will) {
+    const urls = PR.params.get('broker') ? [PR.params.get('broker')]
+      : PR.params.get('b') && PR.BROKERS[+PR.params.get('b')] ? [PR.BROKERS[+PR.params.get('b')]]
+      : PR.BROKERS;
+    return new Promise(resolve => {
+      const clients = [];
+      let found = false, left = urls.length;
+      const finish = (win, url, hostMsg) => {
+        if (found) return;
+        found = true;
+        clients.forEach(c => { if (c !== win) c.end(true); });
+        resolve(win ? { client: win, url, hostMsg } : null);
+      };
+      const timer = setTimeout(() => finish(null), 9000);
+      urls.forEach(url => {
+        PR.connect(url, { will }).then(c => {
+          if (found) { c.end(true); return; }
+          clients.push(c);
+          const t = PR.topic(room, 'host');
+          c.subscribe(t, { qos: 1 });
+          c.on('message', function h(tp, buf) {
+            const m = PR.parse(buf);
+            if (tp === t && m && m.on === 1) { c.removeListener('message', h); clearTimeout(timer); finish(c, url, m); }
+          });
+        }).catch(() => { if (--left === 0 && !clients.length) { clearTimeout(timer); finish(null); } });
+      });
+    });
+  }
+
+  async function join(session) {
+    me = session;
+    PR.store('me', me);
+    $('who').textContent = me.name;
+    $('roomTxt').textContent = me.room;
+    $('joinBtn').disabled = true;
+    $('err').textContent = 'Finding the room…';
+    const will = { topic: PR.topic(me.room, 'in'), payload: JSON.stringify({ t: 'drop', id: me.id }), qos: 1, retain: false };
+    const got = await findRoom(me.room, will);
+    $('joinBtn').disabled = false;
+    if (!got) {
+      $('err').textContent = `Can't find room ${me.room}. Check the code on the TV and that the TV page is open.`;
+      show('join');
+      return;
+    }
+    $('err').textContent = '';
+    client = got.client;
+    hostOn = true; lastHostTs = got.hostMsg.ts;
+    show('play');
+    keepAwake();
+    const c = client;
+    const hello = () => {
+      c.subscribe([PR.topic(me.room, 'host'), PR.topic(me.room, 'state')], { qos: 1 });
+      c.publish(PR.topic(me.room, 'in'), JSON.stringify({ t: 'join', id: me.id, name: me.name }), { qos: 1 });
+      setNet('on', 'Connected');
+    };
+    c.on('connect', hello);
+    c.on('reconnect', () => setNet('wait', 'Reconnecting…'));
+    c.on('offline', () => setNet('wait', 'Offline, retrying…'));
+    c.on('message', (t, buf) => {
+      if (!me || c !== client) return;
+      const m = PR.parse(buf);
+      if (t === PR.topic(me.room, 'host')) {
+        hostOn = !!(m && m.on === 1);
+        if (hostOn && m.ts !== lastHostTs) {
+          // The TV page (re)started: say hello again so it lists us.
+          if (lastHostTs !== null) c.publish(PR.topic(me.room, 'in'), JSON.stringify({ t: 'join', id: me.id, name: me.name }), { qos: 1 });
+          lastHostTs = m.ts;
+        }
+        render();
+      } else if (t === PR.topic(me.room, 'state') && m) {
+        S = m; render();
+      }
+    });
+    hello();
+  }
+
+  function render() {
+    if (!me) return;
+    if (!hostOn) {
+      setNet('wait', 'TV not connected');
+    } else if (client && client.connected) setNet('on', 'Connected');
+    if (!S) return;
+    if ((S.kicked || []).includes(me.id)) { leave(false); $('kickedView').classList.remove('hide'); return; }
+    $('msg').textContent = S.msg ? S.msg.text : '';
+    if (lastFlash === null) lastFlash = S.flash;
+    else if (S.flash !== lastFlash) {
+      lastFlash = S.flash;
+      document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash');
+      try { navigator.vibrate && navigator.vibrate([150, 80, 150]); } catch (e) {}
+    }
+    const listed = (S.players || []).some(p => p.id === me.id);
+    const pos = (S.order || []).findIndex(b => b.id === me.id) + 1;
+    const b = $('buzz');
+    b.classList.remove('pressed');
+    if (pos) {
+      b.disabled = true; b.classList.add('done'); b.textContent = ord(pos);
+      $('bnote').textContent = pos === 1 ? 'You were first!' : `You buzzed ${ord(pos)}`;
+    } else {
+      b.classList.remove('done');
+      b.textContent = 'BUZZ';
+      b.disabled = !S.open || !listed || !hostOn;
+      $('bnote').textContent = !listed ? 'Joining…' : !S.open ? 'Buzzers are locked' : (Date.now() - pressedAt < 3000 ? 'Sending…' : '');
+    }
+  }
+
+  function buzz(e) {
+    e.preventDefault();
+    const b = $('buzz');
+    if (b.disabled || !client) return;
+    pressedAt = Date.now();
+    b.classList.add('pressed');
+    $('bnote').textContent = 'Sending…';
+    try { navigator.vibrate && navigator.vibrate(60); } catch (e2) {}
+    client.publish(PR.topic(me.room, 'in'), JSON.stringify({ t: 'buzz', id: me.id }), { qos: 1 });
+  }
+
+  function leave(sayBye) {
+    if (client) {
+      const c = client; client = null;
+      if (sayBye && me) c.publish(PR.topic(me.room, 'in'), JSON.stringify({ t: 'bye', id: me.id }), { qos: 1 }, () => c.end());
+      else c.end(true);
+    }
+    S = null; lastHostTs = null; lastFlash = null; hostOn = false;
+    PR.store('me', null);
+    show('join');
+  }
+
+  $('buzz').addEventListener('pointerdown', buzz);
+  $('buzz').addEventListener('click', e => e.preventDefault());
+  $('leaveBtn').onclick = () => leave(true);
+  $('rejoinBtn').onclick = () => {
+    $('kickedView').classList.add('hide');
+    join({ room: me.room, id: PR.newId(), name: me.name });
+  };
+  $('codeIn').addEventListener('input', e => { e.target.value = PR.cleanCode(e.target.value); });
+  $('joinForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const room = PR.cleanCode($('codeIn').value), name = $('nameIn').value.trim().slice(0, 16);
+    if (room.length !== 4) { $('err').textContent = 'The room code is 4 letters.'; return; }
+    if (!name) { $('err').textContent = 'Type your name first.'; return; }
+    PR.store('name', name);
+    const prev = PR.store('lastId');
+    // Keep the same player id for the same room so a refresh rejoins as the same player.
+    const id = prev && prev.room === room ? prev.id : PR.newId();
+    PR.store('lastId', { room, id });
+    join({ room, id, name });
+  });
+
+  let lock = null;
+  async function keepAwake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !me) return;
+    keepAwake();
+    if (client && !client.connected) client.reconnect();
+  });
+
+  // Prefill from the QR link and from last time.
+  const r = PR.cleanCode(PR.params.get('r'));
+  $('codeIn').value = r;
+  $('nameIn').value = PR.store('name') || '';
+  const back = PR.store('me');
+  if (back && back.room && (!r || r === back.room)) join(back);
+  else (r ? $('nameIn') : $('codeIn')).focus();
+}
+</script>
+</body>
+</html>

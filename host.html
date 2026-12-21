@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joe's Party Room – TV screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%23ff3b30%22/%3E%3C/svg%3E">
+<style>
+body{overflow:hidden}
+main{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,34fr) minmax(0,66fr);gap:2.2vw;padding:2.2vw}
+.join{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:2vw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vw;text-align:center}
+.join h2{font-size:clamp(20px,2.2vw,40px);color:var(--dim);font-weight:600}
+#qr{background:#fff;border-radius:20px;padding:1vw;width:min(24vw,46vh);aspect-ratio:1}
+#qr svg{width:100%;height:100%;display:block}
+#code{font-size:clamp(48px,7.5vw,150px);letter-spacing:.12em;color:var(--gold);font-weight:700;line-height:1}
+#url{font-size:clamp(16px,1.6vw,30px);word-break:break-all}
+.right{display:grid;grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) auto;gap:1.6vw}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header h1{font-size:clamp(28px,3.4vw,64px)}
+#net{font-size:clamp(14px,1.2vw,22px)}
+section{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:1.4vw 1.8vw;overflow:hidden;display:flex;flex-direction:column;gap:1vw}
+section h3{font-size:clamp(18px,1.7vw,32px);color:var(--dim);font-weight:600}
+#players{display:flex;flex-wrap:wrap;gap:.8vw;align-content:flex-start;overflow:auto}
+.chip{display:flex;align-items:center;gap:.6em;padding:.45em .5em .45em .9em;border-radius:999px;background:var(--bg2);border:2px solid var(--line);font-size:clamp(18px,1.9vw,36px);font-weight:600}
+.chip.off{opacity:.45}
+.chip button{min-height:36px;width:36px;padding:0;border-radius:50%;font-size:18px;line-height:1}
+.chip .pos{background:var(--gold);color:var(--bg);border-radius:999px;padding:0 .45em;font-size:.8em}
+#buzzes{list-style:none;margin:0;padding:0;display:grid;gap:.6vw;overflow:auto}
+#buzzes li{display:flex;justify-content:space-between;align-items:center;padding:.4em .8em;border-radius:16px;background:var(--bg2);font-size:clamp(20px,2.2vw,42px);font-weight:600}
+#buzzes li:first-child{background:var(--pink);font-size:clamp(26px,3vw,58px)}
+#buzzes .t{color:var(--gold);font-variant-numeric:tabular-nums}
+.empty{color:var(--dim);font-size:clamp(16px,1.6vw,30px)}
+#bstate{font-size:.8em;margin-left:.4em}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.controls input{flex:1 1 220px;width:auto}
+#shout{position:fixed;inset:auto 0 0 0;}
+@media (max-width:820px){body{overflow:auto}main{height:auto;grid-template-columns:1fr}#qr{width:min(60vw,320px)}}
+</style>
+</head>
+<body>
+<main>
+  <div class="join">
+    <h2>Join on your phone</h2>
+    <div id="qr" aria-label="QR code to join"></div>
+    <div class="muted" style="font-size:clamp(16px,1.6vw,30px)">or go to</div>
+    <div id="url">…</div>
+    <div class="muted" style="font-size:clamp(16px,1.6vw,30px)">and enter code</div>
+    <div id="code">····</div>
+  </div>
+  <div class="right">
+    <header>
+      <h1>Joe's Party Room</h1>
+      <div id="net"><span class="dot wait" id="netDot"></span> <span id="netTxt">Connecting…</span></div>
+    </header>
+    <section>
+      <h3>Players <span id="pcount"></span></h3>
+      <div id="players"></div>
+    </section>
+    <section>
+      <h3>Buzzers <span id="bstate"></span></h3>
+      <ol id="buzzes"></ol>
+    </section>
+    <div class="controls">
+      <button class="go" id="resetBtn">Reset buzzers</button>
+      <button id="lockBtn">Lock buzzers</button>
+      <input id="msgIn" maxlength="80" placeholder="Send a message to every phone">
+      <button id="sendBtn">Send</button>
+      <button id="flashBtn">Flash phones</button>
+      <button id="newBtn">New room</button>
+    </div>
+  </div>
+</main>
+
+<div class="overlay" id="start">
+  <div class="box">
+    <h1 style="font-size:44px">Joe's Party Room</h1>
+    <p class="muted">Test room for phone buzzers. Put this screen on the TV, then tap start.</p>
+    <button class="go" id="startBtn" style="font-size:24px">Start the room</button>
+  </div>
+</div>
+<div class="overlay hide" id="confirmNew">
+  <div class="box">
+    <h2>Start a new room?</h2>
+    <p class="muted">Everyone will need to join again with the new code.</p>
+    <div class="controls" style="justify-content:center">
+      <button id="noNew">Keep this room</button>
+      <button class="hot" id="yesNew">New room</button>
+    </div>
+  </div>
+</div>
+<button id="fsBtn" type="button">Full screen</button>
+
+<script src="vendor/mqtt.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="common.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const saved = PR.store('host') || {};
+  let room = saved.room || PR.newCode();
+  let S = saved.state || blankState();
+  let client = null, brokerIdx = 0, sessionTs = Date.now();
+
+  function blankState() {
+    return { v: 1, players: [], open: true, openAt: Date.now(), order: [], msg: null, flash: 0, kicked: [] };
+  }
+  function save() { PR.store('host', { room, state: S }); }
+
+  function joinLink() {
+    const u = new URL('./', location.href);
+    u.search = '';
+    u.searchParams.set('r', room);
+    if (PR.params.get('broker')) u.searchParams.set('broker', PR.params.get('broker'));
+    else if (brokerIdx > 0) u.searchParams.set('b', brokerIdx);
+    return u.toString();
+  }
+
+  function drawJoin() {
+    $('code').textContent = room;
+    const base = new URL('./', location.href);
+    $('url').textContent = (base.host + base.pathname).replace(/\/$/, '');
+    const q = qrcode(0, 'M');
+    q.addData(joinLink());
+    q.make();
+    $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }
+
+  function setNet(state, txt) {
+    $('netDot').className = 'dot ' + state;
+    $('netTxt').textContent = txt;
+  }
+
+  function render() {
+    const pos = {};
+    S.order.forEach((b, i) => pos[b.id] = i + 1);
+    $('pcount').textContent = S.players.length ? '(' + S.players.length + ')' : '';
+    $('players').innerHTML = S.players.length ? S.players.map(p =>
+      `<div class="chip${p.on ? '' : ' off'}"><span class="dot${p.on ? ' on' : ''}"></span>${PR.esc(p.name)}` +
+      (pos[p.id] ? ` <span class="pos">${pos[p.id]}</span>` : '') +
+      `<button data-kick="${PR.esc(p.id)}" aria-label="Remove ${PR.esc(p.name)}">×</button></div>`).join('')
+      : '<div class="empty">Waiting for phones to join…</div>';
+    const names = Object.fromEntries(S.players.map(p => [p.id, p.name]));
+    $('buzzes').innerHTML = S.order.length ? S.order.map((b, i) =>
+      `<li><span>${i + 1}. ${PR.esc(names[b.id] || b.name || '?')}</span><span class="t">${(b.ms / 1000).toFixed(2)}s</span></li>`).join('')
+      : `<div class="empty">${S.open ? 'Buzzers are open. First to buzz shows here.' : 'Buzzers are locked.'}</div>`;
+    $('bstate').textContent = S.open ? '· open' : '· locked';
+    $('lockBtn').textContent = S.open ? 'Lock buzzers' : 'Open buzzers';
+  }
+
+  function publishState() {
+    save();
+    render();
+    if (!client || !client.connected) return;
+    const out = { v: 1, ts: Date.now(), players: S.players.map(p => ({ id: p.id, name: p.name, on: p.on })),
+      open: S.open, order: S.order.map(b => ({ id: b.id, ms: b.ms })), msg: S.msg, flash: S.flash, kicked: S.kicked };
+    client.publish(PR.topic(room, 'state'), JSON.stringify(out), { qos: 1, retain: true });
+  }
+
+  function onInbox(m) {
+    if (!m || typeof m.id !== 'string' || m.id.length > 40) return;
+    let p = S.players.find(x => x.id === m.id);
+    if (m.t === 'join') {
+      if (S.kicked.includes(m.id)) return;
+      const name = String(m.name || '').trim().slice(0, 16) || 'Player';
+      if (!p) { S.players.push(p = { id: m.id, name, on: true }); PR.beep(660, .12); setTimeout(() => PR.beep(990, .15), 110); }
+      p.name = name; p.on = true;
+    } else if (m.t === 'buzz') {
+      if (!p || !S.open || S.order.some(b => b.id === m.id)) return;
+      S.order.push({ id: m.id, name: p.name, ms: Math.max(0, Date.now() - S.openAt) });
+      if (S.order.length === 1) { PR.beep(880, .5, 'sawtooth', .2); } else PR.beep(440, .15);
+    } else if (m.t === 'bye') {
+      S.players = S.players.filter(x => x.id !== m.id);
+    } else if (m.t === 'drop') {
+      if (p) p.on = false;
+    } else return;
+    publishState();
+  }
+
+  async function goLive() {
+    if (client) { const old = client; client = null; old.end(true); }
+    setNet('wait', 'Connecting…');
+    const will = { topic: PR.topic(room, 'host'), payload: JSON.stringify({ on: 0 }), qos: 1, retain: true };
+    const myRoom = room;
+    // Phones say hello again when they see the TV come back, so start everyone as offline.
+    S.players.forEach(p => p.on = false);
+    render();
+    for (let i = 0; i < PR.brokerList.length; i++) {
+      try {
+        const c = await PR.connect(PR.brokerList[i], { will });
+        if (myRoom !== room) { c.end(true); return; }
+        client = c; brokerIdx = i; break;
+      } catch (e) { /* try the next relay */ }
+    }
+    drawJoin();
+    if (!client) { setNet('', 'Can\'t reach the live relay. Check the Wi-Fi, then refresh.'); return; }
+    const c = client;
+    const hello = () => {
+      c.subscribe(PR.topic(room, 'in'), { qos: 1 });
+      c.publish(PR.topic(room, 'host'), JSON.stringify({ on: 1, ts: sessionTs }), { qos: 1, retain: true });
+      publishState();
+      setNet('on', 'Live');
+    };
+    c.on('connect', hello);
+    c.on('reconnect', () => setNet('wait', 'Reconnecting…'));
+    c.on('offline', () => setNet('wait', 'Offline, retrying…'));
+    c.on('message', (t, buf) => { if (t === PR.topic(room, 'in')) onInbox(PR.parse(buf)); });
+    hello();
+  }
+
+  function clearRoom(code) {
+    // Wipe the old room's saved messages on the relay.
+    if (!client || !client.connected) return;
+    client.publish(PR.topic(code, 'state'), '', { retain: true });
+    client.publish(PR.topic(code, 'host'), '', { retain: true });
+  }
+
+  $('players').addEventListener('click', e => {
+    const id = e.target.closest('[data-kick]')?.dataset.kick;
+    if (!id) return;
+    S.players = S.players.filter(p => p.id !== id);
+    S.order = S.order.filter(b => b.id !== id);
+    S.kicked = S.kicked.concat(id).slice(-30);
+    publishState();
+  });
+  $('resetBtn').onclick = () => { S.order = []; S.open = true; S.openAt = Date.now(); publishState(); };
+  $('lockBtn').onclick = () => { S.open = !S.open; if (S.open) { S.order = []; S.openAt = Date.now(); } publishState(); };
+  const send = () => { const t = $('msgIn').value.trim(); S.msg = t ? { text: t.slice(0, 80), ts: Date.now() } : null; $('msgIn').value = ''; publishState(); };
+  $('sendBtn').onclick = send;
+  $('msgIn').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+  $('flashBtn').onclick = () => { S.flash = Date.now(); publishState(); };
+  $('newBtn').onclick = () => $('confirmNew').classList.remove('hide');
+  $('noNew').onclick = () => $('confirmNew').classList.add('hide');
+  $('yesNew').onclick = () => {
+    $('confirmNew').classList.add('hide');
+    clearRoom(room);
+    room = PR.newCode(); S = blankState(); sessionTs = Date.now();
+    publishState(); goLive();
+  };
+  $('startBtn').onclick = () => {
+    PR.unlockSound(); PR.beep(523, .1); setTimeout(() => PR.beep(784, .15), 100);
+    $('start').classList.add('hide');
+  };
+
+  // Full-screen button: fades after a few seconds, stays hidden in full screen on a mouse device.
+  const fs = $('fsBtn'), fine = matchMedia('(pointer:fine)').matches;
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const canFs = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+  if (!canFs) fs.classList.add('hide');
+  let fsT;
+  const wake = () => {
+    if (fsEl() && fine) { fs.classList.add('fade'); return; }
+    fs.classList.remove('fade'); clearTimeout(fsT); fsT = setTimeout(() => fs.classList.add('fade'), 3000);
+  };
+  ['pointerdown', 'pointermove'].forEach(ev => addEventListener(ev, wake));
+  fs.onclick = () => {
+    const d = document, el = d.documentElement;
+    try {
+      if (fsEl()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    } catch (e) {}
+  };
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => d0(ev));
+  function d0(ev) { document.addEventListener(ev, () => { fs.textContent = fsEl() ? 'Exit full screen' : 'Full screen'; wake(); }); }
+  wake();
+
+  // Ask the device to keep the screen on.
+  let lock = null;
+  const keepAwake = async () => { try { if (navigator.wakeLock && document.visibilityState === 'visible') lock = await navigator.wakeLock.request('screen'); } catch (e) {} };
+  document.addEventListener('visibilitychange', keepAwake);
+  keepAwake();
+
+  render();
+  drawJoin();
+  goLive();
+}
+</script>
+</body>
+</html>

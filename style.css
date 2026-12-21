@@ -1,0 +1,30 @@
+:root{
+  --bg:#2a0b3d; --bg2:#3d1257; --ink:#fff7e8; --dim:#d9c2ef; --gold:#ffc83d; --pink:#ff3d7f;
+  --teal:#2fd6c3; --red:#ff3b30; --card:rgba(255,255,255,.08); --line:rgba(255,255,255,.18);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 0%,var(--bg2),var(--bg) 70%);color:var(--ink);
+  font:17px/1.45 "Fredoka",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;line-height:1.05;font-weight:700}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;padding:12px 18px;min-height:48px;background:var(--card);
+  border:2px solid var(--line);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.go{background:var(--gold);color:#2a0b3d;border-color:var(--gold)}
+button.hot{background:var(--pink);border-color:var(--pink)}
+button:disabled{opacity:.45;cursor:default}
+input{background:rgba(0,0,0,.25);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:18px;width:100%}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#888;vertical-align:middle}
+.dot.on{background:#3ee07a;box-shadow:0 0 8px #3ee07a}
+.dot.wait{background:var(--gold)}
+.muted{color:var(--dim)}
+.hide{display:none!important}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;background:rgba(20,4,30,.92);z-index:50;padding:24px;text-align:center}
+.overlay .box{max-width:560px;display:grid;gap:18px}
+#fsBtn{position:fixed;left:12px;bottom:12px;z-index:60;min-height:44px;padding:8px 14px;font-size:14px;opacity:.75;transition:opacity .4s}
+#fsBtn.fade{opacity:0;pointer-events:none}
+@keyframes flash{0%,100%{background:transparent}50%{background:var(--gold)}}
+.flash{animation:flash .35s 4}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
