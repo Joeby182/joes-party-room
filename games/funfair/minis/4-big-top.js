@@ -33,7 +33,7 @@
 
   /* ---------- 26. Teacup Tower ---------- */
   Fair.add({
-    id: "teacups", name: "Teacup Tower", skill: "timing", icon: "tea_blue", bg: "fair", secs: 50, unit: "points", bot: [18, 75], music: "ff-waltz",
+    id: "teacups", name: "Teacup Tower", skill: "timing", icon: "tea_blue", bg: "fair", secs: 50, unit: "points", duel: true, bot: [18, 75], music: "ff-waltz",
     how: ["Tap to drop a cup on the tower.", "Dead centre scores double. Three smashes and you're out."], art: ["tea_red", "tea_blue", "tea_green", "tea_yellow", "tea_pink", "smash", "claw_open"],
     make(g) {
       const COL = ["red", "blue", "green", "yellow", "pink"], W = 122, HT = 47; let st = [], cur = 0, x = 60, dir = 1, fall = null, lives = 3, cam = 0, sway = 0, run = 0, broke = [], squash = 0; const base = () => g.by(672), topX = () => st.length ? st[st.length - 1].x : 195, lean = () => { let s = 0; st.slice(-6).forEach(q => s += q.x - 195); return s / 6; };
@@ -130,21 +130,25 @@
     id: "hide", name: "Hide and Shriek", skill: "one v all", icon: "ghost", bg: "ghostbg", secs: 0, unit: "points", group: true, fits: [3, 6], music: "ff-sneak", noScore: true,
     how: ["Hide in a ghost train car. One of you is the seeker, who opens three.", "Take it in turns. Stay hidden for 2 points, find someone for 2."], art: ["gcar_shut", "gcar_open", "ghost"],
     make(g) {
-      const n = g.players.length, N = 6, pts = Array(n).fill(0), turns = g.shuffle(g.players.map((_, i) => i)); if (turns[0] === 0 && n > 1) { [turns[0], turns[1]] = [turns[1], turns[0]]; } let r = 0, ph = "", t = 0, hid = null, opened = [], found = [], mine = -1, tries = 0, note = "", bag = []; const OPEN = 3, seek = () => turns[r], past = Array(n).fill(-1);
+      const n = g.players.length, N = 6, pts = Array(n).fill(0), turns = g.shuffle(g.players.map((_, i) => i)).map(g.fromSeat); if (!g.real && turns[0] === 0 && n > 1) { [turns[0], turns[1]] = [turns[1], turns[0]]; } let r = 0, ph = "", t = 0, hid = null, opened = [], found = [], mine = -1, tries = 0, note = "", bag = []; const OPEN = 3, seek = () => turns[r], past = Array(n).fill(-1);
       const next = () => { ph = "hide"; t = 0; hid = null; opened = []; found = []; mine = -1; tries = 0; note = ""; bag = g.shuffle([0, 1, 2, 3, 4, 5]); if (!seek()) hideAll(-1); }, box = i => ({ x: 73 + (i % 3) * 122, y: Math.max(g.by(i < 3 ? 412 : 612), g.top + (i < 3 ? 214 : 372)) });
       const bot = (p, i) => i === seek() ? -1 : g.pick([0, 1, 2, 3, 4, 5].filter(k => k !== past[i]));
-      function hideAll(m) { mine = m; ph = "wait"; g.clock(null); g.table(m, bot, all => { hid = all; hid.forEach((q, i) => past[i] = q); ph = "seek"; t = 0; g.fx("door-creak"); }, 1); }
+      function hideAll(m) { mine = m; ph = "wait"; g.clock(null); g.table(m, bot, all => { hid = all; hid.forEach((q, i) => past[i] = q); hunt(); g.fx("door-creak"); }, 1); }
+      // Each door is one choice from the seeker; everyone else just says they are watching.
+      const guess = (p, i) => i === seek() ? bag.find(q => !opened.includes(q)) : -1;
+      function hunt() { ph = "seek"; t = 0; if (seek()) g.table(-1, guess, all => open(all[seek()]), 1.1); }
+      function look(k) { if (ph !== "seek" || seek() || opened.includes(k)) return; ph = "sent"; g.clock(null); g.fx("tap"); g.table(k, guess, all => open(all[0]), .05); }
       function open(k) { if (opened.includes(k)) return; opened.push(k); tries++; t = 0; ph = "peek"; g.fx("ff-door"); const who = hid.map((q, i) => q === k ? i : -1).filter(i => i >= 0); g.after(.35, () => { const b = box(k); if (who.length) { who.forEach(i => { found.push(i); pts[seek()] += 2; g.voice(g.players[i].char, "aww"); }); g.fx("scream"); g.shake(12); g.buzz(90); g.burst(b.x, b.y - 80, ["#fff", g.GOLD, g.PURPLE], 24); g.float(who.includes(0) ? "Found you!" : "Found!", b.x, b.y - 150, seek() ? "#ffb0a8" : g.GOLD); } else { g.fx("ff-boo"); g.float("Boo!", b.x, b.y - 150, "#fff", 36); } }); }
       return {
-        start: next, tap(id) { const k = +id; if (ph === "hide") { g.fx("ff-door"); hideAll(k); } else if (ph === "seek" && !seek()) open(k); },
+        start: next, tap(id) { const k = +id; if (ph === "hide") { g.fx("ff-door"); hideAll(k); } else look(k); },
         step(dt) {
-          t += dt; if (ph === "hide") { g.clock(9 - t, 9); if (t > 9) hideAll(g.ri(0, 5)); } else if (ph === "seek") { if (seek()) { if (t > 1.1) open(bag[tries]); } else { g.clock(10 - t, 10); if (t > 10) { open(bag.find(q => !opened.includes(q))); g.clock(null); } } }
-          else if (ph === "peek" && t > 1.35) { g.clock(null); if (tries >= OPEN || found.length >= n - 1) { ph = "tell"; t = 0; hid.forEach((q, i) => { if (q >= 0 && !found.includes(i)) { pts[i] += 2; const b = box(q); g.float("Safe! +2", b.x, b.y - 96, "#c9ffc4", 20); g.after(i * .15, () => g.voice(g.players[i].char, "yay", { vol: .6 })); } }); } else { ph = "seek"; t = 0; } }
+          t += dt; if (ph === "hide") { g.clock(9 - t, 9); if (t > 9) hideAll(Math.floor(Math.random() * 6)); } else if (ph === "seek") { if (!seek()) { g.clock(10 - t, 10); if (t > 10) look(bag.find(q => !opened.includes(q))); } }
+          else if (ph === "peek" && t > 1.35) { g.clock(null); if (tries >= OPEN || found.length >= n - 1) { ph = "tell"; t = 0; hid.forEach((q, i) => { if (q >= 0 && !found.includes(i)) { pts[i] += 2; const b = box(q); g.float("Safe! +2", b.x, b.y - 96, "#c9ffc4", 20); g.after(i * .15, () => g.voice(g.players[i].char, "yay", { vol: .6 })); } }); } else hunt(); }
           else if (ph === "tell" && t > 2.4) { if (++r >= n) { r = n - 1; ph = "end"; g.scores = pts.slice(); g.score = pts[0]; g.finish(); } else next(); }
         },
         draw(c) {
           const S = g.players[seek()], meS = !seek(); for (let i = 0; i < N; i++) {
-            const b = box(i), op = opened.includes(i), last = opened[opened.length - 1] === i, show = op && (!last || ph !== "peek" || t > .3), tell = ph === "tell" || ph === "end", w = 112, who = hid ? hid.map((q, k) => q === i ? k : -1).filter(k => k >= 0) : []; g.shadow(b.x, b.y, 50, .4); const wig = (ph === "wait" || ph === "seek") && !op ? Math.sin(g.t * 9 + i * 2) * .008 : 0; g.spr(show || tell ? "gcar_open" : "gcar_shut", b.x, b.y + 6, w, { ay: 1, r: wig + (op && last && ph === "peek" && t < .3 ? Math.sin(t * 60) * .04 : 0) });
+            const b = box(i), op = opened.includes(i), last = opened[opened.length - 1] === i, show = op && (!last || ph !== "peek" || t > .3), tell = ph === "tell" || ph === "end", w = 112, who = hid ? hid.map((q, k) => q === i ? k : -1).filter(k => k >= 0) : []; g.shadow(b.x, b.y, 50, .4); const wig = (ph === "wait" || ph === "seek" || ph === "sent") && !op ? Math.sin(g.t * 9 + i * 2) * .008 : 0; g.spr(show || tell ? "gcar_open" : "gcar_shut", b.x, b.y + 6, w, { ay: 1, r: wig + (op && last && ph === "peek" && t < .3 ? Math.sin(t * 60) * .04 : 0) });
             if (show || tell) { if (who.length) who.forEach((k, m) => g.spr(`c-${g.players[k].char}-${found.includes(k) ? "sad" : "happy"}`, b.x + (m - (who.length - 1) / 2) * 30, b.y - 52, 0, { h: 80, ay: 1 })); else if (op) { const q = g.ease.back(clamp((last && ph === "peek" ? t - .3 : 1) * 4)); g.spr("ghost", b.x, b.y - 50, 0, { h: 74 * q, ay: 1 }); } }
             else if (mine === i && ph !== "hide") { g.flag(g.me, b.x, b.y - 128); } if ((ph === "hide" && !meS) || (ph === "seek" && meS && !op)) g.hit(String(i), b.x - 58, b.y - 130, 116, 140);
           }

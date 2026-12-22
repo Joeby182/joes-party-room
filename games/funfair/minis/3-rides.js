@@ -32,7 +32,7 @@
 
   /* ---------- 18. Teddy Grabber: across, back, drop ---------- */
   Fair.add({
-    id: "grabber", name: "Teddy Grabber", skill: "timing", icon: "claw_open", bg: "cab", secs: 0, unit: "points", bot: [25, 110], music: "ff-silly",
+    id: "grabber", name: "Teddy Grabber", skill: "timing", icon: "claw_open", bg: "cab", secs: 0, unit: "points", duel: true, bot: [25, 110], music: "ff-silly",
     how: ["Hold to move the claw across. Let go to stop.", "Hold again to move it back, then it drops. Five goes."], art: ["claw_open", "claw_shut", "pz_teddy", "pl_alien", "pl_uni", "pl_penguin", "bob_yellow", "pz_crown"],
     make(g) {
       const KIND = [["bob_yellow", 10, .8], ["pl_alien", 15, .95], ["pl_penguin", 15, .95], ["pl_uni", 20, 1], ["pz_teddy", 25, 1.15], ["pz_crown", 40, .8]]; let toys = [], cx = .06, cz = .1, ph = "x", t = 0, hold = false, go = 5, got = null, dropY = 0, slip = 0, waited = 0;
@@ -66,7 +66,7 @@
 
   /* ---------- 19. Human Cannonball: angle, then power ---------- */
   Fair.add({
-    id: "cannon", name: "Human Cannonball", skill: "aim", icon: "barrel", bg: "sky", secs: 0, unit: "points", bot: [90, 330], music: "ff-march", poses: ["fly"],
+    id: "cannon", name: "Human Cannonball", skill: "aim", icon: "barrel", bg: "sky", secs: 0, unit: "points", duel: true, bot: [90, 330], music: "ff-march", poses: ["fly"],
     how: ["Drag up and down to aim the cannon.", "Hold Fire to build power, then let go. Land in the pool! Four shots."], art: ["barrel", "carriage", "paddling", "tent_blue", "token"],
     make(g) {
       let shot = 0, ang = .8, pow = 0, up = 1, hold = false, ph = "aim", t = 0, b = null, D = 60, wind = 0, wall = 0, trail = [], old = [], grab = null, landed = 0; const SHOTS = 4, SC = 3.05, gy = () => Math.min(g.by(728), g.H - 134), px = m => 56 + m * SC;
@@ -98,24 +98,32 @@
 
   /* ---------- 20. Tug of War: heave on the beat ---------- */
   Fair.add({
-    id: "tug", name: "Tug of War", skill: "rhythm", icon: "c-rat-pull", bg: "fair", secs: 28, unit: "points", bot: [35, 85], group: true, fits: [4, 4], team: true, music: "ff-march", poses: ["pull"],
+    id: "tug", name: "Tug of War", skill: "rhythm", icon: "c-rat-pull", bg: "fair", secs: 0, unit: "points", group: true, fits: [2, 6], team: true, music: "ff-march", poses: ["pull"],
     how: ["Tap left and right in turn, as the ball swings to each side.", "Steady rhythm beats mad tapping!"], art: ["woodball", "c-rat-pull"],
     make(g) {
-      const four = [0, 1, 2, 3].map(i => g.players[i] || { name: "Bumper", char: "rat" }); let rope = 0, vel = 0, ph = 0, beat = 0, used = -1, good = 0, all = 0, say = null, st = 0, lean = 0, big = 0; const rate = () => 1.5 + g.t * .034, foe = .34 + g.rnd() * .14;
-      const press = s => { const side = Math.sin(ph) >= 0 ? 1 : -1, k = Math.floor((ph + Math.PI / 2) / Math.PI), off = Math.abs(ph - (k - .0) * Math.PI - (0)); const c0 = Math.sin(ph) * s; /* 1 at that side's end */ const n = Math.round((ph - Math.PI / 2) / Math.PI), d = Math.abs(ph - (n * Math.PI + Math.PI / 2)) / Math.PI; const right = (n % 2 === 0 ? 1 : -1) === s; all++;
-        if (right && n !== used && d < .3) { used = n; const p = d < .1 ? 1 : d < .19 ? .72 : .4; good += p; vel += .125 * p; say = p === 1 ? ["Heave!", g.GOLD] : p > .5 ? ["Good!", "#fff"] : ["Okay", "#fff"]; st = .5; lean = 1; g.fx("ff-rope", { rate: .9 + p * .2 }); g.buzz(30); if (p === 1 && ++big % 4 === 0) g.voice(g.me.char, "go", { vol: .7 }); } else { vel -= .055; say = ["Slip!", "#ffb0a8"]; st = .4; g.fx("ff-skid", { vol: .4 }); } };
-      const done = () => { const won = rope > 0, s = Math.round(clamp(50 + rope * 50, 0, 100)); g.scores = g.players.map((_, i) => i < 2 ? s : 100 - s); g.score = s; g.voice(g.me.char, won ? "yay" : "aww"); };
+      // Two teams, drawn for the whole room by seat; an odd one out gets a pretend helper. The rope follows how hard each side has pulled so far.
+      const n = g.players.length, LEN = 28, seats = g.players.map((_, i) => i), deal = g.real ? g.shuffle(seats) : seats, half = Math.ceil(n / 2), teams = [deal.slice(0, half), deal.slice(half)]; if (teams[1].length < half) teams[1].push(-1);
+      const knack = Array.from({ length: n + 1 }, () => g.rf(.5, .86)), side = teams[0].includes(g.seatOf(0)) ? 0 : 1, ours = teams[side].slice().sort((a, b) => (b === g.seatOf(0)) - (a === g.seatOf(0))), theirs = teams[1 - side];
+      const SPARE = { name: "Bumper", char: ["teddy", "rat", "duck", "balloon", "floss", "coconut", "toffee"].find(k => !g.players.some(p => p.char === k)) }, man = s => s < 0 ? SPARE : g.players[g.fromSeat(s)];
+      let rope = 0, ph = 0, beat = 0, used = -1, good = 0, say = null, st = 0, lean = 0, big = 0, told = 0, over = false; const rate = () => 1.5 + g.t * .034, beats = t => 1.5 * t + .017 * t * t;
+      // How hard someone has pulled so far, in beats. Pretend players keep their own steady share of the beats.
+      const guess = s => knack[s < 0 ? n : s] * beats(Math.max(0, g.t - .6)) * (1 + .05 * Math.sin(g.t * .9 + s * 2)), pulled = s => { if (s === g.seatOf(0)) return good; const v = s >= 0 && g.real ? g.heard(g.fromSeat(s)) : null; return v == null ? (g.real && s >= 0 && !man(s).bot ? 0 : guess(s)) : v; };
+      const lead = f => { const avg = T => T.reduce((a, s) => a + f(s), 0) / T.length; return clamp((avg(ours) - avg(theirs)) / 13, -1, 1); };
+      const press = s => { const k = Math.round((ph - Math.PI / 2) / Math.PI), d = Math.abs(ph - (k * Math.PI + Math.PI / 2)) / Math.PI, right = (k % 2 === 0 ? 1 : -1) === s; if (over) return;
+        if (right && k !== used && d < .3) { used = k; const p = d < .1 ? 1 : d < .19 ? .72 : .4; good += p; say = p === 1 ? ["Heave!", g.GOLD] : p > .5 ? ["Good!", "#fff"] : ["Okay", "#fff"]; st = .5; lean = 1; g.fx("ff-rope", { rate: .9 + p * .2 }); g.buzz(30); if (p === 1 && ++big % 4 === 0) g.voice(g.me.char, "go", { vol: .7 }); } else { good = Math.max(0, good - .35); say = ["Slip!", "#ffb0a8"]; st = .4; g.fx("ff-skid", { vol: .4 }); } };
+      // Everyone hands in their total at the end, so every phone agrees who won.
+      function count() { over = true; g.clock(null); g.table(Math.round(good * 10), (p, i) => Math.round(guess(g.seatOf(i)) * 10), all => { const f = lead(s => s < 0 ? guess(s) : all[g.fromSeat(s)] / 10); rope = f; const q = Math.round(50 + f * 50); g.scores = g.players.map((_, i) => ours.includes(g.seatOf(i)) ? q : 100 - q); g.score = q; g.fx(f > 0 ? "cheer" : "trombone"); if (f > 0) g.confetti(); g.voice(g.me.char, f > 0 ? "yay" : "aww"); g.after(1.4, () => g.finish()); }, .3); }
       return {
-        stop() { if (!g.scores) done(); }, tap(id) { press(id === "R" ? 1 : -1); }, down(p) { press(p.x > 195 ? 1 : -1); },
-        step(dt) { const was = Math.floor((ph + Math.PI / 2) / Math.PI); ph += dt * rate() * Math.PI; if (Math.floor((ph + Math.PI / 2) / Math.PI) !== was) { beat = 1; g.note(was % 2 ? 98 : 131, .12, { type: "square", vol: .07 }); } beat = Math.max(0, beat - dt * 5); lean = Math.max(0, lean - dt * 3.5); st = Math.max(0, st - dt); const pal = .17; vel += (pal - foe - .05 * Math.sin(g.t * 1.3)) * dt * .62; vel *= 1 - dt * 1.5; rope = clamp(rope + vel * dt * 1.0, -1, 1); g.score = Math.round(clamp(50 + rope * 50, 0, 100)); if (Math.abs(rope) >= 1) { g.confetti(); g.shake(16); g.fx(rope > 0 ? "cheer" : "trombone"); done(); g.finish(); } },
+        tap(id) { press(id === "R" ? 1 : -1); }, down(p) { press(p.x > 195 ? 1 : -1); },
+        step(dt) { lean = Math.max(0, lean - dt * 3.5); st = Math.max(0, st - dt); beat = Math.max(0, beat - dt * 5); if (over) return; const was = Math.floor((ph + Math.PI / 2) / Math.PI); ph += dt * rate() * Math.PI; if (Math.floor((ph + Math.PI / 2) / Math.PI) !== was) { beat = 1; g.note(was % 2 ? 98 : 131, .12, { type: "square", vol: .07 }); } g.clock(LEN - g.t, LEN); if (g.t - told > .5) { told = g.t; g.share(Math.round(good * 10) / 10); } rope += (lead(pulled) - rope) * Math.min(1, dt * 2.2); g.score = Math.round(50 + rope * 50); if (g.t >= LEN) count(); },
         draw(c) {
-          const y = Math.min(g.by(590), g.H - 226), o = -rope * 105; c.strokeStyle = "#fff"; c.lineWidth = 6; c.setLineDash([12, 10]); c.beginPath(); c.moveTo(195, y - 30); c.lineTo(195, y + 44); c.stroke(); c.setLineDash([]); g.shadow(195, y + 26, 190, .15);
+          const y = Math.min(g.by(590), g.H - 226), o = -rope * 105, L0 = ours.length; c.strokeStyle = "#fff"; c.lineWidth = 6; c.setLineDash([12, 10]); c.beginPath(); c.moveTo(195, y - 30); c.lineTo(195, y + 44); c.stroke(); c.setLineDash([]); g.shadow(195, y + 26, 190, .15);
           // you pull to the left, they pull to the right
           c.lineCap = "round"; [[10, "#7a4e22"], [6, "#d9ab63"]].forEach(([w, col]) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(-30 + o * .4, y - 26); c.lineTo(420 + o * .4, y - 26); c.stroke(); }); c.fillStyle = g.RED; c.beginPath(); c.moveTo(195 + o - 13, y - 26); c.lineTo(195 + o + 13, y - 26); c.lineTo(195 + o, y + 4); c.fill(); c.strokeStyle = g.INK; c.lineWidth = 3; c.stroke();
-          const L = lean * .1 + .1; [[1, 44], [0, 112]].forEach(([i, x]) => g.who(four[i].char, "pull", x + o * .75, y + 26, 122, { r: -L, fx: true })); [[3, 346], [2, 278]].forEach(([i, x]) => g.who(four[i].char, "pull", x + o * .75, y + 26, 122, { r: L * .8 + Math.sin(g.t * 6) * .03 }));
-          if (st) g.text(say[0], 195, y - 130, 40 * g.ease.back((.5 - st) * 9) + 1, { col: say[1] });
+          const L = lean * .1 + .1, gap = L0 > 2 ? 46 : 68, h = L0 > 2 ? 104 : 122; ours.map((s, i) => [s, 112 - i * gap]).reverse().forEach(([s, x]) => g.who(man(s).char, over && g.scores ? (rope > 0 ? "happy" : "sad") : "pull", x + o * .75, y + 26, h, { r: over ? 0 : -L, fx: true })); theirs.map((s, i) => [s, 278 + i * gap]).reverse().forEach(([s, x]) => g.who(man(s).char, over && g.scores ? (rope < 0 ? "happy" : "sad") : "pull", x + o * .75, y + 26, h, { r: over ? 0 : L * .8 + Math.sin(g.t * 6) * .03 }));
+          if (over && g.scores) g.text(rope > 0 ? "Your side wins!" : rope < 0 ? "They win it!" : "Dead level!", 195, y - 130, 36, { max: 370, col: rope > 0 ? g.GOLD : "#fff" }); else if (st) g.text(say[0], 195, y - 130, 40 * g.ease.back((.5 - st) * 9) + 1, { col: say[1] });
           const sy = Math.min(y + 74, g.H - 190), sx = 195 + Math.sin(ph) * 128; g.card(30, sy, 330, 44, { r: 22 }); [[-1, 67], [1, 323]].forEach(([s, x]) => { c.fillStyle = Math.sin(ph) * s > .8 ? "#7dff8a" : "#cdeccf"; c.beginPath(); c.arc(x, sy + 22, 19, 0, 7); c.fill(); c.strokeStyle = g.GREEN; c.lineWidth = 3; c.stroke(); }); g.spr("woodball", sx, sy + 22, 32, { r: sx / 16 });
-          const by = g.H - 118; g.button("L", 14, by, 174, 96, "Left", { col: g.BLUE, size: 30 }); g.button("R", 202, by, 174, 96, "Right", { col: g.RED, size: 30 });
+          const by = g.H - 118; g.button("L", 14, by, 174, 96, "Left", { col: g.BLUE, size: 30, off: over }); g.button("R", 202, by, 174, 96, "Right", { col: g.RED, size: 30, off: over });
         },
       };
     },

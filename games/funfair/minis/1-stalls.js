@@ -5,7 +5,7 @@
 
   /* ---------- 1. Test Your Strength: stop the needle in the gold, three times, getting quicker ---------- */
   Fair.add({
-    id: "strength", name: "Test Your Strength", skill: "timing", icon: "bell", bg: "sky", secs: 0, unit: "points", bot: [130, 285], music: "ff-jolly", poses: ["go", "back"],
+    id: "strength", name: "Test Your Strength", skill: "timing", icon: "bell", bg: "sky", secs: 0, unit: "points", duel: true, bot: [130, 285], music: "ff-jolly", poses: ["go", "back"],
     how: ["Tap to swing the hammer.", "Stop it on the green to ring the bell. You get three swings."], art: ["striker", "mallet", "puck", "bell"],
     make(g) {
       const SW = [{ v: .62, z: .055 }, { v: .92, z: .048 }, { v: 1.3, z: .042 }]; let n = 0, ph = "aim", t = 0, spot = .7, pos = 0, got = 0, dir = 0, best = 0, base = 0, ring = 0;
@@ -45,7 +45,7 @@
 
   /* ---------- 2. Hook a Duck: hold the swinging hook over a ring ---------- */
   Fair.add({
-    id: "ducks", name: "Hook a Duck", skill: "steady", icon: "bob_yellow", bg: "pond", secs: 35, unit: "points", bot: [14, 60], music: "ff-jolly",
+    id: "ducks", name: "Hook a Duck", skill: "steady", icon: "bob_yellow", bg: "pond", secs: 35, unit: "points", duel: true, bot: [14, 60], music: "ff-jolly",
     how: ["Slide your finger to move the hook.", "Hold it over a duck's ring to lift it out. Gold ducks are worth the most."], art: ["bob_yellow", "bob_pink", "bob_blue", "bob_green", "bob_gold", "hook"],
     make(g) {
       const ducks = [], PLAIN = () => ({ k: g.pick(KIND), n: g.pick([1, 2, 2, 3, 4, 5]), lane: g.rf(.25, .9), v: g.rf(.08, .13) * g.pick([-1, 1]) }), KIND = ["yellow", "pink", "blue", "green"]; let goldAt = 0, hx = 195, hy = 420, tx = 195, ty = 420, vx = 0, vy = 0, grab = null, on = null, held = 0, lift = null;
@@ -121,7 +121,7 @@
 
   /* ---------- 4. Coconut Shy: flick to throw ---------- */
   Fair.add({
-    id: "coconuts", name: "Coconut Shy", skill: "aim", icon: "coco_nut", bg: "fair", secs: 40, unit: "points", bot: [60, 230], music: "ff-jolly",
+    id: "coconuts", name: "Coconut Shy", skill: "aim", icon: "coco_nut", bg: "fair", secs: 40, unit: "points", duel: true, bot: [60, 230], music: "ff-jolly",
     how: ["Flick up to throw a ball.", "Flick harder to throw further. The far ones score more."], art: ["coco_nut", "coco_gold", "coco_post", "coco_half", "woodball"],
     make(g) {
       // A small 3D world: x across, y up, z away. Things shrink by 1/z.
@@ -199,7 +199,7 @@
 
   /* ---------- 6. Sweets in the Jar: guess how many ---------- */
   Fair.add({
-    id: "jar", name: "Sweets in the Jar", skill: "judgement", icon: "jar", bg: "stallbg", secs: 0, unit: "points", bot: [120, 260], music: "ff-jolly",
+    id: "jar", name: "Sweets in the Jar", skill: "judgement", icon: "jar", bg: "stallbg", secs: 0, unit: "points", duel: true, bot: [120, 260], music: "ff-jolly",
     how: ["Have a good look, then guess how many sweets.", "Closest guess wins. There are three jars."], art: ["jar", "sweet_red", "sweet_green", "sweet_yellow", "sweet_purple", "sweet_pink", "sweet_blue"],
     make(g) {
       const KIND = ["red", "green", "yellow", "purple", "pink", "blue"], N = g.shuffle([g.ri(28, 60), g.ri(61, 105), g.ri(106, 170)]); let j = 0, ph = "", t = 0, items = [], guess = 60, shown = 0, drag = null, pts = 0;
@@ -244,7 +244,7 @@
   /* ---------- 7. Hall of Mirrors: tap the reflection that's wrong ---------- */
   const EVERY = Object.keys(Fair.CHARS), ALLPOSE = EVERY.flatMap(k => ["idle", "happy", "sad", "pole"].map(p => `c-${k}-${p}`));
   Fair.add({
-    id: "mirrors", name: "Hall of Mirrors", skill: "spotting", icon: "frame", bg: "ghostbg", secs: 40, unit: "points", bot: [50, 150], music: "ff-tense",
+    id: "mirrors", name: "Hall of Mirrors", skill: "spotting", icon: "frame", bg: "ghostbg", secs: 40, unit: "points", duel: true, bot: [50, 150], music: "ff-tense",
     how: ["One reflection is different.", "Tap it, quick!"], art: ["frame", ...ALLPOSE],
     make(g) {
       const LOP = ["toffee", "rat", "whippy", "teddy"]; let lv = 0, cells = [], cols = 2, odd = 0, t = 0, wait = 0, wrong = -1, lock = 0;

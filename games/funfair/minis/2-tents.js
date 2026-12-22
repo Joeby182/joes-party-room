@@ -3,6 +3,9 @@
   "use strict";
   const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 
+  // Real phones each see themselves as player 0, so anything drawn by chance for a player goes round the room by seat.
+  const anyOf = (g, list) => g.fromSeat(g.pick(list.map(g.seatOf).sort((a, b) => a - b))), any = n => Math.floor(Math.random() * n);
+
   /* ---------- 9. Prize Auction: secret bids on a mystery box ---------- */
   const PRIZES = [["pz_banana", "a banana skin", -4], ["pz_boot", "a smelly boot", 0], ["pz_sock", "one sock", 1], ["pz_fish", "a goldfish", 5], ["pz_telly", "an old telly", 7], ["pz_teddy", "a giant teddy", 9], ["pz_cup", "a gold cup", 12], ["pz_crown", "a crown", 16]];
   Fair.add({
@@ -11,14 +14,14 @@
     make(g) {
       const n = g.players.length, money = Array(n).fill(20), won = g.players.map(() => []), lots = g.shuffle(PRIZES.slice()).slice(0, 4), ROUNDS = 4; if (!lots.some(p => p[2] >= 9)) lots[g.ri(0, 3)] = PRIZES[g.ri(5, 7)];
       let r = 0, ph = "", t = 0, bid = 4, clues = [], bids = null, win = -1, drag = false; const worth = i => money[i] + won[i].reduce((a, p) => a + p[2], 0);
-      function lot() { const real = lots[r]; clues = g.players.map(() => g.shuffle([real, ...g.shuffle(PRIZES.filter(p => p !== real)).slice(0, 2)])); ph = "bid"; t = 0; bid = Math.min(4, money[0]); bids = null; win = -1; g.fx("ff-gavel"); }
+      function lot() { const real = lots[r]; const deck = g.players.map(() => g.shuffle([real, ...g.shuffle(PRIZES.filter(p => p !== real)).slice(0, 2)])); clues = g.players.map((_, i) => deck[g.seatOf(i)]); ph = "bid"; t = 0; bid = Math.min(4, money[0]); bids = null; win = -1; g.fx("ff-gavel"); }
       function send() { if (ph !== "bid") return; ph = "wait"; t = 0; g.clock(null); g.fx("tap"); g.table(bid, (p, i) => { const v = clues[i].reduce((a, q) => a + q[2], 0) / 3; return clamp(Math.round(v * g.rf(.45, 1.05) + g.rf(-1, 1)), 0, money[i]); }, all => { bids = all; ph = "show"; t = 0; g.fx("drumroll-short"); }, .9); }
       const PRICE = () => ({ x: 34, y: g.H - 122, w: 322 });
       return {
         start: lot, down(p) { const s = PRICE(); if (ph === "bid" && Math.abs(p.y - s.y - 8) < 34) { drag = true; this.move(p); } }, move(p) { if (!drag || ph !== "bid") return; const s = PRICE(), v = clamp(Math.round((p.x - s.x) / s.w * 20), 0, money[0]); if (v !== bid) { bid = v; g.fx("tick", { vol: .4, rate: .8 + v * .03 }); } }, up() { drag = false; }, tap(id) { if (id === "ok") send(); },
         step(dt) {
           t += dt; if (ph === "bid") { g.clock(16 - t, 16); if (t > 16) send(); }
-          else if (ph === "show" && t > 2.0 && win < 0) { const hi = Math.max(...bids), tie = bids.map((b, i) => b === hi ? i : -1).filter(i => i >= 0); win = hi > 0 ? g.pick(tie) : -2; if (win >= 0) { money[win] -= hi; won[win].push(lots[r]); } g.fx("ff-gavel"); g.shake(6); ph = "open"; t = 0; }
+          else if (ph === "show" && t > 2.0 && win < 0) { const hi = Math.max(...bids), tie = bids.map((b, i) => b === hi ? i : -1).filter(i => i >= 0); win = hi > 0 ? anyOf(g, tie) : -2; if (win >= 0) { money[win] -= hi; won[win].push(lots[r]); } g.fx("ff-gavel"); g.shake(6); ph = "open"; t = 0; }
           else if (ph === "open") { if (t > .7 && !this.done) { this.done = 1; const p = lots[r], v = p[2]; g.burst(195, g.by(420), v >= 9 ? [g.GOLD, "#fff"] : ["#b9a", "#fff"], v >= 9 ? 40 : 14, { v: 320 }); g.fx(v >= 9 ? "cheer" : v > 1 ? "right" : "trombone"); if (win === 0) g.voice(g.me.char, v > 1 ? "yay" : "aww"); else if (win > 0) g.voice(g.players[win].char, v > 1 ? "yay" : "aww"); } if (t > 3.6) { this.done = 0; if (++r >= ROUNDS) { r = ROUNDS - 1; ph = "end"; g.scores = g.players.map((_, i) => worth(i)); g.score = worth(0); g.finish(); } else lot(); } }
         },
         draw(c) {
@@ -40,30 +43,41 @@
   /* ---------- 10. Dodgem Duos: think the same as your partner ---------- */
   const SIGNS = ["bob_yellow", "coco_nut", "apple_red", "cone", "balloon_blue", "pie", "ghost", "tent_red", "pz_crown", "pigeon", "tea_pink", "bell", "pl_alien", "carousel"];
   Fair.add({
-    id: "dodgems", name: "Dodgem Duos", skill: "teamwork", icon: "dodgem_red", bg: "dodge", secs: 0, unit: "points", group: true, fits: [4, 4], team: true, music: "ff-silly", noScore: true,
-    how: ["You and your partner pick a picture. No talking!", "Match each other and you ram the other team."], art: ["dodgem_red", "dodgem_blue", ...SIGNS],
+    id: "dodgems", name: "Dodgem Duos", skill: "teamwork", icon: "dodgem_red", bg: "dodge", secs: 0, unit: "points", group: true, fits: [3, 6], team: true, music: "ff-silly", noScore: true,
+    how: ["You and your partner pick a picture. No talking!", "Match each other and you ram the other cars."], art: ["dodgem_red", "dodgem_blue", "dodgem_green", ...SIGNS],
     make(g) {
-      // Players 0 and 1 are one team, 2 and 3 the other. With an odd number the last pair is made up by the game.
-      const four = [0, 1, 2, 3].map(i => g.players[i] || { name: "Bumper", char: "rat", bot: 1 }), pts = [0, 0], ROUNDS = 8; let r = 0, ph = "", t = 0, opts = [], mine = -1, picks = null, hits = [0, 0]; const past = [[], []];
-      function deal() { const k = r < 2 ? 2 : r < 5 ? 3 : 4; const keep = past.flat().slice(-3); opts = g.shuffle([...new Set([g.pick(keep.length ? keep : SIGNS), ...g.shuffle(SIGNS)])].slice(0, k)); ph = "pick"; t = 0; mine = -1; picks = null; }
-      // A pretend partner leans towards whatever you two matched on before, then what the pair last picked, then the first picture.
-      const botPick = (p, i) => { const tm = i < 2 ? 0 : 1, fav = opts.findIndex(o => past[tm].includes(o)); return g.rnd() < .62 && fav >= 0 ? fav : g.rnd() < .5 ? 0 : g.ri(0, opts.length - 1); };
-      function choose(i) { if (ph !== "pick") return; mine = i; ph = "wait"; t = 0; g.clock(null); g.fx("tap"); g.table(i, botPick, all => { picks = [all[0], all[1] == null ? botPick(0, 1) : all[1], all[2] == null ? botPick(0, 2) : all[2], all[3] == null ? botPick(0, 3) : all[3]]; ph = "show"; t = 0; g.fx("drumroll-short"); }); }
+      // Pairs are drawn for the whole room by seat. An odd one out gets a pretend partner. Car 0 is always yours on your own phone.
+      const n = g.players.length, SPARE = { name: "Bumper", char: ["rat", "teddy", "duck", "balloon", "floss", "coconut", "toffee"].find(k => !g.players.some(p => p.char === k)), spare: 1 };
+      const seats = g.players.map((_, i) => i), deal0 = g.real ? g.shuffle(seats) : seats, pairs = []; for (let i = 0; i < n; i += 2) pairs.push([deal0[i], i + 1 < n ? deal0[i + 1] : -1]);
+      const mineAt = pairs.findIndex(q => q.includes(g.seatOf(0))), show = [mineAt, ...pairs.map((_, k) => k).filter(k => k !== mineAt)], M = pairs.length;
+      const who = s => s < 0 ? SPARE : g.players[g.fromSeat(s)], crew = k => pairs[k].slice().sort((a, b) => (who(b) === g.me) - (who(a) === g.me)).map(who), mate = crew(mineAt)[1];
+      const pts = Array(M).fill(0), past = pairs.map(() => []), ROUNDS = M > 2 ? 7 : 8; let r = 0, ph = "", t = 0, opts = [], mine = -1, picks = null, hits = pairs.map(() => false);
+      function deal() { const k = r < 2 ? 2 : r < 5 ? 3 : 4, keep = past.flat().slice(-3); opts = g.shuffle([...new Set([g.pick(keep.length ? keep : SIGNS), ...g.shuffle(SIGNS)])].slice(0, k)); ph = "pick"; t = 0; mine = -1; picks = null; }
+      // A pretend partner leans towards whatever the pair matched on before, then the first picture.
+      const lean = (k, dice) => { const fav = opts.findIndex(o => past[k].includes(o)); return dice() < .62 && fav >= 0 ? fav : dice() < .5 ? 0 : Math.floor(dice() * opts.length); };
+      function choose(i) { if (ph !== "pick") return; mine = i; ph = "wait"; t = 0; g.clock(null); g.fx("tap"); g.table(i, (p, q) => lean(pairs.findIndex(z => z.includes(g.seatOf(q))), g.rnd), all => { const spare = lean(M - 1, g.rnd); picks = pairs.map(z => z.map(s => s < 0 ? spare : all[g.fromSeat(s)])); ph = "show"; t = 0; g.fx("drumroll-short"); }); }
       return {
         start: deal, tap(id) { choose(+id); },
         step(dt) {
-          t += dt; if (ph === "pick") { g.clock(7 - t, 7); if (t > 7) choose(g.ri(0, opts.length - 1)); }
-          else if (ph === "show" && t > 1.3) { const a = picks[0] === picks[1], b = picks[2] === picks[3]; hits = [a, b]; if (a) past[0].push(opts[picks[0]]); if (b) past[1].push(opts[picks[2]]); if (a && !b) pts[0] += 3; else if (b && !a) pts[1] += 3; else if (a && b) { pts[0]++; pts[1]++; } g.fx(a || b ? "ff-crash" : "ff-skid"); if (a || b) { g.shake(16); g.buzz(90); g.burst(195, g.by(500), [g.GOLD, "#fff"], 26, { v: 300 }); } g.voice(g.me.char, a ? "yay" : "aww"); ph = "bump"; t = 0; }
-          else if (ph === "bump" && t > 2.2) { if (++r >= ROUNDS) { r = ROUNDS - 1; ph = "end"; g.scores = g.players.map((_, i) => pts[i < 2 ? 0 : 1]); g.score = pts[0]; g.finish(); } else deal(); }
+          t += dt; if (ph === "pick") { g.clock(7 - t, 7); if (t > 7) choose(any(opts.length)); }
+          else if (ph === "show" && t > 1.3) {
+            hits = picks.map(q => q[0] === q[1]); const missed = hits.filter(h => !h).length; hits.forEach((h, k) => { if (h) { past[k].push(opts[picks[k][0]]); pts[k] += 1 + 2 * missed; } });
+            const some = missed < M; g.fx(some ? "ff-crash" : "ff-skid"); if (some) { g.shake(16); g.buzz(90); g.burst(195, g.by(500), [g.GOLD, "#fff"], 26, { v: 300 }); } g.voice(g.me.char, hits[mineAt] ? "yay" : "aww"); ph = "bump"; t = 0;
+          } else if (ph === "bump" && t > 2.2) { if (++r >= ROUNDS) { r = ROUNDS - 1; ph = "end"; g.scores = g.players.map((_, i) => pts[pairs.findIndex(z => z.includes(g.seatOf(i)))]); g.score = pts[mineAt]; g.finish(); } else deal(); }
         },
         draw(c) {
-          const y = Math.min(g.by(520), g.H - 250), car = (tm, x, col) => { const [a, b] = hits, me = tm ? b : a, them = tm ? a : b; let dx = 0, rot = 0, up = 0; const s = tm ? -1 : 1; if (ph === "bump") { const q = t; if (me && !them) dx = s * Math.sin(Math.min(1, q * 5) * 3.14) * 70; else if (them && !me) { dx = -s * g.ease.out(q * 2) * 34; rot = -s * Math.sin(Math.min(1, q * 1.6) * 3.14) * .5; up = Math.sin(Math.min(1, q * 1.8) * 3.14) * 60; } else if (me && them) dx = s * Math.sin(Math.min(1, q * 6) * 3.14) * 44; else rot = q < 1 ? q * 6.283 * s : 0; } else dx = Math.sin(g.t * 5 + tm) * 3; const X = x + dx, Y = y - up; g.shadow(X, y + 40, 76, .35); [0, 1].forEach(k => { const p = four[tm * 2 + k]; g.who(p.char, ph === "bump" ? (me ? "happy" : "sad") : "idle", X + (k ? 26 : -26), Y + 24, 92, { shadow: 0, ride: 1, r: rot }); }); g.spr("dodgem_" + col, X, Y + 8, 142, { fx: tm === 0, r: rot, ay: .66 }); };
-          car(1, 292, "blue"); car(0, 98, "red");
-          g.card(12, g.top + 4, 174, 52, { col: "#ffd9d5" }); g.words(`You & ${four[1].name}`, 82, g.top + 16, 120, 19, { w: 800 }); g.text(pts[0], 160, g.top + 30, 28, { col: g.GOLD }); g.card(204, g.top + 4, 174, 52, { col: "#d5e7ff" }); g.words(`${four[2].name} & ${four[3].name}`, 272, g.top + 18, 130, 16, { w: 800 }); g.text(pts[1], 354, g.top + 30, 28, { col: g.GOLD });
-          if (picks && ph !== "pick") [[0, 60], [1, 134], [2, 256], [3, 330]].forEach(([i, x], n) => { if (ph === "show" && t < .15 + n * .28) return; const y2 = y - 172; g.card(x - 33, y2, 66, 66, { col: ph === "bump" && hits[i < 2 ? 0 : 1] ? "#d4f7cf" : g.CREAM }); g.spr(opts[picks[i]], x, y2 + 33, 0, { h: 50 }); });
-          const by = g.H - 150, n = opts.length, w = (362 - (n - 1) * 10) / n;
-          if (ph === "pick" || ph === "wait") { g.text(ph === "pick" ? `What will ${four[1].name} pick?` : "Waiting…", 195, by - 26, 24, { max: 360 }); opts.forEach((o, i) => { const [iw, ih] = g.size(o), k = Math.min((w - 20) / iw, 84 / ih); g.button(String(i), 14 + i * (w + 10), by, w, 112, "", { col: mine === i ? g.GREEN : g.CREAM, pic: o, pw: iw * k, off: ph === "wait" && mine !== i }); }); }
-          else if (ph === "bump") g.text(hits[0] && hits[1] ? "Head-on! One each" : hits[0] ? "You rammed them!" : hits[1] ? "They rammed you!" : "Everyone spun out", 195, by + 20, 30, { max: 370, col: hits[0] ? g.GOLD : "#fff" });
+          const y = Math.min(g.by(520), g.H - 250), K = M > 2 ? .74 : 1, X = M > 2 ? [68, 195, 322] : [98, 292], COL = ["red", "blue", "green"], TINT = ["#ffd9d5", "#d5e7ff", "#dcf5d6"];
+          const car = (slot, k) => {
+            const me = hits[k], some = hits.some(Boolean), sd = X[slot] < 195 ? 1 : X[slot] > 195 ? -1 : 0; let dx = 0, dy = 0, rot = 0, up = 0;
+            if (ph === "bump") { const q = t; if (me) { const lunge = Math.sin(Math.min(1, q * 5) * 3.14); dx = sd * lunge * 58 * K; dy = sd ? 0 : lunge * 26; } else if (some) { dx = -sd * g.ease.out(q * 2) * 26; rot = -(sd || 1) * Math.sin(Math.min(1, q * 1.6) * 3.14) * .5; up = Math.sin(Math.min(1, q * 1.8) * 3.14) * 60; } else rot = q < 1 ? q * 6.283 * (sd || 1) : 0; } else dx = Math.sin(g.t * 5 + slot) * 3;
+            const x = X[slot] + dx, Y = y - up + dy; g.shadow(x, y + dy + 40 * K, 76 * K, .35); crew(k).forEach((p, m) => g.who(p.char, ph === "bump" ? (me ? "happy" : "sad") : "idle", x + (m ? 26 : -26) * K, Y + 24 * K, 92 * K, { shadow: 0, r: rot, ride: 1 })); g.spr("dodgem_" + COL[slot], x, Y + 8 * K, 142 * K, { fx: slot === 0, r: rot, ay: .66 });
+          };
+          for (let q = M - 1; q >= 0; q--) car(q, show[q]);
+          const cw = (366 - (M - 1) * 8) / M; show.forEach((k, slot) => { const x = 12 + slot * (cw + 8), [a, b] = crew(k); g.card(x, g.top + 4, cw, 52, { col: TINT[slot] }); g.words(slot ? `${a.name} & ${b.name}` : `You & ${b.name}`, x + (cw - 34) / 2, g.top + 30, cw - 40, M > 2 ? 14 : slot ? 16 : 19, { w: 800, mid: 1 }); g.text(pts[k], x + cw - 22, g.top + 30, M > 2 ? 24 : 28, { col: g.GOLD }); });
+          if (picks && ph !== "pick") show.forEach((k, slot) => picks[k].forEach((o, m) => { if (ph === "show" && t < .15 + (slot * 2 + m) * (1.1 / (M * 2))) return; const s = 66 * (M > 2 ? .8 : 1), x = X[slot] + (m ? 1 : -1) * (s / 2 + 3), y2 = y - (M > 2 ? 142 : 172); g.card(x - s / 2, y2, s, s, { col: ph === "bump" && hits[k] ? "#d4f7cf" : g.CREAM }); g.spr(opts[o], x, y2 + s / 2, 0, { h: s * .76 }); }));
+          const by = g.H - 150, L = opts.length, w = (362 - (L - 1) * 10) / L, won = hits[mineAt], others = hits.filter((h, k) => h && k !== mineAt).length;
+          if (ph === "pick" || ph === "wait") { g.text(ph === "pick" ? `What will ${mate.name} pick?` : "Waiting\u2026", 195, by - 26, 24, { max: 360 }); opts.forEach((o, i) => { const [iw, ih] = g.size(o), k = Math.min((w - 20) / iw, 84 / ih); g.button(String(i), 14 + i * (w + 10), by, w, 112, "", { col: mine === i ? g.GREEN : g.CREAM, pic: o, pw: iw * k, off: ph === "wait" && mine !== i }); }); }
+          else if (ph === "bump") g.text(won ? (others === M - 1 ? "Everyone matched!" : "You rammed them!") : others ? "You got rammed!" : "Everyone spun out", 195, by + 20, 30, { max: 370, col: won ? g.GOLD : "#fff" });
           g.text(`Go ${r + 1} of ${ROUNDS}`, 195, g.top + 76, 18);
         },
       };
@@ -113,14 +127,15 @@
       const spot = i => { if (!i) return { x: 195, y: Math.min(g.by(640), g.H - 118), h: 150 }; const m = n - 1, x = 195 + (i - 1 - (m - 1) / 2) * (330 / Math.max(2, m > 3 ? m - .4 : m)); if (m > 3) return { x, y: Math.max(g.by(500), g.top + 236) + (i % 2 ? 46 : -62), h: 88 }; return { x, y: g.by(500) - (m > 2 && (i === 1 || i === m) ? 0 : 22), h: 118 }; };
       const next = () => { ph = "pick"; t = 0; acts = null; mine = null; hit = []; };
       function bot(p, i) { const top = Math.max(...pts), hunted = pts[i] === top && top > 0; if (ducks[i] && g.rnd() < (hunted ? .42 : .2)) return "duck"; const o = g.players.map((_, k) => k).filter(k => k !== i); if (last[i] >= 0 && g.rnd() < .5) return last[i]; const lead = o.filter(k => pts[k] === top); return g.rnd() < .5 && lead.length ? g.pick(lead) : g.pick(o); }
-      function choose(a) { if (ph !== "pick") return; mine = a; ph = "wait"; g.clock(null); g.table(a, bot, all => { acts = all; ph = "throw"; t = 0; all.forEach((q, i) => { if (q === "duck") ducks[i]--; }); g.fx("whoosh"); g.players.forEach((p, i) => { if (typeof acts[i] === "number" && i < 4) g.after(i * .06, () => g.voice(p.char, "go", { vol: .5 })); }); }); }
+      function choose(a) { if (ph !== "pick") return; mine = a; ph = "wait"; g.clock(null); g.table(a, bot, all => { acts = all; ph = "throw"; t = 0; all.forEach((q, i) => { if (q === "duck") ducks[i]--; }); g.fx("whoosh"); g.players.forEach((p, i) => { if (typeof acts[i] === "number" && i < 4) g.after(i * .06, () => g.voice(p.char, "go", { vol: .5 })); }); }, .7, { who: true }); }
       return {
         start: next, tap(id) { if (id === "duck") { if (ducks[0]) { choose("duck"); g.fx("boing"); } } else { choose(+id); g.fx("tap"); } },
         step(dt) {
-          t += dt; if (ph === "pick") { g.clock(8 - t, 8); if (t > 8) choose(ducks[0] ? "duck" : 1); }
+          t += dt; if (ph === "pick") { g.clock(8 - t, 8); if (t > 8) choose(ducks[0] ? "duck" : 1 + any(n - 1)); }
           else if (ph === "throw" && t > .75) {
             ph = "splat"; t = 0; last.fill(-1); hit = g.players.map((_, i) => acts.map((a, k) => a === i ? k : -1).filter(k => k >= 0)); let any = 0;
-            hit.forEach((by, i) => { if (!by.length) return; const s = spot(i); if (acts[i] === "duck") { g.float("Dodged!", s.x, s.y - s.h, "#c9ffc4", 24); pts[i]++; return; } any++; pts[i] = Math.max(0, pts[i] - 1); last[i] = by[0]; by.forEach(k => { pts[k] += 2; const q = spot(k); g.float("+2", q.x, q.y - q.h * .8, g.GOLD); }); g.burst(s.x, s.y - s.h * .6, ["#fff", "#fffaf0"], 22, { v: 260, r: 8 }); g.voice(g.players[i].char, "aww", { vol: .7 }); });
+            hit.forEach((by, i) => { if (!by.length) return; const s = spot(i); if (acts[i] === "duck") { g.float("Dodged!", s.x, s.y - s.h, "#c9ffc4", 24); pts[i]++; return; } any++; last[i] = by[0]; by.forEach(k => { pts[k] += 2; const q = spot(k); g.float("+2", q.x, q.y - q.h * .8, g.GOLD); }); g.burst(s.x, s.y - s.h * .6, ["#fff", "#fffaf0"], 22, { v: 260, r: 8 }); g.voice(g.players[i].char, "aww", { vol: .7 }); });
+            hit.forEach((by, i) => { if (by.length && acts[i] !== "duck") pts[i] = Math.max(0, pts[i] - 1); }); // after everyone's gains, so the order can't matter
             if (any) { g.fx("ff-splat"); g.shake(10); g.buzz(60); if (any > 1) g.after(.1, () => g.fx("ff-splat")); } else g.fx("boing");
             if (hit[0].length && acts[0] !== "duck") g.flash("#fff", .8);
           } else if (ph === "splat" && t > 1.9) { if (++r >= ROUNDS) { r = ROUNDS - 1; ph = "end"; g.scores = pts.slice(); g.score = pts[0]; g.finish(); } else next(); }
@@ -143,7 +158,7 @@
 
   /* ---------- 13. Balloon Pump: how big dare you go? ---------- */
   Fair.add({
-    id: "balloons", name: "Balloon Pump", skill: "nerve", icon: "balloon_red", bg: "fair", secs: 45, unit: "points", bot: [90, 260], music: "ff-tense",
+    id: "balloons", name: "Balloon Pump", skill: "nerve", icon: "balloon_red", bg: "fair", secs: 45, unit: "points", duel: true, bot: [90, 260], music: "ff-tense",
     how: ["Hold to pump. Let go to stop.", "Tie it off to keep the points. If it pops, you get nothing. Five balloons."], art: ["balloon_red", "balloon_blue", "balloon_yellow", "balloon_green", "balloon_purple", "pump", "pumphandle"],
     make(g) {
       const COL = g.shuffle(["red", "blue", "yellow", "green", "purple"]); let n = 0, size = 0, burst = 0, hold = false, ph = "go", t = 0, wob = 0, stroke = 0, kept = []; const LIMIT = Array.from({ length: 5 }, () => Math.round(30 + 75 * Math.pow(g.rnd(), .8)));
@@ -181,11 +196,12 @@
     how: ["Draw what it says before time runs out.", "Then everyone votes for their favourite."], art: [],
     make(g) {
       const face = g.pick(FACES), INKS = ["#1d2a6b", "#e2342d", "#2f8df5", "#3fae49", "#ffb300", "#ff8fc7"]; let ph = "draw", t = 0, S = [], cur = null, ink = 0, fat = 0, all = [], order = [], votes = null, mine = -1; const DRAW = 40;
+      const pack = list => { let len = list.reduce((a, s) => a + s.pts.length, 0), skip = Math.max(1, Math.ceil(len / 1200)); return list.slice(-160).map(s => [INKS.indexOf(s.col), s.size, ...s.pts.filter((_, i) => i % skip === 0 || i === s.pts.length - 1).flat().map(Math.round)]); }, unpack = v => typeof v === "number" ? doodle(face, Fair.rng(v)) : (v || []).map(q => ({ col: INKS[q[0]], size: q[1], pts: Array.from({ length: (q.length - 2) >> 1 }, (_, i) => [q[2 + i * 2], q[3 + i * 2]]) }));
       const paper = () => { const w = 350, h = Math.min(400, g.H - g.top - 200); return { x: 20, y: g.top + 66, w, h, k: Math.min(w / 300, h / 330) }; }; const n = g.players.length;
       const ink2 = (c, list, x, y, k) => { c.save(); c.translate(x, y); c.scale(k, k); c.lineCap = c.lineJoin = "round"; for (const s of list) { c.strokeStyle = s.col; c.lineWidth = s.size; c.beginPath(); s.pts.forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b)); if (s.pts.length === 1) c.lineTo(s.pts[0][0] + .1, s.pts[0][1]); c.stroke(); } c.restore(); };
-      function done() { if (ph !== "draw") return; ph = "wait"; t = 0; g.clock(null); cur = null; g.fx("camera"); g.table(S, () => doodle(face, g.rnd), a => { all = a; order = g.shuffle(a.map((_, i) => i)); ph = "vote"; t = 0; g.fx("whoosh"); }); }
+      function done() { if (ph !== "draw") return; ph = "wait"; t = 0; g.clock(null); cur = null; g.fx("camera"); g.table(pack(S), () => Math.floor(g.rnd() * 1e9), a => { all = a.map(unpack); order = g.shuffle(a.map((_, i) => i)); ph = "vote"; t = 0; g.fx("whoosh"); }); }
       const tile = k => { const cols = 2, rows = Math.ceil(n / 2), top = g.top + 66, h = (g.H - top - 14) / rows; return { x: 12 + (k % cols) * 186, y: top + Math.floor(k / cols) * h, w: 178, h: h - 12 }; };
-      function vote(i) { mine = i; ph = "count"; t = 0; g.clock(null); g.fx("tap"); g.table(i, (p, k) => g.pick(order.filter(q => q !== k)), v => { votes = Array(n).fill(0); v.forEach((q, k) => g.after(.35 + k * .45, () => { votes[q]++; g.fx("coin", { rate: 1 + votes[q] * .15 }); })); g.after(.8 + n * .45, () => { ph = "win"; t = 0; const hi = Math.max(...votes); votes.forEach((q, k) => { if (q === hi) g.voice(g.players[k].char, "yay"); }); g.fx("cheer"); g.confetti(); }); g.after(4 + n * .45, () => { g.scores = votes.slice(); g.score = votes[0]; g.finish(); }); }, .5); }
+      function vote(i) { mine = i; ph = "count"; t = 0; g.clock(null); g.fx("tap"); g.table(i, (p, k) => g.pick(order.filter(q => q !== k)), v => { votes = Array(n).fill(0); v.forEach((q, k) => g.after(.35 + k * .45, () => { votes[q]++; g.fx("coin", { rate: 1 + votes[q] * .15 }); })); g.after(.8 + n * .45, () => { ph = "win"; t = 0; const hi = Math.max(...votes); votes.forEach((q, k) => { if (q === hi) g.voice(g.players[k].char, "yay"); }); g.fx("cheer"); g.confetti(); }); g.after(4 + n * .45, () => { g.scores = votes.slice(); g.score = votes[0]; g.finish(); }); }, .5, { who: true }); }
       return {
         fine: true,
         down(p) { if (ph !== "draw") return; const q = paper(); if (p.x < q.x || p.y < q.y || p.x > q.x + q.w || p.y > q.y + q.h) return; const o = [(p.x - q.x - (q.w - 300 * q.k) / 2) / q.k, (p.y - q.y) / q.k]; cur = { col: INKS[ink], size: fat ? 14 : 6, pts: [o] }; S.push(cur); },
@@ -203,7 +219,7 @@
 
   /* ---------- 15. Helter-Skelter Dash: dodge on the way down ---------- */
   Fair.add({
-    id: "helter", name: "Helter-Skelter Dash", skill: "dodging", icon: "helter", bg: "sky", secs: 35, unit: "points", bot: [250, 680], music: "ff-chase", poses: ["back"],
+    id: "helter", name: "Helter-Skelter Dash", skill: "dodging", icon: "helter", bg: "sky", secs: 35, unit: "points", duel: true, bot: [250, 680], music: "ff-chase", poses: ["back"],
     how: ["Swipe left or right to steer your mat.", "Grab the tokens. Mind the buckets and pigeons!"], art: ["mat_", "bucket", "haybale", "pigeon", "token", "helter"],
     make(g) {
       let lane = 1, x = 1, v = 9, dist = 0, things = [], nextAt = 14, hurt = 0, sw = null, coins = 0, tilt = 0, far = 0; const FAR = 46;
