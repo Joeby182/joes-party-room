@@ -75,12 +75,47 @@ window.Fair = (function () {
   const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
   function setSound(on) { soundOn = on; try { localStorage.setItem("pr.fair.sound", on ? "on" : "off"); } catch (e) {} if (snd) snd.refresh(); }
 
+  /* ---------- drawing the characters ---------- */
+  // Every canvas with characters on it gets its own troupe: tick(dt) moves time on, begin() starts a new picture.
+  function actors(c, tint) {
+    let cast = {}, seen = {}, now = 0;
+  // One character for this frame. Which one it is: the first Puddle drawn this frame is the first Puddle drawn last frame, and so on.
+  function draw(char, pose, x, y, w, o) {
+    const n = seen[char] = (seen[char] || 0) + 1, key = o.key || char + n, id = char.charCodeAt(0) * .37 + char.length + n * .9;
+    let a = cast[key]; if (!a || now - a.t > .25) a = cast[key] = { pose, at: -9, x, y, vx: 0, face: 1, t: now };
+    const dt = now - a.t; if (dt > 0) { const v = (x - a.x) / dt; a.vx += ((Math.abs(v) > 900 ? 0 : v) - a.vx) * Math.min(1, dt * 14); a.x = x; a.t = now; }
+    if (a.pose !== pose) { a.pose = pose; a.at = now; }
+    const calm = o.still || o.phase != null, t = now + id; let show = pose, r = 0, sx = 1, sy = 1, up = 0, fx = !!o.fx, ph = o.phase;
+    const walk = o.feet && !o.still && !o.ride && (pose === "idle" || pose === "happy") && Math.abs(a.vx) > 45;
+    if (walk) { if (pic(`c-${char}-walk`).ok) { show = "walk"; fx = a.vx < 0; if (ph == null) ph = t * Math.min(2.1, .7 + Math.abs(a.vx) / 230) % 1; } else up = Math.abs(Math.sin(t * 11)) * .05; r = clamp(a.vx / 3000, -.08, .08); }
+    else if (!calm) {
+      if (pose === "idle") { const b = Math.sin(t * 2.7); sy = 1 + b * .016; sx = 1 - b * .011; r = Math.sin(t * 1.35) * .014; if ((t * (.9 + id % .3)) % 3.3 < .13 && pic(`c-${char}-blink`).ok) show = "blink"; }
+      else if (pose === "happy") { const q = Math.abs(Math.sin(t * 5.3)), land = Math.max(0, 1 - q * 4); up = q * .075; sy = 1 + q * .035 - land * .07; sx = 1 - q * .02 + land * .06; r = Math.sin(t * 5.3) * .035; }
+      else if (pose === "sad") { const b = Math.sin(t * 1.7); sy = .975 + b * .014; sx = 1.012 - b * .008; r = Math.sin(t * 1.1) * .028; }
+      else if (pose === "fly") { r = Math.sin(t * 13) * .05; sy = 1 + Math.sin(t * 17) * .025; }
+      else if (pose === "pull") { const b = Math.sin(t * 6); sy = 1 + b * .02; sx = 1 - b * .025; }
+      else if (pose === "back" || pose === "go") { const b = Math.sin(t * 3.1); sy = 1 + b * .014; sx = 1 - b * .01; }
+      const p = (now - a.at) / .34; if (p < 1) { const e = Math.sin(p * 9.4) * (1 - p) * (pose === "go" ? .17 : .12); sy *= 1 + e; sx *= 1 - e * .7; }
+      if (o.ride) { r += clamp(-a.vx / 2600, -.1, .1); up = 0; }
+    }
+    const loop = LOOPS[show] ? show : !calm && ASLOOP[show] && pic(`c-${char}-${ASLOOP[show]}`).ok ? ASLOOP[show] : null; let p = pic(`c-${char}-${loop || show}`), k2 = loop && LOOPS[loop], i = 0;
+    if (!p.ok) { p = pic(`c-${char}-${pose === "bw" ? "back" : pose === "walk" ? "idle" : pose}`); k2 = null; if (!p.ok) return 0; } // still loading: the plain pose stands in
+    if (k2) i = Math.floor(((((ph == null ? t * k2[1] : ph) % 1) + 1) % 1) * k2[0]);
+    const fw = k2 ? p.im.height : p.im.width, ar = p.im.height / fw; let hh = w * ar; if (o.h) { hh = o.h; w = hh / ar; }
+    // turn, squash and hop from the feet, whichever point of the picture the game placed
+    const ay = o.ay == null ? .5 : o.ay, foot = hh * (.925 - ay);
+    c.save(); c.translate(x, y); if (o.r) c.rotate(o.r); c.scale(o.sx || 1, o.sy || 1); c.translate(0, foot - up * hh); if (r) c.rotate(r); c.scale((fx ? -1 : 1) * sx, sy); if (o.a != null) c.globalAlpha *= clamp(o.a);
+    const dx = -w * (o.ax == null ? .5 : o.ax), dy = -hh * ay - foot; if (k2) c.drawImage(p.im, i * fw, 0, fw, p.im.height, dx, dy, w, hh); else c.drawImage(o.tint ? tint(p.name, o.tint) : p.im, dx, dy, w, hh); c.restore(); return hh;
+  }
+    return { tick(dt) { now += dt; }, begin() { seen = {}; }, draw };
+  }
+
   /* ---------- running one mini-game ---------- */
   // opts: { players, seed, onDone(result), onQuit }
   function run(canvas, def, opts) {
     const c = canvas.getContext("2d");
     let H = 700, k = 1, raf = 0, last = 0, phase = "count", clock = 0, dead = false, uid = 0;
-    const rnd = rng(opts.seed == null ? Math.random() * 1e9 : opts.seed), looks = Math.random; // looks: sparkles, which needn't match between phones
+    const seed0 = Math.floor(opts.seed == null ? Math.random() * 1e9 : opts.seed), dice = rng(seed0); let botDice = null, round = 0; const rnd = () => (botDice || dice)(), looks = Math.random; // looks: sparkles, which needn't match between phones
     let timers = [], bits = [], floats = [], hits = [], shakeN = 0, flash = 0, flashCol = "#fff", pressed = null, own = null, scoreBump = 0, urgent = -1;
 
     const g = {
@@ -94,7 +129,7 @@ window.Fair = (function () {
       // A game that keeps its own time shows it with g.clock(secondsLeft, outOf); g.clock(null) hides it.
       clock(left, total) { own = left == null ? null : { left: Math.max(0, left), total }; },
       add(n, x, y, col) { g.score = Math.max(0, g.score + n); scoreBump = 1; if (x != null) g.float((n > 0 ? "+" : "\u2212") + Math.abs(n), x, y, col || (n > 0 ? "#fff" : "#ffb0a8")); },
-      float(s, x, y, col = "#fff", size = 30) { floats.push({ s: String(s), x: clamp(x, 40, W - 40), y, col, size, t: 0 }); },
+      float(s, x, y, col = "#fff", size = 30) { c.font = `400 ${size}px Chango,system-ui,sans-serif`; const half = Math.min(W / 2, c.measureText(String(s)).width / 2 + 10); floats.push({ s: String(s), x: clamp(x, half, W - half), y, col, size, t: 0 }); },
       burst(x, y, cols, n = 14, o = {}) {
         cols = [].concat(cols);
         for (let i = 0; i < n; i++) { const a = looks() * 6.283, v = (o.v || 220) * (.35 + looks() * .8); bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.up || 60), r: (o.r || 5) * (.6 + looks() * .8), col: cols[i % cols.length], t: 0, life: (o.life || .7) * (.7 + looks() * .6), sq: o.sq, a: looks() * 6, g: o.g == null ? 520 : o.g }); }
@@ -103,7 +138,20 @@ window.Fair = (function () {
       shake(n = 8) { shakeN = Math.max(shakeN, n); }, flash(col = "#fff", a = .6) { flash = a; flashCol = col; },
       finish() { if (phase === "play") end(); },
       // One secret choice from everybody. botPick(player, i) answers for pretend players.
-      table(mine, botPick, then, wait = .7) { const all = g.players.map((p, i) => i ? botPick(p, i) : mine); g.after(wait, () => then(all)); },
+      // With real people (opts.net) the TV gathers the choices. o.who says a number is a player, so it is sent as their seat in the room.
+      // Each phone also works out what every other player would do as a pretend one. The TV uses the first phone's guesses for
+      // pretend players and for anybody whose phone has gone quiet, so all the phones hear exactly the same answer.
+      table(mine, botPick, then, wait = .7, o = {}) {
+        const n = g.players.length, r = round++, out = v => o.who && typeof v === "number" && v >= 0 ? g.seatOf(v) : v, back = v => o.who && typeof v === "number" && v >= 0 ? g.fromSeat(v) : v, all = [];
+        for (let s = 0; s < n; s++) { const i = g.fromSeat(s); botDice = rng(seed0 + r * 7919 + s * 104729 + 1); all[i] = i ? botPick(g.players[i], i) : mine; } botDice = null;
+        if (!opts.net) return g.after(wait, () => then(all));
+        const bots = {}; all.forEach((v, i) => { if (i) bots[g.seatOf(i)] = out(v); });
+        opts.net.table(r, out(mine), bots, got => { if (!dead && phase === "play") then(got.map((_, i) => back(got[g.seatOf(i)]))); });
+      },
+      // Everyone's place round the room: seat 0 is the same person on every phone, while g.players always has you first.
+      seatOf: i => (i + (opts.seat || 0)) % g.players.length, fromSeat: s => (s - (opts.seat || 0) + g.players.length) % g.players.length,
+      // For live team games: tell the others a small number or list (sent about twice a second), and read what they last said (null if nothing yet).
+      share(v) { if (opts.net && opts.net.share) opts.net.share(v); }, heard: i => { const v = opts.net && opts.net.heard ? opts.net.heard(g.seatOf(i)) : null; return v == null ? null : v; }, get real() { return !!opts.net; },
 
       /* drawing */
       // The backdrop is 390 x 780. It covers the screen and sits at the bottom; g.by(y) says where a height in the picture ended up.
@@ -114,7 +162,7 @@ window.Fair = (function () {
       by: y => y, bs: 1,
       // Draw a picture w wide with its centre at x,y. o: r turn, fx flip, sx/sy stretch, a see-through, ax/ay which point sits at x,y (0..1), h fit to a height instead
       spr(name, x, y, w, o = {}) {
-        const m = WHO.exec(name); if (m) return actor(m[1], m[2], x, y, w, o);
+        const m = WHO.exec(name); if (m) return troupe.draw(m[1], m[2], x, y, w, o);
         const p = pic(name); if (!p.ok) return 0;
         const ar = p.im.height / p.im.width; let hh = w * ar; if (o.h) { hh = o.h; w = hh / ar; }
         c.save(); c.translate(x, y); if (o.r) c.rotate(o.r); c.scale((o.fx ? -1 : 1) * (o.sx || 1), o.sy || 1); if (o.a != null) c.globalAlpha *= clamp(o.a);
@@ -150,40 +198,11 @@ window.Fair = (function () {
       },
       hit(id, x, y, w, h) { hits.push({ id, x, y, w, h }); },
       // A little name flag with the player's face, for games where everyone is on screen.
-      flag(p, x, y, o = {}) { const w = o.w || 84; g.card(x - w / 2, y, w, 26, { col: p === g.me ? GOLD : CREAM, r: 13, lw: 3 }); g.words(o.label || (p === g.me ? "You" : p.name), x, y + 1.5, 200, 17, { w: 800 }); },
+      flag(p, x, y, o = {}) { const w = o.w || 84; g.card(x - w / 2, y, w, 26, { col: p === g.me ? GOLD : CREAM, r: 13, lw: 3 }); const s = o.label || (p === g.me ? "You" : p.name); c.font = '800 17px "Baloo 2",system-ui,sans-serif'; const q = c.measureText(s).width; g.words(s, x, y + 1.5 + (q > w - 12 ? 1.5 : 0), 400, q > w - 12 ? Math.max(11, 17 * (w - 12) / q) : 17, { w: 800 }); },
     };
     let live = {};
 
-    // One character for this frame. Which one it is: the first Puddle drawn this frame is the first Puddle drawn last frame, and so on.
-    let cast = {}, seen = {}, now = 0;
-    function actor(char, pose, x, y, w, o) {
-      const n = seen[char] = (seen[char] || 0) + 1, key = char + n, id = char.charCodeAt(0) * .37 + char.length + n * .9;
-      let a = cast[key]; if (!a || now - a.t > .25) a = cast[key] = { pose, at: -9, x, y, vx: 0, face: 1, t: now };
-      const dt = now - a.t; if (dt > 0) { const v = (x - a.x) / dt; a.vx += ((Math.abs(v) > 900 ? 0 : v) - a.vx) * Math.min(1, dt * 14); a.x = x; a.t = now; }
-      if (a.pose !== pose) { a.pose = pose; a.at = now; }
-      const calm = o.still || o.phase != null, t = now + id; let show = pose, r = 0, sx = 1, sy = 1, up = 0, fx = !!o.fx, ph = o.phase;
-      const walk = o.feet && !o.still && !o.ride && (pose === "idle" || pose === "happy") && Math.abs(a.vx) > 45;
-      if (walk) { if (pic(`c-${char}-walk`).ok) { show = "walk"; fx = a.vx < 0; if (ph == null) ph = t * Math.min(2.1, .7 + Math.abs(a.vx) / 230) % 1; } else up = Math.abs(Math.sin(t * 11)) * .05; r = clamp(a.vx / 3000, -.08, .08); }
-      else if (!calm) {
-        if (pose === "idle") { const b = Math.sin(t * 2.7); sy = 1 + b * .016; sx = 1 - b * .011; r = Math.sin(t * 1.35) * .014; if ((t * (.9 + id % .3)) % 3.3 < .13 && pic(`c-${char}-blink`).ok) show = "blink"; }
-        else if (pose === "happy") { const q = Math.abs(Math.sin(t * 5.3)), land = Math.max(0, 1 - q * 4); up = q * .075; sy = 1 + q * .035 - land * .07; sx = 1 - q * .02 + land * .06; r = Math.sin(t * 5.3) * .035; }
-        else if (pose === "sad") { const b = Math.sin(t * 1.7); sy = .975 + b * .014; sx = 1.012 - b * .008; r = Math.sin(t * 1.1) * .028; }
-        else if (pose === "fly") { r = Math.sin(t * 13) * .05; sy = 1 + Math.sin(t * 17) * .025; }
-        else if (pose === "pull") { const b = Math.sin(t * 6); sy = 1 + b * .02; sx = 1 - b * .025; }
-        else if (pose === "back" || pose === "go") { const b = Math.sin(t * 3.1); sy = 1 + b * .014; sx = 1 - b * .01; }
-        const p = (now - a.at) / .34; if (p < 1) { const e = Math.sin(p * 9.4) * (1 - p) * (pose === "go" ? .17 : .12); sy *= 1 + e; sx *= 1 - e * .7; }
-        if (o.ride) { r += clamp(-a.vx / 2600, -.1, .1); up = 0; }
-      }
-      const loop = LOOPS[show] ? show : !calm && ASLOOP[show] && pic(`c-${char}-${ASLOOP[show]}`).ok ? ASLOOP[show] : null; let p = pic(`c-${char}-${loop || show}`), k2 = loop && LOOPS[loop], i = 0;
-      if (!p.ok) { p = pic(`c-${char}-${pose === "bw" ? "back" : pose === "walk" ? "idle" : pose}`); k2 = null; if (!p.ok) return 0; } // still loading: the plain pose stands in
-      if (k2) i = Math.floor(((((ph == null ? t * k2[1] : ph) % 1) + 1) % 1) * k2[0]);
-      const fw = k2 ? p.im.height : p.im.width, ar = p.im.height / fw; let hh = w * ar; if (o.h) { hh = o.h; w = hh / ar; }
-      // turn, squash and hop from the feet, whichever point of the picture the game placed
-      const ay = o.ay == null ? .5 : o.ay, foot = hh * (.925 - ay);
-      c.save(); c.translate(x, y); if (o.r) c.rotate(o.r); c.scale(o.sx || 1, o.sy || 1); c.translate(0, foot - up * hh); if (r) c.rotate(r); c.scale((fx ? -1 : 1) * sx, sy); if (o.a != null) c.globalAlpha *= clamp(o.a);
-      const dx = -w * (o.ax == null ? .5 : o.ax), dy = -hh * ay - foot; if (k2) c.drawImage(p.im, i * fw, 0, fw, p.im.height, dx, dy, w, hh); else c.drawImage(o.tint ? tinted(p.name, o.tint) : p.im, dx, dy, w, hh); c.restore(); return hh;
-    }
-
+    const troupe = actors(c, tinted);
     const tints = {};
     function tinted(name, col) {
       const id = name + col; if (tints[id]) return tints[id];
@@ -209,7 +228,7 @@ window.Fair = (function () {
       opts.onDone({ id: def.id, score: scores[0], scores, places });
     }
     function step(dt) {
-      clock += dt; now += dt; if (phase === "play") g.t += dt;
+      clock += dt; troupe.tick(dt); if (phase === "play") g.t += dt;
       const due = timers.filter(q => q.at <= clock); if (due.length) { timers = timers.filter(q => q.at > clock); due.forEach(q => q.f()); }
       if (phase === "count") { const n = Math.floor(clock / .7); if (n !== uid && n < 3) { uid = n; fx("tick", { rate: 1 + n * .08 }); } if (clock >= 2.1) { phase = "play"; clock = 0; fx("whistle"); buzz(40); if (live.start) live.start(); } if (live.idle) live.idle(dt); }
       else if (phase === "play") {
@@ -222,7 +241,7 @@ window.Fair = (function () {
       shakeN = Math.max(0, shakeN - dt * 34); flash = Math.max(0, flash - dt * 2.6); scoreBump = Math.max(0, scoreBump - dt * 5);
     }
     function draw() {
-      hits = []; seen = {}; c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1;
+      hits = []; troupe.begin(); c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1;
       if (shakeN) c.translate((looks() - .5) * shakeN, (looks() - .5) * shakeN);
       if (def.bg) g.bg(); if (live.draw) live.draw(c);
       for (const b of bits) { c.globalAlpha = clamp((b.life - b.t) * 3); c.fillStyle = b.col; if (b.sq) { c.save(); c.translate(b.x, b.y); c.rotate(b.a); c.scale(1, Math.cos(b.a * 1.7)); c.fillRect(-b.r, -b.r * .6, b.r * 2, b.r * 1.2); c.restore(); } else { c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fill(); } } c.globalAlpha = 1;
@@ -254,7 +273,7 @@ window.Fair = (function () {
     const evs = [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]]; evs.forEach(([n, f]) => canvas.addEventListener(n, f, { passive: false }));
     const hush = e => e.preventDefault(); canvas.addEventListener("touchstart", hush, { passive: false }); canvas.addEventListener("contextmenu", hush);
     addEventListener("resize", size);
-    size(); live = def.make(g) || {}; if (snd) snd.ambience(def.music || "ff-jolly");
+    size(); live = def.make(g) || {}; if (snd && opts.music !== false) snd.ambience(def.music || "ff-jolly");
     last = performance.now(); if (!opts.manual) raf = requestAnimationFrame(frame);
     return {
       g, step, draw, get phase() { return phase; }, get live() { return live; },
@@ -267,5 +286,5 @@ window.Fair = (function () {
     const chars = def.poses === 0 ? [] : players.slice(0, def.group || def.cast ? 9 : 1).flatMap(p => [...POSES, ...(def.poses || [])].map(q => `c-${p.char}-${q}`));
     return Promise.all([load([def.icon, ...(def.bg ? ["bg-" + def.bg] : []), ...(def.art || []), ...chars]), document.fonts ? Promise.race([Promise.all([document.fonts.load("20px Chango"), document.fonts.load('800 20px "Baloo 2"')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {}) : 0]);
   }
-  return { add, games, byId, CHARS, ART, run, ready, load, unlock, fx, voice, setSound, get soundOn() { return soundOn; }, music: n => snd && snd.ambience(n), rng };
+  return { add, games, byId, CHARS, ART, run, actors, pic, ready, load, unlock, fx, voice, setSound, get soundOn() { return soundOn; }, music: n => snd && snd.ambience(n), rng };
 })();
