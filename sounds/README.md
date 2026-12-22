@@ -510,3 +510,9 @@ The host of More or Less: a quick, sassy Northern woman with a twinkle in her ey
 | `chips-lose` | 2 | stack of clay poker chips being pushed and collected across a felt table, close-mic, dry |
 | `tap` | 2 | very soft short user interface click, wooden, warm |
 | `tick` | 1 | one loud woodblock hit, percussive tock, close-mic, dry |
+| `ff-board` | 1 | catchy cheerful board game theme, bouncy ukulele, clarinet, tuba oom-pah and glockenspiel, sunny summer fair, playful video game background loop, no vocals (loops) |
+| `ff-crowd` | 1 | distant happy funfair crowd outdoors on a sunny day, children laughing far away, gentle murmur and birdsong, ambience loop, no music, no clear words (loops) |
+| `ff-ticket` | 1 | triumphant funfair organ and brass fanfare with sparkling bells, winning a golden ticket, video game reward jingle |
+| `ff-dice` | 2 | loud close-up recording, one big wooden dice tumbling and landing on a table, isolated sound effect, no music |
+| `ff-tada` | 1 | short circus ta-da brass flourish with cymbal crash, isolated, video game award |
+| `ff-hop` | 2 | loud close-up recording, comical springy boing then a wooden hut landing with a thud, cartoon, isolated sound effect, no music |

@@ -185,5 +185,11 @@
  "chip": {"prompt": "two clay poker chips clicking together once, close-mic, crisp, dry", "secs": 0.5, "vol": 0.6, "takes": 4, "wobble": 0.05},
  "chips-lose": {"prompt": "stack of clay poker chips being pushed and collected across a felt table, close-mic, dry", "secs": 1.2, "vol": 0.7, "takes": 2, "wobble": 0.03},
  "tap": {"prompt": "very soft short user interface click, wooden, warm", "secs": 0.5, "vol": 0.35, "takes": 2, "wobble": 0.03},
- "tick": {"prompt": "one loud woodblock hit, percussive tock, close-mic, dry", "secs": 0.5, "vol": 0.4, "takes": 1}
+ "tick": {"prompt": "one loud woodblock hit, percussive tock, close-mic, dry", "secs": 0.5, "vol": 0.4, "takes": 1},
+ "ff-board": {"secs": 22, "takes": 1, "vol": 0.27, "loop": true, "ambience": true, "prompt": "catchy cheerful board game theme, bouncy ukulele, clarinet, tuba oom-pah and glockenspiel, sunny summer fair, playful video game background loop, no vocals"},
+ "ff-crowd": {"secs": 10, "takes": 1, "vol": 0.35, "loop": true, "ambience": true, "prompt": "distant happy funfair crowd outdoors on a sunny day, children laughing far away, gentle murmur and birdsong, ambience loop, no music, no clear words"},
+ "ff-ticket": {"secs": 3, "takes": 1, "vol": 0.6, "prompt": "triumphant funfair organ and brass fanfare with sparkling bells, winning a golden ticket, video game reward jingle"},
+ "ff-dice": {"secs": 1.5, "takes": 2, "vol": 0.6, "wobble": 0.05, "prompt": "loud close-up recording, one big wooden dice tumbling and landing on a table, isolated sound effect, no music"},
+ "ff-tada": {"secs": 2.5, "takes": 1, "vol": 0.6, "prompt": "short circus ta-da brass flourish with cymbal crash, isolated, video game award"},
+ "ff-hop": {"secs": 1.5, "takes": 2, "vol": 0.55, "wobble": 0.05, "prompt": "loud close-up recording, comical springy boing then a wooden hut landing with a thud, cartoon, isolated sound effect, no music"}
 }

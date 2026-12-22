@@ -113,11 +113,19 @@ return function (canvas, map) {
         if (S.phase === "turn" || S.phase === "pickn") { const n = d.dice || 1; for (let i = 0; i < n; i++) die(q.x + (i - (n - 1) / 2) * 78, top + Math.sin(t * 4 + i) * 5, 1 + Math.floor((t * 14 + i * 3) % (i ? 6 : cur.slow ? 3 : 10)), true, i ? GOLD : "#fff"); }
         else if (S.phase === "dice") { const l = d.dice; if (l.length > 1 && f > .45) die(q.x, top - 6, d.n, false, "#fff", 66 + 26 * back((f - .45) * 5)); else l.forEach((n, i) => die(q.x + (i - (l.length - 1) / 2) * 78, top - Math.sin(clamp(f * 5) * 3.14) * 30, n, false, i ? GOLD : "#fff", l.length > 1 ? 66 : 66 + 26 * back(f * 4))); }
         else if (S.phase === "step") words(d.left + (f < .5 ? 1 : 0) || "", q.x, top + 18, 54); }
+      sky();
       for (const p of bits) { p.t += dt; p.vy += 620 * dt; p.x += p.vx * dt; p.y += p.vy * dt; c.globalAlpha = clamp((p.life - p.t) * 3); c.fillStyle = p.col; c.beginPath(); c.arc(X(p.x), Y(p.y), p.r * cam.z, 0, 7); c.fill(); } bits = bits.filter(p => p.t < p.life); c.globalAlpha = 1;
       for (const q of floats) { q.t += dt; const s = spots[q.id]; if (!s || q.t < 0) continue; c.globalAlpha = clamp((1.7 - q.t) * 3); words(q.s, s.x, s.y - s.up - HIGH - 20 - q.k * 40 - io(q.t) * 46, (q.small ? 26 : 44) * back(q.t * 5) + .1, q.col); } floats = floats.filter(q => q.t < 1.7); c.globalAlpha = 1;
-      if (S.phase === "slide" || S.phase === "intro") return;
     },
   };
+  // A bit of weather: cloud shadows crossing the grass, and now and then somebody lets go of a balloon.
+  const shade = document.createElement("canvas"), loose = []; shade.width = shade.height = 128; { const q = shade.getContext("2d"), g = q.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, "rgba(16,40,70,.2)"); g.addColorStop(.6, "rgba(16,40,70,.13)"); g.addColorStop(1, "rgba(16,40,70,0)"); q.fillStyle = g; q.fillRect(0, 0, 128, 128); }
+  let nextLoose = 6;
+  function sky() {
+    for (let i = 0; i < 3; i++) { const x = ((t * (9 + i * 3) + i * 760) % 2400) - 400, y = 180 + i * 290; [[0, 0, 420], [190, 40, 360], [-170, 50, 330]].forEach(([dx, dy, w]) => c.drawImage(shade, X(x + dx - w / 2), Y(y + dy - w / 4), w * cam.z, w * .5 * cam.z)); }
+    if (t > nextLoose) { nextLoose = t + 9 + Math.random() * 14; loose.push({ x: 150 + Math.random() * 1300, y: 300 + Math.random() * 600, t: 0, n: ["balloon_red", "balloon_blue", "balloon_yellow", "balloon_pink"][Math.floor(Math.random() * 4)] }); }
+    for (let i = loose.length - 1; i >= 0; i--) { const q = loose[i]; q.t += 1 / 60; const up = q.t * q.t * 16 + q.t * 34; if (up > 1100) { loose.splice(i, 1); continue; } spr(q.n, q.x + Math.sin(q.t * 1.3) * 22, q.y - up, 46 + up * .03, { ay: 1, r: Math.sin(q.t * 1.3) * .12, a: q.t * 2 }); }
+  }
   function tag(p, x, y) { const s = Math.max(13, 15 * cam.z); c.font = `800 ${s}px "Baloo 2",system-ui`; const w = c.measureText(p.name).width + s * 1.1; c.fillStyle = INK; c.beginPath(); c.roundRect(x - w / 2 - 2, y - 2, w + 4, s * 1.35 + 4, s); c.fill(); c.fillStyle = CREAM; c.beginPath(); c.roundRect(x - w / 2, y, w, s * 1.35, s); c.fill(); c.fillStyle = INK; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(p.name, x, y + s * .75); }
   function burst(x, y, cols, n, v = 200) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = v * (.4 + Math.random() * .8); bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, r: 3 + Math.random() * 4, col: cols[i % cols.length], t: 0, life: .7 + Math.random() * .6 }); } }
   return api;

@@ -56,7 +56,7 @@ function command(a, m = {}) {
   else if (s.screen === "game") { if (a === "pause") setPaused("user"); else if (a === "resume") setPaused(false); else if (a === "next") { if (s.paused) setPaused(false); if (s.phase !== "mg" || s.total - s.rem > 4000) { G.next(); sync(); } } else if (a === "end") { G.finish(); sync(); } }
   else { if (a === "again") startGame(); else if (a === "new") toLobby(); }
 }
-function setPaused(v) { const s = S(); if (s.screen !== "game" || s.paused === v) return; s.paused = v; if (v) Fair.music(null); else { lastT = performance.now(); band(); } sync(); if (!document.querySelector("#menuOv.on,#qrOv.on")) TVNav.autofocus(v ? $("pauseOv") : $("host")); }
+function setPaused(v) { const s = S(); if (s.screen !== "game" || s.paused === v) return; s.paused = v; if (v) band(); else { lastT = performance.now(); band(); } sync(); if (!document.querySelector("#menuOv.on,#qrOv.on")) TVNav.autofocus(v ? $("pauseOv") : $("host")); }
 function kick(id) { const s = S(); s.kicked = s.kicked.concat(id).slice(-40); if (s.screen === "game") G.leave(id); else s.players = s.players.filter(p => p.id !== id); fixCaptain(); if (S().screen !== "lobby" && !S().players.length) return toLobby(); sync(); }
 function startGame() { const s = S(); if (s.players.length < 2) return; wipe(() => { G.start(s.len); lastK = -1; B.cut(); keepAwake(); sync(); TVNav.autofocus($("host")); }); }
 function toLobby() { wipe(() => { G.S = lobby(S()); fixCaptain(); lastK = -1; B.cut(); sync(); TVNav.autofocus($("lobby")); }); }
@@ -69,7 +69,7 @@ function heard(what, d) { // something happened in the rules
   B.say(what, d); const p = d.id && byId(d.id), ch = p && p.char;
   switch (what) {
     case "turn": steps = 0; voice(ch, "go"); break;
-    case "rolled": fx("dice"); if (d.n >= 9) setTimeout(() => voice(ch, "yay"), 350); break;
+    case "rolled": fx("ff-dice"); if (d.n >= 9) setTimeout(() => voice(ch, "yay"), 350); break;
     case "step": fx("tap", { rate: .9 + Math.min(12, steps++) * .05 }); fx("ff-tiptoe", { vol: .7 }); break;
     case "tokens": if (d.n > 0) fx(d.n > 6 ? "coins" : "coin"); else { fx("ff-clunk"); if (d.why === "bin" || d.why === "banana") setTimeout(() => voice(ch, "aww"), 300); } break;
     case "item": fx({ sauce: "ff-squirt", flake: "ff-crunch", balloon: "ff-whee", banana: "ff-splat", mallet: "whoosh", hook: "ff-spin" }[d.item] || "pop"); break;
@@ -77,8 +77,8 @@ function heard(what, d) { // something happened in the rules
     case "shield": fx("ff-squeak"); break;
     case "slip": fx(d.safe ? "ff-squeak" : "slide-whistle"); if (!d.safe) setTimeout(() => { fx("ff-splat"); voice(ch, "aww"); }, 500); break;
     case "short": fx("wrong", { vol: .5 }); break;
-    case "ticket": fx("fanfare"); fx("cash"); setTimeout(() => { voice(ch, "yay"); fx("cheer"); }, 700); break;
-    case "booth": fx("ff-tannoy"); setTimeout(() => fx("boing"), 2100); break;
+    case "ticket": fx("cash"); fx("ff-ticket"); setTimeout(() => { voice(ch, "yay"); fx("cheer"); }, 700); break;
+    case "booth": fx("ff-tannoy"); setTimeout(() => fx("ff-hop"), 2050); break;
     case "land": ({ helter: () => { fx("ff-creak"); setTimeout(() => { fx("ff-whee"); voice(ch, "go"); }, 950); }, wheel: () => fx("ff-motor"), stall: () => fx("ff-bell"), tent: () => fx("ff-door"), showdown: () => fx("klaxon"), bin: () => fx("ff-crash", { vol: .6 }) }[d.type] || (() => {}))(); break;
     case "swap": fx("boing"); break;
     case "event": fx(d.bad ? "trombone" : "sparkle"); setTimeout(() => voice(ch, d.bad ? "aww" : "yay"), 500); break;
@@ -88,12 +88,12 @@ function heard(what, d) { // something happened in the rules
     case "ready": fx("pop"); break; case "finished": fx("ff-clink"); break;
     case "mgres": fx("cheer"); d.win.slice(0, 2).forEach((id, i) => setTimeout(() => { const q = byId(id); if (q) voice(q.char, "yay"); }, 900 + i * 500)); break;
     case "duelres": fx(d.win ? "cheer" : "aww"); if (d.win) setTimeout(() => { const q = byId(d.win); if (q) voice(q.char, "yay"); }, 700); break;
-    case "cash": fx("coins"); break; case "award": fx("drumroll-short"); setTimeout(() => fx("fanfare"), 1700); break;
+    case "cash": fx("coins"); break; case "award": fx("drumroll-short"); setTimeout(() => fx("ff-tada"), 1700); break;
     case "final": Fair.music(null); fx("fanfare"); setTimeout(() => fx("cheer-big"), 900); setTimeout(() => S().winners.forEach((id, i) => setTimeout(() => { const q = byId(id); if (q) voice(q.char, "yay"); }, i * 600)), 1800); break;
   }
 }
 // The band: one tune for the board, a faster one for the last rounds, and each mini-game's own.
-function band() { const s = S(); let n = "ff-jolly"; if (s.screen === "game") { const d = G.def(); if (d && s.phase === "mg") n = d.music; else if (s.mg && s.mg.duel) n = "ff-tense"; else if (["mgpick", "mghow", "mgres"].includes(s.phase)) n = "ff-silly"; else if (s.phase === "award" || s.phase === "cash") n = "ff-tense"; else n = G.final() ? "ff-chase" : ["ff-jolly", "ff-waltz", "ff-silly"][Math.floor(Math.max(0, s.round - 1) / 2) % 3]; } else if (s.screen === "final") n = "ff-march"; Fair.music(s.paused ? null : n); }
+function band() { const s = S(); let n = "ff-board"; const board = s.screen !== "game" || !["mg", "mgpick", "mghow", "mgres", "duelres"].includes(s.phase); Fair.layer("ff-crowd", board && !s.paused ? .5 : 0); if (s.screen === "game") { const d = G.def(); if (d && s.phase === "mg") n = d.music; else if (s.mg && s.mg.duel) n = "ff-tense"; else if (["mgpick", "mghow", "mgres"].includes(s.phase)) n = "ff-silly"; else if (s.phase === "award" || s.phase === "cash") n = "ff-tense"; else n = G.final() ? "ff-chase" : ["ff-board", "ff-jolly"][Math.floor(Math.max(0, s.round - 1) / 2) % 2]; } else if (s.screen === "final") n = "ff-march"; Fair.music(s.paused ? null : n); }
 function soundLabel() { const t = "Sound: " + (Fair.soundOn ? "on" : "off"); $("mSound").textContent = t; $("lSound").textContent = t; }
 $("mSound").onclick = $("lSound").onclick = () => { Fair.unlock(); Fair.setSound(!Fair.soundOn); soundLabel(); band(); };
 ["pointerdown", "keydown"].forEach(e => addEventListener(e, () => { Fair.unlock(); setTimeout(band, 200); }, { passive: true }));
