@@ -45,10 +45,10 @@
 
   /* ---------- 2. Hook a Duck: hold the swinging hook over a ring ---------- */
   Fair.add({
-    id: "ducks", name: "Hook a Duck", skill: "steady", icon: "bob_yellow", bg: "pond", secs: 35, unit: "points", bot: [6, 26], music: "ff-jolly",
+    id: "ducks", name: "Hook a Duck", skill: "steady", icon: "bob_yellow", bg: "pond", secs: 35, unit: "points", bot: [14, 60], music: "ff-jolly",
     how: ["Slide your finger to move the hook.", "Hold it over a duck's ring to lift it out. Gold ducks are worth the most."], art: ["bob_yellow", "bob_pink", "bob_blue", "bob_green", "bob_gold", "hook"],
     make(g) {
-      const ducks = [], KIND = ["yellow", "pink", "blue", "green"]; let hx = 195, hy = 420, tx = 195, ty = 420, vx = 0, vy = 0, grab = null, on = null, held = 0, lift = null;
+      const ducks = [], PLAIN = () => ({ k: g.pick(KIND), n: g.pick([1, 2, 2, 3, 4, 5]), lane: g.rf(.25, .9), v: g.rf(.08, .13) * g.pick([-1, 1]) }), KIND = ["yellow", "pink", "blue", "green"]; let goldAt = 0, hx = 195, hy = 420, tx = 195, ty = 420, vx = 0, vy = 0, grab = null, on = null, held = 0, lift = null;
       const mk = i => ({ k: i === 0 ? "gold" : KIND[i % 4], n: i === 0 ? 8 : g.pick([1, 1, 2, 2, 3, 4, 5]), lane: i === 0 ? .55 : (i % 4) / 3, x: g.rf(0, 1), v: (i === 0 ? .2 : g.rf(.07, .13)) * (i % 2 ? 1 : -1), b: g.rf(0, 6) });
       for (let i = 0; i < 9; i++) ducks.push(mk(i));
       const yOf = d => lerp(g.by(392), Math.max(g.by(700), g.H - 60), d.lane), sOf = d => lerp(.72, 1.18, d.lane);
@@ -59,9 +59,10 @@
         move(p) { if (grab) { tx = clamp(grab.hx + (p.x - grab.x) * 1.25, 15, 375); ty = clamp(grab.hy + (p.y - grab.y) * 1.25, 190, g.H - 40); } },
         up() { grab = null; },
         step(dt) {
+          if (goldAt && g.t > goldAt && ducks[0] !== on) { goldAt = 0; Object.assign(ducks[0], mk(0), { x: hx > 195 ? .02 : .98 }); g.fx("ch-duck-yay", { vol: .5 }); }
           for (const d of ducks) { d.x += d.v * dt; if (d.x > 1 && d.v > 0 || d.x < 0 && d.v < 0) d.v *= -1; }
           vx += ((tx - hx) * 60 - vx * 7.5) * dt; vy += ((ty - hy) * 60 - vy * 7.5) * dt; hx += vx * dt; hy += vy * dt;
-          if (lift) { lift.t += dt; if (lift.t > .95) { Object.assign(lift.d, mk(ducks.indexOf(lift.d)), { x: hx > 195 ? .05 : .95 }); lift = null; } return; }
+          if (lift) { lift.t += dt; if (lift.t > .95) { const i = ducks.indexOf(lift.d); Object.assign(lift.d, mk(i), i ? {} : PLAIN(), { x: hx > 195 ? .05 : .95 }); if (!i) goldAt = g.t + 7; lift = null; } return; }
           let near = null, bd = 21; for (const d of ducks) { const [x, y] = ringAt(d, g.t), q = Math.hypot(x - hx, y - hy); if (q < bd * (d === on ? 1.35 : 1)) { bd = q; near = d; } }
           if (near !== on) { on = near; held = 0; if (on) g.fx("tick", { rate: 1.4 }); }
           if (on) { held += dt / .5; if (held >= 1) { lift = { d: on, t: 0, p: place(on, g.t) }; g.fx("ff-splosh"); g.fx("ch-duck-yay"); g.buzz(50); const v = on.n; g.after(.45, () => { g.add(v, hx, 210, v >= 5 ? g.GOLD : "#fff"); g.fx("coin", { rate: .9 + v * .05 }); g.burst(195, 230, on && on.k === "gold" ? g.GOLD : ["#fff", "#9adcff"], 12); }); g.burst(hx, hy + 26, ["#fff", "#bfeaff"], 14, { v: 160 }); on = null; held = 0; } }
@@ -84,11 +85,11 @@
 
   /* ---------- 3. Splat the Rat: they rattle, then drop. Mind the cats ---------- */
   Fair.add({
-    id: "rats", name: "Splat the Rat", skill: "reactions", icon: "ratfall", bg: "stallbg", secs: 30, unit: "points", bot: [70, 230], music: "ff-silly",
+    id: "rats", name: "Splat the Rat", skill: "reactions", icon: "ratfall", bg: "stallbg", secs: 30, unit: "points", bot: [110, 330], music: "ff-silly",
     how: ["Tap a pipe as the rat drops out of it.", "Don't splat the cats!"], art: ["pipe", "ratfall", "ratsplat", "catfall", "mallet"],
     make(g) {
       const X = [54, 148, 242, 336], pipes = X.map(() => ({ rattle: 0 })), falls = [], swings = [], stuck = [0, 0, 0, 0]; let next = .3, chain = 0;
-      const yp = () => g.by(205), y0 = () => yp() + 96, yEnd = () => g.by(640), cat = () => g.rnd() < (g.t < 5 ? 0 : .24);
+      const yp = () => Math.max(g.by(205), g.top + 58), y0 = () => yp() + 96, yEnd = () => g.by(640), cat = () => g.rnd() < (g.t < 5 ? 0 : .24);
       return {
         step(dt) {
           next -= dt; const hard = clamp(g.t / 26);
@@ -120,7 +121,7 @@
 
   /* ---------- 4. Coconut Shy: flick to throw ---------- */
   Fair.add({
-    id: "coconuts", name: "Coconut Shy", skill: "aim", icon: "coco_nut", bg: "fair", secs: 40, unit: "points", bot: [40, 190], music: "ff-jolly",
+    id: "coconuts", name: "Coconut Shy", skill: "aim", icon: "coco_nut", bg: "fair", secs: 40, unit: "points", bot: [60, 230], music: "ff-jolly",
     how: ["Flick up to throw a ball.", "Flick harder to throw further. The far ones score more."], art: ["coco_nut", "coco_gold", "coco_post", "coco_half", "woodball"],
     make(g) {
       // A small 3D world: x across, y up, z away. Things shrink by 1/z.
@@ -166,7 +167,7 @@
 
   /* ---------- 5. Candyfloss Spin: smooth circles at the right speed ---------- */
   Fair.add({
-    id: "floss", name: "Candyfloss Spin", skill: "steady", icon: "puff_pink", bg: "table", secs: 28, unit: "cm", bot: [38, 92], music: "ff-waltz",
+    id: "floss", name: "Candyfloss Spin", skill: "steady", icon: "puff_pink", bg: "table", secs: 28, unit: "cm", bot: [55, 115], music: "ff-waltz",
     how: ["Draw round and round the drum.", "Keep the needle in the green. Too fast and it flies apart!"], art: ["drum", "puff_pink", "puff_blue", "stick"],
     make(g) {
       let f = null, ang = 0, w = 0, size = 8, want = 6, bad = 0, wisps = [], stick = { x: 195, y: 400 }, spin = 0, warn = 0; const cy = () => Math.min(g.H * .6, g.H - 200), R = 168;
@@ -218,7 +219,7 @@
           else if (ph === "guess") { g.clock(THINK - t, THINK); if (t > THINK) lock(); }
           else if (ph === "tell") {
             const n = N[j], was = shown; shown = Math.round(n * g.ease.out(t / 1.5)); if (shown !== was && shown % 4 === 0) g.fx("tick", { vol: .3, rate: .8 + shown / n * .6 });
-            if (t > 1.6 && !pts) { const off = Math.abs(guess - n) / n; pts = Math.max(1, Math.round(100 * Math.pow(1 - clamp(off / .75), 1.35))); g.add(pts, 195, g.by(300), off < .06 ? g.GOLD : "#fff"); g.fx(off < .06 ? "cheer" : off < .3 ? "right" : "wrong"); if (off < .06) { g.confetti(); g.voice(g.me.char, "yay"); } else if (off > .45) g.voice(g.me.char, "aww"); }
+            if (t > 1.6 && !pts) { const off = Math.abs(guess - n) / n; pts = Math.max(1, Math.round(100 * Math.pow(1 - clamp(off / .75), 1.35))); g.add(pts, 195, Math.max(g.by(300), g.top + 100), off < .06 ? g.GOLD : "#fff"); g.fx(off < .06 ? "cheer" : off < .3 ? "right" : "wrong"); if (off < .06) { g.confetti(); g.voice(g.me.char, "yay"); } else if (off > .45) g.voice(g.me.char, "aww"); }
             if (t > 3.6) { pts = 0; if (++j >= 3) { j = 2; ph = "end"; g.finish(); } else fill(); }
           }
         },
@@ -275,7 +276,7 @@
 
   /* ---------- 8. Waltzer: tap each car on the beat, one-two-three, faster and faster ---------- */
   Fair.add({
-    id: "waltzer", name: "Waltzer", skill: "rhythm", icon: "waltz_red", bg: "fair", secs: 0, unit: "points", bot: [150, 420], music: null, cast: true,
+    id: "waltzer", name: "Waltzer", skill: "rhythm", icon: "waltz_red", bg: "fair", secs: 0, unit: "points", bot: [200, 520], music: null, cast: true,
     how: ["Tap to spin each car as it reaches the front.", "Keep to the beat. It gets faster!"], art: ["waltz_floor", "waltz_red", "waltz_blue", "waltz_green", "waltz_purple", ...EVERY.flatMap(k => [`c-${k}-idle`, `c-${k}-happy`, `c-${k}-blink`, `c-${k}-cheer`])],
     make(g) {
       // The tune: bars of three, each with the beats you tap. Times come from the tempo, so it can speed up.

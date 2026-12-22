@@ -6,7 +6,7 @@
   /* ---------- 9. Prize Auction: secret bids on a mystery box ---------- */
   const PRIZES = [["pz_banana", "a banana skin", -4], ["pz_boot", "a smelly boot", 0], ["pz_sock", "one sock", 1], ["pz_fish", "a goldfish", 5], ["pz_telly", "an old telly", 7], ["pz_teddy", "a giant teddy", 9], ["pz_cup", "a gold cup", 12], ["pz_crown", "a crown", 16]];
   Fair.add({
-    id: "auction", name: "Prize Auction", skill: "bluffing", icon: "mystery", bg: "stallbg", secs: 0, unit: "tokens", group: true, music: "ff-tense", noScore: true,
+    id: "auction", name: "Prize Auction", skill: "bluffing", icon: "mystery", bg: "stallbg", secs: 0, unit: "tokens", group: true, fits: [2, 6], music: "ff-tense", noScore: true,
     how: ["Bid in secret for a mystery box. Highest bid pays up and wins it.", "You each get a different clue. Tokens you keep still count."], art: ["mystery", "token", ...PRIZES.map(p => p[0])],
     make(g) {
       const n = g.players.length, money = Array(n).fill(20), won = g.players.map(() => []), lots = g.shuffle(PRIZES.slice()).slice(0, 4), ROUNDS = 4; if (!lots.some(p => p[2] >= 9)) lots[g.ri(0, 3)] = PRIZES[g.ri(5, 7)];
@@ -29,9 +29,9 @@
             g.card(16, cy, 358, 128, { r: 22 }); g.words("Your secret clue: it's one of these", 195, cy + 7, 340, 19, { w: 800 }); clues[0].forEach((p, i) => { const x = 78 + i * 117; g.spr(p[0], x, cy + 100, 0, { h: 64, ay: 1 }); g.words((p[2] < 0 ? "\u2212" : "") + Math.abs(p[2]), x, cy + 101, 60, 19, { w: 800, col: p[2] > 1 ? "#1f8a35" : g.RED }); });
           } else { const s = win === -2 ? "Nobody wanted it!" : win >= 0 ? `${win ? g.players[win].name + " wins" : "You win"} it for ${bids[win]}` : "The bids are…"; g.card(30, cy + 4, 330, 48); g.words(open && win >= 0 ? `${win ? g.players[win].name + " won " : "You won "}${real[1]}!` : s, 195, cy + 14, 316, 22, { w: 800 }); }
           // everyone along the counter with what they have left
-          if (ph !== "bid") g.players.forEach((p, i) => { const w = 390 / n, x = w * (i + .5), y = g.H - 60, up = bids && t > .3 + i * .25; g.who(p.char, win === i && open ? (real[2] > 1 ? "happy" : "sad") : "idle", x, y, 108); if (up || (bids && ph !== "show")) { g.card(x - 27, y - 158, 54, 42, { col: win === i ? g.GOLD : g.CREAM, r: 14 }); g.words(bids[i], x, y - 153, 60, 27, { w: 800 }); } g.flag(p, x, y + 6, { w: w - 12 }); g.words(`${money[i]} left`, x, y + 34, 90, 16, { col: "#fff", w: 800 }); });
+          if (ph !== "bid") g.players.forEach((p, i) => { const w = 390 / n, x = w * (i + .5), y = g.H - 76, up = bids && t > .3 + i * .25; g.who(p.char, win === i && open ? (real[2] > 1 ? "happy" : "sad") : "idle", x, y, 108); if (up || (bids && ph !== "show")) { g.card(x - 27, y - 158, 54, 42, { col: win === i ? g.GOLD : g.CREAM, r: 14 }); g.words(bids[i], x, y - 153, 60, 27, { w: 800 }); } g.flag(p, x, y + 6, { w: w - 12 }); g.text(`${money[i]} left`, x, y + 45, 17, { body: 1, line: 5, drop: 0, max: w - 6 }); });
           else { const s = PRICE(); g.card(14, s.y - 66, 362, 184, { r: 24 }); g.spr("token", 58, s.y - 36, 34); g.words(`You have ${money[0]}`, 132, s.y - 48, 150, 20, { w: 800 }); g.words("Bid", 236, s.y - 48, 60, 20, { w: 800 }); g.text(bid, 306, s.y - 34, 42, { col: g.GOLD }); c.fillStyle = "#d9d3c0"; g.rr(s.x, s.y, s.w, 16, 8); c.fill(); c.fillStyle = "#b9b29b"; g.rr(s.x + s.w * money[0] / 20, s.y, s.w * (1 - money[0] / 20), 16, 8); c.fill(); const kx = s.x + bid / 20 * s.w; c.fillStyle = g.GREEN; g.rr(s.x, s.y, Math.max(16, kx - s.x), 16, 8); c.fill(); g.spr("token", kx, s.y + 8, 46); g.button("ok", 34, s.y + 44, 322, 54, bid ? `Bid ${bid}` : "Don't bid", { col: g.GREEN }); }
-          g.text(`Box ${r + 1} of ${ROUNDS}`, 60, by - 150, 18);
+          g.text(`Box ${r + 1} of ${ROUNDS}`, 195, ph === "bid" || ph === "wait" ? cy + 146 : cy + 72, 18);
         },
       };
     },
@@ -40,7 +40,7 @@
   /* ---------- 10. Dodgem Duos: think the same as your partner ---------- */
   const SIGNS = ["bob_yellow", "coco_nut", "apple_red", "cone", "balloon_blue", "pie", "ghost", "tent_red", "pz_crown", "pigeon", "tea_pink", "bell", "pl_alien", "carousel"];
   Fair.add({
-    id: "dodgems", name: "Dodgem Duos", skill: "teamwork", icon: "dodgem_red", bg: "dodge", secs: 0, unit: "points", group: true, team: true, music: "ff-silly", noScore: true,
+    id: "dodgems", name: "Dodgem Duos", skill: "teamwork", icon: "dodgem_red", bg: "dodge", secs: 0, unit: "points", group: true, fits: [4, 4], team: true, music: "ff-silly", noScore: true,
     how: ["You and your partner pick a picture. No talking!", "Match each other and you ram the other team."], art: ["dodgem_red", "dodgem_blue", ...SIGNS],
     make(g) {
       // Players 0 and 1 are one team, 2 and 3 the other. With an odd number the last pair is made up by the game.
@@ -76,7 +76,7 @@
     how: ["Watch which cans light up.", "Then knock them down in the same order. Three mistakes and you're out."], art: ["can_red", "can_blue", "can_green", "can_yellow", "can_pink", "can_purple", "woodball"],
     make(g) {
       const COL = ["red", "blue", "green", "yellow", "pink", "purple"], NOTE = [262, 330, 392, 523, 659, 784], P = [[0, 0], [-1, 1], [1, 1], [-2, 2], [0, 2], [2, 2]]; let seq = [], ph = "wait", t = 0, i = 0, len = 3, lives = 3, down = {}, lit = -1, balls = [];
-      const at = k => ({ x: 195 + P[k][0] * 55, y: g.by(562) - (2 - P[k][1]) * 126 }), SPEED = () => Math.max(.3, .62 - len * .04);
+      const ROW = () => Math.min(126, (g.by(562) - g.top - 124) / 2), at = k => ({ x: 195 + P[k][0] * 55, y: g.by(562) - (2 - P[k][1]) * ROW() }), SPEED = () => Math.max(.3, .62 - len * .04);
       function deal() { seq = []; for (let k = 0; k < len; k++) { let q; do q = g.ri(0, 5); while (seq.includes(q) && len <= 6 || q === seq[k - 1]); seq.push(q); } ph = "watch"; t = -.5; i = -1; down = {}; }
       return {
         start: deal,
@@ -93,7 +93,7 @@
           else { lives--; ph = "bad"; t = 0; lit = seq[i]; g.fx("wrong"); g.shake(10); g.voice(g.me.char, "aww"); }
         },
         draw(c) {
-          c.fillStyle = "#b9743a"; [562, 436, 310].forEach((y, k) => { const w = [186, 130, 76][k]; g.rr(195 - w, g.by(y) - 2, w * 2, 12, 5); c.fillStyle = k ? "#c98a4b" : "rgba(60,30,10,.25)"; c.fill(); });
+          c.fillStyle = "#b9743a"; [0, 1, 2].forEach(k => { const w = [186, 130, 76][k]; g.rr(195 - w, g.by(562) - k * ROW() - 2, w * 2, 12, 5); c.fillStyle = k ? "#c98a4b" : "rgba(60,30,10,.25)"; c.fill(); });
           for (let k = 0; k < 6; k++) { const a = at(k), d = down[k]; if (d) { const q = clamp(d * 1.8); if (q >= 1) continue; g.spr("can_" + COL[k], a.x + q * 60 * (k % 2 ? 1 : -1), a.y - 60 - Math.sin(q * 3.14) * 90 + q * q * 300, 88, { r: q * 7, a: 2 - q * 2 }); continue; }
             const on = lit === k || (ph === "bad" && seq[i] === k && Math.sin(g.t * 24) > 0), up = on ? 10 : 0; if (on) { const gr = c.createRadialGradient(a.x, a.y - 66, 20, a.x, a.y - 66, 100); gr.addColorStop(0, "rgba(255,250,190,1)"); gr.addColorStop(1, "rgba(255,240,150,0)"); c.fillStyle = gr; c.fillRect(a.x - 100, a.y - 166, 200, 200); } else g.shadow(a.x, a.y - 1, 42); c.globalAlpha = on || ph !== "watch" ? 1 : .62; g.spr("can_" + COL[k], a.x, a.y + 2 - up, on ? 98 : 88, { ay: 1 }); c.globalAlpha = 1; if (on) { c.globalAlpha = .45; g.spr("can_" + COL[k], a.x, a.y + 2 - up, 98, { ay: 1, tint: "#ffffff" }); c.globalAlpha = 1; } }
           for (const b of balls) { const q = clamp(b.t / .1); g.spr("woodball", lerp(195, b.x, q), lerp(g.H, b.y, q) + Math.max(0, b.t - .1) * 900, lerp(80, 30, q)); }
@@ -106,11 +106,11 @@
 
   /* ---------- 12. Pie Fight: throw or duck ---------- */
   Fair.add({
-    id: "pies", name: "Pie Fight", skill: "bluffing", icon: "pie", bg: "fair", secs: 0, unit: "points", group: true, music: "ff-silly", noScore: true, poses: ["go"],
+    id: "pies", name: "Pie Fight", skill: "bluffing", icon: "pie", bg: "fair", secs: 0, unit: "points", group: true, fits: [3, 6], music: "ff-silly", noScore: true, poses: ["go"],
     how: ["Everyone picks at once: splat somebody, or duck.", "A splat is 2 points. Getting splatted costs 1. You only have 3 ducks."], art: ["pie", "piesplat", "bob_yellow"],
     make(g) {
       const n = g.players.length, pts = Array(n).fill(0), ducks = Array(n).fill(3), last = Array(n).fill(-1), ROUNDS = 7; let r = 0, ph = "", t = 0, acts = null, mine = null, hit = [];
-      const spot = i => { if (!i) return { x: 195, y: Math.min(g.by(640), g.H - 118), h: 150 }; const m = n - 1, x = 195 + (i - 1 - (m - 1) / 2) * (330 / Math.max(2, m)); return { x, y: g.by(500) - (m > 2 && (i === 1 || i === m) ? 0 : 22), h: 118 }; };
+      const spot = i => { if (!i) return { x: 195, y: Math.min(g.by(640), g.H - 118), h: 150 }; const m = n - 1, x = 195 + (i - 1 - (m - 1) / 2) * (330 / Math.max(2, m > 3 ? m - .4 : m)); if (m > 3) return { x, y: Math.max(g.by(500), g.top + 236) + (i % 2 ? 46 : -62), h: 88 }; return { x, y: g.by(500) - (m > 2 && (i === 1 || i === m) ? 0 : 22), h: 118 }; };
       const next = () => { ph = "pick"; t = 0; acts = null; mine = null; hit = []; };
       function bot(p, i) { const top = Math.max(...pts), hunted = pts[i] === top && top > 0; if (ducks[i] && g.rnd() < (hunted ? .42 : .2)) return "duck"; const o = g.players.map((_, k) => k).filter(k => k !== i); if (last[i] >= 0 && g.rnd() < .5) return last[i]; const lead = o.filter(k => pts[k] === top); return g.rnd() < .5 && lead.length ? g.pick(lead) : g.pick(o); }
       function choose(a) { if (ph !== "pick") return; mine = a; ph = "wait"; g.clock(null); g.table(a, bot, all => { acts = all; ph = "throw"; t = 0; all.forEach((q, i) => { if (q === "duck") ducks[i]--; }); g.fx("whoosh"); g.players.forEach((p, i) => { if (typeof acts[i] === "number" && i < 4) g.after(i * .06, () => g.voice(p.char, "go", { vol: .5 })); }); }); }
@@ -129,13 +129,13 @@
           const order = g.players.map((_, i) => i).sort((a, b) => spot(a).y - spot(b).y);
           for (const i of order) {
             const p = g.players[i], s = spot(i), low = acts && acts[i] === "duck" && (ph === "throw" || ph === "splat"), got = ph === "splat" && hit[i].length && !low, thr = ph === "throw" && typeof acts[i] === "number"; g.who(p.char, got ? "sad" : thr ? "go" : ph === "splat" && typeof acts[i] === "number" && acts[acts[i]] !== "duck" ? "happy" : "idle", s.x, s.y, s.h, { sy: low ? .45 : 1, sx: low ? 1.15 : 1 });
-            if (got) g.spr("piesplat", s.x, s.y - s.h * .58 + t * 8, s.h * .74, { a: (1.9 - t) * 2 }); if (i) { g.flag(p, s.x, s.y - s.h - 44, { w: 82 }); } g.card(s.x + s.h * .26, s.y - 34, 38, 32, { col: g.GOLD, r: 12, lw: 3 }); g.words(pts[i], s.x + s.h * .26 + 19, s.y - 31, 40, 21, { w: 800 }); for (let k = 0; k < ducks[i]; k++) g.spr("bob_yellow", s.x - s.h * .42 + k * 17, s.y + 12, 18);
-            if (ph === "pick" && i) { g.hit(String(i), s.x - 52, s.y - s.h - 30, 104, s.h + 50); }
+            if (got) g.spr("piesplat", s.x, s.y - s.h * .58 + t * 8, s.h * .74, { a: (1.9 - t) * 2 }); if (i) { g.flag(p, s.x, s.y - s.h - (n > 4 ? 34 : 44), { w: 82 }); } g.card(s.x + s.h * .26, s.y - 34, 38, 32, { col: g.GOLD, r: 12, lw: 3 }); g.words(pts[i], s.x + s.h * .26 + 19, s.y - 31, 40, 21, { w: 800 }); for (let k = 0; k < ducks[i]; k++) g.spr("bob_yellow", s.x - s.h * .42 + k * 17, s.y + 12, 18);
+            if (ph === "pick" && i) { g.hit(String(i), s.x - (n > 4 ? 44 : 52), s.y - s.h - 30, n > 4 ? 88 : 104, s.h + (n > 4 ? 34 : 50)); }
           }
           if (ph === "throw") acts.forEach((a, i) => { if (typeof a !== "number") return; const f = spot(i), q = spot(a), k = clamp(t / .75), x = lerp(f.x, q.x, k), y = lerp(f.y - f.h * .6, q.y - q.h * .55, k) - Math.sin(k * 3.14) * 60; g.spr("pie", x, y, lerp(i ? 46 : 74, a ? 46 : 90, k), { r: k * 8 }); });
-          const y = g.H - 78; if (ph === "pick") { g.card(40, g.top + 6, 310, 46); g.words("Tap who to splat, or duck!", 195, g.top + 15, 300, 22, { w: 800 }); g.button("duck", 95, y, 200, 54, ducks[0] ? `Duck! (${ducks[0]} left)` : "No ducks left", { col: g.BLUE, off: !ducks[0] }); }
+          const y = g.H - 78; if (ph === "pick") { g.card(40, g.top + 6, 310, 46); g.words(`${r + 1} of ${ROUNDS}: splat someone, or duck!`, 195, g.top + 16, 306, 19, { w: 800 }); g.button("duck", 95, y, 200, 54, ducks[0] ? `Duck! (${ducks[0]} left)` : "No ducks left", { col: g.BLUE, off: !ducks[0] }); }
           else if (ph === "wait") g.text(mine === "duck" ? "You're ducking" : `Aiming at ${g.players[mine].name}`, 195, y + 28, 24);
-          g.text(`Round ${r + 1} of ${ROUNDS}`, 195, g.top + 74, 18);
+          if (ph !== "pick") g.text(`Round ${r + 1} of ${ROUNDS}`, 195, g.top + 14, 18);
         },
       };
     },
@@ -160,7 +160,7 @@
           const base = g.by(585), s = 66 + size * 2.15, near = clamp((size - LIMIT[n] * .72) / (LIMIT[n] * .28)), j = near * 5 * (hold ? 1 : .35); g.shadow(120, base + 38, 90); g.spr("pumphandle", 128 - 26, base - 96 + (hold ? Math.abs(Math.sin(stroke * 3.14)) * 46 : 0), 70, { ay: 0 }); g.spr("pump", 128, base + 40, 158, { ay: 1 });
           const bx = 203, y = base - 84; if (ph === "go" || ph === "fly") { const up = ph === "fly" ? g.ease.in(t / .9) * 700 : 0; g.spr("balloon_" + COL[n], bx + (Math.random() - .5) * j + (up ? Math.sin(t * 8) * 14 : 0), y - up + 8, s, { ay: 1, sx: 1 + Math.sin(g.t * 16) * .025 * wob, sy: 1 - Math.sin(g.t * 16) * .025 * wob, r: Math.sin(g.t * 1.6) * .03 }); if (!up) g.text(Math.round(size), bx, y - s * .66, 26 + size * .3); }
           g.who(g.me.char, ph === "pop" ? "sad" : ph === "fly" ? "happy" : near > .4 ? "sad" : "idle", 322, base + 44, 128);
-          for (let i = 0; i < 5; i++) { const x = 34 + i * 40; if (kept[i] == null) g.spr("balloon_" + COL[i], x, g.top + 28, 26, { a: i === n ? 1 : .55 }); else g.text(kept[i] ? kept[i] : "✗", x, g.top + 28, 20, { col: kept[i] ? "#fff" : "#ffb0a8" }); }
+          for (let i = 0; i < 5; i++) { const x = 34 + i * 40; if (kept[i] == null) g.spr("balloon_" + COL[i], x, g.top + 34, 26, { a: i === n ? 1 : .55 }); else g.text(kept[i] ? kept[i] : "✗", x, g.top + 34, 20, { col: kept[i] ? "#fff" : "#ffb0a8" }); }
           g.button("tie", 95, g.H - 78, 200, 54, "Tie it off", { col: g.GREEN, off: ph !== "go" || size < 5 }); if (ph === "go" && !size) g.text("Hold anywhere to pump", 195, g.H - 104, 22);
         },
       };
@@ -177,7 +177,7 @@
     const T = cy - fh + 6, Z = (c, s, p) => line(c, s, p); ({ pirate() { Z(k, 7, [[cx - 82, T + 14], [cx - 40, T - 34], [cx, T - 46], [cx + 40, T - 34], [cx + 82, T + 14], [cx - 82, T + 14]]); Z(k, 5, arc(cx - ex, ey, er + 5, er + 5, 0, 6.4)); Z(k, 9, arc(cx - ex, ey, er - 2, er - 2, 0, 6.4)); Z(k, 5, [[cx - fw, ey - 26], [cx + fw * .8, ey - 40]]); }, crown() { Z(INKS[4], 7, [[cx - 54, T + 10], [cx - 58, T - 42], [cx - 26, T - 14], [cx, T - 52], [cx + 26, T - 14], [cx + 58, T - 42], [cx + 54, T + 10], [cx - 54, T + 10]]); }, clown() { [-1, 1].forEach(s => { for (let i = 0; i < 3; i++) Z(hc, 6, arc(cx + s * (fw + 10 + i * 3), cy - 44 + i * 24, 17, 15, 0, 6.4)); }); Z(INKS[1], 14, arc(cx, cy + 8, 9, 9, 0, 6.4)); }, bun() { Z(k, 5, arc(cx, T - 14, 24, 21, 0, 6.4)); for (let i = 0; i < 5; i++) Z(k, 4, arc(cx - 40 + i * 20, T + 12, 12, 12, 3.14, 6.28)); }, chef() { Z(k, 5, [[cx - 40, T + 8], [cx - 42, T - 26], ...arc(cx - 34, T - 44, 24, 20, 2, 5), ...arc(cx, T - 58, 26, 22, 3.6, 5.8), ...arc(cx + 34, T - 44, 24, 20, 4.4, 7.3), [cx + 40, T + 8], [cx - 40, T + 8]]); }, wizard() { Z(hc, 6, [[cx - 70, T + 14], [cx + 12, T - 92], [cx + 70, T + 14], [cx - 70, T + 14]]); Z(INKS[4], 5, [[cx - 8, T - 26], [cx + 8, T - 8]]); Z(k, 4, [[cx - 40, cy + 58], [cx, cy + 118], [cx + 40, cy + 58]]); }, cowboy() { Z("#1d2a6b", 7, [[cx - 92, T + 4], [cx - 50, T + 16], [cx + 50, T + 16], [cx + 92, T + 4]]); Z(INKS[4], 6, [[cx - 42, T + 12], [cx - 36, T - 38], [cx, T - 28], [cx + 36, T - 38], [cx + 42, T + 12]]); }, tuft() { for (let i = 0; i < 9; i++) Z(k, 4, [[cx - 40 + i * 10, T + 8], [cx - 50 + i * 12 + w(20), T - 24 + w(22)]]); }, bobby() { Z(INKS[0], 8, [[cx - 56, T + 14], ...arc(cx, T + 6, 46, 58, 3.3, 6.1), [cx + 56, T + 14], [cx - 56, T + 14]]); Z(INKS[4], 6, arc(cx, T - 14, 10, 10, 0, 6.4)); }, mohawk() { for (let i = 0; i < 8; i++) Z(hc, 7, [[cx - 24 + i * 7, T + 6], [cx - 28 + i * 8, T - 52 + w(12)]]); }, bald() { Z(k, 6, arc(cx - 18, cy + 26, 18, 9, 3.4, 6.2)); Z(k, 6, arc(cx + 18, cy + 26, 18, 9, 3.2, 6)); }, bobble() { Z(INKS[1], 6, arc(cx, T + 12, 58, 48, 3.14, 6.28)); Z(INKS[1], 7, [[cx - 60, T + 12], [cx + 60, T + 12]]); Z(INKS[2], 7, arc(cx, T - 46, 12, 12, 0, 6.4)); }, slick() { Z(k, 8, [[cx - fw, cy - 26], [cx - 30, T + 4], [cx, T + 24], [cx + 30, T + 4], [cx + fw, cy - 26]]); [-1, 1].forEach(s => Z(k, 4, [[cx + s * 14, my - 4], [cx + s * 10, my + 14], [cx + s * 5, my - 4]])); } }[hat] || (() => {}))(); return S;
   }
   Fair.add({
-    id: "caricature", name: "Caricature Corner", skill: "drawing", icon: "pole", menuIcon: "c-toffee-go", bg: "table", secs: 0, unit: "votes", group: true, music: "ff-waltz", noScore: true,
+    id: "caricature", name: "Caricature Corner", skill: "drawing", icon: "pole", menuIcon: "c-toffee-go", bg: "table", secs: 0, unit: "votes", group: true, fits: [3, 6], music: "ff-waltz", noScore: true,
     how: ["Draw what it says before time runs out.", "Then everyone votes for their favourite."], art: [],
     make(g) {
       const face = g.pick(FACES), INKS = ["#1d2a6b", "#e2342d", "#2f8df5", "#3fae49", "#ffb300", "#ff8fc7"]; let ph = "draw", t = 0, S = [], cur = null, ink = 0, fat = 0, all = [], order = [], votes = null, mine = -1; const DRAW = 40;
@@ -203,7 +203,7 @@
 
   /* ---------- 15. Helter-Skelter Dash: dodge on the way down ---------- */
   Fair.add({
-    id: "helter", name: "Helter-Skelter Dash", skill: "dodging", icon: "helter", bg: "sky", secs: 35, unit: "points", bot: [150, 420], music: "ff-chase", poses: ["back"],
+    id: "helter", name: "Helter-Skelter Dash", skill: "dodging", icon: "helter", bg: "sky", secs: 35, unit: "points", bot: [250, 680], music: "ff-chase", poses: ["back"],
     how: ["Swipe left or right to steer your mat.", "Grab the tokens. Mind the buckets and pigeons!"], art: ["mat_", "bucket", "haybale", "pigeon", "token", "helter"],
     make(g) {
       let lane = 1, x = 1, v = 9, dist = 0, things = [], nextAt = 14, hurt = 0, sw = null, coins = 0, tilt = 0, far = 0; const FAR = 46;
@@ -232,7 +232,7 @@
   /* ---------- 16. Ice Cream Rush: build the order in the right order ---------- */
   const ICE = ["vanilla", "strawb", "choc", "mint"], CAST = Object.keys(Fair.CHARS).filter(k => k !== "whippy");
   Fair.add({
-    id: "icecream", name: "Ice Cream Rush", skill: "speed", icon: "scoop_strawb", bg: "kiosk", secs: 45, unit: "points", bot: [50, 190], music: "ff-chase",
+    id: "icecream", name: "Ice Cream Rush", skill: "speed", icon: "scoop_strawb", bg: "kiosk", secs: 45, unit: "points", bot: [80, 240], music: "ff-chase",
     how: ["Copy the order from the bottom up.", "Soon you'll only get a quick look. Tap the bubble to see it again."], art: ["cone", "flake", "sauce", ...ICE.map(k => "scoop_" + k), ...CAST.flatMap(k => ["idle", "happy", "sad", "blink", "walk", "cheer"].map(p => `c-${k}-${p}`))],
     make(g) {
       let who = g.pick(CAST), order = [], made = [], n = 0, t = 0, ph = "in", peek = 0, spoil = 0;

@@ -5,7 +5,7 @@
 
   /* ---------- 25. Tightrope: lean left, lean right ---------- */
   Fair.add({
-    id: "tightrope", name: "Tightrope", skill: "balance", icon: "pole", menuIcon: "c-teddy-pole", bg: "bigtop", secs: 38, unit: "metres", bot: [18, 58], music: "ff-tense", poses: ["pole"],
+    id: "tightrope", name: "Tightrope", skill: "balance", icon: "pole", menuIcon: "c-teddy-pole", bg: "bigtop", secs: 38, unit: "metres", bot: [25, 80], music: "ff-tense", poses: ["pole"],
     how: ["Hold the left or right side to lean that way.", "Stay upright to walk faster. Watch out for pigeons landing on your pole!"], art: ["pole", "pigeon"],
     make(g) {
       let a = .04, w = 0, press = new Map(), dist = 0, fell = 0, bird = null, nextBird = 6, step = 0, best = 0, up = 0; const side = () => { let s = 0; press.forEach(x => s += x > 195 ? 1 : -1); return clamp(s, -1, 1); };
@@ -33,7 +33,7 @@
 
   /* ---------- 26. Teacup Tower ---------- */
   Fair.add({
-    id: "teacups", name: "Teacup Tower", skill: "timing", icon: "tea_blue", bg: "fair", secs: 50, unit: "points", bot: [14, 48], music: "ff-waltz",
+    id: "teacups", name: "Teacup Tower", skill: "timing", icon: "tea_blue", bg: "fair", secs: 50, unit: "points", bot: [18, 75], music: "ff-waltz",
     how: ["Tap to drop a cup on the tower.", "Dead centre scores double. Three smashes and you're out."], art: ["tea_red", "tea_blue", "tea_green", "tea_yellow", "tea_pink", "smash", "claw_open"],
     make(g) {
       const COL = ["red", "blue", "green", "yellow", "pink"], W = 122, HT = 47; let st = [], cur = 0, x = 60, dir = 1, fall = null, lives = 3, cam = 0, sway = 0, run = 0, broke = [], squash = 0; const base = () => g.by(672), topX = () => st.length ? st[st.length - 1].x : 195, lean = () => { let s = 0; st.slice(-6).forEach(q => s += q.x - 195); return s / 6; };
@@ -60,11 +60,11 @@
   // Who is in the crowd pictures p00 to p47 (tools/funfair-art/props.py draws them from the same list).
   const PEOPLE = [{"top":"#e2342d","hat":null,"hc":"#4db648","item":null,"ic":"#ffc42e"},{"top":"#2f8df5","hat":"bobble","hc":"#ffc42e","item":null,"ic":"#ff6fb0"},{"top":"#4db648","hat":"top","hc":"#ff6fb0","item":"balloon","ic":"#7b3ff2"},{"top":"#ffc42e","hat":"sun","hc":"#7b3ff2","item":"balloon","ic":"#e2342d"},{"top":"#ff6fb0","hat":"cap","hc":"#e2342d","item":"lolly","ic":"#2f8df5"},{"top":"#7b3ff2","hat":"party","hc":"#2f8df5","item":"lolly","ic":"#4db648"},{"top":"#e2342d","hat":"bobble","hc":"#4db648","item":"scarf","ic":"#ffc42e"},{"top":"#2f8df5","hat":"top","hc":"#ffc42e","item":"scarf","ic":"#ff6fb0"},{"top":"#4db648","hat":"sun","hc":"#ff6fb0","item":null,"ic":"#e2342d"},{"top":"#ffc42e","hat":"cap","hc":"#7b3ff2","item":null,"ic":"#2f8df5"},{"top":"#ff6fb0","hat":"party","hc":"#e2342d","item":"balloon","ic":"#4db648"},{"top":"#7b3ff2","hat":null,"hc":"#2f8df5","item":"balloon","ic":"#ffc42e"},{"top":"#e2342d","hat":"top","hc":"#ffc42e","item":"scarf","ic":"#ff6fb0"},{"top":"#2f8df5","hat":"sun","hc":"#ff6fb0","item":"scarf","ic":"#7b3ff2"},{"top":"#4db648","hat":"cap","hc":"#7b3ff2","item":null,"ic":"#e2342d"},{"top":"#ffc42e","hat":"party","hc":"#e2342d","item":null,"ic":"#2f8df5"},{"top":"#ff6fb0","hat":null,"hc":"#2f8df5","item":"balloon","ic":"#ffc42e"},{"top":"#7b3ff2","hat":"bobble","hc":"#4db648","item":"balloon","ic":"#ff6fb0"},{"top":"#e2342d","hat":"sun","hc":"#ffc42e","item":"lolly","ic":"#7b3ff2"},{"top":"#2f8df5","hat":"cap","hc":"#ff6fb0","item":"lolly","ic":"#e2342d"},{"top":"#4db648","hat":"party","hc":"#7b3ff2","item":"scarf","ic":"#2f8df5"},{"top":"#ffc42e","hat":null,"hc":"#e2342d","item":"scarf","ic":"#4db648"},{"top":"#ff6fb0","hat":"bobble","hc":"#2f8df5","item":null,"ic":"#ffc42e"},{"top":"#7b3ff2","hat":"top","hc":"#4db648","item":null,"ic":"#ff6fb0"},{"top":"#e2342d","hat":"cap","hc":"#ff6fb0","item":"lolly","ic":"#e2342d"},{"top":"#2f8df5","hat":"party","hc":"#7b3ff2","item":"lolly","ic":"#2f8df5"},{"top":"#4db648","hat":null,"hc":"#e2342d","item":"scarf","ic":"#4db648"},{"top":"#ffc42e","hat":"bobble","hc":"#2f8df5","item":"scarf","ic":"#ffc42e"},{"top":"#ff6fb0","hat":"top","hc":"#4db648","item":null,"ic":"#ff6fb0"},{"top":"#7b3ff2","hat":"sun","hc":"#ffc42e","item":null,"ic":"#7b3ff2"},{"top":"#e2342d","hat":"party","hc":"#ff6fb0","item":"balloon","ic":"#e2342d"},{"top":"#2f8df5","hat":null,"hc":"#7b3ff2","item":"balloon","ic":"#2f8df5"},{"top":"#4db648","hat":"bobble","hc":"#e2342d","item":"lolly","ic":"#ffc42e"},{"top":"#ffc42e","hat":"top","hc":"#2f8df5","item":"lolly","ic":"#ff6fb0"},{"top":"#ff6fb0","hat":"sun","hc":"#4db648","item":"scarf","ic":"#7b3ff2"},{"top":"#7b3ff2","hat":"cap","hc":"#ffc42e","item":"scarf","ic":"#e2342d"},{"top":"#e2342d","hat":null,"hc":"#7b3ff2","item":"balloon","ic":"#2f8df5"},{"top":"#2f8df5","hat":"bobble","hc":"#e2342d","item":"balloon","ic":"#4db648"},{"top":"#4db648","hat":"top","hc":"#2f8df5","item":"lolly","ic":"#ffc42e"},{"top":"#ffc42e","hat":"sun","hc":"#4db648","item":"lolly","ic":"#ff6fb0"},{"top":"#ff6fb0","hat":"cap","hc":"#ffc42e","item":"scarf","ic":"#e2342d"},{"top":"#7b3ff2","hat":"party","hc":"#ff6fb0","item":"scarf","ic":"#2f8df5"},{"top":"#e2342d","hat":"bobble","hc":"#7b3ff2","item":null,"ic":"#4db648"},{"top":"#2f8df5","hat":"top","hc":"#e2342d","item":null,"ic":"#ffc42e"},{"top":"#4db648","hat":"sun","hc":"#2f8df5","item":"balloon","ic":"#ff6fb0"},{"top":"#ffc42e","hat":"cap","hc":"#4db648","item":"balloon","ic":"#7b3ff2"},{"top":"#ff6fb0","hat":"party","hc":"#ffc42e","item":"lolly","ic":"#e2342d"},{"top":"#7b3ff2","hat":null,"hc":"#ff6fb0","item":"lolly","ic":"#2f8df5"}], CN = { "#e2342d": "red", "#2f8df5": "blue", "#4db648": "green", "#ffc42e": "yellow", "#ff6fb0": "pink", "#7b3ff2": "purple" }, HN = { bobble: "bobble hat", top: "top hat", sun: "sun hat", cap: "flat cap", party: "party hat" }, IN = { balloon: "balloon", lolly: "lolly", scarf: "scarf" };
   Fair.add({
-    id: "lost", name: "Lost at the Fair", skill: "spotting", icon: "p26", menuIcon: "p26", bg: "fair", secs: 50, unit: "points", bot: [40, 140], music: "ff-chase",
+    id: "lost", name: "Lost at the Fair", skill: "spotting", icon: "p26", menuIcon: "p26", bg: "fair", secs: 50, unit: "points", bot: [50, 160], music: "ff-chase",
     how: ["Somebody's wandered off! Read who's missing.", "Then find them in the crowd and tap them."], art: PEOPLE.map((_, i) => "p" + String(i).padStart(2, "0")),
     make(g) {
       let n = 0, crowd = [], who = 0, t = 0, ph = "look", bad = 0; const facts = p => [`a ${CN[p.top]} coat`, p.hat ? `a ${CN[p.hc]} ${HN[p.hat]}` : "no hat", p.item ? `a ${CN[p.ic]} ${IN[p.item]}` : null].filter(Boolean), key = p => facts(p).join("|");
-      function deal() { const N = Math.min(40, 12 + n * 4), all = g.shuffle(PEOPLE.map((_, i) => i)), seen = new Set(), use = []; for (const i of all) { const k = key(PEOPLE[i]); if (seen.has(k)) continue; seen.add(k); use.push(i); if (use.length >= N) break; } who = g.pick(use.filter(i => PEOPLE[i].hat && PEOPLE[i].item || n > 2)) ?? use[0]; const cs = N <= 12 ? 106 : N <= 20 ? 94 : N <= 30 ? 84 : 76, top = g.top + 132 + cs, bot = g.H - 22, cols = N <= 12 ? 4 : N <= 20 ? 5 : N <= 30 ? 6 : 7, rows = Math.ceil(use.length / cols); crowd = g.shuffle(use).map((i, k) => { const r = Math.floor(k / cols), y = lerp(top, bot, rows > 1 ? r / (rows - 1) : .5); return { i, x: 195 + (k % cols - (cols - 1) / 2 + (r % 2 ? .22 : -.22)) * (350 / cols) + g.rf(-7, 7), y: y + g.rf(-6, 6), s: (cols < 5 ? 106 : cols < 6 ? 94 : cols < 7 ? 84 : 76), b: g.rf(0, 6), v: g.rf(.5, 1.4) }; }).sort((a, b) => a.y - b.y); t = 0; ph = "look"; bad = 0; }
+      function deal() { const N = Math.min(40, 12 + n * 4), all = g.shuffle(PEOPLE.map((_, i) => i)), seen = new Set(), use = []; for (const i of all) { const k = key(PEOPLE[i]); if (seen.has(k)) continue; seen.add(k); use.push(i); if (use.length >= N) break; } who = g.pick(use.filter(i => PEOPLE[i].hat && PEOPLE[i].item || n > 2)) ?? use[0]; const cs = N <= 12 ? 106 : N <= 20 ? 94 : N <= 30 ? 84 : 76, top = g.top + 146 + cs, bot = g.H - 22, cols = N <= 12 ? 4 : N <= 20 ? 5 : N <= 30 ? 6 : 7, rows = Math.ceil(use.length / cols); crowd = g.shuffle(use).map((i, k) => { const r = Math.floor(k / cols), y = lerp(top, bot, rows > 1 ? r / (rows - 1) : .5); return { i, x: clamp(195 + (k % cols - (cols - 1) / 2 + (r % 2 ? .22 : -.22)) * (344 / cols) + g.rf(-7, 7), 40, 350), y: y + g.rf(-6, 6), s: (cols < 5 ? 106 : cols < 6 ? 94 : cols < 7 ? 84 : 76), b: g.rf(0, 6), v: g.rf(.5, 1.4) }; }).sort((a, b) => a.y - b.y); t = 0; ph = "look"; bad = 0; }
       deal();
       return {
         step(dt) { t += dt; bad = Math.max(0, bad - dt); if (ph === "found" && t > .9) { n++; deal(); g.fx("ff-tannoy", { vol: .5 }); } }, start() { g.fx("ff-tannoy"); },
@@ -80,7 +80,7 @@
 
   /* ---------- 28. Sneak In: move while he's asleep ---------- */
   Fair.add({
-    id: "sneak", name: "Sneak In", skill: "nerve", icon: "guard_sleep", bg: "fair", secs: 45, unit: "points", bot: [80, 320], music: "ff-sneak", poses: ["back", "bw"],
+    id: "sneak", name: "Sneak In", skill: "nerve", icon: "guard_sleep", bg: "fair", secs: 45, unit: "points", bot: [120, 330], music: "ff-sneak", poses: ["back", "bw"],
     how: ["Hold to tiptoe past the guard without a ticket.", "Let go when he stirs. If he sees you move, you're back to the start!"], art: ["guard_sleep", "guard_look", "guard_peek", "ticket"],
     make(g) {
       let p = 0, hold = false, st = "sleep", t = 0, dur = 2.2, caught = 0, trips = 0, won = 0, feet = 0, fake = false, zz = 0; const go = (s, d) => { st = s; t = 0; dur = d; };
@@ -89,7 +89,7 @@
         hold(id, on) { hold = on; }, down() { hold = true; }, up() { hold = false; }, tap() {},
         step(dt) {
           t += dt; zz += dt; const hard = clamp((g.t / 45 + trips * .25)); if (won) { won -= dt; if (won <= 0) { won = 0; p = 0; } } else if (caught) { caught -= dt; if (caught <= .6) p = lerp(p, 0, Math.min(1, dt * 9)); if (caught <= 0) { caught = 0; p = 0; go("sleep", 1.6); } }
-          if (t > dur && !caught) { if (st === "sleep") { fake = g.rnd() < .3; go("stir", lerp(.62, .36, hard)); g.fx("ff-snort"); g.buzz(20); } else if (st === "stir") { if (fake) go("sleep", g.rf(.7, 1.7)); else { go("look", g.rf(.9, 1.9)); g.fx("ff-hey"); } } else go("sleep", lerp(g.rf(1.4, 3), g.rf(.8, 1.9), hard)); }
+          if (t > dur && !caught) { if (st === "sleep") { fake = g.rnd() < .3; go("stir", lerp(.75, .48, hard)); g.fx("ff-snort"); g.buzz(20); } else if (st === "stir") { if (fake) go("sleep", g.rf(.7, 1.7)); else { go("look", g.rf(.9, 1.9)); g.fx("ff-hey"); } } else go("sleep", lerp(g.rf(1.4, 3), g.rf(.8, 1.9), hard)); }
           if (hold && !won && !caught) { p += dt * .165; feet += dt; if (feet > .24) { feet = 0; g.fx("ff-tiptoe", { vol: .5, rate: .9 + Math.random() * .3 }); } if (st === "look" && t > .13) { caught = 1.7; g.fx("whistle"); g.voice(g.me.char, "aww"); g.shake(14); g.buzz([80, 40, 80]); g.flash("#e2342d", .45); g.float("Oi!", 195, g.by(360), "#fff", 64); hold = false; } if (p >= 1) { p = 1; won = 1.2; trips++; g.score = trips * 100; g.float("You're in!", 195, g.by(420), g.GOLD, 46); g.fx("right"); g.voice(g.me.char, "yay"); g.confetti(); } }
           if (!caught) g.score = Math.max(g.score, trips * 100 + (won ? 0 : Math.round(p * 100)));
         },
@@ -106,7 +106,7 @@
 
   /* ---------- 29. Toffee Apple Snatch: only you, or nobody ---------- */
   Fair.add({
-    id: "snatch", name: "Toffee Apple Snatch", skill: "bluffing", icon: "apple_red", bg: "stallbg", secs: 0, unit: "points", group: true, music: "ff-silly", noScore: true,
+    id: "snatch", name: "Toffee Apple Snatch", skill: "bluffing", icon: "apple_red", bg: "stallbg", secs: 0, unit: "points", group: true, fits: [3, 6], music: "ff-silly", noScore: true,
     how: ["Everyone secretly grabs an apple. Bigger numbers score more.", "If two of you grab the same one, nobody gets it!"], art: ["apple_red", "apple_green", "apple_pink", "apple_yellow", "apple_blue", "apple_purple"],
     make(g) {
       const n = g.players.length, V = [1, 2, 3, 5, 8, 10].slice(-Math.min(6, Math.max(4, n + 1))), COL = ["green", "blue", "yellow", "pink", "purple", "red"].slice(-V.length), pts = Array(n).fill(0), ROUNDS = 7; let r = 0, ph = "", t = 0, mine = -1, acts = null, prev = Array(n).fill(-1);
@@ -119,7 +119,7 @@
         draw(c) {
           c.fillStyle = "#b9743a"; g.rr(16, g.by(470) - 4, 358, 14, 6); c.fill(); V.forEach((v, k) => { const a = A(k), by = acts ? acts.map((q, i) => q === k ? i : -1).filter(i => i >= 0) : [], won = ph === "tell" && by.length === 1, clash = ph === "tell" && by.length > 1, taken = won ? g.ease.out(t * 3) : 0; g.shadow(a.x, a.y - 2, 38); g.spr("apple_" + COL[k], a.x + (clash ? Math.sin(t * 40) * 6 * clamp(1 - t) : 0), a.y + 2 - taken * 26, 86, { ay: 1, r: clash ? clamp(t * 3) * .3 : 0, a: clash ? 1 - clamp(t - .6) * .7 : 1 }); g.text(v, a.x, a.y - 36 - taken * 26, 38); if (mine === k && ph !== "tell") { c.strokeStyle = "#7dff8a"; c.lineWidth = 6; c.beginPath(); c.arc(a.x, a.y - 44, 52, 0, 7); c.stroke(); } if (ph === "pick") g.hit(String(k), a.x - 56, a.y - 130, 112, 138);
             if (acts && (ph === "grab" || ph === "tell")) by.forEach((i, m) => { const q = g.ease.back(clamp(t * 2.4 - i * .3) + (ph === "tell" ? 1 : 0)), x = a.x + (m - (by.length - 1) / 2) * 36; if (q > 0) g.spr(`c-${g.players[i].char}-${won ? "happy" : clash ? "sad" : "idle"}`, x, a.y + 34, 0, { h: 66 * Math.min(1.1, q), ay: 1 }); }); });
-          const w = 366 / n; g.card(12, g.H - 66, 366, 56, { r: 20 }); g.players.forEach((p, i) => { const x = 12 + w * (i + .5); g.spr(`c-${p.char}-idle`, x - 22, g.H - 38, 0, { h: 56 }); g.words(pts[i], x + 18, g.H - 54, 50, 25, { w: 800, col: i ? g.INK : g.RED }); }); if (ph === "pick" || ph === "wait") { g.card(40, g.top + 6, 310, 46); g.words(ph === "pick" ? "Grab one!" : "Waiting for the others…", 195, g.top + 15, 300, 22, { w: 800 }); } g.text(`Go ${r + 1} of ${ROUNDS}`, 195, g.top + 76, 18);
+          const w = 366 / n; g.card(12, g.H - 66, 366, 56, { r: 20 }); g.players.forEach((p, i) => { const x = 12 + w * (i + .5); g.spr(`c-${p.char}-idle`, x - (n > 4 ? 15 : 22), g.H - 38, 0, { h: n > 4 ? 42 : 56 }); g.words(pts[i], x + (n > 4 ? 14 : 18), g.H - 54 + (n > 4 ? 3 : 0), 50, n > 4 ? 20 : 25, { w: 800, col: i ? g.INK : g.RED }); }); if (ph === "pick" || ph === "wait") { g.card(40, g.top + 6, 310, 46); g.words(ph === "pick" ? "Grab one!" : "Waiting for the others…", 195, g.top + 15, 300, 22, { w: 800 }); } g.text(`Go ${r + 1} of ${ROUNDS}`, 195, g.top + 76, 18);
         },
       };
     },
@@ -127,11 +127,11 @@
 
   /* ---------- 30. Hide and Shriek: one seeker, everyone else hides ---------- */
   Fair.add({
-    id: "hide", name: "Hide and Shriek", skill: "one v all", icon: "ghost", bg: "ghostbg", secs: 0, unit: "points", group: true, music: "ff-sneak", noScore: true,
+    id: "hide", name: "Hide and Shriek", skill: "one v all", icon: "ghost", bg: "ghostbg", secs: 0, unit: "points", group: true, fits: [3, 6], music: "ff-sneak", noScore: true,
     how: ["Hide in a ghost train car. One of you is the seeker, who opens three.", "Take it in turns. Stay hidden for 2 points, find someone for 2."], art: ["gcar_shut", "gcar_open", "ghost"],
     make(g) {
       const n = g.players.length, N = 6, pts = Array(n).fill(0), turns = g.shuffle(g.players.map((_, i) => i)); if (turns[0] === 0 && n > 1) { [turns[0], turns[1]] = [turns[1], turns[0]]; } let r = 0, ph = "", t = 0, hid = null, opened = [], found = [], mine = -1, tries = 0, note = "", bag = []; const OPEN = 3, seek = () => turns[r], past = Array(n).fill(-1);
-      const next = () => { ph = "hide"; t = 0; hid = null; opened = []; found = []; mine = -1; tries = 0; note = ""; bag = g.shuffle([0, 1, 2, 3, 4, 5]); if (!seek()) hideAll(-1); }, box = i => ({ x: 73 + (i % 3) * 122, y: g.by(i < 3 ? 412 : 612) });
+      const next = () => { ph = "hide"; t = 0; hid = null; opened = []; found = []; mine = -1; tries = 0; note = ""; bag = g.shuffle([0, 1, 2, 3, 4, 5]); if (!seek()) hideAll(-1); }, box = i => ({ x: 73 + (i % 3) * 122, y: Math.max(g.by(i < 3 ? 412 : 612), g.top + (i < 3 ? 214 : 372)) });
       const bot = (p, i) => i === seek() ? -1 : g.pick([0, 1, 2, 3, 4, 5].filter(k => k !== past[i]));
       function hideAll(m) { mine = m; ph = "wait"; g.clock(null); g.table(m, bot, all => { hid = all; hid.forEach((q, i) => past[i] = q); ph = "seek"; t = 0; g.fx("door-creak"); }, 1); }
       function open(k) { if (opened.includes(k)) return; opened.push(k); tries++; t = 0; ph = "peek"; g.fx("ff-door"); const who = hid.map((q, i) => q === k ? i : -1).filter(i => i >= 0); g.after(.35, () => { const b = box(k); if (who.length) { who.forEach(i => { found.push(i); pts[seek()] += 2; g.voice(g.players[i].char, "aww"); }); g.fx("scream"); g.shake(12); g.buzz(90); g.burst(b.x, b.y - 80, ["#fff", g.GOLD, g.PURPLE], 24); g.float(who.includes(0) ? "Found you!" : "Found!", b.x, b.y - 150, seek() ? "#ffb0a8" : g.GOLD); } else { g.fx("ff-boo"); g.float("Boo!", b.x, b.y - 150, "#fff", 36); } }); }
@@ -139,7 +139,7 @@
         start: next, tap(id) { const k = +id; if (ph === "hide") { g.fx("ff-door"); hideAll(k); } else if (ph === "seek" && !seek()) open(k); },
         step(dt) {
           t += dt; if (ph === "hide") { g.clock(9 - t, 9); if (t > 9) hideAll(g.ri(0, 5)); } else if (ph === "seek") { if (seek()) { if (t > 1.1) open(bag[tries]); } else { g.clock(10 - t, 10); if (t > 10) { open(bag.find(q => !opened.includes(q))); g.clock(null); } } }
-          else if (ph === "peek" && t > 1.35) { g.clock(null); if (tries >= OPEN || found.length >= n - 1) { ph = "tell"; t = 0; hid.forEach((q, i) => { if (q >= 0 && !found.includes(i)) { pts[i] += 2; const b = box(q); g.float("Safe! +2", b.x, b.y - 140, "#c9ffc4", 24); g.after(i * .15, () => g.voice(g.players[i].char, "yay", { vol: .6 })); } }); } else { ph = "seek"; t = 0; } }
+          else if (ph === "peek" && t > 1.35) { g.clock(null); if (tries >= OPEN || found.length >= n - 1) { ph = "tell"; t = 0; hid.forEach((q, i) => { if (q >= 0 && !found.includes(i)) { pts[i] += 2; const b = box(q); g.float("Safe! +2", b.x, b.y - 96, "#c9ffc4", 20); g.after(i * .15, () => g.voice(g.players[i].char, "yay", { vol: .6 })); } }); } else { ph = "seek"; t = 0; } }
           else if (ph === "tell" && t > 2.4) { if (++r >= n) { r = n - 1; ph = "end"; g.scores = pts.slice(); g.score = pts[0]; g.finish(); } else next(); }
         },
         draw(c) {
@@ -149,7 +149,7 @@
             else if (mine === i && ph !== "hide") { g.flag(g.me, b.x, b.y - 128); } if ((ph === "hide" && !meS) || (ph === "seek" && meS && !op)) g.hit(String(i), b.x - 58, b.y - 130, 116, 140);
           }
           g.card(12, g.top + 4, 366, 58, { r: 22, col: meS ? g.GOLD : g.CREAM }); g.spr(`c-${S.char}-idle`, 46, g.top + 34, 0, { h: 66 }); g.words(ph === "hide" ? `${S.name} is seeking. Tap a car to hide in!` : ph === "wait" ? (meS ? "You're the seeker. They're hiding…" : "Shh…") : ph === "tell" ? "Everybody out!" : meS ? `You're seeking! Open ${OPEN - tries} more` : `${S.name} is looking…`, 224, g.top + 33, 280, 20, { w: 800, mid: 1 });
-          const w = 366 / n; g.card(12, g.H - 64, 366, 54, { r: 20 }); g.players.forEach((p, i) => { const x = 12 + w * (i + .5); g.spr(`c-${p.char}-idle`, x - 22, g.H - 37, 0, { h: 54 }); g.words(pts[i], x + 18, g.H - 53, 50, 25, { w: 800, col: i ? g.INK : g.RED }); });
+          const w = 366 / n; g.card(12, g.H - 64, 366, 54, { r: 20 }); g.players.forEach((p, i) => { const x = 12 + w * (i + .5); g.spr(`c-${p.char}-idle`, x - (n > 4 ? 15 : 22), g.H - 37, 0, { h: n > 4 ? 42 : 54 }); g.words(pts[i], x + (n > 4 ? 14 : 18), g.H - 53 + (n > 4 ? 3 : 0), 50, n > 4 ? 20 : 25, { w: 800, col: i ? g.INK : g.RED }); });
         },
       };
     },

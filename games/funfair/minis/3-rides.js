@@ -10,7 +10,7 @@
     make(g) {
       let r = 0, n = 3, cups = [], duck = 0, ph = "", t = 0, moves = [], mi = 0, pick = -1; const ROUNDS = 6, by = () => g.by(618), X = i => 195 + (i - (n - 1) / 2) * (n < 4 ? 118 : n < 5 ? 92 : 75), CW = () => n < 4 ? 104 : n < 5 ? 86 : 70;
       function deal() { n = r < 2 ? 3 : r < 4 ? 4 : 5; cups = Array.from({ length: n }, (_, i) => ({ s: i, x: X(i), z: 0 })); duck = g.ri(0, n - 1); ph = "show"; t = 0; pick = -1; mi = 0; moves = []; const m = 4 + r * 2; let last = ""; for (let i = 0; i < m; i++) { const mv = []; const used = []; const k = r >= 3 && n >= 4 && g.rnd() < .45 ? 2 : 1; for (let j = 0; j < k; j++) { let a, b, tries = 0; do { a = g.ri(0, n - 1); b = g.ri(0, n - 1); } while ((a === b || used.includes(a) || used.includes(b) || (k === 1 && [a, b].sort().join() === last)) && ++tries < 60); if (a !== b && !used.includes(a) && !used.includes(b)) { mv.push([a, b]); used.push(a, b); last = [a, b].sort().join(); } } if (mv.length) moves.push(mv); } g.fx("ff-squeak"); }
-      const DUR = () => [.52, .42, .37, .31, .27, .23][r];
+      const DUR = () => [.55, .46, .41, .36, .32, .29][r];
       return {
         start: deal,
         step(dt) {
@@ -32,7 +32,7 @@
 
   /* ---------- 18. Teddy Grabber: across, back, drop ---------- */
   Fair.add({
-    id: "grabber", name: "Teddy Grabber", skill: "timing", icon: "claw_open", bg: "cab", secs: 0, unit: "points", bot: [20, 90], music: "ff-silly",
+    id: "grabber", name: "Teddy Grabber", skill: "timing", icon: "claw_open", bg: "cab", secs: 0, unit: "points", bot: [25, 110], music: "ff-silly",
     how: ["Hold to move the claw across. Let go to stop.", "Hold again to move it back, then it drops. Five goes."], art: ["claw_open", "claw_shut", "pz_teddy", "pl_alien", "pl_uni", "pl_penguin", "bob_yellow", "pz_crown"],
     make(g) {
       const KIND = [["bob_yellow", 10, .8], ["pl_alien", 15, .95], ["pl_penguin", 15, .95], ["pl_uni", 20, 1], ["pz_teddy", 25, 1.15], ["pz_crown", 40, .8]]; let toys = [], cx = .06, cz = .1, ph = "x", t = 0, hold = false, go = 5, got = null, dropY = 0, slip = 0, waited = 0;
@@ -98,10 +98,10 @@
 
   /* ---------- 20. Tug of War: heave on the beat ---------- */
   Fair.add({
-    id: "tug", name: "Tug of War", skill: "rhythm", icon: "c-rat-pull", bg: "fair", secs: 28, unit: "points", bot: [35, 85], group: true, team: true, music: "ff-march", poses: ["pull"],
+    id: "tug", name: "Tug of War", skill: "rhythm", icon: "c-rat-pull", bg: "fair", secs: 28, unit: "points", bot: [35, 85], group: true, fits: [4, 4], team: true, music: "ff-march", poses: ["pull"],
     how: ["Tap left and right in turn, as the ball swings to each side.", "Steady rhythm beats mad tapping!"], art: ["woodball", "c-rat-pull"],
     make(g) {
-      const four = [0, 1, 2, 3].map(i => g.players[i] || { name: "Bumper", char: "rat" }); let rope = 0, vel = 0, ph = 0, beat = 0, used = -1, good = 0, all = 0, say = null, st = 0, lean = 0, big = 0; const rate = () => 1.5 + g.t * .034, foe = .30 + g.rnd() * .12;
+      const four = [0, 1, 2, 3].map(i => g.players[i] || { name: "Bumper", char: "rat" }); let rope = 0, vel = 0, ph = 0, beat = 0, used = -1, good = 0, all = 0, say = null, st = 0, lean = 0, big = 0; const rate = () => 1.5 + g.t * .034, foe = .34 + g.rnd() * .14;
       const press = s => { const side = Math.sin(ph) >= 0 ? 1 : -1, k = Math.floor((ph + Math.PI / 2) / Math.PI), off = Math.abs(ph - (k - .0) * Math.PI - (0)); const c0 = Math.sin(ph) * s; /* 1 at that side's end */ const n = Math.round((ph - Math.PI / 2) / Math.PI), d = Math.abs(ph - (n * Math.PI + Math.PI / 2)) / Math.PI; const right = (n % 2 === 0 ? 1 : -1) === s; all++;
         if (right && n !== used && d < .3) { used = n; const p = d < .1 ? 1 : d < .19 ? .72 : .4; good += p; vel += .125 * p; say = p === 1 ? ["Heave!", g.GOLD] : p > .5 ? ["Good!", "#fff"] : ["Okay", "#fff"]; st = .5; lean = 1; g.fx("ff-rope", { rate: .9 + p * .2 }); g.buzz(30); if (p === 1 && ++big % 4 === 0) g.voice(g.me.char, "go", { vol: .7 }); } else { vel -= .055; say = ["Slip!", "#ffb0a8"]; st = .4; g.fx("ff-skid", { vol: .4 }); } };
       const done = () => { const won = rope > 0, s = Math.round(clamp(50 + rope * 50, 0, 100)); g.scores = g.players.map((_, i) => i < 2 ? s : 100 - s); g.score = s; g.voice(g.me.char, won ? "yay" : "aww"); };
@@ -123,7 +123,7 @@
 
   /* ---------- 21. Buzz Wire ---------- */
   Fair.add({
-    id: "wire", name: "Buzz Wire", skill: "steady", icon: "loop", bg: "table", secs: 50, unit: "points", bot: [90, 300], music: "ff-tense",
+    id: "wire", name: "Buzz Wire", skill: "steady", icon: "loop", bg: "table", secs: 50, unit: "points", bot: [150, 390], music: "ff-tense",
     how: ["Drag the ring along the wire to the bell.", "Touch the wire and it's bzzzt, back to the last marker. Three wires."], art: ["loop", "bell"],
     make(g) {
       let lv = 0, path = [], at = 0, rx = 0, ry = 0, grab = null, buzzT = 0, saved = 0, tr = 0; const TOL = [27, 23, 19], MARKS = 5;
@@ -151,11 +151,11 @@
 
   /* ---------- 22. Penny Pusher ---------- */
   Fair.add({
-    id: "pennies", name: "Penny Pusher", skill: "nerve", icon: "disc_copper", bg: null, secs: 45, unit: "points", bot: [18, 75], music: "ff-jolly",
+    id: "pennies", name: "Penny Pusher", skill: "nerve", icon: "disc_copper", bg: null, secs: 45, unit: "points", bot: [18, 62], music: "ff-jolly",
     how: ["Tap to drop a coin. Pick your spot and your moment.", "Coins that fall off the front are yours. Silver is 3, gold is 10."], art: ["disc_copper", "disc_silver", "disc_gold", "token"],
     make(g) {
-      const R = 17, VAL = { copper: 1, silver: 3, gold: 10 }; let D = [], left = 22, load = 0, aim = 195, fall = []; const L = 26, Rr = 364, top = () => g.top + 70, front = () => g.H - 128, push = () => top() + 98 + Math.sin(g.t * 1.9 - 1.57) * 38;
-      const ready = () => { const y0 = top() + 150, rows = Math.floor((front() - y0 - 4) / 31); for (let r = 0; r < rows; r++) for (let i = 0; i < 9; i++) { if (g.rnd() < .13) continue; const k = g.rnd(); D.push({ x: L + 24 + i * 36 + (r % 2 ? 14 : 0) + g.rf(-4, 4), y: y0 + r * 31 + g.rf(-3, 3), k: k < .05 ? "gold" : k < .22 ? "silver" : "copper", r: g.rf(0, 6) }); } D = D.filter(d => d.x < Rr - R); };
+      const R = 17, VAL = { copper: 1, silver: 3, gold: 10 }; let D = [], left = 22, load = 0, aim = 195, fall = []; const L = 26, Rr = 364, ROWS = 7, LONG = 150 + ROWS * 31 + 6, top = () => g.top + 70 + Math.max(0, (g.H - 128 - g.top - 70 - LONG) * .45), front = () => Math.min(g.H - 128, top() + LONG), push = () => top() + 98 + Math.sin(g.t * 1.9 - 1.57) * 38;
+      const ready = () => { const y0 = top() + 150, rows = Math.floor((front() - y0 - 4) / 31); for (let r = 0; r <= rows; r++) for (let i = 0; i < 9; i++) { const k = g.rnd(); D.push({ x: L + 24 + i * 36 + (r % 2 ? 14 : 0) + g.rf(-4, 4), y: y0 + r * 31 + g.rf(-3, 3), k: k < .05 ? "gold" : k < .22 ? "silver" : "copper", r: g.rf(0, 6) }); } D = D.filter(d => d.x < Rr - R); };
       function solve(p) {
         for (let it = 0; it < 7; it++) {
           for (const d of D) { if (d.drop > 0) continue; if (d.y < p + R) d.y = p + R; if (d.y < front() - 60) d.x = clamp(d.x, L + R, Rr - R); }
@@ -171,7 +171,7 @@
         },
         draw(c) {
           const p = push(), T = top(), Fy = front(), gr = c.createLinearGradient(0, 0, 0, g.H); gr.addColorStop(0, "#e8453d"); gr.addColorStop(1, "#a81f1b"); c.fillStyle = gr; c.fillRect(0, 0, 390, g.H); for (let i = 0; i < 26; i++) { const on = Math.floor(g.t * 4 + i) % 3 === 0; c.fillStyle = on ? "#fff3b0" : "#ffb52e"; [[11, 80 + i * 32], [379, 80 + i * 32]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); }); }
-          c.fillStyle = "#234a8f"; g.rr(L - 4, T, Rr - L + 8, Fy - T + 4, 12); c.fill(); const g2 = c.createLinearGradient(0, T, 0, Fy); g2.addColorStop(0, "#3f74cf"); g2.addColorStop(1, "#6ea4f2"); c.fillStyle = g2; c.fillRect(L, T, Rr - L, Fy - T); c.fillStyle = "rgba(255,255,255,.12)"; for (let i = 0; i < 6; i++) c.fillRect(L, T + 160 + i * 74, Rr - L, 26);
+          c.fillStyle = "#234a8f"; g.rr(L - 4, T, Rr - L + 8, Fy - T + 4, 12); c.fill(); const g2 = c.createLinearGradient(0, T, 0, Fy); g2.addColorStop(0, "#3f74cf"); g2.addColorStop(1, "#6ea4f2"); c.fillStyle = g2; c.fillRect(L, T, Rr - L, Fy - T); c.fillStyle = "rgba(255,255,255,.12)"; for (let i = 0; T + 186 + i * 74 < Fy; i++) c.fillRect(L, T + 160 + i * 74, Rr - L, 26);
           c.fillStyle = "#120d33"; c.fillRect(L - 4, Fy, Rr - L + 8, 48); for (const d of D) if (!(d.drop > 0)) { c.fillStyle = "rgba(10,20,70,.35)"; c.beginPath(); c.ellipse(d.x + 3, d.y + 6, R, R * .92, 0, 0, 7); c.fill(); }
           for (const d of D) if (!(d.drop > 0)) g.spr("disc_" + d.k, d.x, d.y, R * 2.06, { r: d.r }); const s = c.createLinearGradient(0, p - 60, 0, p); s.addColorStop(0, "#ffd76a"); s.addColorStop(1, "#f0a91c"); c.fillStyle = "rgba(10,10,50,.35)"; c.fillRect(L, p, Rr - L, 12); c.fillStyle = s; c.fillRect(L, T, Rr - L, p - T); c.fillStyle = "#c77f0c"; c.fillRect(L, p - 12, Rr - L, 12); c.fillStyle = "rgba(255,255,255,.4)"; c.fillRect(L, p - 14, Rr - L, 3); g.text("Pennies", 195, Math.max(T + 26, p - 48), 26, { col: g.RED, stroke: "#fff6e0", line: 7, drop: 0 });
           for (const d of D) if (d.drop > 0) { const q = 1 - d.drop / .45; g.spr("disc_copper", d.x, lerp(T - 24, d.y, q * q), R * 2.06 * (1.5 - q * .5), { sx: Math.cos(q * 12) * .5 + .5 }); } for (const f of fall) g.spr("disc_" + f.k, f.x, f.y + f.t * f.t * 500, R * 2.06, { sy: Math.cos(f.t * 14), a: (.6 - f.t) * 4 });
@@ -184,7 +184,7 @@
   /* ---------- 23. Change Please: count out the change ---------- */
   const RIDES = [["Waltzer", "waltz_red"], ["Helter-skelter", "helter"], ["Dodgems", "dodgem_blue"], ["Carousel", "carousel"], ["Candyfloss", "puff_pink"], ["Hook a Duck", "bob_yellow"], ["Ice cream", "cone"], ["Coconuts", "coco_nut"]], CASTC = Object.keys(Fair.CHARS), money = p => p >= 100 ? "£" + (p / 100).toFixed(2) : p + "p";
   Fair.add({
-    id: "change", name: "Change, Please!", skill: "sums", icon: "coin_100", bg: "kiosk", secs: 50, unit: "points", bot: [30, 150], music: "ff-chase",
+    id: "change", name: "Change, Please!", skill: "sums", icon: "coin_100", bg: "kiosk", secs: 50, unit: "points", bot: [40, 160], music: "ff-chase",
     how: ["They've paid too much. Tap coins to give the right change.", "Tap a coin in the tray to take it back."], art: ["coin_200", "coin_100", "coin_50", "coin_20", "coin_10", "coin_5", ...new Set(RIDES.map(r => r[1])), ...CASTC.flatMap(k => ["idle", "happy", "sad", "blink", "walk", "cheer"].map(p => `c-${k}-${p}`))],
     make(g) {
       const C = [200, 100, 50, 20, 10, 5], TY = () => Math.min(g.by(560), g.H - 296); let n = 0, ride = RIDES[0], price = 0, paid = 0, tray = [], who = "duck", ph = "in", t = 0, over = 0; const sum = () => tray.reduce((a, b) => a + b, 0), due = () => paid - price;
@@ -205,7 +205,7 @@
 
   /* ---------- 24. Plate Spinner ---------- */
   Fair.add({
-    id: "plates", name: "Plate Spinner", skill: "juggling", icon: "plate", bg: "bigtop", secs: 38, unit: "points", bot: [60, 150], music: "ff-chase",
+    id: "plates", name: "Plate Spinner", skill: "juggling", icon: "plate", bg: "bigtop", secs: 38, unit: "points", bot: [80, 170], music: "ff-chase",
     how: ["Keep the plates spinning. Tap one when it wobbles.", "More plates keep coming!"], art: ["plate", "smash"],
     make(g) {
       const P = [[195, 0], [80, 1], [310, 1], [137, 2], [253, 2], [52, 3], [338, 3]], plates = P.map((p, i) => ({ x: p[0], i, e: i < 3 ? 1 : 0, on: i < 3, a: 0, gone: 0, w: g.rf(0, 6), pop: 0 })), H = () => g.H - 64, Y = p => lerp(g.top + 70, g.H * .62, P[p.i][1] / 3); let acc = 0, down = 0;
