@@ -36,7 +36,7 @@
  "race-bell": {"prompt": "single bright brass bell ding, boxing ring bell, one strike, clean", "secs": 1.5, "takes": 1, "vol": 0.5},
  "klaxon": {"prompt": "short funny fairground klaxon horn, ah-ooga, time is up", "secs": 1.5, "takes": 1, "vol": 0.5},
  "win-jingle": {"prompt": "triumphant seaside fairground organ victory jingle, short, cheerful, ends on a big finish", "secs": 5, "takes": 1, "vol": 0.7},
- "seaside": {"prompt": "gentle seaside beach ambience, small waves, distant seagulls, faint happy crowd on a pier, no music", "secs": 20, "takes": 1, "loop": true, "vol": 0.3, "ambience": true},
+ "seaside": {"prompt": "gentle seaside beach ambience, small waves, distant seagulls, faint happy crowd on a pier, no music", "secs": 20, "takes": 1, "loop": true, "vol": 0.17, "ambience": true},
  "right": {"prompt": "cheerful game show correct answer chime, bright bells, short, positive", "secs": 1.2, "takes": 1, "vol": 0.6},
  "right-soft": {"prompt": "elegant soft casino win chime, two warm bell notes, refined, short", "secs": 1.2, "takes": 1, "vol": 0.55},
  "wrong": {"prompt": "game show wrong answer buzzer, short low comedic buzz", "secs": 1, "takes": 1, "vol": 0.45},
