@@ -91,6 +91,8 @@ window.PRBots = (function () {
         const V = S.V;
         // Keep a 7 or better.
         if (S.phase === 'playing' && V && V.phase === 'turns' && V.order[V.turn] === b.id) act('t' + S.dealNo + '.' + V.turn, 2, 4, () => ({ t: 'act', d: S.dealNo, k: V.turn, a: V.hands[b.id] % 13 >= 6 ? 'keep' : 'swap' }));
+        // As dealer: once every card is turned over, stick with a 7 or better, or turn over a card from the deck.
+        if (S.phase === 'playing' && V && V.phase === 'dealer' && S.dealer === b.id) act('d' + S.dealNo, 2, 4, () => ({ t: 'act', d: S.dealNo, k: V.turn, a: V.hands[b.id] % 13 >= 6 ? 'keep' : 'swap' }));
       }
     },
     light: {
