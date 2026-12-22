@@ -402,7 +402,7 @@ function renderTable(wrap, mode) {
       if (p.id === S.dealer) cls += ' dealer';
       if (p.out) cls += ' out';
       else if (p.lives === 1) cls += ' last';
-      if (virt() && S.V && (S.V.phase === 'turns' || S.V.phase === 'busy') && S.V.order[S.V.turn] === p.id) cls += ' turn';
+      if (virt() && S.V && ['turns', 'busy', 'dealer', 'dbusy'].includes(S.V.phase) && S.V.order[S.V.turn] === p.id) cls += ' turn';
       const offl = virt() && !p.out && !p.on ? '<span class="offl">phone offline</span>' : '';
       inner = `${handHTML(p)}
         <div class="plate">${oi >= 0 ? `<span class="ord">${oi + 1}</span>` : ''}${p.id === S.dealer ? '<span class="dbtn">D</span>' : ''}<b>${esc(p.name)}</b><div class="chips">${chips(p.out ? 0 : p.lives, S.lives)}</div>${offl}</div>`;
@@ -677,7 +677,7 @@ async function removePlayer(id) {
     if (V) { await collect(); await dealRound(); }
   }
   busy = false;
-  if (V && !wasDealer && V.phase === 'turns' && V.turn >= V.order.length) vReveal();
+  if (V && !wasDealer && V.phase === 'turns' && V.turn >= V.order.length - 1) vReveal();
 }
 function newGame(same) {
   const keep = same ? S : { lives: S.lives, players: [], muted: S.muted, mode: S.mode, stash: S.stash, kicked: [] };
@@ -767,9 +767,9 @@ function handHTML(p) {
   if (!S.dealt || p.out) return '<div class="back hand none"></div>';
   const V = S.V;
   if (virt() && V && V.hands[p.id] !== undefined) {
-    const all = V.phase === 'reveal' && V.open;
+    const all = !!V.open && (V.phase === 'reveal' || V.phase === 'dealer' || V.phase === 'dbusy');
     if (all || V.kings.includes(p.id)) {
-      const key = S.dealNo + ':' + p.id + ':' + (all ? 'a' : 'k');
+      const key = S.dealNo + ':' + p.id + ':' + (all ? 'a' + V.hands[p.id] : 'k');
       const isNew = !flipped.has(key); flipped.add(key);
       const extra = (all && V.low && V.low.includes(p.id) ? 'low' : !all ? 'king' : '') + (isNew ? '' : ' still');
       if (!all || V.open.includes(p.id)) return faceHTML(V.hands[p.id], extra);
@@ -806,6 +806,7 @@ async function aesFor(pub) {
 async function lockCard(p) {
   const V = S.V;
   if (!p || !p.pub || !V || V.hands[p.id] === undefined) return;
+  if (p.id === S.dealer && !V.dOpen) return; // the dealer's card stays face down until the end
   const c = V.hands[p.id], tag = [S.gid, S.dealNo, c, p.kf].join('.');
   if (encC[p.id] && encC[p.id].tag === tag) return;
   try {
@@ -849,8 +850,8 @@ function publish() {
     players: S.players.map(p => ({ id: p.id, name: p.name, lives: inGame ? p.lives : S.lives, out: !!p.out, on: !!p.on, kf: p.kf || '' })),
     dealer: S.dealer, round: S.round, winner: S.winner, dealNo: S.dealNo,
     phase: V ? V.phase : '', order: V ? V.order : [], turn: V ? V.turn : 0, kings: V ? V.kings : [], log: V ? V.log : '',
-    shown: reveal && V.open ? Object.fromEntries(V.open.map(id => [id, V.hands[id]])) : null,
-    low: reveal ? V.low || null : null, res: V ? V.res : null, fx: S.fx,
+    shown: V && (reveal || V.phase === 'dealer' || V.phase === 'dbusy') && V.open ? Object.fromEntries(V.open.map(id => [id, V.hands[id]])) : null,
+    low: reveal ? V.low || null : null, dOpen: V ? !!V.dOpen : false, res: V ? V.res : null, fx: S.fx,
     tvKey: tvKey ? tvKey.pub : null,
     cards: V && V.phase !== 'result' ? Object.fromEntries(V.order.filter(id => encC[id] && encC[id].tag.startsWith(S.gid + '.' + S.dealNo + '.')).map(id => [id, { iv: encC[id].iv, ct: encC[id].ct }])) : null
   });
@@ -882,8 +883,9 @@ async function onPhone(m) {
     await lockCard(p);
   } else if (m.t === 'act') {
     const V = S.V;
-    if (!p || !V || V.phase !== 'turns' || busy || m.d !== S.dealNo || m.k !== V.turn || V.order[V.turn] !== p.id) return;
-    if (m.a === 'keep' || m.a === 'swap') { vAct(m.a); return; }
+    if (!p || !V || busy || m.d !== S.dealNo || m.k !== V.turn || V.order[V.turn] !== p.id) return;
+    if (V.phase === 'turns' && (m.a === 'keep' || m.a === 'swap')) { vAct(m.a); return; }
+    if (V.phase === 'dealer' && (m.a === 'keep' || m.a === 'swap')) { vDealer(m.a); return; }
     return;
   } else return;
   commit();
@@ -900,7 +902,7 @@ async function dealRound() {
   if (!virt()) { await deal(); return; }
   const order = playOrder(), deck = shuffled();
   S.dealNo = (S.dealNo || 0) + 1;
-  S.V = { order, turn: 0, hands: {}, deck, kings: [], phase: 'deal', log: '', res: null, open: null, low: null };
+  S.V = { order, turn: 0, hands: {}, deck, kings: [], phase: 'deal', log: '', res: null, open: null, low: null, dOpen: false };
   order.forEach(id => { S.V.hands[id] = deck.pop(); });
   setFx('deal');
   await lockAll(); commit();
@@ -928,50 +930,79 @@ async function animDeck(a) {
   const c2 = await flyCard(pd, ph, 0, 450); c2.remove();
   h.classList.remove('none');
 }
+// Players before the dealer: keep, or swap with the next player. A King blocks a swap,
+// but the dealer's card is face down, so their King can't block the player before them.
 async function vAct(a) {
   const V = S.V;
   if (busy || !V || V.phase !== 'turns') return;
-  busy = true; closeSheet();
   const id = V.order[V.turn], p = get(id);
+  if (!p || id === S.dealer) return;
+  busy = true; closeSheet();
   if (a === 'swap' && isKing(V.hands[id])) a = 'keep'; // a King never swaps away
+  const tid = V.order[V.turn + 1], t = get(tid);
   if (a === 'keep') {
     V.log = `${p.name} kept their card`; play('chip'); setFx('keep', { a: id });
-  } else if (id === S.dealer) {
-    V.hands[id] = V.deck.pop(); V.phase = 'busy'; V.log = `${p.name} swapped with the deck`;
-    setFx('deck', { a: id }); await lockAll(); commit();
-    await animDeck(id); await sleep(400);
+  } else if (tid !== S.dealer && isKing(V.hands[tid])) {
+    if (!V.kings.includes(tid)) V.kings.push(tid);
+    V.phase = 'busy'; V.log = `${t.name}’s King blocked ${p.name}`;
+    setFx('block', { a: id, b: tid }); commit();
+    play('draw');
+    await announce('deal', `${cardFace('K', tid)}<div class="big">${esc(t.name)}</div><div class="mid">has a King! No swap</div><div class="small">${esc(p.name)} keeps their card.</div>`, 2600);
   } else {
-    const tid = V.order[V.turn + 1], t = get(tid);
-    if (isKing(V.hands[tid])) {
-      if (!V.kings.includes(tid)) V.kings.push(tid);
-      V.phase = 'busy'; V.log = `${t.name}’s King blocked ${p.name}`;
-      setFx('block', { a: id, b: tid }); commit();
-      play('draw');
-      await announce('deal', `${cardFace('K', tid)}<div class="big">${esc(t.name)}</div><div class="mid">has a King! No swap</div><div class="small">${esc(p.name)} keeps their card.</div>`, 2600);
-    } else {
-      [V.hands[id], V.hands[tid]] = [V.hands[tid], V.hands[id]];
-      V.phase = 'busy'; V.log = `${p.name} swapped with ${t.name}`;
-      setFx('swap', { a: id, b: tid }); await lockAll(); commit();
-      await animSwap(id, tid); await sleep(450);
-    }
+    [V.hands[id], V.hands[tid]] = [V.hands[tid], V.hands[id]];
+    V.phase = 'busy'; V.log = `${p.name} swapped with ${t.name}${tid === S.dealer ? ', the dealer' : ''}`;
+    setFx('swap', { a: id, b: tid }); await lockAll(); commit();
+    await animSwap(id, tid); await sleep(450);
   }
   V.turn++;
   if (S.V !== V) { busy = false; return; }
-  if (V.turn >= V.order.length) { busy = false; await vReveal(); return; }
+  if (V.turn >= V.order.length - 1) { busy = false; await vReveal(); return; }
   V.phase = 'turns'; commit();
   busy = false;
 }
+// Everyone turns their card over, then the dealer turns theirs over last.
 async function vReveal() {
   const V = S.V;
   if (!V || busy) return;
   busy = true;
+  V.turn = V.order.length - 1;
   V.phase = 'reveal'; V.open = []; V.low = null; V.log = 'Cards on the table!';
   setFx('reveal'); commit();
   play('deal');
   await sleep(900);
-  for (const id of V.order) { V.open.push(id); play('flick'); commit(); await sleep(380); }
-  const min = Math.min(...V.order.map(id => cval(V.hands[id])));
-  V.low = V.order.filter(id => cval(V.hands[id]) === min);
+  for (const id of V.order) {
+    if (id === S.dealer) continue;
+    V.open.push(id); play('flick'); commit(); await sleep(380);
+  }
+  const d = get(S.dealer);
+  V.log = `${d ? d.name : 'The dealer'} turns their card over…`; commit();
+  await sleep(1100);
+  if (S.V !== V) { busy = false; return; }
+  V.dOpen = true; V.open.push(S.dealer);
+  await lockCard(d);
+  V.phase = 'dealer'; V.log = `${d ? d.name : 'The dealer'}: stick, or turn over a card from the deck?`;
+  setFx('dopen', { a: S.dealer }); play('flick'); commit();
+  busy = false;
+}
+// The dealer sticks, or turns over the top card of the deck and has that instead.
+async function vDealer(a) {
+  const V = S.V;
+  if (busy || !V || V.phase !== 'dealer') return;
+  busy = true; closeSheet();
+  const id = S.dealer, p = get(id);
+  if (a === 'swap' && isKing(V.hands[id])) a = 'keep';
+  if (a === 'swap') {
+    V.hands[id] = V.deck.pop(); V.phase = 'dbusy'; V.log = `${p.name} turned over a card from the deck`;
+    setFx('deck', { a: id }); await lockAll(); commit();
+    await animDeck(id); commit(); await sleep(900);
+  } else {
+    V.log = `${p.name} sticks`; play('chip'); setFx('keep', { a: id }); V.phase = 'dbusy'; commit();
+    await sleep(700);
+  }
+  if (S.V !== V) { busy = false; return; }
+  V.phase = 'reveal';
+  const min = Math.min(...V.order.map(x => cval(V.hands[x])));
+  V.low = V.order.filter(x => cval(V.hands[x]) === min);
   V.log = `Lowest card: ${VALS[min] === 'A' ? 'Ace' : VALS[min]}`;
   play('lose'); commit();
   await sleep(2200);
@@ -981,17 +1012,18 @@ async function vReveal() {
 function renderTurn() {
   const box = $('#vturn');
   const V = virt() && S.phase === 'playing' && S.V;
-  if (!V || (V.phase !== 'turns' && V.phase !== 'busy')) { box.hidden = true; return; }
-  const id = V.order[V.turn], p = get(id);
+  if (!V || !['turns', 'busy', 'dealer', 'dbusy'].includes(V.phase)) { box.hidden = true; return; }
+  const dl = V.phase === 'dealer' || V.phase === 'dbusy';
+  const id = dl ? S.dealer : V.order[V.turn], p = get(id);
   if (!p) { box.hidden = true; return; }
-  const dl = id === S.dealer, king = V.phase === 'turns' && isKing(V.hands[id]);
+  const ready = V.phase === 'turns' || V.phase === 'dealer', king = ready && isKing(V.hands[id]);
   box.hidden = false;
-  box.innerHTML = `<span style="color:var(--mut);font-size:14px">${dl ? 'Dealer’s turn' : 'Turn'}</span><b>${esc(p.name)}</b>
-    <p>${dl ? 'Keep, or swap with the deck, on their phone.' : 'Keep, or swap with the next player, on their phone.'}</p>
+  box.innerHTML = `<span style="color:var(--mut);font-size:14px">${dl ? 'Dealer’s choice' : 'Turn'}</span><b>${esc(p.name)}</b>
+    <p>${dl ? 'Stick, or turn over a card from the deck, on their phone.' : 'Keep, or swap with the next player, on their phone.'}</p>
     ${p.on ? '' : '<p class="warn">Their phone is offline. Tap for them below.</p>'}
-    <div class="row"><button class="ghost" id="vkeep" ${V.phase !== 'turns' ? 'disabled' : ''}>Keep for them</button><button class="ghost" id="vswap" ${V.phase !== 'turns' || king ? 'disabled' : ''}>Swap for them</button></div>`;
-  $('#vkeep').onclick = () => vAct('keep');
-  $('#vswap').onclick = () => vAct('swap');
+    <div class="row"><button class="ghost" id="vkeep" ${ready ? '' : 'disabled'}>${dl ? 'Stick for them' : 'Keep for them'}</button><button class="ghost" id="vswap" ${!ready || king ? 'disabled' : ''}>${dl ? 'Deck card for them' : 'Swap for them'}</button></div>`;
+  $('#vkeep').onclick = () => dl ? vDealer('keep') : vAct('keep');
+  $('#vswap').onclick = () => dl ? vDealer('swap') : vAct('swap');
 }
 
 /* ---------------- boot ---------------- */
@@ -1008,7 +1040,8 @@ function boot(d) {
     if (S.phase === 'playing') {
       const V = S.V;
       if (V && V.phase === 'busy') V.phase = 'turns';
-      if (V && V.phase === 'turns') { S.dealt = true; getTvKey().then(lockAll).then(publish).catch(() => {}); }
+      if (V && V.phase === 'dbusy') V.phase = 'dealer';
+      if (V && (V.phase === 'turns' || V.phase === 'dealer')) { S.dealt = true; getTvKey().then(lockAll).then(publish).catch(() => {}); }
       else { S.dealt = false; setTimeout(async () => { busy = true; await dealRound(); busy = false; }, 600); }
     }
   }
@@ -1019,7 +1052,7 @@ function boot(d) {
 window.claude?.hot?.snapshot?.(() => S);
 const h = window.claude?.hot;
 h?.ready ? h.ready(boot) : boot(h?.data ?? {});
-window.__cta = { get S() { return S; }, get busy() { return busy; }, roundResult, removePlayer, startGame, undo, nextActive, playOrder, vAct, setMode, get room() { return room; } };
+window.__cta = { get S() { return S; }, get busy() { return busy; }, roundResult, removePlayer, startGame, undo, nextActive, playOrder, vAct, vDealer, setMode, get room() { return room; } };
 }
 </script>
 <!-- Full-screen button: shows on mouse move or tap, fades after 3s. Hidden where the browser can't go full screen (iPhone). -->

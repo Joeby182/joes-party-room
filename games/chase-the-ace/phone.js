@@ -136,7 +136,7 @@ body.cta{background:radial-gradient(120% 70% at 50% 30%,#0f5c38 0%,#083a23 55%,#
     if (L.anim || !el('caCard')) return;
     const { S, me } = ctx;
     const inRound = (S.order || []).includes(me.id);
-    const holds = ['deal', 'turns', 'busy', 'reveal'].includes(S.phase);
+    const holds = ['deal', 'turns', 'busy', 'reveal', 'dealer', 'dbusy'].includes(S.phase);
     if (!inRound || !holds || L.dealtNo !== S.dealNo) { setGone(true); setUp(false); return; }
     setGone(false);
     const c = myCard();
@@ -181,7 +181,7 @@ body.cta{background:radial-gradient(120% 70% at 50% 30%,#0f5c38 0%,#083a23 55%,#
       await fly([{ transform: inn }, { transform: 'none' }], 420);
       buzz(40);
       if (!still()) return;
-      setUp(true);
+      if (myCard() !== null) setUp(true); // the dealer's card stays face down until the end
       await sleep(450);
       return done();
     }
@@ -192,6 +192,12 @@ body.cta{background:radial-gradient(120% 70% at 50% 30%,#0f5c38 0%,#083a23 55%,#
         await fly([{ transform: 'none' }, { transform: 'scale(1.08)' }, { transform: 'none' }], 700);
         await sleep(900); k && k.classList.remove('glow');
       }
+      return done();
+    }
+    if (fx.k === 'dopen' && fx.a === me.id) {
+      // The dealer's card turns over as soon as it arrives; just add a buzz and a glow.
+      buzz([90, 60, 90]); const k = card(); k && k.classList.add('glow');
+      setTimeout(() => k && k.classList.remove('glow'), 1800);
       return done();
     }
     if (fx.k === 'keep' && fx.a === me.id) {
@@ -280,27 +286,41 @@ body.cta{background:radial-gradient(120% 70% at 50% 30%,#0f5c38 0%,#083a23 55%,#
         if (L.sent === key && Date.now() - L.sentAt < 5000) { sub = 'Sending…'; clearTimeout(reTimer); reTimer = setTimeout(update, 5100); }
         else if (c === null) sub = 'Getting your card…';
         else if (c % 13 === 12) { sub = 'You have a King, so you’re safe!'; btns = `<button class="keep" data-ca="keep">Keep my King</button>`; }
-        else if (me.id === dealer) { sub = 'You’re the dealer, so you go last.'; btns = `<button class="keep" data-ca="keep">Keep</button><button class="swap" data-ca="swap">Swap with the deck</button>`; }
-        else if ((S.kings || []).includes(nextId)) { sub = `${nameOf(nextId)} has a King, so you can’t swap.`; btns = `<button class="keep" data-ca="keep">Keep</button>`; }
+        else if (nextId !== dealer && (S.kings || []).includes(nextId)) { sub = `${nameOf(nextId)} has a King, so you can’t swap.`; btns = `<button class="keep" data-ca="keep">Keep</button>`; }
         else { sub = 'Keep your card, or swap it?'; btns = `<button class="keep" data-ca="keep">Keep</button><button class="swap" data-ca="swap">Swap with ${nameOf(nextId)}</button>`; }
       } else {
         msg = `${nameOf(turnId)}’s turn`;
         const pos = order.indexOf(me.id);
-        sub = pos < S.turn ? 'You’ve had your go.'
-          : nextId === me.id && turnId !== dealer ? 'You’re next. They might swap with you!'
-          : me.id === dealer ? 'You’re the dealer, so you go last.' : 'Wait for your turn.';
+        sub = me.id === dealer ? (nextId === me.id ? 'They might swap with you! You’ll see your card at the end.' : 'You’re the dealer. Your card stays face down until everyone else has turned theirs over.')
+          : pos < S.turn ? 'You’ve had your go.'
+          : nextId === me.id ? 'You’re next. They might swap with you!' : 'Wait for your turn.';
       }
     } else if (S.phase === 'busy') {
       const fx = S.fx || {};
       msg = fx.a === me.id ? (fx.k === 'swap' ? `You swapped with ${nameOf(fx.b)}` : fx.k === 'deck' ? 'You swapped with the deck' : fx.k === 'block' ? `${nameOf(fx.b)}’s King blocked you!` : 'Wait…')
         : fx.b === me.id ? (fx.k === 'swap' ? `${nameOf(fx.a)} swapped with you!` : fx.k === 'block' ? `Your King blocked ${nameOf(fx.a)}!` : 'Wait…')
         : 'Wait…';
-      sub = fx.a === me.id || fx.b === me.id ? '' : log; log = '';
+      sub = fx.b === me.id && me.id === dealer && fx.k === 'swap' ? 'Your new card stays face down for now.' : fx.a === me.id || fx.b === me.id ? '' : log; log = '';
+    }
+    else if (S.phase === 'dealer' && me.id === dealer) {
+      const c = myCard();
+      msg = 'Your choice!';
+      if (L.sent === S.dealNo + '.' + S.turn && Date.now() - L.sentAt < 5000) { sub = 'Sending…'; clearTimeout(reTimer); reTimer = setTimeout(update, 5100); }
+      else if (c === null) sub = 'Turning your card over…';
+      else if (c % 13 === 12) { sub = 'You have a King, so you’re safe!'; btns = `<button class="keep" data-ca="keep">Keep my King</button>`; }
+      else { sub = 'Stick with this card, or turn over a card from the deck instead?'; btns = `<button class="keep" data-ca="keep">Stick</button><button class="swap" data-ca="swap">Turn over a deck card</button>`; }
+      log = '';
+    }
+    else if (S.phase === 'dealer') { msg = `${nameOf(dealer)}’s choice`; sub = 'The dealer sticks, or turns over a card from the deck.'; log = ''; }
+    else if (S.phase === 'dbusy') {
+      const fx = S.fx || {};
+      msg = me.id === dealer ? (fx.k === 'deck' ? 'You turned over a deck card' : 'You stick') : log || 'Wait…';
+      log = ''; sub = '';
     }
     else if (S.phase === 'reveal') {
       const low = S.low || [];
       msg = low.length ? (low.includes(me.id) ? 'Lowest card!' : 'You’re safe!') : 'Look at the TV!';
-      sub = low.length ? '' : 'Everyone’s cards are being turned over.';
+      sub = low.length ? '' : me.id === dealer ? 'Everyone else turns over first, then your card.' : 'Everyone’s cards are being turned over.';
     } else if (S.phase === 'result') {
       log = '';
       const r = S.res;
@@ -354,7 +374,8 @@ body.cta{background:radial-gradient(120% 70% at 50% 30%,#0f5c38 0%,#083a23 55%,#
     const b = e.target.closest('[data-ca]');
     if (!b || !ctx) return;
     const { S, send } = ctx;
-    if (S.phase !== 'turns' || (S.order || [])[S.turn] !== ctx.me.id) return;
+    const myGo = S.phase === 'turns' ? (S.order || [])[S.turn] === ctx.me.id : S.phase === 'dealer' && S.dealer === ctx.me.id;
+    if (!myGo) return;
     const key = S.dealNo + '.' + S.turn;
     if (L.sent === key && Date.now() - L.sentAt < 5000) return;
     L.sent = key; L.sentAt = Date.now();
