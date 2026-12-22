@@ -155,6 +155,10 @@
           balls.push({ x: 0, y: .9, z: 1, vx: slope * vz * .95, vy: 1.6 + 4.2 * pow, vz, t: 0, r: 0 }); g.fx("whoosh", { rate: .8 + pow * .4 }); if (left % 3 === 0) g.voice(g.me.char, "go", { vol: .7 });
         },
         draw(c) {
+          // The shy itself: a striped cloth behind the posts, so brown coconuts don't get lost against the fair.
+          const A = proj(-4.6, 6.1, 15.2), B = proj(4.6, -1.4, 15.2), w = B.x - A.x, h = B.y - A.y, N = 9; c.fillStyle = "rgba(20,24,70,.25)"; g.rr(A.x - 4, A.y + 6, w + 14, h + 4, 8); c.fill();
+          for (let i = 0; i < N; i++) { c.fillStyle = i % 2 ? "#cfeaff" : "#a8d8ff"; c.fillRect(A.x + i * w / N, A.y, w / N + .5, h); } const sh = c.createLinearGradient(0, A.y, 0, B.y); sh.addColorStop(0, "rgba(20,40,110,.28)"); sh.addColorStop(.25, "rgba(20,40,110,0)"); sh.addColorStop(1, "rgba(20,40,110,.16)"); c.fillStyle = sh; c.fillRect(A.x, A.y, w, h);
+          [A.x - 4, B.x - 4].forEach(x => { c.fillStyle = "#c98a4b"; g.rr(x, A.y - 12, 9, h + 16, 4); c.fill(); }); for (let i = 0; i < N; i++) { const q = w / N, x = A.x + i * q; c.fillStyle = i % 2 ? "#fff3d6" : "#e2342d"; c.beginPath(); c.moveTo(x, A.y - 12); c.lineTo(x + q + .5, A.y - 12); c.lineTo(x + q + .5, A.y + 8); c.arc(x + q / 2, A.y + 8, q / 2, 0, Math.PI); c.closePath(); c.fill(); }
           const list = [...nuts.map(n => ({ z: n.z + .01, d() { const p = proj(n.x, n.h - .5, n.z), s = p.s, q = Math.sin(g.t * 34) * .22 * n.wob; g.shadow(p.x, proj(n.x, -1.4, n.z).y, s * .5); g.spr("coco_post", p.x, p.y - s * .12, s * .85, { ay: 0 }); if (n.up) g.spr(n.gold ? "coco_gold" : "coco_nut", p.x + q * s * .4, p.y + s * .02, s * 1.12 * (1 - (n.pop || 0) * 2), { ay: .96, r: q }); g.text(n.v, p.x, p.y + s * 1.0, Math.max(13, s * .42), { line: 4, drop: 0 }); } })),
             ...balls.map(b => ({ z: b.z, d() { const p = proj(b.x, b.y, b.z); g.spr("woodball", p.x, p.y, p.s * .46, { r: b.r }); } })), ...bits.map(b => ({ z: b.z, d() { const p = proj(b.x, b.y, b.z); g.spr(b.gold ? "coco_gold" : "coco_half", p.x, p.y, p.s * 1.05, { r: b.r, a: (1.6 - b.t) * 2 }); } }))].sort((a, b) => b.z - a.z);
           list.forEach(q => q.d());
