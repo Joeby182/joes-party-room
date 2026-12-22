@@ -9,6 +9,9 @@ Family party games for the TV. Live at https://joeby182.github.io/joes-party-roo
 - `live/` – shared live-room code. Phones and the TV talk through a free public MQTT relay (HiveMQ, backup EMQX). `live.js` has `PR.host()` for TV pages.
 - `live/bots.js` – practice players, for trying a phone game with one phone. Hold the room code in a game's lobby for two seconds. A new phone game needs an entry in `GAMES` there, and `peek` in its `PR.host()` call.
 - `games/` – one folder per game. Donkey Derby, Hold Your Nerve, Great Minds, Last Light On, More or Less, Say Owt! and Celebrity Imposter use phones; Chase the Ace can.
+- `games/funfair/` – the funfair's 30 mini-games, not on the hub yet. `try.html` plays them on one phone with pretend rivals: hold the hub's title for two seconds to open it. `engine.js` runs a game and moves the characters (explained at its top); the games are in `minis/`.
+- `tools/funfair-art/` – the Blender scripts that draw the funfair's characters, props and backdrops (`pip install bpy pillow`). `charall.sh` draws the characters, `all.sh` the rest, then `strips.py` and `pack.py` turn them into `games/funfair/art/`.
+- `tools/funfair-test/` – a scripted player for the mini-games.
 - `games/say-owt/prompts.txt` – the Say Owt! sentences, one per line. `___` is a blank, `{A}` and `{B}` become players' names. Add lines and push.
 - `games/say-owt/phone.js` – the Say Owt! phone screens (loaded by `play/`).
 - `games/chase-the-ace/phone.js` – Chase the Ace phone screens for Phones mode (loaded by `play/`). The TV page works without phones in Real cards mode.

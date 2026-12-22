@@ -56,6 +56,8 @@ textarea{width:100%;border:3px solid var(--ink);border-radius:14px;padding:8px 1
 #cast .loop{--w:64px;width:64px;height:64px;display:block;margin:0 auto}.row .loop{--w:46px;width:46px;height:46px}.sheet .im .loop{--w:128px;width:128px;height:128px}.tile .loop{--w:70px;width:70px;height:70px}
 .row img.sad{transform-origin:50% 92%;animation:sulk 1.8s ease-in-out infinite alternate}@keyframes sulk{from{transform:rotate(-3deg)}to{transform:rotate(3deg) scaleY(.96)}}
 .load{font:400 24px Chango,system-ui;color:#fff}
+@media (max-width:420px){h1{font-size:min(28px,7vw)}}
+@media (max-height:640px){.sheet{gap:8px;padding:12px 14px}.sheet h2{font-size:26px}.sheet .im{height:104px}.sheet .im img{max-height:104px}.row{padding:1px 12px;font-size:18px}.row img,.row .loop{--w:38px;width:38px;height:38px}.big{padding:8px 14px;min-height:48px}.marks button{min-height:44px}textarea{height:46px}}
 @media (orientation:landscape) and (max-height:500px){#turn{display:grid;position:fixed;inset:0;z-index:90;background:var(--ink);color:#fff;place-items:center;font:400 26px Chango,system-ui;text-align:center;padding:20px}}
 </style>
 </head>
@@ -115,7 +117,7 @@ function result(d, r) {
   const mine = r.scores[0], best = mem.best[d.id] == null || mine > mem.best[d.id]; if (best) { mem.best[d.id] = mine; save(); }
   const rows = d.crew.map((p, i) => ({ p, i, s: r.scores[i], n: r.places[i] })).sort((a, b) => a.n - b.n || a.i - b.i), won = r.places[0] === 1;
   Fair.fx(won ? "fanfare" : "right"); Fair.voice(mem.char, won ? "yay" : "aww", { delay: 350 });
-  show(`<div class="sheet panel"><h2>${won ? "You won!" : `You came ${["", "1st", "2nd", "3rd", "4th"][r.places[0]]}`}</h2>${rows.map(q => `<div class="row ${q.i ? "" : "me"}"><i>${q.n}</i>${img(`c-${q.p.char}-${q.n === 1 ? "cheer" : q.n === rows.length ? "sad" : "idle"}`)}<span>${q.i ? q.p.name : "You"}</span><b>${q.s}</b></div>`).join("")}${marks(d.id)}<div class="two"><button class="big" type="button" data-again="${d.id}">Again</button><button class="big g" type="button" data-next="${d.id}">Next game</button></div><button class="big b" type="button" data-menu="1">All games</button></div>`);
+  show(`<div class="sheet panel"><h2>${won ? "You won!" : `You came ${["", "1st", "2nd", "3rd", "4th"][r.places[0]]}`}</h2>${rows.map(q => `<div class="row ${q.i ? "" : "me"}"><i>${q.n}</i>${img(`c-${q.p.char}-${q.n === 1 ? "cheer" : q.n === rows.length ? "sad" : "idle"}`)}<span>${q.i ? q.p.name : "You"}</span><b>${q.s}</b></div>`).join("")}${marks(d.id)}<div class="two"><button class="big" type="button" data-again="${d.id}" style="font-size:18px">Again</button><button class="big g" type="button" data-next="${d.id}" style="font-size:18px">Next game</button></div><button class="big b" type="button" data-menu="1">All games</button></div>`);
 }
 function listText() {
   const of = m => Fair.games.filter(d => mem.mark[d.id] === m).map(d => d.name + (mem.note[d.id] ? ` (${mem.note[d.id].trim()})` : "")), notes = Fair.games.filter(d => !mem.mark[d.id] && mem.note[d.id]).map(d => `${d.name} (${mem.note[d.id].trim()})`);
