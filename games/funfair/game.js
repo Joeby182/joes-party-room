@@ -119,7 +119,8 @@ function drawLobby() {
 }
 function drawCards() {
   const s = S(), c = G.cur(), mini = ["mgpick", "mghow", "mg", "mgres", "order", "round", "cash", "award"].includes(s.phase); if (s.phase === "intro") return set($("cards"), "");
-  set($("cards"), s.order.map(byId).filter(Boolean).map(p => { const r = rank(p); return `<div class="card pl${!mini && c === p ? " now" : ""}${p.on || R.isBot(p.id) ? "" : " off"}"><i style="--c:${PLACE[r] || "#5a6bb8"}">${r}</i>${chr(p.char, "idle")}<b>${esc(p.name)}</b><div class="n">${img("ticket", "Tickets")}<span>${p.tickets}</span>${img("token", "Tokens")}<span>${p.tokens}</span></div><div class="it">${p.items.map(k => img(R.ITEMS[k].pic, R.ITEMS[k].name)).join("")}${p.half ? '<small>Half price!</small>' : ""}</div></div>`; }).join(""));
+  $("cards").classList.toggle("many", s.order.length > 4); const fitName = (t, n) => Math.min(1.2, (n > 4 ? 11.6 : 12.6) / t.length).toFixed(2); // a long name gets smaller, never cut off
+  set($("cards"), s.order.map(byId).filter(Boolean).map(p => { const r = rank(p); return `<div class="card pl${!mini && c === p ? " now" : ""}${p.on || R.isBot(p.id) ? "" : " off"}"><i style="--c:${PLACE[r] || "#5a6bb8"}">${r}</i>${chr(p.char, "idle")}<b style="font-size:${fitName(p.name, s.order.length)}rem">${esc(p.name)}</b><div class="n">${img("ticket", "Tickets")}<span>${p.tickets}</span>${img("token", "Tokens")}<span>${p.tokens}</span></div><div class="it">${p.items.map(k => img(R.ITEMS[k].pic, R.ITEMS[k].name)).join("")}${p.half ? '<small>Half price!</small>' : ""}</div></div>`; }).join(""));
 }
 const cap = (h, p) => `<div><h2>${h}</h2>${p ? `<br><p>${p}</p>` : ""}</div>`;
 function caption() { // the words at the top while the board is showing
