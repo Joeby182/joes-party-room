@@ -16,10 +16,11 @@ return function (canvas, map) {
   addEventListener("resize", size); size();
 
   /* the camera: x,y is the middle of the view, z is screen pixels per map unit */
-  const viewH = () => H - pad.top - pad.bottom, least = () => Math.max(W / map.w, viewH() / map.h);
+  const viewH = () => H - pad.top - pad.bottom, least = () => Math.max(W / map.w, H / map.h);
   function wide() { return { x: map.w / 2, y: map.h / 2, z: least() }; }
-  function close(x, y, tall = 560) { return { x, y, z: Math.max(least() * 1.02, viewH() / tall) }; }
-  function fence(q) { const hw = W / 2 / q.z, hh = viewH() / 2 / q.z; return { x: hw * 2 >= map.w ? map.w / 2 : clamp(q.x, hw, map.w - hw), y: hh * 2 >= map.h ? map.h / 2 : clamp(q.y, hh, map.h - hh), z: q.z }; }
+  function close(x, y, tall = 510) { return { x, y, z: Math.max(least() * 1.02, viewH() / tall) }; }
+  // Never show past the edge of the picture. up and dn: how much of the map is above and below the middle.
+  function fence(q) { const hw = W / 2 / q.z, up = (pad.top + viewH() / 2) / q.z, dn = (pad.bottom + viewH() / 2) / q.z; return { x: hw * 2 >= map.w - .5 ? map.w / 2 : clamp(q.x, hw, map.w - hw), y: up + dn >= map.h - .5 ? up + (map.h - up - dn) / 2 : clamp(q.y, up, map.h - dn), z: q.z }; }
   const X = x => (x - cam.x) * cam.z + W / 2, Y = y => (y - cam.y) * cam.z + pad.top + viewH() / 2;
 
   /* where a character stands. People sharing a space stand round it, whoever's turn it is in front. */
@@ -83,7 +84,7 @@ return function (canvas, map) {
   }
 
   const api = {
-    art: ART, get wide() { return least(); }, inset(top, bottom) { pad = { top, bottom }; }, cut() { cam = null; }, size,
+    art: ART, clear() { floats = []; bits = []; }, get wide() { return least(); }, inset(top, bottom) { pad = { top, bottom }; }, cut() { cam = null; }, size,
     say(what, d) { // little reactions, on top of what the phases already show
       if (what === "tokens") { const q = spots[d.id]; if (q) floats.push({ id: d.id, s: (d.n > 0 ? "+" : "\u2212") + Math.abs(d.n), col: d.n > 0 ? "#fff" : "#ffb0a8", t: 0, k: floats.filter(f => f.id === d.id && f.t < .5).length }); if (q && d.n > 0) burst(q.x, q.y - 60, [GOLD, "#fff"], Math.min(20, 6 + d.n)); }
       else if (what === "shield") { const q = spots[d.id]; if (q) floats.push({ id: d.id, s: "Lucky Duck!", col: GOLD, t: 0, k: 1 }); }
@@ -101,7 +102,7 @@ return function (canvas, map) {
       if (S.phase === "fork" && cur) { const a = N[cur.at]; d.ways.forEach((w, i) => { const n = N[w.id], ang = Math.atan2(n.y - a.y, n.x - a.x), k = 1 + Math.sin(t * 6) * .08, x = X(a.x + (n.x - a.x) * .62), y = Y(a.y + (n.y - a.y) * .62), s = 34 * cam.z * k; c.save(); c.translate(x, y); c.rotate(ang); c.beginPath(); c.moveTo(-s, -s * .45); c.lineTo(s * .1, -s * .45); c.lineTo(s * .1, -s); c.lineTo(s * 1.2, 0); c.lineTo(s * .1, s); c.lineTo(s * .1, s * .45); c.lineTo(-s, s * .45); c.closePath(); c.lineJoin = "round"; c.lineWidth = 12 * cam.z; c.strokeStyle = INK; c.stroke(); c.fillStyle = i ? "#2f8df5" : RED; c.fill(); c.restore(); }); }
       // everything that stands up, furthest away first
       const list = []; if (S.screen === "game" && S.booths) { const hop = S.phase === "booth"; S.booths.forEach(id => { if (hop && id === d.to) return; list.push([N[id].y - 24, () => booth(id)]); }); if (hop) { const g1 = clamp(f / .3), g2 = clamp((f - .62) / .22); if (g1 < 1) list.push([N[d.from].y - 24, () => booth(d.from, 1 - g1 * g1, g1 * g1 * 260, false)]); if (g2 > 0) list.push([N[d.to].y - 24, () => booth(d.to, g2 * 3, (1 - back(g2)) * 220, g2 >= 1)]); } }
-      for (const p of S.players) { const q = spots[p.id]; list.push([q.y + (cur === p ? .5 : 0), () => { const x = X(q.x), y = Y(q.y), z = cam.z, h = HIGH * 1.17 * z; c.fillStyle = "rgba(20,24,70,.28)"; c.beginPath(); c.ellipse(x, y, 30 * z * (1 - q.up / 600), 10 * z * (1 - q.up / 600), 0, 0, 7); c.fill();
+      if (S.screen === "game") for (const p of S.players) { const q = spots[p.id]; list.push([q.y + (cur === p ? .5 : 0), () => { const x = X(q.x), y = Y(q.y), z = cam.z, h = HIGH * 1.17 * z; c.fillStyle = "rgba(20,24,70,.28)"; c.beginPath(); c.ellipse(x, y, 30 * z * (1 - q.up / 600), 10 * z * (1 - q.up / 600), 0, 0, 7); c.fill();
         if (cur === p && S.screen === "game" && ["turn", "fork", "stall", "target", "pickn", "versus"].includes(S.phase)) { c.strokeStyle = GOLD; c.lineWidth = 5 * z; c.beginPath(); c.ellipse(x, y, (38 + Math.sin(t * 5) * 4) * z, (15 + Math.sin(t * 5) * 1.6) * z, 0, 0, 7); c.stroke(); }
         if (q.with) spr(q.with, q.x + 6, q.y - q.up - 108, 74, { ay: 1, r: Math.sin(t * 2) * .06 });
         const o = { h, ay: .925, key: p.id, r: q.r || 0, a: p.on || FairRules.isBot(p.id) ? 1 : .55 }; if (q.mode === "walk" || q.mode === "bw") { o.phase = q.ph; o.fx = q.mode === "walk" && q.dir < 0; } if (p.slow && S.screen === "game") o.sy = .8;

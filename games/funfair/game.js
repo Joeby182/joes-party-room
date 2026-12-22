@@ -143,7 +143,7 @@ function how() {
   const s = S(), d = G.def(), g = s.mg, duel = g.duel; const who = g.who.map(byId).filter(Boolean);
   return `<div class="card"><div class="awn"></div><div class="in"><div class="how"><div class="pic">${icon(d)}</div><div><h2>${esc(d.name)}</h2>${d.how.map(t => `<p>${esc(t)}</p>`).join("")}</div></div><div class="rdy">${who.map(p => `<span class="${g.ready[p.id] || R.isBot(p.id) || !p.on ? "y" : ""}">${esc(p.name)}</span>`).join("")}</div>${duel && s.players.length > 2 ? `<p style="margin-top:.8rem;font-size:1.3rem">Everyone else: back a winner on your phone for 3 tokens.</p>` : ""}</div></div>`;
 }
-function rows(d, l) { return `<div class="res">${l.map((r, i) => `<div class="r${r.one ? " one" : ""}" style="animation-delay:${.25 + (l.length - i) * .3}s"><span class="badge" style="--c:${PLACE[r.at] || "#5a6bb8"}">${r.lab || ord(r.at)}</span>${chr(r.p.char, r.one ? "happy" : "idle")}<b>${esc(r.p.name)}</b><em>${r.mid || ""}</em><span class="t">${r.end || ""}</span></div>`).join("")}</div>`; }
+function rows(d, l) { return `<div class="res${l.length > 4 ? " many" : ""}">${l.map((r, i) => `<div class="r${r.one ? " one" : ""}" style="animation-delay:${.25 + (l.length - i) * .3}s"><span class="badge" style="--c:${PLACE[r.at] || "#5a6bb8"}">${r.lab || ord(r.at)}</span>${chr(r.p.char, r.one ? "happy" : "idle")}<b>${esc(r.p.name)}</b><em>${r.mid || ""}</em><span class="t">${r.end || ""}</span></div>`).join("")}</div>`; }
 function drawPanel() {
   const s = S(), d = s.d, el = $("panel"), g = s.mg, df = g && G.def(); let h = "", dim = true; const mg = $("mg"), on = ["mg", "mgres", "duelres"].includes(s.phase) && g; mg.classList.toggle("hide", !on);
   if (on) { const bg = `url(art/bg-${df.bg || "fair"}.webp)`; if (mg.dataset.b !== bg) { mg.dataset.b = bg; mg.style.backgroundImage = bg; } if (s.phase === "mg") set(mg, `<div class="veil"></div><div class="row">${g.who.map(byId).filter(Boolean).map(p => `<div class="w" style="--c:${p.col}"><div class="sc" data-s="${esc(p.id)}"></div><div class="bar" data-r="${esc(p.id)}"><i style="width:0"></i></div>${chr(p.char, "idle")}<div class="st" data-t="${esc(p.id)}">${esc(p.name)}</div></div>`).join("")}</div>`); else set(mg, '<div class="veil"></div>'); }
@@ -167,7 +167,7 @@ function liveScores() { // while a mini-game is on
   g.who.forEach(id => { const q = s => document.querySelector(`#mg [data-${s}="${CSS.escape(id)}"]`), n = v(id), sc = q("s"); if (!sc) return; const t = d.group && !g.live[id] && g.done[id] == null ? "" : String(n); if (sc.textContent !== t) sc.textContent = t; q("r").firstElementChild.style.width = Math.max(0, n / top * 100) + "%"; q("r").style.visibility = t ? "" : "hidden"; const p = byId(id), fin = g.done[id] != null; q("t").classList.toggle("y", fin); q("t").textContent = p ? p.name + (fin ? " \u2713" : "") : ""; });
 }
 function drawFinal() {
-  const s = S(), l = G.rich(), w = s.winners, top = l.slice(0, 3), spot = [1, 0, 2].filter(i => top[i]), H = [13, 9, 6.5];
+  const s = S(), l = G.rich(), w = s.winners, top = l.slice(0, 3), spot = [1, 0, 2].filter(i => top[i]), H = [14, 10.5, 8];
   set($("ftop"), `<h2 class="pop" style="font-size:4.2rem;-webkit-text-stroke-width:.9rem">${w.length > 1 ? "It's a draw!" : esc((byId(w[0]) || {}).name || "Nobody") + " wins!"}</h2>`);
   set($("pod"), spot.map(i => { const p = top[i], win = w.includes(p.id); return `<div class="w${i === 0 ? " first" : ""}" style="animation:in .5s ${(2 - i) * .7 + .3}s backwards">${chr(p.char, win ? "happy" : "idle")}<div class="nm">${esc(p.name)}</div><div class="st" style="height:${H[i]}rem;--c1:${["#e8a800", "#8f94a8", "#b8742f"][i]};margin-top:.3rem"><div>${p.tickets} ${img("ticket")}</div><div style="margin-top:.4rem;font-size:1.1rem">${p.tokens} ${img("token")}</div></div></div>`; }).join(""));
   set($("rest"), l.slice(3).map((p, i) => `<div class="card">${ord(i + 4)} ${esc(p.name)} ${p.tickets} ${img("ticket")}</div>`).join(""));
@@ -175,7 +175,7 @@ function drawFinal() {
 function draw() {
   const s = S(), scr = s.screen; if (shown !== scr) { shown = scr;["lobby", "game", "final"].forEach(x => $(x).classList.toggle("on", x === scr)); fit(); if (scr === "final") confetti(140); if (scr !== "game") ["menuOv"].forEach(i => $(i).classList.remove("on")); }
   if (scr === "lobby") drawLobby(); else if (scr === "final") drawFinal(); else {
-    set($("rnd"), s.round && s.phase !== "intro" ? `Round ${s.round} of ${s.rounds}${G.final() ? "<small>Double tokens!</small>" : ""}` : ""); set($("cap"), ["mg"].includes(s.phase) ? cap(esc(G.def().name), s.mg.duel ? "Showdown! Eyes on your phones." : "Eyes on your phone!") : caption()); drawCards(); drawPanel(); liveScores();
+    set($("rnd"), s.round > s.rounds ? "Closing time" : s.round && s.phase !== "intro" ? `Round ${s.round} of ${s.rounds}${G.final() ? "<small>Double tokens!</small>" : ""}` : ""); set($("cap"), ["mg"].includes(s.phase) ? cap(esc(G.def().name), s.mg.duel ? "Showdown! Eyes on your phones." : "Eyes on your phone!") : caption()); drawCards(); drawPanel(); liveScores();
   }
   if (s.k !== lastK || lastS !== scr) { lastK = s.k; lastS = scr; band(); }
   $("pauseOv").classList.toggle("on", !!s.paused && scr === "game" && !document.querySelector("#menuOv.on,#qrOv.on")); $("pauseTxt").textContent = s.paused === "nophones" ? "Every phone has gone. Wake one up to carry on." : s.paused === "back" ? "Your game is just as you left it." : "Back in a moment.";
@@ -192,7 +192,7 @@ function tick(now) {
   else if (now - capped > 250) { capped = now; if (["intro", "wheel"].includes(s.phase)) set($("cap"), caption()); liveScores(); if (now - sent > 5000) { sent = now; save(); if (["mghow", "mg"].includes(s.phase)) publish(); } }
   return dt;
 }
-function frame(now) { requestAnimationFrame(frame); const dt = tick(now); const s = S(); if (s.screen === "game" && ["mg", "mgres", "duelres"].includes(s.phase)) return; B.frame(s, s.rem, s.paused ? 0 : Math.min(.06, dt / 1000)); }
+function frame(now) { requestAnimationFrame(frame); const dt = tick(now); const s = S(); if (s.screen === "game" && ["mg", "mgres", "duelres"].includes(s.phase)) return B.clear(); B.frame(s, s.rem, s.paused ? 0 : Math.min(.06, dt / 1000)); }
 setInterval(() => { if (document.hidden && performance.now() - lastT > 200) tick(performance.now()); }, 250);
 
 /* ================= TV buttons ================= */
@@ -225,5 +225,5 @@ soundLabel(); draw(); fit();
 if (demo) { for (let i = 0; i < demo; i++) onPhone({ t: "join", id: "bot-" + i, name: ["Barry", "Sheila", "Trev", "Maureen", "Kev", "Doris"][i] }); G.start(PR.params.get("len") || "short"); draw(); }
 else { room = PR.host({ key: "funfair", onMessage: onPhone, peek: S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } }); drawJoin(); TVNav.autofocus(); }
 requestAnimationFrame(frame);
-window.__fair = { get S() { return S(); }, get G() { return G; }, command, B }; // for tests
+window.__fair = { sync: draw, get S() { return S(); }, get G() { return G; }, command, B }; // for tests
 }
