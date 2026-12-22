@@ -23,6 +23,9 @@ return function (canvas, map) {
   function fence(q) { const hw = W / 2 / q.z, up = (pad.top + viewH() / 2) / q.z, dn = (pad.bottom + viewH() / 2) / q.z; return { x: hw * 2 >= map.w - .5 ? map.w / 2 : clamp(q.x, hw, map.w - hw), y: up + dn >= PH - .5 ? up + (PH - up - dn) / 2 : clamp(q.y, up, PH - dn), z: q.z }; }
   const X = x => (x - cam.x) * cam.z + W / 2, Y = y => (y - cam.y) * cam.z + pad.top + viewH() / 2;
 
+  // The two rides people go on, where they are in the picture.
+  const TOWER = { x: 1214, top: 62, foot: 268, r0: 62, r1: 92 }, WHEEL = { x: 455, y: 128, rx: 162, ry: 112 };
+
   /* where a character stands. People sharing a space stand round it, whoever's turn it is in front. */
   function stand(S, p) {
     const here = S.players.filter(q => q.at === p.at), n = N[p.at] || N[map.start], i = here.indexOf(p), cur = S.order && S.order[S.turn] === p.id;
@@ -34,10 +37,20 @@ return function (canvas, map) {
     const f = S.total ? clamp(1 - left / S.total) : 1, d = S.d || {}, cur = S.order ? S.players.find(p => p.id === S.order[S.turn]) : null;
     for (const p of S.players) {
       const to = stand(S, p); let q = spots[p.id]; if (!q) q = spots[p.id] = { x: to.x, y: to.y, up: 0, mode: "idle", dir: 0 };
-      q.mode = "idle"; q.up = 0; q.r = 0; q.with = null; q.ph = null; let tx = to.x, ty = to.y, snap = false;
+      q.mode = "idle"; q.up = 0; q.r = 0; q.size = 1; q.air = 0; q.back = false; q.with = null; q.ph = null; let tx = to.x, ty = to.y, snap = false;
       if (cur === p && S.phase === "step") { const a = N[d.from], b = N[d.to]; tx = lerp(a.x, b.x, f); ty = lerp(a.y, b.y, f); q.mode = b.y < a.y - Math.abs(b.x - a.x) * .9 ? "bw" : "walk"; q.dir = b.x < a.x - 4 ? -1 : b.x > a.x + 4 ? 1 : q.dir || 1; q.ph = f + (d.left % 2) * .5; q.ph = ((d.left % 2) + f) / 2; q.up = Math.sin(f * 3.14) * 10; snap = true; }
-      else if (cur === p && S.phase === "slide") { const a = N[d.from], b = N[d.to], up = clamp(f / .32), down = io((f - .32) / .6); tx = lerp(a.x, b.x, down); ty = lerp(a.y, b.y, down); q.up = f < .32 ? io(up) * 190 : (1 - down) * 190 + Math.sin(down * 3.14) * 60; q.mode = f < .32 ? "idle" : f > .95 ? "happy" : "fly"; q.r = f < .32 || f > .95 ? 0 : Math.sin(f * 40) * .16; snap = true; }
-      else if (S.phase === "wheel" && f > .55 && (cur === p || d.with === p.id)) { const me = cur === p, a = N[me ? d.a : d.b], b = N[me ? d.b : d.a], g = io((f - .55) / .4); tx = lerp(a.x, b.x, g); ty = lerp(a.y, b.y, g); q.up = Math.sin(g * 3.14) * (me ? 260 : 170); q.mode = "fly"; q.r = Math.sin(g * 6.283) * .3 * (me ? 1 : -1); snap = true; }
+      else if (cur === p && S.phase === "slide") { // up to the top of the real helter-skelter, round and round, and off the bottom
+        const a = N[d.from], b = N[d.to], T = TOWER; snap = true; q.mode = "happy"; q.air = 1;
+        if (f < .2) { const g = io(f / .2); tx = lerp(a.x, T.x, g); ty = lerp(a.y, T.top, g) - Math.sin(g * 3.14) * 70; }
+        else if (f < .68) { const g = (f - .2) / .48, w = g * 3.25 * 6.283 + 1.57, rx = lerp(T.r0, T.r1, g); tx = T.x + Math.cos(w) * rx; ty = lerp(T.top + 46, T.foot, g) + Math.sin(w) * rx * .32; q.size = .8; q.back = Math.sin(w) < -.25; q.mode = "fly"; q.r = Math.cos(w) * .25; }
+        else { const g = clamp((f - .68) / .27); tx = lerp(T.x + T.r1 * .5, b.x, io(g)); ty = lerp(T.foot + 20, b.y, io(g)) - Math.sin(g * 3.14) * 190; q.size = lerp(.8, 1, g); q.mode = g < 1 ? "fly" : "happy"; q.r = g < 1 ? Math.sin(f * 60) * .14 : 0; }
+      }
+      else if (S.phase === "wheel" && f > .3 && (cur === p || d.with === p.id)) { // the two of them get on opposite sides of the real wheel, go round, and get off in each other's place
+        const me = cur === p, a = N[me ? d.a : d.b], b = N[me ? d.b : d.a], V = WHEEL, w0 = me ? 2.6 : 5.74, w = w0 + clamp((f - .42) / .36) * 9.42, sx = V.x + Math.cos(w) * V.rx, sy = V.y + Math.sin(w) * V.ry + 34; snap = true; q.air = 1; q.mode = "happy";
+        if (f < .42) { const g = io((f - .3) / .12); tx = lerp(a.x, sx, g); ty = lerp(a.y, sy, g) - Math.sin(g * 3.14) * 120; q.size = lerp(1, .8, g); q.mode = "fly"; }
+        else if (f < .78) { tx = sx; ty = sy; q.size = .8; q.r = Math.sin(t * 5) * .08; }
+        else { const g = io((f - .78) / .18); tx = lerp(sx, b.x, g); ty = lerp(sy, b.y, g) - Math.sin(g * 3.14) * 140; q.size = lerp(.8, 1, g); q.mode = g < 1 ? "fly" : "happy"; }
+      }
       else if (S.phase === "item" && d.item === "balloon" && d.by === p.id) { const a = N[d.from], b = N[d.to], g = io((f - .15) / .7); tx = lerp(a.x, b.x, g); ty = lerp(a.y, b.y, g); q.up = Math.min(1, Math.min(f / .2, (1 - f) / .14)) * 170; q.mode = "happy"; q.with = "balloon_red"; snap = true; }
       else if (S.phase === "event" && d.from && cur === p) { const a = N[d.from], b = N[d.to], g = io((f - .35) / .5); tx = lerp(a.x, b.x, g); ty = lerp(a.y, b.y, g); q.up = Math.sin(g * 3.14) * 150; q.mode = g > 0 && g < 1 ? "fly" : "idle"; snap = true; }
       else if (S.phase === "slip" && cur === p) { q.mode = "sad"; q.r = f < .35 ? Math.sin(f / .35 * 3.14) * 1.5 : 0; q.up = f < .35 ? Math.sin(f / .35 * 3.14) * 50 : 0; }
@@ -61,7 +74,8 @@ return function (canvas, map) {
     if (S.phase === "booth") { const a = N[d.from], b = N[d.to], g = io((f - .3) / .35); return close(lerp(a.x, b.x, g), lerp(a.y, b.y, g) - 40, 600 + Math.sin(clamp((f - .3) / .35) * 3.14) * 260); }
     if (S.phase === "item" && d.on && spots[d.on]) return f < .3 ? close(q.x, q.y - 40) : close(spots[d.on].x, spots[d.on].y - 40);
     if (S.phase === "fork" && q) { const w = d.ways.map(o => N[o.id]); return close((q.x * 2 + w[0].x + w[1].x) / 4, (q.y * 2 + w[0].y + w[1].y) / 4 - 20, 520); }
-    if (["slide", "wheel"].includes(S.phase) && q) return close(q.x, q.y - q.up * .55, 700);
+    if (S.phase === "slide" && q) return close(q.x, q.y, f > .2 && f < .68 ? 430 : 640);
+    if (S.phase === "wheel" && f > .27) return f < .8 ? close(WHEEL.x, WHEEL.y + 120, 560) : wide();
     return q ? close(q.x, q.y - 40 - q.up * .5, S.phase === "ticket" ? 430 : 560) : wide();
   }
 
@@ -103,12 +117,12 @@ return function (canvas, map) {
       if (S.phase === "fork" && cur) { const a = N[cur.at]; d.ways.forEach((w, i) => { const n = N[w.id], ang = Math.atan2(n.y - a.y, n.x - a.x), k = 1 + Math.sin(t * 6) * .08, x = X(a.x + (n.x - a.x) * .62), y = Y(a.y + (n.y - a.y) * .62), s = 34 * cam.z * k; c.save(); c.translate(x, y); c.rotate(ang); c.beginPath(); c.moveTo(-s, -s * .45); c.lineTo(s * .1, -s * .45); c.lineTo(s * .1, -s); c.lineTo(s * 1.2, 0); c.lineTo(s * .1, s); c.lineTo(s * .1, s * .45); c.lineTo(-s, s * .45); c.closePath(); c.lineJoin = "round"; c.lineWidth = 12 * cam.z; c.strokeStyle = INK; c.stroke(); c.fillStyle = i ? "#2f8df5" : RED; c.fill(); c.restore(); }); }
       // everything that stands up, furthest away first
       const list = []; if (S.screen === "game" && S.booths) { const hop = S.phase === "booth"; S.booths.forEach(id => { if (hop && id === d.to) return; list.push([N[id].y - 24, () => booth(id)]); }); if (hop) { const g1 = clamp(f / .3), g2 = clamp((f - .62) / .22); if (g1 < 1) list.push([N[d.from].y - 24, () => booth(d.from, 1 - g1 * g1, g1 * g1 * 260, false)]); if (g2 > 0) list.push([N[d.to].y - 24, () => booth(d.to, g2 * 3, (1 - back(g2)) * 220, g2 >= 1)]); } }
-      if (S.screen === "game") for (const p of S.players) { const q = spots[p.id]; list.push([q.y + (cur === p ? .5 : 0), () => { const x = X(q.x), y = Y(q.y), z = cam.z, h = HIGH * 1.17 * z; c.fillStyle = "rgba(20,24,70,.28)"; c.beginPath(); c.ellipse(x, y, 30 * z * (1 - q.up / 600), 10 * z * (1 - q.up / 600), 0, 0, 7); c.fill();
+      if (S.screen === "game") for (const p of S.players) { const q = spots[p.id]; list.push([q.y + (q.air ? 600 : cur === p ? .5 : 0), () => { if (q.back) return; const x = X(q.x), y = Y(q.y), z = cam.z, h = HIGH * 1.17 * z * q.size; if (!q.air) { c.fillStyle = "rgba(20,24,70,.28)"; c.beginPath(); c.ellipse(x, y, 30 * z * (1 - q.up / 600), 10 * z * (1 - q.up / 600), 0, 0, 7); c.fill(); }
         if (cur === p && S.screen === "game" && ["turn", "fork", "stall", "target", "pickn", "versus"].includes(S.phase)) { c.strokeStyle = GOLD; c.lineWidth = 5 * z; c.beginPath(); c.ellipse(x, y, (38 + Math.sin(t * 5) * 4) * z, (15 + Math.sin(t * 5) * 1.6) * z, 0, 0, 7); c.stroke(); }
         if (q.with) spr(q.with, q.x + 6, q.y - q.up - 108, 74, { ay: 1, r: Math.sin(t * 2) * .06 });
         const o = { h, ay: .925, key: p.id, r: q.r || 0, a: p.on || FairRules.isBot(p.id) ? 1 : .55 }; if (q.mode === "walk" || q.mode === "bw") { o.phase = q.ph; o.fx = q.mode === "walk" && q.dir < 0; } if (p.slow && S.screen === "game") o.sy = .8;
         crew.draw(p.char, q.mode, x, y - q.up * z, 0, o);
-        if (S.screen === "game" && cam.z < least() * 1.25 || (S.phase !== "step" && cur !== p && S.screen === "game")) tag(p, x, y + 16 * z); }]); }
+        if (!q.air) if (S.screen === "game" && cam.z < least() * 1.25 || (S.phase !== "step" && cur !== p && S.screen === "game")) tag(p, x, y + 16 * z); }]); }
       list.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
       if (cur && spots[cur.id]) { const q = spots[cur.id], top = q.y - HIGH - 66 - q.up;
         if (S.phase === "turn" || S.phase === "pickn") { const n = d.dice || 1; for (let i = 0; i < n; i++) die(q.x + (i - (n - 1) / 2) * 78, top + Math.sin(t * 4 + i) * 5, 1 + Math.floor((t * 14 + i * 3) % (i ? 6 : cur.slow ? 3 : 10)), true, i ? GOLD : "#fff"); }

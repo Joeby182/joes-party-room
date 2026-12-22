@@ -9,7 +9,7 @@
 const MAX = 6, PRICE = 15, START = 8, CASH = 20; // CASH: spare tokens that make a ticket at the very end
 const LENGTHS = { short: { n: 5, name: "Quick go", mins: 15 }, standard: { n: 8, name: "Afternoon out", mins: 25 }, long: { n: 12, name: "All day pass", mins: 40 } };
 // How long each phase lasts, in ms, unless something ends it sooner.
-const T = { intro: 16000, order: 5200, round: 2600, turn: 30000, target: 20000, pickn: 20000, item: 2900, dice: 1700, step: 430, fork: 16000, ticket: 5200, booth: 3400, slip: 2800, land: 2000, slide: 2900, wheel: 5200, stall: 24000, bought: 2300,
+const T = { intro: 16000, order: 5200, round: 2600, turn: 30000, target: 20000, pickn: 20000, item: 2900, dice: 1700, step: 430, fork: 16000, ticket: 5200, booth: 3400, slip: 2800, land: 2000, slide: 5200, wheel: 6800, stall: 24000, bought: 2300,
   tent: 2300, event: 4300, versus: 20000, duel: 5200, back: 12000, mgpick: 5200, mghow: 30000, mg: 90000, mgres: 7500, duelres: 6000, award: 5600, cash: 7000, end: 3000 };
 // What a stall can sell. use: "roll" (before the dice), "target" (pick somebody), "trap" (left behind you), "keep" (works by itself).
 const ITEMS = {

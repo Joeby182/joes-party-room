@@ -79,7 +79,7 @@ function heard(what, d) { // something happened in the rules
     case "short": fx("wrong", { vol: .5 }); break;
     case "ticket": fx("cash"); fx("ff-ticket"); setTimeout(() => { voice(ch, "yay"); fx("cheer"); }, 700); break;
     case "booth": fx("ff-tannoy"); setTimeout(() => fx("ff-hop"), 2050); break;
-    case "land": ({ helter: () => { fx("ff-creak"); setTimeout(() => { fx("ff-whee"); voice(ch, "go"); }, 950); }, wheel: () => fx("ff-motor"), stall: () => fx("ff-bell"), tent: () => fx("ff-door"), showdown: () => fx("klaxon"), bin: () => fx("ff-crash", { vol: .6 }) }[d.type] || (() => {}))(); break;
+    case "land": ({ helter: () => { fx("whoosh"); setTimeout(() => { fx("ff-whee"); voice(ch, "go"); }, 1050); setTimeout(() => fx("slide-whistle"), 3500); setTimeout(() => fx("boing"), 4950); }, wheel: () => { fx("drumroll-short"); setTimeout(() => { fx("ff-motor"); fx("ff-whee"); }, 2800); }, stall: () => fx("ff-bell"), tent: () => fx("ff-door"), showdown: () => fx("klaxon"), bin: () => fx("ff-crash", { vol: .6 }) }[d.type] || (() => {}))(); break;
     case "swap": fx("boing"); break;
     case "event": fx(d.bad ? "trombone" : "sparkle"); setTimeout(() => voice(ch, d.bad ? "aww" : "yay"), 500); break;
     case "bought": fx("cash"); voice(ch, "yay"); break;
@@ -134,7 +134,7 @@ function caption() { // the words at the top while the board is showing
     case "ticket": return cap("A golden ticket!", `${n} now has ${p.tickets}.`); case "booth": return cap("The booth is moving!", "There's a new place to buy tickets.");
     case "slip": return cap("Whoops!", d.by && byId(d.by) ? `${n} slipped on ${esc(byId(d.by).name)}'s banana skin.` : `${n} slipped on a banana skin.`);
     case "land": return d.type === "bin" ? cap(d.safe ? "Phew!" : "Litter bin!", d.safe ? `${n}'s Lucky Duck kept the tokens safe.` : d.n ? `${n} dropped ${plural(-d.n, "token")} in the bin.` : `${n} had nothing to lose.`) : "";
-    case "slide": return cap("Helter-skelter!", `Down goes ${n}!`); case "wheel": { const v = byId(d.with); return cap("Big wheel!", v ? `${n} is swapping places with ${s.rem < s.total * .55 ? esc(v.name) : "…"}` : ""); }
+    case "slide": return cap("Helter-skelter!", `Down goes ${n}!`); case "wheel": { const v = byId(d.with); return cap("Big wheel!", v ? `${n} is swapping places with ${s.rem < s.total * .72 ? esc(v.name) : "…"}` : ""); }
     case "stall": return cap("Roll up, roll up!", bot ? `${n} is having a look.` : `${n}, anything take your fancy?`); case "bought": return cap(it.name, `${n} bought one. ${it.what}`);
     case "tent": return cap("Surprise tent!", `What's in there, ${n}?`); case "versus": return cap("Showdown!", `Who will ${n} challenge?`);
   } return "";
@@ -174,7 +174,7 @@ function drawFinal() {
   set($("rest"), l.slice(3).map((p, i) => `<div class="card">${ord(i + 4)} ${esc(p.name)} ${p.tickets} ${img("ticket")}</div>`).join(""));
 }
 function draw() {
-  const s = S(), scr = s.screen; if (shown !== scr) { shown = scr;["lobby", "game", "final"].forEach(x => $(x).classList.toggle("on", x === scr)); fit(); if (scr === "final") confetti(140); if (scr !== "game") ["menuOv"].forEach(i => $(i).classList.remove("on")); }
+  const s = S(), scr = s.screen; if (shown !== scr) { shown = scr; B.clear();["lobby", "game", "final"].forEach(x => $(x).classList.toggle("on", x === scr)); fit(); if (scr === "final") confetti(140); if (scr !== "game") ["menuOv"].forEach(i => $(i).classList.remove("on")); }
   if (scr === "lobby") drawLobby(); else if (scr === "final") drawFinal(); else {
     set($("rnd"), s.round > s.rounds ? "Closing time" : s.round && s.phase !== "intro" ? `Round ${s.round} of ${s.rounds}${G.final() ? "<small>Double tokens!</small>" : ""}` : ""); set($("cap"), ["mg"].includes(s.phase) ? cap(esc(G.def().name), s.mg.duel ? "Showdown! Eyes on your phones." : "Eyes on your phone!") : caption()); drawCards(); drawPanel(); liveScores();
   }
