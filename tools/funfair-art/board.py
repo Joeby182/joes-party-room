@@ -2,6 +2,8 @@
   python board.py map                 write the map only
   Q=.5 SM=8 python board.py picture   a quick look; Q=2 SM=40 for the finished 3200x2000 picture
   python board.py spaces              the seven spaces and the ticket booth
+  python board.py life [ride...]      the rides turning (out/life); python board.py movers for the dodgems, ducks and wheel cars
+  python lifepack.py                  packs those into art/life-*.webp for board-life.js
 Map units: 1600 x 1000, seen from 50 degrees up. 100 units across is 1 unit in the 3D scene."""
 import sys,os,math,json,random
 HERE=os.path.dirname(os.path.abspath(__file__)); ELEV=50; SE=math.sin(math.radians(ELEV)); CE=math.cos(math.radians(ELEV))
@@ -83,14 +85,14 @@ if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]!='map':
     def flowers(seed):
         q=random.Random(seed)
         for i in range(12): a=q.uniform(0,6.3); r=q.uniform(0,.45); ball((r*math.cos(a),r*math.sin(a),.09),(.07,.07,.05),mat(q.choice([R,Y,P,'#ffffff',V]),.6),seg=12)
-    def pondm():
+    def pondm(ducks=True):
         cyl((0,0,.12),1.5,.24,stripes(R,C,30),bev=.04).scale=(1,.62,1); cyl((0,0,.2),1.38,.14,mat('#2fa9e8',.06,.9,noise=.4,nscale=2,col2='#48bdf5'),bev=0).scale=(1,.58,1)
-        for i,c in enumerate(['#ffc81f','#ff7fbd','#55b4ff','#6fd06a','','#ffc81f','#ff7fbd']):
+        for i,c in enumerate(['#ffc81f','#ff7fbd','#55b4ff','#6fd06a','','#ffc81f','#ff7fbd'] if ducks else []):
             a=i*.9+.3; b=snap(); bobduck(c,c==''); grp(b,((.98 if i%2 else .5)*math.cos(a),(.55 if i%2 else .24)*math.sin(a),.24),(0,0,math.degrees(a)+200),.26)
-    def rink():
+    def rink(cars=True):
         box((0,0,.05),(3.1,1.9,.1),mat('#39406a',.15,.8,col2='#434b7a',nscale=2),bev=.02)
         for s in(-1,1): box((0,s*1.0,.16),(3.3,.14,.3),stripes(R,C,2.4,'x'),bev=.04); box((s*1.6,0,.16),(.14,2.1,.3),stripes(R,C,2.4,'y'),bev=.04)
-        for c,x,y,r in((R,-.95,.25,40),(B,-.15,-.4,-70),('#ffb91f',.65,.35,150),(G,1.1,-.42,20)): b=snap(); dodgem(c); grp(b,(x,y,.1),(0,0,r),.27)
+        for c,x,y,r in((R,-.95,.25,40),(B,-.15,-.4,-70),('#ffb91f',.65,.35,150),(G,1.1,-.42,20)) if cars else(): b=snap(); dodgem(c); grp(b,(x,y,.1),(0,0,r),.27)
         for x in(-1.6,1.6):
             for y in(-1,1): cyl((x,y,.6),.04,1.2,mat(Y,.3,.5),bev=0); ball((x,y,1.24),.09,mat('#fff0a8',.2,emit=2))
     def waltzer():
@@ -119,13 +121,14 @@ if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]!='map':
         if t=='showdown': text('VS',.72,mat('#ffc021',.2,.8,.2),(0,0,z),(0,0,0),.05,FONT)
     def one(name,f,px,sm):
         reset(); setup(sm); f(); w,h=fit(ELEV,0); lights(); m=max(w,h); render(name,int(px*w/m)+4,int(px*h/m)+4); print(name,'units wide',round(w,2),'high',round(h,2))
+    LIFE={}
     def scene():
         box((0,0,-.5),(60,60,1),mat('#74c95a',.95,0,col2='#63b94b',nscale=.45),bev=0)
         for k,(w,z,c,c2) in enumerate(((1.2,.012,'#c98f52','#c08548'),(1.06,.02,'#f6e3b6','#efd8a4'))):
             for i,l in enumerate(LINES): ribbon(l,w,z+i*.0012,mat(c,.9,0,col2=c2,nscale=1.6))
         def standing(): b=snap(); bigwheel(); grp(b,(0,0,3.45))
-        put(standing,455,252,.62)
-        put(helter,1215,232,.6); put(carousel,460,538,.53); put(tent_red,880,418,.8); put(rink,1225,505,.86); put(pondm,470,782,.92); put(waltzer,1215,768,.39)
+        put(LIFE.get('wheel',standing),455,252,.62)
+        put(helter,1215,232,.6); put(LIFE.get('carousel',carousel),460,538,.53); put(tent_red,880,418,.8); put(LIFE.get('rink',rink),1225,505,.86); put(LIFE.get('pond',pondm),470,782,.92); put(LIFE.get('waltzer',waltzer),1215,768,.39)
         put(lambda:kiosk(P,C,'FLOSS'),760,812,.6); put(lambda:fluff((0,0,2.75),.4,mat('#ff9fd0',.9,0,noise=.9,nscale=7),60,(.22,.36),5),760,812,.6)
         put(lambda:kiosk(B,C,'ICES'),1040,470,.52); put(lambda:kiosk('#ff9a1f',C,'PIES'),275,520,.55)
         put(tent_blue,1420,215,.9); put(tent_red,95,250,.85); put(tent_blue,700,95,.75); put(tent_red,1040,85,.7); put(tent_blue,1565,330,.8); put(stall,240,215,.42)
@@ -159,6 +162,61 @@ if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]!='map':
                 p=Vector(G_(v['x']+dx,v['y']+dy)); hit,loc,*_=S.ray_cast(dg,p+d*30,-d)
                 if hit and loc.z>.06: print('hidden',k,dx,dy,round(loc.z,2),(v['x'],v['y'])); break
         render('board',int(1600*Q),int(1000*Q))
+    # ---- the moving parts: each ride is filmed turning in its place on the board, for board-life.js ----
+    MOVES=[]
+    def turn_wheel():
+        def inner():
+            b=snap(); wheel(); flat(star(10,.31,.2),.05,gold(),(0,-.35,0)); w=grp(b)
+            [tube([(s*.1,.3,0),(s*1.5,.5,-3.4)],.1,mat(N,.4,.4)) for s in(-1,1)]; g=[]
+            for i in range(10):
+                b=snap(); gond(i); e=grp(b); g.append(e)
+                for o in bpy.data.objects:
+                    if o not in b and o is not e: o.visible_camera=False      # its shadow only: the cars are pictures of their own
+            def go(f):
+                t=f*math.pi/5; w.rotation_euler=(0,-t,0)
+                for i,e in enumerate(g): a=i*math.pi/5; e.location=(2.6*(math.cos(a+t)-math.cos(a)),0,2.6*(math.sin(a+t)-math.sin(a)))
+            MOVES.append(go)
+        b=snap(); inner(); grp(b,(0,0,3.45))
+    def turn_carousel():
+        b=snap(); cyl((0,0,.15),1.9,.3,mat(R,.4,.4)); torus((0,0,.3),1.9,.05,gold()); grp(b)
+        b=snap(); cyl((0,0,1.1),.5,1.8,stripes(C,Y,10)); lathe([(2.0,2.0),(1.2,2.55),(0,3.1)],stripes(R,C,15)); lathe([(2.02,1.75),(2.05,2.0)],mat(Y,.3,.5)); ball((0,0,3.2),.14,gold()); [ball((2.04*math.cos(a),2.04*math.sin(a),1.87),.06,mat('#fff2b0',.2,.5,emit=1.2)) for a in [i*math.pi/15 for i in range(30)]]; hs=[]
+        for i in range(10):
+            a=i*math.pi/5; x,y=1.45*math.cos(a),1.45*math.sin(a); cyl((x,y,1.1),.03,1.7,gold(),bev=0); k=snap(); c=mat(['#ffffff',P][i%2],.3,.6); ball((0,0,0),(.3,.13,.15),c); ball((.28,0,.18),(.1,.08,.18),c,rot=(0,25,0)); ball((.38,0,.32),(.14,.07,.08),c,rot=(0,20,0)); [cyl((q,0,-.2),.03,.24,c) for q in(-.18,.18)]; hs.append(grp(k,(x,y,.85),(0,0,math.degrees(a)+90)))
+        e=grp(b)
+        def go(f):
+            e.rotation_euler=(0,0,f*math.pi*.4)
+            for i,h in enumerate(hs): h.location.z=.85+.17*math.sin(f*2*math.pi+i*math.pi)
+        MOVES.append(go)
+    def turn_waltzer():
+        b=snap(); cyl((0,0,0),2.6,.2,stripes(R,Y,15),seg=96); torus((0,0,.08),2.6,.12,gold()); cyl((0,0,.3),.7,.6,mat(N,.3,.5)); torus((0,0,.6),.6,.07,gold()); [ball((2.6*math.cos(a),2.6*math.sin(a),.2),.08,mat('#fff2b0',.2,.5,emit=1.2)) for a in [i*math.pi/15 for i in range(30)]]; cs=[]
+        for i in range(6): a=i*math.pi/3; k=snap(); waltzcar(['#2f8df5','#ff6fb0'][i%2]); cs.append((i,a,grp(k,(1.72*math.cos(a),1.72*math.sin(a),.12),None,.6)))
+        e=grp(b)
+        def go(f):
+            e.rotation_euler=(0,0,f*math.pi*2/3)
+            for i,a,c in cs: q=f+.5*(i%2); c.rotation_euler=(0,0,a+math.pi/2+2*math.pi*(q+.11*math.sin(2*math.pi*q)))
+        MOVES.append(go)
+    AREA=dict(wheel=(250,0,540,300,18),carousel=(335,370,330,260,24),waltzer=(1090,665,280,195,40),rink=(1075,405,310,185,1),pond=(320,690,310,170,1))
+    def life(only):
+        reset(); setup(int(os.environ.get('SM','16'))); S.render.film_transparent=False; S.render.use_persistent_data=True
+        LIFE.update(wheel=turn_wheel,carousel=turn_carousel,waltzer=turn_waltzer,rink=lambda:rink(False),pond=lambda:pondm(False)); scene(); sun(); cam((0,0,0),16,ELEV,0,dist=40); Q=float(os.environ.get('Q','1.6'))
+        os.makedirs(os.path.join(OUT,"life"),exist_ok=True)
+        for k,(x,y,w,h,n) in AREA.items():
+            if only and k not in only: continue
+            r=S.render; r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_max_y,r.border_min_y=x/1600,(x+w)/1600,1-y/1000,1-(y+h)/1000
+            for f in range(n):
+                [go(f/n) for go in MOVES]; render(f'life/{k}-{f:02d}',int(1600*Q),int(1000*Q))
+    def movers():
+        """Dodgems and ducks from 24 sides, and the big wheel's cars."""
+        def strip(name,f,scale,size,n,px):
+            reset(); setup(24); b=snap(); f(); e=grp(b,(0,0,0),None,scale); sun(); cam((0,0,.12 if n>1 else 0),size,ELEV,0,dist=12)
+            for i in range(n): e.rotation_euler=(0,0,2*math.pi*i/n); render(f'life/{name}-{i:02d}',px,px)
+        for k,c in dict(red=R,blue=B,yellow='#ffb91f',green=G).items(): strip('car_'+k,lambda:dodgem(c),.232,.78,24,125)
+        for k,c in dict(yellow='#ffc81f',pink='#ff7fbd',blue='#55b4ff',green='#6fd06a',gold='').items(): strip('duck_'+k,lambda:bobduck(c,c==''),.24,.62,24,99)
+        for i in range(5):
+            def one_(): b=snap(); gond(i); e=grp(b); a=i*math.pi/5; e.location=(-2.6*math.cos(a),0,-2.6*math.sin(a))
+            strip(f'gond_{i}',one_,.62,.62,1,99)
+    if 'life' in sys.argv: life(sys.argv[2:])
+    if 'movers' in sys.argv: movers()
     if 'picture' in sys.argv: picture()
     if 'spaces' in sys.argv:
         sm=int(os.environ.get('SM','32'))
