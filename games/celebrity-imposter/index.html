@@ -331,6 +331,7 @@ table.lb{border-collapse:separate;border-spacing:0 6px;width:min(1100px,100%);fo
 <script src="../../live/mqtt.min.js"></script>
 <script src="../../live/qrcode.js"></script>
 <script src="../../live/live.js"></script>
+<script src="../../live/bots.js"></script>
 <script src="../../live/audio.js"></script>
 <script>
 {
@@ -1144,7 +1145,7 @@ async function boot() {
   }
   draw();
   loadDB().then(() => { if (S.screen === "lobby") drawLobby(); }).catch(() => {});
-  room = PR.host({ key: "celebimp", onMessage: onPhone, onStatus: setNet, onReady: () => { drawJoin(); publish(); } });
+  room = PR.host({ key: "celebimp", onMessage: onPhone, peek: () => S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } });
   drawJoin();
 }
 boot();

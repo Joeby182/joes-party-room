@@ -512,7 +512,7 @@ if (old && old.v === 1 && Date.now() - (old.at || 0) < 6 * 3600e3) {
 }
 QBank.load().then(() => { bankReady = true; }).catch(() => {});
 soundLabel(); draw(); soundNote();
-room = PR.host({ key: "nerve", onMessage: onPhone, onStatus: setNet, onReady: () => { drawJoin(); publish(); } });
+room = PR.host({ key: "nerve", onMessage: onPhone, peek: () => S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } });
 drawJoin(); TVNav.autofocus();
 window.__nerve = { get S() { return S; }, command, setRem: n => { S.rem = n; } }; // for tests
 }

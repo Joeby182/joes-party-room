@@ -118,6 +118,7 @@ window.PR = (function () {
       },
       end() {
         alive = false;
+        if (window.PRBots) PRBots.detach(opts.key);
         clear(code);
         if (client) { const c = client; client = null; c.end(); }
       }
@@ -166,6 +167,7 @@ window.PR = (function () {
     }
     store(key, { code });
     go();
+    if (window.PRBots) PRBots.attach(opts.key, opts); // practice players (bots.js), for games that pass peek()
     return api;
   }
 
