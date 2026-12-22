@@ -12,7 +12,9 @@ return function (canvas, map) {
   Object.entries(N).forEach(([id, n]) => { n.id = id; });
   const ART = ["board", "booth", "token", "ticket", "pz_banana", "balloon_red", "tent_red", "cup_red", ...Object.values(R.ITEMS).map(i => i.pic), ...Object.keys(RIM).map(k => "sp-" + k), ...Object.values(FACE)];
 
-  function size() { const b = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2); W = Math.max(1, b.width); H = Math.max(1, b.height); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+  let sharp = 2, slow = 0; // a TV stick that can't keep up gets a slightly softer picture rather than a jerky one
+  function pace(dt) { if (document.hidden || t < 4) return; slow = Math.max(0, slow + (dt > .034 ? 1 : -1.5)); if (slow > 60 && sharp > .75) { sharp = Math.max(.75, Math.min(sharp, window.devicePixelRatio || 1) * .75); slow = 0; size(); } }
+  function size() { const b = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, sharp); W = Math.max(1, b.width); H = Math.max(1, b.height); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
   addEventListener("resize", size); size();
 
   /* the camera: x,y is the middle of the view, z is screen pixels per map unit */
@@ -46,7 +48,7 @@ return function (canvas, map) {
         else { const g = clamp((f - .68) / .27); tx = lerp(T.x + T.r1 * .5, b.x, io(g)); ty = lerp(T.foot + 20, b.y, io(g)) - Math.sin(g * 3.14) * 190; q.size = lerp(.8, 1, g); q.mode = g < 1 ? "fly" : "happy"; q.r = g < 1 ? Math.sin(f * 60) * .14 : 0; }
       }
       else if (S.phase === "wheel" && f > .3 && (cur === p || d.with === p.id)) { // the two of them get on opposite sides of the real wheel, go round, and get off in each other's place
-        const me = cur === p, a = N[me ? d.a : d.b], b = N[me ? d.b : d.a], V = WHEEL, w0 = me ? 2.6 : 5.74, w = w0 + clamp((f - .42) / .36) * 9.42, sx = V.x + Math.cos(w) * V.rx, sy = V.y + Math.sin(w) * V.ry + 34; snap = true; q.air = 1; q.mode = "happy";
+        const me = cur === p, a = N[me ? d.a : d.b], b = N[me ? d.b : d.a], V = WHEEL, w0 = me ? 2.6 : 5.74, w = w0 + clamp((f - .42) / .36) * 9.42, car = window.FairLife && FairLife.seat && FairLife.seat(me ? 2 : 7), sx = car ? car.x : V.x + Math.cos(w) * V.rx, sy = (car ? car.y : V.y + Math.sin(w) * V.ry) + 34; snap = true; q.air = 1; q.mode = "happy";
         if (f < .42) { const g = io((f - .3) / .12); tx = lerp(a.x, sx, g); ty = lerp(a.y, sy, g) - Math.sin(g * 3.14) * 120; q.size = lerp(1, .8, g); q.mode = "fly"; }
         else if (f < .78) { tx = sx; ty = sy; q.size = .8; q.r = Math.sin(t * 5) * .08; }
         else { const g = io((f - .78) / .18); tx = lerp(sx, b.x, g); ty = lerp(sy, b.y, g) - Math.sin(g * 3.14) * 140; q.size = lerp(.8, 1, g); q.mode = g < 1 ? "fly" : "happy"; }
@@ -108,8 +110,9 @@ return function (canvas, map) {
       else if (what === "hit") shake = 12; else if (what === "slip") shake = 8;
     },
     frame(S, left, dt) {
-      t += dt; crew.tick(dt); crew.begin(); const { f, d, cur } = place(S, left, dt), want = fence(look(S, f, d, cur)); if (!cam) cam = want; const g = 1 - Math.pow(S.phase === "step" ? .02 : .05, dt); cam = fence({ x: lerp(cam.x, want.x, g), y: lerp(cam.y, want.y, g), z: Math.exp(lerp(Math.log(cam.z), Math.log(want.z), g)) });
+      t += dt; if (dt) pace(dt); crew.tick(dt); crew.begin(); const { f, d, cur } = place(S, left, dt), want = fence(look(S, f, d, cur)); if (!cam) cam = want; const g = 1 - Math.pow(S.phase === "step" ? .02 : .05, dt); cam = fence({ x: lerp(cam.x, want.x, g), y: lerp(cam.y, want.y, g), z: Math.exp(lerp(Math.log(cam.z), Math.log(want.z), g)) });
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; if (shake > .2) { c.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= Math.pow(.02, dt); }
+      if (window.FairLife) FairLife.spin = S.phase === "wheel" && f > .4 && f < .8 ? 8 : 1;
       const b = pic("board"); if (b.ok) c.drawImage(b.im, X(0), Y(0), map.w * cam.z, PH * cam.z); else { c.fillStyle = "#6cc250"; c.fillRect(0, 0, W, H); paths(); }
       if (b.ok && window.FairLife) { c.save(); c.translate(X(0), Y(0)); c.scale(cam.z, cam.z); FairLife.draw(c, t); c.restore(); } // board-life.js: rides that turn, ducks that swim
       Object.values(N).forEach(space);
