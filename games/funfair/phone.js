@@ -21,7 +21,7 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
 .ff .chars button[aria-pressed=true]{background:#ffc42e}.ff .chars button.gone{filter:grayscale(1);opacity:.4}
 .ff .me{align-self:center;width:min(56vw,28vh,240px);aspect-ratio:1;object-fit:contain;animation:ffb 2.4s ease-in-out infinite;transform-origin:50% 92%}
 @keyframes ffb{50%{transform:scale(1.025,.965)}}
-.ff .me.sm{width:min(30vw,15vh,130px)}.ff .rows.tight{gap:4px}.ff .rows.tight div{padding:0 12px}.ff .rows.tight img.f{height:28px}
+.ff .me.sm{width:min(30vw,15vh,130px)}.ff .rows.tight{gap:4px}.ff .rows.tight div{padding:0 12px}.ff .rows.tight img.f{height:28px}@media(max-height:600px){.ff .me.sm{width:min(22vw,11vh)}.ff .rows.tight{gap:3px}.ff .rows.tight div{font-size:16px;padding:0 10px}.ff .rows.tight img.f{height:23px}}
 .ff .purse{display:flex;justify-content:center;gap:10px}.ff .purse span{display:inline-flex;align-items:center;gap:6px;background:#fff6e0;border:3px solid #1d2a6b;border-radius:30px;padding:2px 14px;font:400 23px/1.4 Chango,system-ui}.ff .purse img{height:26px}
 .ff .dice{display:flex;gap:16px;justify-content:center;flex:1 1 auto;align-items:center;min-height:150px;max-height:340px}
 .ff button.die{flex:0 1 auto;width:min(56vw,30vh,250px);aspect-ratio:1;font:400 min(30vw,16vh,130px)/1 Chango,system-ui;border-radius:24%;border-width:7px;background:linear-gradient(#fff,#ffe2b0);box-shadow:0 12px 0 #1d2a6b;padding:0;opacity:1}
