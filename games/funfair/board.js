@@ -10,17 +10,17 @@ return function (canvas, map) {
   const c = canvas.getContext("2d"), N = map.nodes, R = FairRules, crew = Fair.actors(c, () => null), pic = Fair.pic, HIGH = 96;
   let W = 1, H = 1, dpr = 1, pad = { top: 0, bottom: 0 }, cam = null, aim = null, tour = 0, t = 0, floats = [], bits = [], shake = 0, spots = {}, hold = null;
   Object.entries(N).forEach(([id, n]) => { n.id = id; });
-  const ART = ["board", "booth", "token", "ticket", "pz_banana", "balloon_red", ...Object.keys(RIM).map(k => "sp-" + k), ...Object.values(FACE)];
+  const ART = ["board", "booth", "token", "ticket", "pz_banana", "balloon_red", ...Object.keys(RIM).map(k => "sp-" + k), ...Object.values(FACE), ...(map.live || []).map(q => q.pic)];
 
   function size() { const b = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2); W = Math.max(1, b.width); H = Math.max(1, b.height); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
   addEventListener("resize", size); size();
 
   /* the camera: x,y is the middle of the view, z is screen pixels per map unit */
-  const viewH = () => H - pad.top - pad.bottom, least = () => Math.max(W / map.w, H / map.h);
+  const viewH = () => H - pad.top - pad.bottom, least = () => Math.max(W / map.w, H / PH);
   function wide() { return { x: map.w / 2, y: map.h / 2, z: least() }; }
   function close(x, y, tall = 510) { return { x, y, z: Math.max(least() * 1.02, viewH() / tall) }; }
   // Never show past the edge of the picture. up and dn: how much of the map is above and below the middle.
-  function fence(q) { const hw = W / 2 / q.z, up = (pad.top + viewH() / 2) / q.z, dn = (pad.bottom + viewH() / 2) / q.z; return { x: hw * 2 >= map.w - .5 ? map.w / 2 : clamp(q.x, hw, map.w - hw), y: up + dn >= map.h - .5 ? up + (map.h - up - dn) / 2 : clamp(q.y, up, map.h - dn), z: q.z }; }
+  function fence(q) { const hw = W / 2 / q.z, up = (pad.top + viewH() / 2) / q.z, dn = (pad.bottom + viewH() / 2) / q.z; return { x: hw * 2 >= map.w - .5 ? map.w / 2 : clamp(q.x, hw, map.w - hw), y: up + dn >= PH - .5 ? up + (PH - up - dn) / 2 : clamp(q.y, up, PH - dn), z: q.z }; }
   const X = x => (x - cam.x) * cam.z + W / 2, Y = y => (y - cam.y) * cam.z + pad.top + viewH() / 2;
 
   /* where a character stands. People sharing a space stand round it, whoever's turn it is in front. */
@@ -95,7 +95,9 @@ return function (canvas, map) {
     frame(S, left, dt) {
       t += dt; crew.tick(dt); crew.begin(); const { f, d, cur } = place(S, left, dt), want = fence(look(S, f, d, cur)); if (!cam) cam = want; const g = 1 - Math.pow(S.phase === "step" ? .02 : .05, dt); cam = fence({ x: lerp(cam.x, want.x, g), y: lerp(cam.y, want.y, g), z: Math.exp(lerp(Math.log(cam.z), Math.log(want.z), g)) });
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; if (shake > .2) { c.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= Math.pow(.02, dt); }
-      const b = pic("board"); if (b.ok) c.drawImage(b.im, X(0), Y(0), map.w * cam.z, map.h * cam.z); else { c.fillStyle = "#6cc250"; c.fillRect(0, 0, W, H); paths(); }
+      const b = pic("board"); if (b.ok) c.drawImage(b.im, X(0), Y(0), map.w * cam.z, PH * cam.z); else { c.fillStyle = "#6cc250"; c.fillRect(0, 0, W, H); paths(); }
+      if (b.ok) (map.live || []).forEach(q => { // rides that turn: strips of drawings laid exactly over the picture
+        const p = pic(q.pic); if (!p.ok) return; const i = Math.floor(t * (q.fps || 10)) % q.frames, fw = p.im.width / q.frames; c.drawImage(p.im, i * fw, 0, fw, p.im.height, X(q.x), Y(q.y), q.w * cam.z, q.h * cam.z); });
       Object.values(N).forEach(space);
       if (S.screen === "game") Object.keys(S.traps).forEach(id => { const n = N[id]; spr("pz_banana", n.x + 16, n.y - 6, 44, { r: Math.sin(t * 2) * .06 }); });
       // which way? big arrows on the ground
