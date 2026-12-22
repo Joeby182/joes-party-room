@@ -323,6 +323,77 @@ The host of More or Less: a quick, sassy Northern woman with a twinkle in her ey
 
 | Name | Takes | What it is |
 | --- | --- | --- |
+| `ff-bell` | 1 | fairground high striker brass bell being hit hard once, loud bright ding with long ring, isolated sound effect, no music |
+| `ff-whack` | 2 | big wooden mallet slamming down on a padded wooden lever, heavy cartoon thwack, isolated sound effect, no music |
+| `ff-splosh` | 2 | small rubber duck lifted out of water, wet plop and drips, short, isolated sound effect, no music |
+| `ff-rattle` | 2 | something small scrabbling and rattling inside a metal drainpipe, short, isolated sound effect, no music |
+| `ff-splat` | 3 | comedic wet cartoon splat, short and juicy, isolated sound effect, no music |
+| `ff-meow` | 2 | startled cartoon cat yowl, short and funny, isolated sound effect, no music |
+| `ff-coconut` | 2 | loud close-up recording, hard wooden ball knocking a coconut off its stand, hollow woody clonk, isolated sound effect, no music |
+| `ff-tear` | 1 | fluffy candyfloss ripping and flying apart, soft airy tearing puff, isolated sound effect, no music |
+| `ff-sweets` | 1 | many hard boiled sweets pouring into a glass jar, rattling clatter, isolated sound effect, no music |
+| `ff-smash` | 2 | china plate smashing on the floor, single crockery crash, isolated sound effect, no music |
+| `ff-creak` | 3 | stretched rubber balloon creaking, tight squeaky strain, short, isolated sound effect, no music |
+| `ff-whee` | 2 | fast swirling fairground ride whoosh with a rising whirl, short, isolated sound effect, no music |
+| `ff-gavel` | 1 | loud close-up recording, auctioneer wooden gavel hitting a block once, crisp knock, isolated sound effect, no music |
+| `ff-crash` | 2 | two fairground bumper cars colliding, big rubbery thump with a metal rattle, isolated sound effect, no music |
+| `ff-skid` | 2 | short comedic tyre skid squeal, isolated sound effect, no music |
+| `ff-can` | 3 | empty tin can knocked over by a wooden ball, bright tinny clank, isolated sound effect, no music |
+| `ff-pump` | 3 | hand air pump single stroke, quick puff of air into a balloon, isolated sound effect, no music |
+| `ff-squeak` | 2 | rubber toy squeaked once, cute, isolated sound effect, no music |
+| `ff-bang` | 2 | very loud explosive balloon burst, one massive sharp bang with a short echo |
+| `ff-coo` | 2 | pigeon cooing then a quick flap of wings, isolated sound effect, no music |
+| `ff-squirt` | 2 | sauce bottle squirting, short wet comedic squelch, isolated sound effect, no music |
+| `ff-crunch` | 2 | flaky chocolate bar being pushed into ice cream, short crunch, isolated sound effect, no music |
+| `ff-scoop` | 3 | scoop of ice cream landing softly, creamy plop, isolated sound effect, no music |
+| `ff-cup` | 3 | hard plastic cup sliding quickly across a wooden table, short scrape, isolated sound effect, no music |
+| `ff-motor` | 1 | arcade claw machine motor whirring, small electric servo, isolated sound effect, no music |
+| `ff-clunk` | 2 | mechanical arcade machine clunk, metal latch, isolated sound effect, no music |
+| `ff-cannon` | 1 | circus cannon firing a person, big puffy boom with a whistle away, isolated sound effect, no music |
+| `ff-rope` | 3 | thick rope pulled taut with one strong heave, creak and thud, isolated sound effect, no music |
+| `ff-zap` | 2 | buzz wire game electric buzzer, short harsh comedic bzzt, isolated sound effect, no music |
+| `ff-penny` | 2 | one penny dropped into a slot machine chute, rolling and clinking, isolated sound effect, no music |
+| `ff-plate` | 1 | china plate set spinning on a wooden stick, light ringing whirl, isolated sound effect, no music |
+| `ff-wobble` | 2 | spinning plate wobbling faster and faster about to fall, ceramic warble, isolated sound effect, no music |
+| `ff-spin` | 2 | quick flick spin whirr, light and airy, isolated sound effect, no music |
+| `ff-clink` | 3 | loud close-up recording, china teacup placed on a saucer, delicate clink, isolated sound effect, no music |
+| `ff-tannoy` | 1 | funfair loudspeaker chime, bing bong, slightly tinny, isolated sound effect, no music |
+| `ff-snort` | 2 | sleeping man snorting awake mid snore, comedic, isolated sound effect, no music |
+| `ff-hey` | 2 | grumpy man startled grunt, huh, no words, comedic, isolated sound effect, no music |
+| `ff-tiptoe` | 3 | loud close-up recording, single pizzicato string pluck, sneaky cartoon tiptoe step, isolated |
+| `ff-door` | 2 | small wooden ghost train carriage door banging open, isolated sound effect, no music |
+| `ff-boo` | 2 | silly friendly ghost wooooo, playful, short, not scary, isolated sound effect, no music |
+| `ch-duck-yay` | 2 | a cheerful cartoon duck making two bouncy excited quacks, wordless video game character voice, no words, isolated, no music |
+| `ch-duck-aww` | 1 | a cheerful cartoon duck making one sad drooping quack, wordless video game character voice, no words, isolated, no music |
+| `ch-duck-go` | 1 | a cheerful cartoon duck making one determined short quack, wordless video game character voice, no words, isolated, no music |
+| `ch-coconut-yay` | 2 | a small grumpy gruff cartoon creature with a hollow wooden voice making a gruff reluctant happy hoh hoh grunt, wordless video game character voice, no words, isolated, no music |
+| `ch-coconut-aww` | 1 | a small grumpy gruff cartoon creature with a hollow wooden voice making a low grumbling hmmph, wordless video game character voice, no words, isolated, no music |
+| `ch-coconut-go` | 1 | a small grumpy gruff cartoon creature with a hollow wooden voice making a short effort grunt, hup, wordless video game character voice, no words, isolated, no music |
+| `ch-floss-yay` | 2 | a tiny fluffy pink cartoon monster with a high soft voice making a giggly squeaky growl of delight, rawr, wordless video game character voice, no words, isolated, no music |
+| `ch-floss-aww` | 1 | a tiny fluffy pink cartoon monster with a high soft voice making a tiny whimpering whine, wordless video game character voice, no words, isolated, no music |
+| `ch-floss-go` | 1 | a tiny fluffy pink cartoon monster with a high soft voice making a cute little high roar, wordless video game character voice, no words, isolated, no music |
+| `ch-toffee-yay` | 2 | a glamorous theatrical cartoon lady creature making a delighted trilling ooh-hoo-hoo, wordless video game character voice, no words, isolated, no music |
+| `ch-toffee-aww` | 1 | a glamorous theatrical cartoon lady creature making a dramatic offended gasp and sigh, wordless video game character voice, no words, isolated, no music |
+| `ch-toffee-go` | 1 | a glamorous theatrical cartoon lady creature making a dainty hah of effort, wordless video game character voice, no words, isolated, no music |
+| `ch-teddy-yay` | 2 | a big soft cartoon bear with a deep warm voice making a warm happy chuckling oh-ho-ho bear noise, wordless video game character voice, no words, isolated, no music |
+| `ch-teddy-aww` | 1 | a big soft cartoon bear with a deep warm voice making a sad low bear moan, awwoo, wordless video game character voice, no words, isolated, no music |
+| `ch-teddy-go` | 1 | a big soft cartoon bear with a deep warm voice making a soft deep oomph of effort, wordless video game character voice, no words, isolated, no music |
+| `ch-rat-yay` | 2 | a cheeky cartoon rat making a rapid cheeky squeaky snicker, wordless video game character voice, no words, isolated, no music |
+| `ch-rat-aww` | 1 | a cheeky cartoon rat making a cross disappointed squeak, wordless video game character voice, no words, isolated, no music |
+| `ch-rat-go` | 1 | a cheeky cartoon rat making a sharp quick chittering squeak, wordless video game character voice, no words, isolated, no music |
+| `ch-whippy-yay` | 2 | a bubbly cartoon ice cream creature making a bubbly gurgling happy giggle, wordless video game character voice, no words, isolated, no music |
+| `ch-whippy-aww` | 1 | a bubbly cartoon ice cream creature making a wet melting blub-blub sigh, wordless video game character voice, no words, isolated, no music |
+| `ch-whippy-go` | 1 | a bubbly cartoon ice cream creature making a quick brrr shiver yelp, wordless video game character voice, no words, isolated, no music |
+| `ch-balloon-yay` | 2 | a balloon animal made of squeaky rubber making two playful high balloon squeaks like a happy dog bark, wordless video game character voice, no words, isolated, no music |
+| `ch-balloon-aww` | 1 | a balloon animal made of squeaky rubber making a long sad balloon deflating whine, wordless video game character voice, no words, isolated, no music |
+| `ch-balloon-go` | 1 | a balloon animal made of squeaky rubber making one quick rubbery squeaky yip, wordless video game character voice, no words, isolated, no music |
+| `ff-jolly` | 1 | jaunty bouncy British funfair organ tune, bright calliope and glockenspiel, sunny and cheerful, light percussion, video game background loop (loops) |
+| `ff-silly` | 1 | comical bouncing tuba and clarinet tune with xylophone, cheeky slapstick video game mini game music loop (loops) |
+| `ff-tense` | 1 | playful suspense music, plucked strings, ticking woodblock and low bassoon, video game mini game concentration loop (loops) |
+| `ff-chase` | 1 | fast energetic galop with xylophone, brass stabs and snare, frantic fun video game mini game music loop (loops) |
+| `ff-waltz` | 1 | sweet spinning carousel waltz in three four time, music box and fairground organ, dreamy video game loop (loops) |
+| `ff-march` | 1 | pompous circus march with trombones, snare drum and cymbals, comic big top video game loop (loops) |
+| `ff-sneak` | 1 | sneaky tiptoe music, pizzicato strings, muted trumpet and finger clicks, comic stealth video game loop (loops) |
 | `ml-theme` | 1 | bright upbeat modern electro funk game show theme, slap bass, tight handclaps, punchy brass stabs and a rising synth, finishing on one big happy hit, instrumental, original |
 | `ml-think` | 1 | playful light funk game show thinking music, plucky muted bass, finger snaps, soft marimba, curious and bouncy, unobtrusive, instrumental, seamless loop (loops) |
 | `ml-final` | 1 | tense funky game show underscore, low pulsing slap bass, ticking hi-hat, held suspense strings, last two players left, instrumental, seamless loop (loops) |
