@@ -2,7 +2,8 @@
 
 Family party games for the TV. Live at https://joeby182.github.io/joes-party-room/
 
-- `index.html` – the hub. Add a game by adding a line to `GAMES` (and a shelf to `SHELVES` if needed).
+- `index.html` – the hub. Add a game by adding a line to `GAMES` (and a shelf to `SHELVES` if needed), then make its picture.
+- `art/` – the landing page pictures, one per game, made from the games' own graphics by `tools/hub-art/build.js`. Run that again when a game's look changes. A new game needs an entry in it.
 - `play/` – the phone page. Players scan the QR code on the TV or type the 4-letter room code.
 - `test/` – phone test room (join and buzz) to check phones work before a party.
 - `live/` – shared live-room code. Phones and the TV talk through a free public MQTT relay (HiveMQ, backup EMQX). `live.js` has `PR.host()` for TV pages.

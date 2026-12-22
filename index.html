@@ -5,138 +5,147 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Joe's Party Room</title>
 <meta name="description" content="Party games for family get-togethers, played on the TV. Some games let everyone join on their phones.">
-<meta name="theme-color" content="#0c2e23">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect x=%2220%22 y=%2210%22 width=%2260%22 height=%2280%22 rx=%228%22 fill=%22%23fbf7ec%22/%3E%3Cpath d=%22M50 30 L64 50 L50 70 L36 50z%22 fill=%22%23e0344a%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#3a0a15">
+<link rel="icon" href="art/icon.svg">
+<link rel="apple-touch-icon" href="art/icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Rozha+One&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0c2e23;--felt:#11402f;--deep:#081f18;--ink:#f6f0e1;--soft:#c9d6cc;--gold:#e2bf6b;--red:#e0344a;--card:#fbf7ec;--cardink:#1b1a17}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--claret:#4a0f1c;--wine:#2c0710;--rose:#96293a;--lamp:#ffd596;--ivory:#fff3e2;--soft:#e3bfb4;
+  --disp:"Rozha One","Bodoni 72",Didot,Georgia,serif;--pad:max(5vw,20px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--gap:clamp(20px,2.4vw,40px)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wine);color:var(--ivory);font:400 17px/1.5 "Albert Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--disp);font-weight:400;text-wrap:balance}
 a{color:inherit}
-.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+.in{width:100%;max-width:1760px;margin-inline:auto;padding-inline:var(--pad)}
 
-/* hero */
-header{background:radial-gradient(120% 90% at 70% 40%,#18583f 0%,var(--felt) 45%,var(--deep) 100%);border-bottom:3px solid var(--gold);padding-top:max(clamp(28px,4vw,64px),env(safe-area-inset-top,0px))}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,4vw,56px);align-items:center}
-h1{font-size:clamp(40px,7vw,76px);color:var(--ink)}
-.lede{color:var(--soft);font-size:17px;max-width:34em;margin:16px 0 0}
-.count{display:flex;gap:28px;margin-top:24px;flex-wrap:wrap}
-.count b{display:block;font-family:Marcellus,serif;font-size:40px;font-weight:400;color:var(--gold);line-height:1}
-.count span{color:var(--soft);font-size:14px}
-.art svg{width:100%;height:auto;display:block;max-height:52vh}
+/* top of the page: the party seen through a lit doorway */
+.top{background:linear-gradient(var(--claret),#3d0b17 60%,var(--wine));position:relative;overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:max(16px,env(safe-area-inset-top,0px));position:relative;z-index:2}
+.bar img{margin-left:-14px;width:52px;height:52px;border-radius:14px;display:block}
+.bar nav{display:flex;gap:4px}
+.bar nav a{display:flex;align-items:center;min-height:48px;padding:0 16px;border-radius:12px;text-decoration:none;font-weight:500}
+.bar nav a:hover{background:rgba(255,243,226,.1)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:var(--gap);min-height:min(66vh,680px)}
+.say{padding-block:20px 56px;position:relative;z-index:2}
+h1{font-size:clamp(60px,7.8vw,136px);line-height:.88;letter-spacing:-.015em}
+.say p{font-size:clamp(18px,1.6vw,23px);line-height:1.45;color:var(--soft);max-width:26em;margin-top:26px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;border-radius:14px;font-weight:600;font-size:18px;text-decoration:none;background:var(--lamp);color:var(--wine)}
+.btn:hover{background:var(--ivory)}
+.btn.two{background:none;color:var(--ivory);box-shadow:inset 0 0 0 2px rgba(255,243,226,.4)}
+.btn.two:hover{background:rgba(255,243,226,.1);box-shadow:inset 0 0 0 2px var(--ivory)}
+.room{position:relative;align-self:end;display:flex;justify-content:center;align-items:flex-end;margin-right:calc(var(--pad)*-.5)}
+.door{position:absolute;bottom:0;left:50%;width:60%;height:130%;transform:translateX(-50%);border-radius:999px 999px 0 0;background:radial-gradient(90% 60% at 50% 78%,#fff0d2,#ffd596 40%,#e7925a 78%,#b9503f);box-shadow:0 0 0 14px #7d2233,0 0 0 17px #c4685f,0 -50px 130px 0 rgba(255,178,110,.36);animation:lit 1.4s .1s ease-out both}
+.cast{position:relative;width:100%;height:auto;display:block;animation:come .9s .35s ease-out both}
+@keyframes lit{from{opacity:.08}}
+@keyframes come{from{opacity:0}}
 
-/* shelves */
-main .band:nth-child(even){background:var(--deep)}
-.shelf-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid rgba(226,191,107,.35);padding-bottom:12px;margin-bottom:24px}
-h2{font-size:clamp(30px,4vw,44px)}
-.shelf-head p{margin:0;color:var(--soft)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:clamp(16px,2vw,24px)}
-.game{display:flex;flex-direction:column;background:var(--card);color:var(--cardink);border-radius:14px;overflow:hidden;text-decoration:none;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.06);transition:transform .18s ease,box-shadow .18s ease}
-.game:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.45)}
-.game:focus-visible,.game:focus{outline:5px solid var(--gold);outline-offset:5px}
-html.tvkeys .game:focus{transform:translateY(-6px) scale(1.03);box-shadow:0 24px 44px rgba(0,0,0,.5)}
-html.tv .game{transition:none}
-.pic{aspect-ratio:16/10;display:block}
-.pic svg{width:100%;height:100%;display:block}
-.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
-h3{font-size:26px}
-.body p{margin:0;color:#4a473f;font-size:15px}
-.play{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--red);color:#fff;font-weight:600;font-size:16px}
-.tag{font-size:13px;color:#6b665b}
-.who{align-self:flex-start;display:inline-block;margin:6px 0 2px;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;letter-spacing:.02em}
-.who.family{background:#2f9e5b;color:#fff}
-.who.adults{background:#1b1a17;color:#ffd23f}
-.ph{background:var(--red);color:#fff;border-radius:999px;padding:2px 8px;font-weight:600;margin-right:4px}
-footer a{color:var(--gold)}
+/* games */
+main{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(56px,6vw,96px) var(--gap);padding-block:clamp(44px,5vw,80px)}
+.shelf{grid-column:span 6;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(28px,3vw,48px) var(--gap);align-content:start}
+.shelf>header{grid-column:1/-1}
+h2{font-size:clamp(36px,3.7vw,60px);line-height:1}
+.shelf>header p{color:var(--soft);font-size:1.06em;margin-top:8px}
+.game{grid-column:span 2;display:block;text-decoration:none;outline:0}
+.game.wide{grid-column:span 3}
+.s1,.s2{grid-template-rows:auto 1fr} /* same height, so the remote moves straight along the row */
+.s1{grid-column:span 2}.s1 .game{grid-column:1/-1}
+.s2{grid-column:span 4}.s2 .game{grid-column:span 3}
+.pic{display:block;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:var(--claret);box-shadow:0 18px 40px rgba(10,0,4,.5);transition:box-shadow .2s ease}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.name{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:16px}
+h3{font-size:clamp(21px,1.75vw,30px);line-height:1.15;padding-top:.32em;font-weight:600;letter-spacing:-.01em}
+.go{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:11px;font-weight:600;box-shadow:inset 0 0 0 2px rgba(255,213,150,.5);color:var(--lamp)}
+.go svg{width:11px;height:13px;fill:currentColor}
+.blurb{display:block;color:var(--soft);margin-top:6px;max-width:34em}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-weight:500;font-size:.94em}
+.facts span{display:inline-flex;align-items:center;gap:7px}
+.facts svg{width:17px;height:17px;fill:none;stroke:var(--lamp);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.facts .adults{background:var(--ivory);color:var(--wine);border-radius:7px;padding:0 9px;font-weight:600}
+.game:hover .go,.game:focus-visible .go,html.tvkeys .game:focus .go{background:var(--lamp);color:var(--wine);box-shadow:none}
+.game:hover .pic{box-shadow:0 0 0 3px var(--lamp),0 18px 60px rgba(255,178,110,.28)}
+.game:focus-visible .pic,html.tvkeys .game:focus .pic{box-shadow:0 0 0 4px var(--wine),0 0 0 10px var(--lamp),0 0 70px 10px rgba(255,190,120,.5)}
+html.tvkeys .game:focus{outline:0!important;box-shadow:none!important}
+.btn:focus-visible,.bar a:focus-visible,.foot a:focus-visible{outline:4px solid var(--ivory);outline-offset:4px}
 
-/* tips */
-.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px}
-.tips h3{font-size:22px;color:var(--gold);margin-bottom:6px}
-.tips p{margin:0;color:var(--soft);font-size:15px}
-kbd{font:inherit;font-size:14px;border:1px solid rgba(246,240,225,.35);border-bottom-width:2px;border-radius:6px;padding:0 6px;color:var(--ink)}
-footer{border-top:1px solid rgba(226,191,107,.25);color:var(--soft);font-size:14px}
+/* help and foot */
+.help{background:var(--claret);padding-block:clamp(48px,5vw,80px)}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px var(--gap);margin-top:32px}
+.tips h3{font-size:1.15em;padding:0;color:var(--lamp)}
+.tips p{color:var(--soft);margin-top:6px;max-width:36em}
+.foot{padding-block:28px max(28px,env(safe-area-inset-bottom,0px));color:var(--soft);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px}
+.foot a{color:var(--lamp);display:inline-flex;align-items:center;min-height:44px}
+.foot span{align-self:center}
 
-@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.art{order:-1}.art svg{max-height:34vh}}
-@media(prefers-reduced-motion:reduce){.game{transition:none}.game:hover{transform:none}}
+@media(min-width:1700px){body{font-size:21px}.btn{font-size:22px;min-height:66px}.go{min-height:48px}}
+@media(max-width:1250px){.btn{padding:0 20px;font-size:17px}}
+@media(min-width:901px) and (max-height:620px){ /* a Fire Stick reports a small, short screen */
+  .bar{padding-top:8px}.hero{min-height:0}h1{font-size:min(7.8vw,14.500vh)}.say{padding-block:4px 28px}.say p{font-size:17px;margin-top:16px}
+  .acts{gap:8px;margin-top:20px}.btn{padding:0 14px;font-size:15px;min-height:48px}
+}
+@media(max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:0;min-height:0}
+  .say{padding-block:32px 0}
+  .room{margin:120px calc(var(--pad)*-.6) 0}
+  .game,.game.wide,.s2 .game{grid-column:span 3}.s1,.s2{grid-column:1/-1}.s1 .game{grid-column:span 3}
+  .tips{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .shelf .game.game{grid-column:1/-1}
+  .tips{grid-template-columns:minmax(0,1fr);gap:26px}
+  .bar nav a{padding:0 12px}.btn{flex:1 1 auto;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pic{transition:none}}
+html.tv,html.tvkeys{scroll-behavior:auto}
+html.tv .pic{transition:none}html.tv .door,html.tv .cast{animation:none}
 </style>
 </head>
 <body>
 
-<header class="band">
-  <div class="wrap hero">
-    <div>
-      <h1>Joe's Party Room</h1>
-      <p class="lede">Every game for family parties, in one place. Put this on the TV, pick a game and play. Games marked <b style="color:var(--gold)">Phones</b> let everyone join on their own phone.</p>
-      <div class="count" id="count"></div>
+<div class="top">
+  <header class="bar in">
+    <img src="art/icon.svg" alt="" width="52" height="52">
+    <nav aria-label="Main"><a href="play/">Join a game</a><a href="#help">Help</a></nav>
+  </header>
+  <div class="hero in">
+    <div class="say">
+      <h1>Joe’s Party Room</h1>
+      <p><span id="count"></span> games for a full front room. Put this page on the TV, choose one, and get everyone playing.</p>
+      <div class="acts"><a class="btn" id="choose" href="#phones" data-tvfirst>Choose a game</a><a class="btn two" href="play/">Join with a room code</a></div>
     </div>
-    <div class="art" aria-hidden="true">
-      <svg viewBox="0 0 600 400" role="img">
-        <defs>
-          <linearGradient id="chip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d58f"/><stop offset="1" stop-color="#b98d34"/></linearGradient>
-          <linearGradient id="chipR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ee5266"/><stop offset="1" stop-color="#a81d30"/></linearGradient>
-          <radialGradient id="glow" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#2a7a58" stop-opacity=".7"/><stop offset="1" stop-color="#2a7a58" stop-opacity="0"/></radialGradient>
-          <g id="card"><rect x="-58" y="-82" width="116" height="164" rx="10" fill="#fbf7ec"/><rect x="-58" y="-82" width="116" height="164" rx="10" fill="none" stroke="#d9d0bb" stroke-width="2"/></g>
-        </defs>
-        <ellipse cx="300" cy="220" rx="290" ry="170" fill="url(#glow)"/>
-        <ellipse cx="300" cy="352" rx="230" ry="26" fill="#000" opacity=".28"/>
-        <!-- card fan -->
-        <g transform="translate(300 230)">
-          <g transform="rotate(-30) translate(0 -70)"><use href="#card"/><text x="-44" y="-52" font-family="Marcellus,serif" font-size="26" fill="#1b1a17">K</text><path d="M0 -14 l14 14 -14 14 -14 -14z" fill="#1b1a17" transform="translate(0 8) scale(1.4)"/></g>
-          <g transform="rotate(-10) translate(0 -80)"><use href="#card"/><text x="-44" y="-52" font-family="Marcellus,serif" font-size="26" fill="#c8243a">Q</text><path d="M0 18 C-30 -4 -18 -26 0 -12 C18 -26 30 -4 0 18z" fill="#c8243a" transform="scale(1.3)"/></g>
-          <g transform="rotate(10) translate(0 -80)"><use href="#card"/><text x="-44" y="-52" font-family="Marcellus,serif" font-size="26" fill="#1b1a17">J</text><g fill="#1b1a17" transform="scale(1.2)"><circle cx="0" cy="-12" r="10"/><circle cx="-11" cy="4" r="10"/><circle cx="11" cy="4" r="10"/><path d="M-4 4 L4 4 L7 22 L-7 22z"/></g></g>
-          <g transform="rotate(30) translate(0 -70)"><use href="#card"/><text x="-44" y="-52" font-family="Marcellus,serif" font-size="26" fill="#c8243a">A</text><path d="M0 -30 L22 0 L0 30 L-22 0z" fill="#c8243a"/></g>
-        </g>
-        <!-- chip stacks -->
-        <g transform="translate(110 318)">
-          <ellipse cy="10" rx="44" ry="14" fill="#7c5d1f"/><rect x="-44" y="-22" width="88" height="32" fill="url(#chip)"/>
-          <ellipse cy="-22" rx="44" ry="14" fill="#f3dc9e"/><ellipse cy="-22" rx="28" ry="8" fill="none" stroke="#b98d34" stroke-width="3" stroke-dasharray="8 6"/>
-          <path d="M-44 -14h88M-44 -2h88" stroke="#fff6dc" stroke-width="2" opacity=".5"/>
-        </g>
-        <g transform="translate(492 330)">
-          <ellipse cy="6" rx="40" ry="13" fill="#6e1220"/><rect x="-40" y="-14" width="80" height="20" fill="url(#chipR)"/>
-          <ellipse cy="-14" rx="40" ry="13" fill="#f06a7c"/><ellipse cy="-14" rx="25" ry="7" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6" opacity=".8"/>
-        </g>
-        <g transform="translate(520 290) rotate(-12)">
-          <ellipse rx="34" ry="11" fill="url(#chip)"/><ellipse rx="22" ry="6.5" fill="none" stroke="#9c7426" stroke-width="3" stroke-dasharray="6 5"/>
-        </g>
-        <!-- sparkle -->
-        <g fill="#e2bf6b"><path d="M80 90 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4z"/><path d="M530 70 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z" opacity=".8"/><path d="M470 170 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" opacity=".6"/></g>
-      </svg>
-    </div>
+    <div class="room" aria-hidden="true"><div class="door"></div><img class="cast" src="art/cast.webp" alt="" width="1648" height="720"></div>
   </div>
-</header>
+</div>
 
-<main id="shelves"></main>
+<main class="in" id="shelves"></main>
 
-<section class="band" style="background:var(--felt)">
-  <div class="wrap">
-    <div class="shelf-head"><h2>Playing on the big screen</h2></div>
+<section class="help" id="help">
+  <div class="in">
+    <h2>Playing on the big screen</h2>
     <div class="tips">
-      <div><h3>Fire TV Stick</h3><p>Open this site in the Silk browser. Use the arrows on the remote to move between games and press the middle button to play. In phone games the first phone to join is the captain and runs the game, so the remote can go down.</p></div>
+      <div><h3>Phone games</h3><p>The TV shows a QR code and a four-letter room code. Scan it with your phone camera, type a name and you’re in. There’s no app and no sign-in.</p></div>
       <div><h3>Full screen</h3><p>On a laptop or iPad, open a game and tap the round button in the bottom-left corner. Move the mouse or tap to bring it back, and tap it again to leave.</p></div>
-      <div><h3>Phone games</h3><p>The TV shows a QR code and a four-letter room code. Each team scans it with their phone camera, types a team name and they're in. No apps or sign-ins.</p></div>
-      <div><h3>Lost connection?</h3><p>If a phone drops out, just open the page again on that phone and it rejoins its team. A different phone can take over a team mid-race too.</p></div>
-      <div><h3>Before the party</h3><p>Open the phone test room and try joining from two phones, one on the Wi-Fi and one on mobile data.</p></div>
-      <div><h3>Quizzes</h3><p>Use the arrow keys, Space or a click to move on, or tap the right side of the screen (left side to go back) or swipe on an iPad.</p></div>
+      <div><h3>Fire TV Stick</h3><p>Open this site in the Silk browser. Move between games with the arrows on the remote and press the middle button to play. In phone games, the first phone to join is the captain and runs the game.</p></div>
+      <div><h3>Lost connection</h3><p>If a phone drops out, open the page again on that phone and it rejoins the game.</p></div>
+      <div><h3>Before the party</h3><p>Open the <a href="test/">phone test room</a> and join from two phones, one on the Wi-Fi and one on mobile data.</p></div>
+      <div><h3>Quiz slides</h3><p>Use the arrow keys, Space or a click to move on. On an iPad, swipe, or tap the right side to go on and the left side to go back.</p></div>
     </div>
   </div>
 </section>
 
-<footer class="band"><div class="wrap">Joining a phone game? Scan the QR code on the TV, or go to <b id="playUrl">this site /play</b> and type the room code. · <a href="test/">Phone test room</a></div></footer>
+<footer class="foot in"><span>To join from a phone, scan the QR code on the TV or go to <b id="playUrl">this site /play</b></span><a href="test/">Phone test room</a></footer>
 
 <script src="live/tvnav.js"></script>
 <script>
 {
   /* To add a game: add a line to GAMES. To add a theme: add it to SHELVES, then use its id on the games.
-     Phone games go on the "phones" shelf with phones: true and who: "family" or "adults" (the tag under the name). */
+     Phone games go on the "phones" shelf with phones: true and who: "family" or "adults" (the tag under the name).
+     Each game's picture is art/<folder name>.webp, made from the game itself by tools/hub-art/build.js. */
   const SHELVES = [
     { id: "phones", name: "Phone Games", note: "Everyone plays on their own phone" },
     { id: "teams", name: "Team Games", note: "Shout at the TV, one person keeps score" },
@@ -145,129 +154,51 @@ footer{border-top:1px solid rgba(226,191,107,.25);color:var(--soft);font-size:14
     { id: "sophia", name: "Sophia’s Christmas Collection", note: "Made for Sophia’s Christmas party" }
   ];
   const GAMES = [
-    { shelf: "phones", name: "Donkey Derby",           url: "games/donkey-derby/", phones: true, who: "family", blurb: "Seaside arcade quiz race. Every team answers on their phone. Right answers trot your donkey up the beach, and the fastest goes further.", tag: "2 to 6 teams", art: "donkey" },
-    { shelf: "phones", name: "Hold Your Nerve",        url: "games/hold-your-nerve/", phones: true, who: "family", blurb: "A push-your-luck quiz. Each right answer is worth more than the last. Bank your points, or risk the lot on one more question?", tag: "2 to 12 players", art: "nerve" },
-    { shelf: "phones", name: "Last Light On",          url: "games/last-light-on/", phones: true, who: "family", blurb: "A hundred lights, twelve puzzles, and one wrong answer puts yours out. They start easy and end with one only 1 in 100 should solve. Logic, not knowledge.", tag: "1 to 12 players", art: "light" },
-    { shelf: "phones", name: "Great Minds",            url: "games/great-minds/", phones: true, who: "family", blurb: "A 1970s telly game show. Everyone answers the same question, and you score for saying what everyone else said. No clever clogs needed.", tag: "3 to 12 players", art: "minds" },
-    { shelf: "phones", name: "Celebrity Imposter",     url: "games/celebrity-imposter/", phones: true, who: "family", blurb: "Everyone gets the same secret celebrity on their phone, except the Imposter. Give a clue each, then vote out the faker before they guess who it is.", tag: "3 to 12 players", art: "imposter" },
-    { shelf: "phones", name: "Say Owt!",               url: "games/say-owt/", phones: true, who: "adults", blurb: "Fill in the blanks on your phone, then everyone votes for the funniest. Answers stay anonymous until the winner is revealed. Anything goes.", tag: "3 to 12 players", art: "sayowt" },
-    { shelf: "teams",  name: "Reel It Off",            url: "games/reel-it-off/", who: "family", blurb: "A category flips over and your team shouts out as many as it can in 30 seconds. The crowd goes wilder with every one. Then it’s Double or Bust.", tag: "2 to 6 teams", art: "reel" },
-    { shelf: "cards",  name: "Chase the Ace",          url: "games/chase-the-ace/", blurb: "Play with real cards and it tracks lives and the dealer, or deal everyone's card straight to their phone.", tag: "Phones optional", art: "ace" },
-    { shelf: "cards",  name: "Higher or Lower",        url: "games/higher-or-lower/", blurb: "Call higher or lower on the next card. Wrong calls cost a life, last one standing wins. Real deck or virtual.", tag: "Players or teams", art: "hilo" },
-    { shelf: "sophia", name: "Naughty or Nice",        url: "games/naughty-or-nice/", blurb: "Fold your arms or hands on head, then the drum roll reveals who’s out. Last one standing wins.", tag: "Any number of players", art: "star" },
-    { shelf: "sophia", name: "Christmas Heist",        url: "games/christmas-heist/", blurb: "Open numbered presents to win cash, steal, swap or find coal. Most money wins.", tag: "Four teams", art: "gift" },
-    { shelf: "sophia", name: "Catchphrase",            url: "games/catchphrase/", blurb: "Open tiles one at a time and guess the hidden phrase. Fewer tiles, more points.", tag: "Four teams", art: "grid" },
-    { shelf: "sophia", name: "Christmas Party Quiz",   url: "games/christmas-party-quiz/", blurb: "Closest Guess and Guess the Price rounds, with a slide for each answer.", tag: "Quiz slides", art: "quiz" },
-    { shelf: "sophia", name: "General Knowledge Quiz", url: "games/general-knowledge-quiz/", blurb: "Twenty questions in teams, then swap sheets for the answers.", tag: "Quiz slides", art: "quizgk" }
+    { shelf: "phones", name: "Donkey Derby",           url: "games/donkey-derby/", phones: true, who: "family", blurb: "Seaside arcade quiz race. Every team answers on their phone. Right answers trot your donkey up the beach, and the fastest goes further.", tag: "2 to 6 teams" },
+    { shelf: "phones", name: "Hold Your Nerve",        url: "games/hold-your-nerve/", phones: true, who: "family", blurb: "A push-your-luck quiz. Each right answer is worth more than the last. Bank your points, or risk the lot on one more question?", tag: "2 to 12 players" },
+    { shelf: "phones", name: "Last Light On",          url: "games/last-light-on/", phones: true, who: "family", blurb: "A hundred lights, twelve puzzles, and one wrong answer puts yours out. They start easy and end with one only 1 in 100 should solve. Logic, not knowledge.", tag: "1 to 12 players" },
+    { shelf: "phones", name: "Great Minds",            url: "games/great-minds/", phones: true, who: "family", blurb: "A 1970s telly game show. Everyone answers the same question, and you score for saying what everyone else said. No clever clogs needed.", tag: "3 to 12 players" },
+    { shelf: "phones", name: "Celebrity Imposter",     url: "games/celebrity-imposter/", phones: true, who: "family", blurb: "Everyone gets the same secret celebrity on their phone, except the Imposter. Give a clue each, then vote out the faker before they guess who it is.", tag: "3 to 12 players" },
+    { shelf: "phones", name: "Say Owt!",               url: "games/say-owt/", phones: true, who: "adults", blurb: "Fill in the blanks on your phone, then everyone votes for the funniest. Answers stay anonymous until the winner is revealed. Anything goes.", tag: "3 to 12 players" },
+    { shelf: "teams",  name: "Reel It Off",            url: "games/reel-it-off/", who: "family", blurb: "A category flips over and your team shouts out as many as it can in 30 seconds. The crowd goes wilder with every one. Then it’s Double or Bust.", tag: "2 to 6 teams" },
+    { shelf: "cards",  name: "Chase the Ace",          url: "games/chase-the-ace/", blurb: "Play with real cards and it tracks lives and the dealer, or deal everyone's card straight to their phone.", tag: "Phones optional" },
+    { shelf: "cards",  name: "Higher or Lower",        url: "games/higher-or-lower/", blurb: "Call higher or lower on the next card. Wrong calls cost a life, last one standing wins. Real deck or virtual.", tag: "Players or teams" },
+    { shelf: "sophia", name: "Naughty or Nice",        url: "games/naughty-or-nice/", blurb: "Fold your arms or hands on head, then the drum roll reveals who’s out. Last one standing wins.", tag: "Any number of players" },
+    { shelf: "sophia", name: "Christmas Heist",        url: "games/christmas-heist/", blurb: "Open numbered presents to win cash, steal, swap or find coal. Most money wins.", tag: "Four teams" },
+    { shelf: "sophia", name: "Catchphrase",            url: "games/catchphrase/", blurb: "Open tiles one at a time and guess the hidden phrase. Fewer tiles, more points.", tag: "Four teams" },
+    { shelf: "sophia", name: "Christmas Party Quiz",   url: "games/christmas-party-quiz/", blurb: "Closest Guess and Guess the Price rounds, with a slide for each answer.", tag: "Quiz slides" },
+    { shelf: "sophia", name: "General Knowledge Quiz", url: "games/general-knowledge-quiz/", blurb: "Twenty questions in teams, then swap sheets for the answers.", tag: "Quiz slides" }
   ];
 
-  const ART = {
-    ace: `<rect width="320" height="200" fill="#11402f"/><ellipse cx="160" cy="210" rx="190" ry="70" fill="#18583f"/>
-      <g transform="translate(130 100) rotate(-12)"><rect x="-40" y="-56" width="80" height="112" rx="8" fill="#fbf7ec"/><text x="-30" y="-34" font-family="Marcellus,serif" font-size="20" fill="#1b1a17">K</text><path d="M0 -14 l14 14 -14 14 -14 -14z" fill="#1b1a17"/></g>
-      <g transform="translate(190 96) rotate(10)"><rect x="-40" y="-56" width="80" height="112" rx="8" fill="#fbf7ec"/><text x="-30" y="-34" font-family="Marcellus,serif" font-size="20" fill="#c8243a">A</text><path d="M0 -22 L16 0 L0 22 L-16 0z" fill="#c8243a"/></g>
-      <g transform="translate(62 168)"><ellipse rx="26" ry="9" fill="#e2bf6b"/><ellipse rx="16" ry="5" fill="none" stroke="#9c7426" stroke-width="2.5" stroke-dasharray="5 4"/></g>
-      <g transform="translate(270 172)"><ellipse rx="22" ry="8" fill="#e0344a"/><ellipse rx="13" ry="4.5" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4"/></g>`,
-    star: `<rect width="320" height="200" fill="#7d1426"/><circle cx="160" cy="100" r="92" fill="#951b30"/>
-      <path d="M160 34 l17 36 40 5 -29 27 8 39 -36 -20 -36 20 8 -39 -29 -27 40 -5z" fill="#e2bf6b"/><path d="M160 34 l17 36 40 5 -29 27 8 39 -36 -20z" fill="#f2d99a"/>
-      <g fill="#fbf7ec"><circle cx="48" cy="40" r="3"/><circle cx="280" cy="56" r="2.5"/><circle cx="262" cy="160" r="3"/><circle cx="64" cy="150" r="2"/><circle cx="100" cy="24" r="2"/></g>
-      <text x="40" y="186" font-family="Outfit,sans-serif" font-weight="600" font-size="15" fill="#f2d99a">NICE</text><text x="234" y="186" font-family="Outfit,sans-serif" font-weight="600" font-size="15" fill="#fbf7ec" opacity=".7">NAUGHTY</text>`,
-    gift: `<rect width="320" height="200" fill="#0f2a44"/><circle cx="250" cy="44" r="22" fill="#fbf7ec" opacity=".9"/><circle cx="260" cy="38" r="20" fill="#0f2a44"/>
-      <ellipse cx="160" cy="182" rx="110" ry="12" fill="#000" opacity=".3"/>
-      <rect x="96" y="84" width="128" height="96" rx="4" fill="#c8243a"/><rect x="96" y="84" width="128" height="96" rx="4" fill="#000" opacity=".12" clip-path="inset(0 0 0 50%)"/>
-      <rect x="86" y="68" width="148" height="26" rx="4" fill="#e0344a"/><rect x="150" y="68" width="20" height="112" fill="#e2bf6b"/>
-      <path d="M160 68 C130 30 104 54 132 66z M160 68 C190 30 216 54 188 66z" fill="none" stroke="#e2bf6b" stroke-width="9" stroke-linejoin="round"/>
-      <g transform="translate(160 132)"><circle r="16" fill="#0f2a44"/><circle r="10" fill="none" stroke="#e2bf6b" stroke-width="3"/><path d="M0 -10 v6" stroke="#e2bf6b" stroke-width="3"/></g>
-      <g fill="#fbf7ec" opacity=".8"><circle cx="40" cy="30" r="2"/><circle cx="70" cy="70" r="1.5"/><circle cx="30" cy="120" r="2"/><circle cx="290" cy="120" r="1.5"/></g>`,
-    grid: `<rect width="320" height="200" fill="#1d5f8a"/>
-      ${Array.from({length:9},(_,i)=>{const c=i%3,r=Math.floor(i/3),x=80+c*56,y=30+r*48,open=[1,4,8].includes(i);return open?`<rect x="${x}" y="${y}" width="52" height="44" rx="4" fill="#f2d99a"/>`:`<rect x="${x}" y="${y}" width="52" height="44" rx="4" fill="#e2bf6b"/><rect x="${x}" y="${y+36}" width="52" height="8" rx="2" fill="#b98d34"/><text x="${x+26}" y="${y+30}" text-anchor="middle" font-family="Marcellus,serif" font-size="20" fill="#7c5d1f">${i+1}</text>`}).join('')}
-      <circle cx="162" cy="52" r="11" fill="#e0344a"/><path d="M148 100 q14 -14 28 0 q-14 14 -28 0z" fill="#11402f"/><path d="M218 140 l8 8 -8 8 -8 -8z" fill="#11402f"/>`
-  };
-
-  const quiz = (bg, ring, mark) => `<rect width="320" height="200" fill="${bg}"/>
-      <rect x="78" y="34" width="164" height="104" rx="8" fill="#fbf7ec"/><rect x="78" y="34" width="164" height="104" rx="8" fill="#000" opacity=".08" clip-path="inset(85% 0 0 0)"/>
-      <rect x="150" y="138" width="20" height="26" fill="#d9d0bb"/><rect x="118" y="162" width="84" height="8" rx="4" fill="#d9d0bb"/>
-      <circle cx="160" cy="86" r="34" fill="${ring}"/><text x="160" y="104" text-anchor="middle" font-family="Marcellus,serif" font-size="52" fill="#fbf7ec">${mark}</text>
-      <g fill="#e2bf6b"><path d="M48 50 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4z"/><path d="M272 130 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"/></g>`;
-  ART.hilo = `<rect width="320" height="200" fill="#11402f"/><ellipse cx="160" cy="210" rx="190" ry="70" fill="#18583f"/>
-      <g transform="translate(108 98) rotate(-6)"><rect x="-40" y="-56" width="80" height="112" rx="8" fill="#fbf7ec"/><text x="-30" y="-34" font-family="Marcellus,serif" font-size="20" fill="#c8243a">7</text><text x="0" y="16" text-anchor="middle" font-family="Marcellus,serif" font-size="48" fill="#c8243a">7</text></g>
-      <g transform="translate(212 98) rotate(6)"><rect x="-40" y="-56" width="80" height="112" rx="8" fill="#7c1424"/><rect x="-34" y="-50" width="68" height="100" rx="5" fill="none" stroke="#e2bf6b" stroke-width="2" opacity=".7"/><text x="0" y="16" text-anchor="middle" font-family="Marcellus,serif" font-size="48" fill="#e2bf6b">?</text></g>
-      <path d="M160 62 l14 16 h-28z" fill="#3fcf86"/><path d="M160 138 l14 -16 h-28z" fill="#e0344a"/>
-      <g transform="translate(52 172)"><ellipse rx="24" ry="8" fill="#e2bf6b"/><ellipse rx="15" ry="4.5" fill="none" stroke="#9c7426" stroke-width="2.5" stroke-dasharray="5 4"/></g>`;
-  ART.panto = `<rect width="320" height="200" fill="#2a0d17"/><path d="M118 0 L60 200 H260 L202 0z" fill="#fff3d6" opacity=".08"/>
-      <g transform="translate(160 96) rotate(-3)"><rect x="-72" y="-40" width="144" height="80" rx="10" fill="#fff3d6" stroke="#f6c64f" stroke-width="5"/><text x="0" y="-14" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="10" fill="#a3172a" letter-spacing="2">ANIMAL</text><text x="0" y="20" text-anchor="middle" font-family="Marcellus,serif" font-size="30" fill="#2a0710">Penguin</text></g>
-      <circle cx="160" cy="176" r="14" fill="#1b0a10"/><path d="M132 200 q28 -30 56 0z" fill="#1b0a10"/>
-      <rect width="46" height="200" fill="#8e1022"/><rect x="274" width="46" height="200" fill="#8e1022"/>
-      ${[6,18,30].map(x=>`<rect x="${x}" width="6" height="200" fill="#5a0714"/><rect x="${314-x}" width="6" height="200" fill="#5a0714"/>`).join('')}
-      <path d="M0 0 H320 V14 ${Array.from({length:10},(_,i)=>`Q${304-i*32} 30 ${288-i*32} 14`).join(' ')} V0z" fill="#a3172a"/><rect y="0" width="320" height="4" fill="#f6c64f"/>`;
-  ART.split = `<rect width="320" height="200" fill="#140a3a"/>${Array.from({length:7},(_,i)=>`<path d="M${160+(i-3)*20} 120 L${160+(i-3)*90} 200" stroke="#6a4fd6" stroke-width="1.5" opacity=".5"/>`).join('')}<path d="M0 140 H320 M0 165 H320" stroke="#6a4fd6" stroke-width="1.5" opacity=".5"/>
-      <rect x="22" y="28" width="128" height="104" rx="14" fill="#ff3d9a"/><rect x="170" y="28" width="128" height="104" rx="14" fill="#21d4fd"/>
-      <text x="86" y="88" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="24" fill="#fff">Cats</text><text x="234" y="88" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="24" fill="#04223d">Dogs</text>
-      <circle cx="160" cy="80" r="20" fill="#140a3a" stroke="#ffe14d" stroke-width="3"/><text x="160" y="86" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="15" fill="#ffe14d">OR</text>
-      ${[[60,'#ff3d9a'],[84,'#ff3d9a'],[108,'#ff3d9a'],[214,'#21d4fd'],[240,'#21d4fd']].map(([x,c])=>`<circle cx="${x}" cy="160" r="8" fill="${c}"/><path d="M${x-10} 186 q10 -22 20 0z" fill="${c}"/>`).join('')}`;
-  ART.bingo = `<rect width="320" height="200" fill="#0b3b3c"/>${[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect x="${i*32}" width="16" height="200" fill="#fff4dc" opacity=".04"/>`).join('')}
-      ${[[78,96,40,'#e63946','88'],[168,82,46,'#2fbf71','11'],[252,110,34,'#2b7de9','34'],[118,160,26,'#f4a300','17'],[214,168,22,'#8e5bd9','66']].map(([x,y,r,c,n])=>`<circle cx="${x}" cy="${y+6}" r="${r}" fill="#000" opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r*.58}" fill="#fff"/><circle cx="${x-r*.5}" cy="${y-r*.55}" r="${r*.16}" fill="#fff" opacity=".7"/><text x="${x}" y="${y+r*.24}" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="${r*.66}" fill="#1c1c1c">${n}</text>`).join('')}`;
-  ART.donkey = `<rect width="320" height="200" fill="#3a0f63"/><rect y="138" width="320" height="62" fill="#f6e2b3"/><circle cx="58" cy="46" r="22" fill="#ffd23f"/>
-      <rect x="262" y="60" width="12" height="110" fill="#111"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${262+(i%2)*6}" y="${60+i*6}" width="6" height="6" fill="#fff"/>`).join('')}
-      <g transform="translate(96 56)"><rect x="34" y="66" width="9" height="34" rx="4" fill="#7d7068"/><rect x="86" y="66" width="9" height="34" rx="4" fill="#7d7068"/><ellipse cx="62" cy="56" rx="42" ry="22" fill="#9c9088"/><rect x="44" y="66" width="9" height="34" rx="4" fill="#9c9088"/><rect x="78" y="66" width="9" height="34" rx="4" fill="#9c9088"/><path d="M88 44 C96 30 104 22 112 20 L122 36 C114 40 104 50 100 60 Z" fill="#9c9088"/><path d="M104 18 L100 -2 C99 -6 104 -7 106 -3 L113 16 Z" fill="#8a7e76"/><path d="M113 17 L116 -4 C117 -8 122 -7 121 -3 L119 19 Z" fill="#9c9088"/><ellipse cx="118" cy="30" rx="14" ry="12" fill="#9c9088"/><ellipse cx="128" cy="40" rx="11" ry="9" fill="#e9e2dc"/><circle cx="117" cy="27" r="3.4" fill="#2a211d"/><circle cx="111" cy="14" r="6" fill="#ff2d87" stroke="#fff" stroke-width="1.5"/><path d="M40 36 L88 36 L92 66 L36 66 Z" fill="#ff2d87" stroke="#fff" stroke-width="2.5"/><circle cx="64" cy="50" r="9" fill="#fff"/></g>
-      ${Array.from({length:14},(_,i)=>`<circle cx="${12+i*23}" cy="10" r="4" fill="#ffd23f"/>`).join('')}`;
-  ART.qbank = `<rect width="320" height="200" fill="#0fa5a5"/>${Array.from({length:14},(_,i)=>`<circle cx="${12+i*23}" cy="10" r="4" fill="#ffd23f"/>`).join('')}
-      <g transform="rotate(-6 150 104)"><rect x="62" y="50" width="150" height="96" rx="12" fill="#fff"/><rect x="80" y="72" width="110" height="10" rx="5" fill="#7b2ff0"/><rect x="80" y="94" width="80" height="10" rx="5" fill="#e8197a"/><rect x="80" y="116" width="96" height="10" rx="5" fill="#e9a400"/></g>
-      <g transform="rotate(7 200 110)"><rect x="128" y="64" width="150" height="96" rx="12" fill="#fff" stroke="#ff2d87" stroke-width="5"/><text x="203" y="128" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="54" fill="#ff2d87">?</text></g>`;
-  ART.beetle = `<rect width="320" height="200" fill="#bfe8ff"/><rect y="120" width="320" height="80" fill="#6cb83a"/><circle cx="280" cy="34" r="20" fill="#ffd23f"/>
-      <g transform="translate(70 30) scale(.62)" stroke="#2b2414" stroke-linecap="round">${[[-1,110],[-1,140],[-1,170],[1,110],[1,140],[1,170]].map(([s,y])=>`<path d="M${100+s*44} ${y} q${s*26} -8 ${s*46} 8" fill="none" stroke-width="8"/>`).join('')}<path d="M90 44 q-12 -30 -34 -30M110 44 q12 -30 34 -30" fill="none" stroke-width="6"/><ellipse cx="100" cy="142" rx="54" ry="70" fill="#e8453c" stroke-width="6"/><path d="M100 76 V210" stroke-width="5"/><circle cx="100" cy="62" r="30" fill="#2b2414"/><circle cx="88" cy="58" r="9" fill="#fff" stroke="none"/><circle cx="112" cy="58" r="9" fill="#fff" stroke="none"/></g>
-      <g transform="translate(196 92) rotate(12)"><rect width="64" height="64" rx="12" fill="#fff" stroke="#2b2414" stroke-width="5"/>${[[16,16],[48,16],[16,32],[48,32],[16,48],[48,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#2b2414"/>`).join('')}</g>`;
-  ART.sayowt = `<rect width="320" height="200" fill="#1a0b4d"/>${Array.from({length:12},(_,i)=>`<path d="M160 100 L${160+260*Math.cos(i*Math.PI/6)} ${100+260*Math.sin(i*Math.PI/6)} L${160+260*Math.cos(i*Math.PI/6+.26)} ${100+260*Math.sin(i*Math.PI/6+.26)}z" fill="#fff" opacity=".05"/>`).join('')}
-      <g transform="rotate(-5 160 90)"><path d="M58 40 h204 a16 16 0 0 1 16 16 v58 a16 16 0 0 1 -16 16 h-150 l-26 24 v-24 h-28 a16 16 0 0 1 -16 -16 v-58 a16 16 0 0 1 16 -16z" fill="#ffd23f" stroke="#ff2d87" stroke-width="5"/>
-      <text x="160" y="102" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="44" fill="#2a1060">Say <tspan fill="#ff2d87">Owt!</tspan></text></g>
-      <rect x="92" y="160" width="136" height="12" rx="6" fill="#fff" opacity=".9"/><rect x="132" y="160" width="46" height="12" rx="6" fill="#ff2d87"/>`;
-  ART.imposter = `<rect width="320" height="200" fill="#0b0414"/><path d="M60 0 L130 200 H10z M260 0 L310 200 H190z" fill="#b14bff" opacity=".18"/>
-      <ellipse cx="160" cy="190" rx="130" ry="18" fill="#7c3aed" opacity=".5"/>
-      ${[70,250].map(x=>`<g transform="translate(${x} 110)"><circle r="26" fill="#ffd54a"/><rect x="-22" y="-8" width="18" height="10" rx="4" fill="#140726"/><rect x="4" y="-8" width="18" height="10" rx="4" fill="#140726"/><path d="M-10 12 q10 8 20 0" stroke="#140726" stroke-width="4" fill="none" stroke-linecap="round"/></g>`).join('')}
-      <g transform="translate(160 100)"><circle r="34" fill="#ff3b6b"/><rect x="-28" y="-12" width="56" height="16" rx="6" fill="#140726"/><text y="2" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="16" fill="#ff3b6b">?</text><path d="M-12 16 h24" stroke="#140726" stroke-width="4" stroke-linecap="round"/></g>
-      <text x="160" y="36" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="24" letter-spacing="3" fill="#fff" style="filter:drop-shadow(0 0 6px #e879f9)">IMPOSTER</text>`;
-  ART.nerve = `<defs><linearGradient id="nvG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9ae"/><stop offset=".6" stop-color="#dba545"/><stop offset="1" stop-color="#8a5a18"/></linearGradient><radialGradient id="nvB" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#2f4b93"/><stop offset="1" stop-color="#0b1226"/></radialGradient></defs>
-      <rect width="320" height="200" fill="url(#nvB)"/>${Array.from({length:14},(_,i)=>{const a=Math.PI+i*Math.PI/14,b=a+Math.PI/28;return `<path d="M160 200L${160+320*Math.cos(a)} ${200+320*Math.sin(a)} ${160+320*Math.cos(b)} ${200+320*Math.sin(b)}Z" fill="#ffdf96" opacity=".1"/>`}).join('')}
-      ${[0,1,2,3,4].map(i=>`<rect x="${66+i*30}" y="${160-i*22}" width="30" height="${40+i*22}" fill="#b3203a"/><rect x="${66+i*30}" y="${160-i*22}" width="5" height="${40+i*22}" fill="#6d0e20"/><rect x="${64+i*30}" y="${155-i*22}" width="34" height="7" rx="1.5" fill="url(#nvG)"/>`).join('')}
-      <g transform="translate(166 20) scale(.62)"><path d="M36 58C38 82 30 96 20 112H80C70 96 62 82 64 58Z" fill="#2f73dd"/><rect x="10" y="110" width="80" height="18" rx="7" fill="#2f73dd"/><rect x="15" y="107" width="70" height="7" rx="3" fill="url(#nvG)"/><ellipse cx="50" cy="57" rx="24" ry="6" fill="url(#nvG)"/><circle cx="50" cy="31" r="27" fill="#2f73dd"/><ellipse cx="41" cy="20" rx="10" ry="7" fill="#fff" opacity=".55"/></g>
-      <path d="M252 22l7 17 18 1.5-14 12 4.5 17.5L252 60.5 236.5 70l4.5-17.5-14-12 18-1.5z" fill="url(#nvG)"/>
-      <path d="M0 120H34l8-22 14 46 9-24" fill="none" stroke="#ff5b72" stroke-width="4" stroke-linejoin="round"/>`;
-  ART.minds = `<defs><linearGradient id="gmT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c9"/><stop offset=".5" stop-color="#ffc93f"/><stop offset="1" stop-color="#f08a1d"/></linearGradient></defs><rect width="320" height="200" fill="#5a210c"/>
-      ${["#f7e3b0", "#f2a922", "#e8701f", "#b83a12"].map((c, i) => `<path d="M${200 - i * 22} 200V${118}A${120 - i * 22} ${96 - i * 22} 0 0 0 80 ${22 + i * 22}H0" fill="none" stroke="${c}" stroke-width="22.5"/>`).join("")}
-      ${[["#e8503a", 150, "G"], ["#1f9a78", 232, "M"]].map(([c, x, l]) => `<g transform="translate(${x} 38) scale(.98)">${Array.from({ length: 10 }, (_, i) => `<path d="M38 -8L41 -20 44 -8Z" fill="#ffd257" transform="rotate(${i * 36} 41 40)"/>`).join("")}<path d="M41 2C19 2 5 18 5 38C5 54 14 62 20 71C23 76 24 80 24 85H58C58 80 59 76 62 71C68 62 77 54 77 38C77 18 63 2 41 2Z" fill="${c}" stroke="#3a1608" stroke-width="3"/><path d="M15 32C18 20 25 13 34 11" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"/><circle cx="30" cy="40" r="7.5" fill="#fff"/><circle cx="52" cy="40" r="7.5" fill="#fff"/><circle cx="31" cy="41" r="3.6" fill="#2a0f05"/><circle cx="51" cy="41" r="3.6" fill="#2a0f05"/><path d="M27 55Q41 70 55 55Q41 60 27 55Z" fill="#5c160d"/><rect x="22" y="83" width="38" height="22" rx="4" fill="#e8b04a" stroke="#3a1608" stroke-width="3"/><text x="41" y="100" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="17" fill="#2a0f05">${l}</text></g>`).join("")}
-      <g transform="translate(8 160)">${[..."GREAT MINDS"].map((c, i) => `<rect x="${i * 27.8}" width="26" height="33" rx="3" fill="#1e1009"/><rect x="${i * 27.8}" y="16" width="26" height="1.5" fill="#000"/><text x="${i * 27.8 + 13}" y="25" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="24" fill="#ffd766">${c}</text>`).join("")}</g>`;
-  ART.light = `<defs><radialGradient id="llB" cx=".42" cy=".36" r=".65"><stop offset="0" stop-color="#fffdf2"/><stop offset=".45" stop-color="#ffdf94"/><stop offset="1" stop-color="#f0a02c"/></radialGradient><radialGradient id="llG"><stop offset="0" stop-color="#ffc961" stop-opacity=".75"/><stop offset="1" stop-color="#ffc961" stop-opacity="0"/></radialGradient></defs><rect width="320" height="200" fill="#0b0f13"/>
-      <path d="M128 0H192L262 200H58Z" fill="#ffe2a5" opacity=".16"/>${Array.from({ length: 54 }, (_, i) => { const r = Math.floor(i / 18), x = 10 + (i % 18) * 17.6, y = 92 + r * 30 + Math.pow((x - 160) / 160, 2) * -14, on = [4, 13, 22, 31, 47].includes(i); return `<circle cx="${x}" cy="${y}" r="6" fill="${on ? "#d9a86f" : "#232c35"}"/><path d="M${x - 8} ${y + 17}Q${x - 8} ${y + 7} ${x} ${y + 7}T${x + 8} ${y + 17}Z" fill="${on ? "#8a5f34" : "#1c242c"}"/><rect x="${x - 8}" y="${y + 17}" width="16" height="4" rx="1.5" fill="${on ? "#ffc961" : "#33404c"}"/>`; }).join("")}
-      <circle cx="160" cy="80" r="92" fill="url(#llG)"/><circle cx="160" cy="80" r="44" fill="url(#llB)"/><text x="160" y="96" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="44" fill="#14171c">1%</text>
-      <rect y="164" width="320" height="36" fill="#0b0f13" opacity=".88"/><text x="160" y="191" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="25" letter-spacing="3" fill="#fff">LAST LIGHT <tspan fill="#ffc961">ON</tspan></text>`;
-  ART.reel = `<defs><linearGradient id="roS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b1c"/><stop offset="1" stop-color="#1f4a86"/></linearGradient><linearGradient id="roW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060910"/><stop offset=".5" stop-color="#33415f"/><stop offset="1" stop-color="#060910"/></linearGradient></defs><rect width="320" height="200" fill="url(#roS)"/>
-      <path d="M34 34L140 170H10ZM286 34L310 170H180Z" fill="#dcecff" opacity=".13"/>${[34, 286].map(x => `<rect x="${x - 27}" y="16" width="54" height="34" fill="#0b1428"/>${Array.from({ length: 12 }, (_, i) => `<circle cx="${x - 19.5 + (i % 4) * 13}" cy="${22 + Math.floor(i / 4) * 11}" r="4.6" fill="#f2f8ff"/>`).join("")}`).join("")}
-      ${Array.from({ length: 60 }, (_, i) => { const x = 8 + (i % 20) * 16 + (Math.floor(i / 20) % 2) * 8, y = 128 + Math.floor(i / 20) * 16 - Math.pow((x - 160) / 160, 2) * 22; return `<path d="M${x - 5} ${y + 16}V${y + 7}Q${x} ${y + 2} ${x + 5} ${y + 7}V${y + 16}ZM${x - 5} ${y + 8}L${x - 7} ${y - 4}M${x + 5} ${y + 8}L${x + 7} ${y - 4}" fill="${i % 4 === 1 ? "#f4f6fb" : "#e23b3b"}" stroke="${i % 4 === 1 ? "#f4f6fb" : "#e23b3b"}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="4.4" fill="${["#f3c9a5", "#b87a50", "#e3a97e"][i % 3]}"/>`; }).join("")}
-      <rect y="176" width="320" height="24" fill="#23823c"/><rect x="72" y="36" width="176" height="104" rx="9" fill="#0a0f1b" stroke="#63738f" stroke-width="5"/><rect x="82" y="46" width="156" height="22" rx="3" fill="#f4f7ff"/><rect x="100" y="54" width="120" height="6" rx="3" fill="#0a0f1b"/>
-      ${["1", "2"].map((n, i) => `<rect x="${84 + i * 38}" y="75" width="35" height="56" rx="4" fill="url(#roW)"/><text x="${101.5 + i * 38}" y="120" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="46" fill="#fff">${n}</text>`).join("")}<rect x="166" y="75" width="70" height="56" rx="4" fill="#ffb52b"/><text x="201" y="116" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="38" fill="#1a0d00">+1</text>`;
-  ART.quiz = quiz("#1c6847", "#c8243a", "?");
-  ART.quizgk = quiz("#7d1426", "#1c6847", "!");
-
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const PHONE = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="1.500" width="10" height="17" rx="2.500"/><path d="M9 15.500h2"/></svg>';
+  const PEOPLE = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7.500" cy="6.500" r="3"/><path d="M1.500 17c0-3.500 2.500-5.500 6-5.500s6 2 6 5.500M13 3.800a3 3 0 0 1 0 5.400M15.500 12c2 .800 3 2.600 3 5"/></svg>';
 
-  let tileN = 0;
   document.getElementById("shelves").innerHTML = SHELVES.map(s => {
-    const games = GAMES.filter(g => g.shelf === s.id);
-    if (!games.length) return "";
-    return `<section class="band" id="${esc(s.id)}"><div class="wrap">
-      <div class="shelf-head"><h2>${esc(s.name)}</h2><p>${esc(s.note || "")}</p></div>
-      <div class="grid">${games.map(g => `
-        <a class="game" href="${esc(g.url)}"${tileN++ ? "" : " data-tvfirst"}>
-          <span class="pic" aria-hidden="true"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">${ART[g.art] || ART.ace}</svg></span>
-          <span class="body"><h3>${esc(g.name)}</h3>${g.who ? `<span class="who ${g.who}">${g.who === "adults" ? "Adults only" : "Family game"}</span>` : ""}<p>${esc(g.blurb)}</p>
-            <span class="play"><span class="btn">Play ▸</span><span class="tag">${g.phones ? '<b class="ph">Phones</b> ' : ""}${esc(g.tag || "")}</span></span></span>
-        </a>`).join("")}</div>
-    </div></section>`;
+    const games = GAMES.filter(g => g.shelf === s.id), n = games.length;
+    if (!n) return "";
+    // Three pictures to a row. If the last row would be short, the first few are made wider so there's never a gap.
+    // One-game and two-game shelves sit side by side.
+    const wide = n < 3 ? 0 : [0, 4, 2][n % 3];
+    return `<section class="shelf${n < 3 ? " s" + n : ""}" id="${esc(s.id)}">
+      <header><h2>${esc(s.name)}</h2><p>${esc(s.note || "")}</p></header>${games.map((g, i) => `
+      <a class="game${i < wide ? " wide" : ""}" href="${esc(g.url)}">
+        <span class="pic"><img src="art/${esc(g.url.split("/")[1])}.webp" alt="" width="960" height="600"${s === SHELVES[0] ? "" : ' loading="lazy"'}></span>
+        <span class="name"><h3>${esc(g.name)}</h3><span class="go"><svg viewBox="0 0 11 13" aria-hidden="true"><path d="M0 0 11 6.500 0 13Z"/></svg>Play</span></span>
+        <span class="blurb">${esc(g.blurb)}</span>
+        <span class="facts">${g.who === "adults" ? '<span class="adults">Adults only</span>' : g.who ? "<span>Family game</span>" : ""}${g.tag ? `<span>${/phones/i.test(g.tag) ? PHONE : /slides/i.test(g.tag) ? "" : PEOPLE}${esc(g.tag)}</span>` : ""}${g.phones ? `<span>${PHONE}Phones</span>` : ""}</span>
+      </a>`).join("")}
+    </section>`;
   }).join("");
 
-  document.getElementById("count").innerHTML =
-    `<div><b>${GAMES.length}</b><span>games</span></div><div><b>${SHELVES.filter(s => GAMES.some(g => g.shelf === s.id)).length}</b><span>collections</span></div>`;
+  document.getElementById("count").textContent = GAMES.length;
   const pu = new URL("play", location.href.split("#")[0].split("?")[0].replace(/index\.html$/, ""));
   document.getElementById("playUrl").textContent = pu.host + pu.pathname;
+  // With a remote or keyboard, "Choose a game" also moves the highlight on to the first game.
+  document.getElementById("choose").addEventListener("click", e => {
+    if (!document.documentElement.classList.contains("tvkeys")) return;
+    e.preventDefault(); TVNav.focus(document.querySelector(".game"));
+  });
   TVNav.autofocus();
 }
 </script>
