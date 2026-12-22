@@ -91,7 +91,8 @@ return function (canvas, map) {
     const p = pic(FACE[n.type]); if (p.ok) { const a = p.im.width / p.im.height, w = a > 1 ? 34 : 34 * a; spr(FACE[n.type], n.x, n.y, w); }
   }
   function paths() { c.lineCap = "round"; [[58, "rgba(20,24,70,.25)", 5], [52, "#f7e3b0", 0]].forEach(([w, col, dy]) => { c.strokeStyle = col; c.lineWidth = w * cam.z; c.beginPath(); Object.values(N).forEach(n => n.next.forEach(q => { c.moveTo(X(n.x), Y(n.y + dy)); c.lineTo(X(N[q].x), Y(N[q].y + dy)); })); c.stroke(); }); }
-  function booth(id, a = 1, up = 0, open = true) { const n = N[id]; if (!n) return; const x = n.x, y = n.y - 22 - up; if (!spr("booth", x, y, 150, { ay: 1, a })) { spr("stall", x, y, 130, { ay: 1, a }); } if (open) { const b = Math.sin(t * 3 + n.x) * 6; spr("ticket", x, y - 172 + b, 64, { r: Math.sin(t * 2) * .12, a }); } }
+  function booth(id, a = 1, up = 0, open = true) { const n = N[id]; if (!n) return; const x = n.x, y = n.y - 22 - up; if (!spr("booth", x, y, 150, { ay: 1, a })) { spr("stall", x, y, 130, { ay: 1, a }); } if (open) { const b = Math.sin(t * 3 + n.x) * 5; // what a ticket costs, bobbing over the roof
+      words(R.PRICE, x - 16, y - 226 + b, 40, GOLD); spr("token", x + 32, y - 228 + b, 36); } }
 
   /* the dice over somebody's head */
   const PIP = [[0, 0]];
