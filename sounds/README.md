@@ -253,10 +253,64 @@ The croupier calling the game in one or two words: crisp, warm, a little theatri
 - **let**: It's a let! / Snap! Go again! / Same again!
 - **out**: You're out! / And you're out! / Out of the game!
 
+### `lastlight` (79 lines)
+
+The host of Last Light On: a deep, commanding British man in a dark studio. Calm and in charge, with a dry sense of humour.
+
+- **welcome**: Good evening, and welcome to Last Light On! / Welcome to the studio. One hundred lights are on. Let's see how long yours lasts. / Good evening! One hundred lights. Twelve puzzles. One very dark room.
+- **rules**: You don't need to know anything. You just need to think. Get one wrong, and your light goes out. / No general knowledge. Just common sense. One wrong answer, and you're in the dark.
+- **l90**: Ninety percent. Nearly everybody should get this one. / We start at ninety percent. No excuses.
+- **l80**: Eighty percent. Still nice and gentle. / Eighty percent. Keep your wits about you.
+- **l70**: Seventy percent. / Seventy percent. Don't get comfortable.
+- **l60**: Sixty percent. It starts to bite here. / Sixty percent. Read it twice.
+- **l50**: Fifty percent. Only half the country should get this. / Fifty percent. Heads or tails, are you in the clever half?
+- **l40**: Forty percent. We're into the hard ones now. / Forty percent. Most people get this wrong.
+- **l30**: Thirty percent. Think carefully. / Thirty percent. This one is sneaky.
+- **l20**: Twenty percent. One in five people. / Twenty percent. It's getting dark in here.
+- **l15**: Fifteen percent. And this is your last chance to use a pass. / Fifteen percent. If you've still got your pass, it's now or never.
+- **l10**: Ten percent. No more passes. You're on your own. / Ten percent. The passes are gone. It's all down to you.
+- **l5**: Five percent. One person in twenty. / Five percent. Nearly there. Don't slip now.
+- **final-q**: One percent. The last puzzle. Good luck. / This is it. The one percent puzzle.
+- **hurry**: Fifteen seconds. / Time's running out. / Quick as you can.
+- **all-in**: Everybody's answered. Last chance to change your mind. / All the answers are in. Happy with yours?
+- **time**: Time's up! / That's it. Hands off your phones! / Stop there!
+- **answer**: Here's how it works. / Let's have a look at the answer. / And the answer is... / Did you see it?
+- **lights**: Lights... out! / If you got it wrong... lights out! / Let's see who's still with us. Lights out! / Say goodnight. Lights out!
+- **everyone**: Every one of you is still in. I'm impressed. / Nobody in the front row lost their light. Well done. / A clean sweep on the front row!
+- **some**: We've lost some good people there. / And it just got a little bit darker. / Hard luck. You're still in the running for Best of the Rest. / That one caught somebody out. / Out goes the light. But don't go anywhere.
+- **one-left**: One light left on the front row. No pressure. / And then there was one.
+- **all-out**: And the front row is in darkness. / That's everybody out. But there's still Best of the Rest to play for.
+- **still-dark**: Keep going. Best of the Rest is still wide open. / It's dark, but it's not over.
+- **pass**: Somebody's used their pass. Very wise. / A pass has been played. / There goes a pass. You only get one.
+- **pot**: And the prize pot goes up. / That's more money in the pot.
+- **decide**: You've made it to the last puzzle. Take the money, or play for the lot? / Ten thousand pounds, safe in your pocket. Or risk it all, for everything in the pot.
+- **took**: The money's been taken. Can't blame you. / Sensible. Boring, but sensible.
+- **gamble**: Going for it! I like your style. / No fear. Let's do this.
+- **win**: You did it! The last light on! / The one percent! That is brilliant! / Unbelievable! The last light is still on!
+- **no-win**: So nobody beats the last puzzle tonight. / The lights win tonight. They usually do.
+- **best**: And here's your Best of the Rest. / Out of the game, but never out of the running. Your Best of the Rest!
+- **bye**: Goodnight, everybody. Mind how you go in the dark. / Thanks for playing. Last one out, turn off the light.
+
 ## Effects
 
 | Name | Takes | What it is |
 | --- | --- | --- |
+| `ll-theme` | 1 | epic modern prime time television quiz show opening theme, deep cinematic drums, pulsing low synth, bold brass and strings rising to one huge final hit, dramatic and glossy, instrumental, original |
+| `ll-think` | 1 | television quiz show thinking music bed, steady low synth pulse, soft ticking percussion, muted plucked notes, suspenseful but unobtrusive, instrumental, seamless loop (loops) |
+| `ll-hurry` | 1 | urgent television quiz show countdown music, fast ticking percussion and rising tense strings over a pounding low pulse, instrumental, seamless loop (loops) |
+| `ll-final` | 1 | extremely tense slow cinematic underscore, deep heartbeat drum, dark sustained strings and a low drone, the last question of a quiz show, instrumental, seamless loop (loops) |
+| `ll-sting` | 2 | short powerful television quiz show sting, deep whoosh rising into one huge cinematic drum and brass hit, ends cleanly |
+| `ll-stop` | 1 | huge deep cinematic boom with all music stopping dead, time is up, quiz show, long dark tail |
+| `ll-answer` | 1 | bright glassy television quiz show answer reveal, shimmering rising chord with a soft bass hit, positive, clean |
+| `ll-lamp-off` | 4 | one big theatre spotlight switching off, heavy electrical clunk with a short power down, close, dry |
+| `ll-lamp-on` | 2 | one big theatre spotlight switching on, heavy electrical clunk and a warm hum, close, dry |
+| `ll-wave` | 2 | rows of big studio lights switching off one after another across a large hall, a quick run of heavy echoing electrical clunks, then a deep power down into silence |
+| `ll-safe` | 1 | warm relieved television quiz show chime, soft rising harp and bell chord, you are safe, short |
+| `ll-pot` | 1 | fast digital money counter ticking upwards then landing on a bright solid ding, television quiz show prize pot |
+| `ll-pass` | 1 | smooth electronic swoosh with a soft confirming double tone, television quiz show, short |
+| `ll-win` | 1 | triumphant television quiz show winner music, soaring brass and strings, big drums, glittering bells, huge final chord, instrumental, original |
+| `ll-crowd` | 1 | large television studio audience of a hundred people murmuring quietly with anticipation, no music, no clear words, seamless loop (loops) |
+| `ll-relief` | 1 | studio audience of a hundred people breathing out in relief, then a short burst of warm applause |
 | `stadium` | 1 | large football stadium crowd ambience before a match, steady excited murmur, no music, no announcer, seamless loop (loops) |
 | `stadium-clap` | 1 | football stadium crowd clapping in rhythm and shouting encouragement, building excitement, no music, no words, seamless loop (loops) |
 | `stadium-roar` | 1 | huge football stadium crowd roaring and cheering continuously at full volume, ecstatic, no music, seamless loop (loops) |

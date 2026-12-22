@@ -1,0 +1,1663 @@
+# Last Light On puzzles.
+# "## 90" starts the puzzles about 90 in 100 people should get. Leave a blank line between puzzles.
+# Q the puzzle   P a picture (see pics.js)   T the type, so a game gets a mix
+# *  the right button   -  the wrong ones (buttons are shuffled; add "T: ... keep" to keep the order)
+# =  a typed answer instead of buttons, other accepted spellings after |
+# W  why, shown with the answer
+
+## 90
+Q: Which shape comes next?
+P: shapes cr sb cr sb cr ?
+T: pattern
+* Blue square
+- Red circle
+- Red square
+- Blue circle
+W: It goes red circle, blue square, over and over. A red circle was last, so a blue square is next.
+
+Q: Which of these is spelled the same forwards and backwards?
+T: letters
+* LEVEL
+- STOOL
+- PAPER
+- SEVEN
+W: L-E-V-E-L reads the same from either end.
+
+Q: Dad cuts a cake into 8 slices. Three people have 2 slices each. How many slices are left?
+T: number
+* 2
+- 1
+- 3
+- 5
+W: Three people with 2 slices each is 6. 8 take away 6 leaves 2.
+
+Q: Take the first letter of each word: Cows Always Kick Elephants. What do they spell?
+T: letters
+* A birthday treat
+- A pet
+- A drink
+- A hat
+W: C, A, K, E spells CAKE.
+
+Q: Which arrow comes next?
+P: shapes ay0 ay90 ay180 ?
+T: pattern
+* Pointing left
+- Pointing up
+- Pointing right
+- Pointing down
+W: It makes a quarter turn clockwise each time: up, right, down, then left.
+
+Q: Which of these words is hiding an animal?
+T: hidden
+* SCATTER
+- BOTTLE
+- WINDOW
+- GARDEN
+W: There's a CAT in the middle: s-CAT-ter.
+
+Q: One row has a 9 hiding among the 6s. Which row?
+P: field 6 9 3 7
+T: picture
+* Row C
+- Row A
+- Row B
+- Row D
+W: The 9 is in row C. All the others are 6s.
+
+Q: Which number is missing?
+P: grid 2 4 6 / 8 10 12 / 14 16 ?
+T: number
+* 18
+- 17
+- 20
+- 22
+W: The numbers go up in twos, left to right and row by row, so 18 is next.
+
+Q: Sue is taller than Bob. Bob is taller than Jan. Who is the shortest?
+T: logic
+* Jan
+- Bob
+- Sue
+W: From tallest to shortest it goes Sue, Bob, Jan.
+
+Q: Which letter could you swap for the B in BOAT to make an animal?
+T: letters
+* G
+- C
+- M
+- T
+W: Swap the B for a G and BOAT becomes GOAT.
+
+Q: Which of these can you NOT spell using the letters in TRAIN?
+T: letters
+* NET
+- RAIN
+- ANT
+- TIN
+W: There's no E in TRAIN, so you can't make NET.
+
+Q: Which shape is missing?
+P: shapes tb sr cy tb ? cy
+T: pattern
+* Red square
+- Red circle
+- Blue triangle
+- Yellow circle
+W: Blue triangle, red square and yellow circle repeat in that order.
+
+Q: Anna is facing north. She turns right, then turns right again. Which way is she facing now?
+T: logic
+* South
+- North
+- East
+- West
+W: One right turn takes her to east, and the next to south.
+
+Q: You're inside a shop, looking at the back of a sign on the glass door. What does it say?
+P: mirror PULL
+T: picture
+* PULL
+- PUSH
+- FULL
+- SHUT
+W: The sign faces the street, so from inside you see it back to front. It says PULL.
+
+Q: If yesterday was Monday, what day is tomorrow?
+T: days
+* Wednesday
+- Tuesday
+- Thursday
+- Sunday
+W: Yesterday was Monday, so today is Tuesday and tomorrow is Wednesday.
+
+Q: What saying is this?
+P: over HEAD HEELS
+T: rebus
+* Head over heels
+- Head in the clouds
+- Down at heel
+- Heads or tails
+W: The word HEAD is over the word HEELS.
+
+Q: The bottom half of this word has been covered up. What does it say?
+P: half HELLO
+T: picture
+* HELLO
+- HOLLY
+- JELLY
+- HALVE
+W: Look at the tops of the letters. They can only be H-E-L-L-O.
+
+Q: The number 1221 reads the same from both ends. Which of these does too?
+T: number
+* 1331
+- 1313
+- 3131
+- 1133
+W: 1331 is 1, 3, 3, 1 whichever end you start from.
+
+Q: Which shape comes next?
+P: shapes cr sb tr cb sr ?
+T: pattern
+* Blue triangle
+- Red triangle
+- Blue circle
+- Red circle
+W: The shapes go circle, square, triangle, while the colours swap between red and blue. A blue triangle is next.
+
+## 80
+Q: Which word goes in front of BOW, COAT and DROP to make three new words?
+T: join
+* RAIN
+- SNOW
+- OVER
+- TOP
+W: RAINBOW, RAINCOAT and RAINDROP.
+
+Q: Take the first two letters off ELBOW. What are you left with?
+T: letters
+* Something you tie
+- Something you eat
+- Something you drive
+- Something you live in
+W: Take E and L off ELBOW and you get BOW, which you tie.
+
+Q: What saying is this?
+P: over ONCE TIME
+T: rebus
+* Once upon a time
+- Just in time
+- Two at a time
+- Once in a while
+W: The word ONCE is sitting upon A TIME.
+
+Q: Which of these makes a new word when you spell it backwards?
+T: letters
+* STOP
+- CHAIR
+- LEMON
+- GREEN
+W: STOP backwards is POTS. The others make nonsense.
+
+Q: Pens come in packs of 3. You need 10 pens. How many packs do you have to buy?
+T: number
+* 4
+- 3
+- 5
+- 10
+W: 3 packs only gives you 9 pens, so you need a 4th pack.
+
+Q: What flying animal is also something you hit a ball with?
+T: meanings
+= BAT
+W: A BAT flies at night, and a cricketer hits the ball with one.
+
+Q: Which month comes next? January, March, May...
+T: days
+* July
+- June
+- August
+- April
+W: It skips a month each time. After May you miss out June and land on July.
+
+Q: Which domino comes next?
+P: dominoes 1-2 2-3 3-4 ?
+T: pattern
+* 4 and 5
+- 3 and 5
+- 4 and 6
+- 5 and 6
+W: Both halves go up by one each time. After 3 and 4 comes 4 and 5.
+
+Q: Which of these makes a new word if you add an S to the front?
+T: letters
+* NAIL
+- DOOR
+- BIRD
+- FISH
+W: Add an S to NAIL and you get SNAIL.
+
+Q: Which letter comes next? A, C, E, G...
+T: pattern
+* I
+- H
+- J
+- K
+W: It skips a letter each time. After G you miss out H and land on I.
+
+Q: Which word goes in the gap to finish both? BIRTH ___ LIGHT
+T: join
+* DAY
+- MOON
+- MARK
+- PLACE
+W: BIRTHDAY and DAYLIGHT.
+
+Q: What is this?
+P: cross ROAD
+T: rebus
+* Crossroads
+- Roadworks
+- Dead end
+- Roundabout
+W: Two ROADs are crossing each other: crossroads.
+
+Q: How many circles would balance 3 squares?
+P: scales s=cc
+T: balance
+* 6
+- 3
+- 5
+- 9
+W: Each square weighs the same as 2 circles, so 3 squares need 6 circles.
+
+Q: Your parking ticket runs out at 3:15. It's 2:40 now. How many minutes have you got left?
+T: number
+* 35
+- 25
+- 45
+- 55
+W: It's 20 minutes to 3 o'clock, then another 15. That makes 35.
+
+Q: Which of these numbers still looks the same if you turn it upside down?
+T: flip
+* 88
+- 66
+- 17
+- 45
+W: Turn 88 upside down and it's still 88. 66 would turn into 99.
+
+Q: You write down every number from 1 to 20. How many of them have a 7 in them?
+T: count
+* 2
+- 1
+- 3
+- 7
+W: Just 7 and 17.
+
+Q: You fold a sheet of paper in half, then in half again. How many layers thick is it?
+T: fold
+* 4
+- 2
+- 3
+- 8
+W: The first fold makes 2 layers and the second doubles it to 4.
+
+Q: Rearrange the letters in LEMON. What can you make?
+T: anagram
+* Another fruit
+- An animal
+- A country
+- A colour
+W: LEMON has the same letters as MELON.
+
+Q: Put all 12 months in alphabetical order. Which comes first?
+T: days
+* April
+- August
+- January
+- December
+W: April and August both start with A, but P comes before U.
+
+## 70
+Q: Which day of the week has the most letters in its name?
+T: days
+* Wednesday
+- Saturday
+- Thursday
+- Tuesday
+W: Wednesday has 9 letters. Saturday and Thursday have 8, and Tuesday has 7.
+
+Q: What saying is this?
+P: between READING
+T: rebus
+* Reading between the lines
+- Reading out loud
+- Sign on the dotted line
+- Reading in bed
+W: The word READING is between two lines.
+
+Q: Dan is 10. His sister is half his age. How old will his sister be when Dan is 20?
+T: ages
+* 15
+- 10
+- 20
+- 5
+W: She's 5 now, so she's 5 years younger. When Dan is 20 she'll be 15.
+
+Q: A bus has 14 passengers. At the first stop, half of them get off and 3 more get on. How many passengers now?
+T: number
+* 10
+- 7
+- 4
+- 17
+W: Half of 14 is 7, so 7 stay on. Add 3 and you get 10.
+
+Q: The first cog turns clockwise. Which way does the second one turn?
+P: gears 2
+T: picture
+* Anticlockwise
+- Clockwise
+- It doesn't move
+W: Cogs that touch always turn opposite ways.
+
+Q: Which of these words is hiding a drink?
+T: hidden
+* STEAM
+- PLATE
+- TASTE
+- WATCH
+W: There's TEA in the middle: s-TEA-m.
+
+Q: Which letter comes next? M, T, W, T, F...
+T: initials
+* S
+- G
+- M
+- W
+W: They're the first letters of the days, starting with Monday. After Friday it's Saturday.
+
+Q: Which of these words is hiding part of the body?
+T: hidden
+* CHARMING
+- PLANTING
+- SLEEPING
+- DROPPING
+W: There's an ARM in the middle: ch-ARM-ing.
+
+Q: Which word goes in front of BALL, STOOL and PRINT to make three new words?
+T: join
+* FOOT
+- HAND
+- BAR
+- SNOW
+W: FOOTBALL, FOOTSTOOL and FOOTPRINT.
+
+Q: Which of these words is hiding a number?
+T: hidden
+* FREIGHT
+- TABLET
+- ORANGE
+- BASKET
+W: Take off the F and R and you have EIGHT: fr-EIGHT.
+
+Q: What is being shouted here?
+P: over MAN BOARD
+T: rebus
+* Man overboard
+- Board meeting
+- All aboard
+- Man the lifeboats
+W: The word MAN is over the word BOARD.
+
+Q: Each letter of an animal has been turned into its number on this keypad: 3, 6, 4. Which animal is it?
+P: keypad
+T: code
+* DOG
+- CAT
+- PIG
+- COW
+W: D is on the 3, O is on the 6 and G is on the 4.
+
+Q: Say these letters out loud: N, R, G. What word do you hear?
+T: sound
+* ENERGY
+- ANGRY
+- ENGLISH
+- ORANGE
+W: En, ar, gee sounds like ENERGY.
+
+Q: What saying is this?
+P: over STAND I
+T: rebus
+* I understand
+- I stand alone
+- Stand by me
+- I can't stand it
+W: The letter I is under the word STAND: I under stand.
+
+Q: Which of these words is hiding a farm animal?
+T: hidden
+* SCOWL
+- BRICK
+- CLOUD
+- SHAPE
+W: There's a COW in the middle: s-COW-l.
+
+Q: What time should the last clock show?
+P: clocks 1:00 2:00 3:00 ?
+T: pattern
+* 4 o'clock
+- 5 o'clock
+- 3 o'clock
+- 12 o'clock
+W: Each clock is one hour later than the one before, so it's 4 o'clock.
+
+Q: There are 12 cakes on a plate. All but 5 get eaten. How many are left?
+T: trick
+* 5
+- 7
+- 12
+- 0
+W: "All but 5" means everything except 5, so 5 are left.
+
+Q: Which word goes in the gap to finish both? HONEY ___ LIGHT
+T: join
+* MOON
+- COMB
+- BEE
+- SUN
+W: HONEYMOON and MOONLIGHT.
+
+Q: Start on the star. Go up, right, down, down, left. Which letter do you land on?
+P: grid A B C / D * E / F G H
+T: route
+* G
+- H
+- F
+- E
+W: Up to B, right to C, down to E, down to H, then left to G.
+
+## 60
+Q: How much more do you need to make £2?
+P: coins 50 20 20 5
+T: number
+* £1.05
+- £1.15
+- £1.10
+- 95p
+W: The coins add up to 95p. Another £1.05 makes £2.
+
+Q: Jack's dad has three children. Two of them are called Ruby and Alfie. What is the third one called?
+T: trick
+* Jack
+- Ruby
+- Charlie
+- There's no way to know
+W: It's Jack's dad, so the third child is Jack.
+
+Q: Musical notes only use the letters A to G. Which of these can you spell with them?
+T: letters
+* CABBAGE
+- CARROT
+- ONION
+- PEAS
+W: C, A, B, B, A, G, E are all notes. The others need letters after G.
+
+Q: Fred is Alex's father, but Alex isn't Fred's son. How can that be?
+T: trick
+* Alex is Fred's daughter
+- Alex is Fred's grandad
+- Fred is Alex's brother
+- It can't be true
+W: Alex can be a girl's name too. Alex is Fred's daughter.
+
+Q: What time should the last clock show?
+P: clocks 12:00 1:30 3:00 4:30 ?
+T: pattern
+* 6 o'clock
+- 5 o'clock
+- Half past 5
+- Half past 6
+W: Each clock is an hour and a half later. Half past 4 plus an hour and a half is 6 o'clock.
+
+Q: Which number comes next? 1, 2, 4, 7, 11...
+T: number
+* 16
+- 15
+- 13
+- 18
+W: You add 1, then 2, then 3, then 4. Next you add 5, and 11 plus 5 is 16.
+
+Q: Which day comes next? Monday, Wednesday, Friday...
+T: days
+* Sunday
+- Saturday
+- Thursday
+- Tuesday
+W: It skips a day each time. After Friday you miss out Saturday and land on Sunday.
+
+Q: Which of these is the biggest number?
+T: number
+* A third of 90
+- Half of 50
+- A quarter of 100
+- A tenth of 200
+W: A third of 90 is 30. Half of 50 and a quarter of 100 are both 25, and a tenth of 200 is 20.
+
+Q: This is a clock seen in a mirror. What time is it really?
+P: mclock 4:00
+T: flip
+* 4 o'clock
+- 8 o'clock
+- 10 o'clock
+- 2 o'clock
+W: A mirror swaps left and right. It looks like 8 o'clock, but the real clock says 4.
+
+Q: A pizza gets 3 straight cuts, each one going right across the middle. How many slices are there?
+T: count
+* 6
+- 3
+- 4
+- 8
+W: Every cut across the middle makes 2 more slices: 2, then 4, then 6.
+
+Q: Which letter comes next? Z, X, V, T...
+T: pattern
+* R
+- S
+- Q
+- P
+W: You're going backwards through the alphabet, missing out one letter each time. Before T comes S, then R.
+
+Q: Take one letter out of FRIEND to leave a way of having your eggs. Which letter?
+T: letters
+* N
+- F
+- I
+- E
+W: Take the N out of FRIEND and you get FRIED eggs.
+
+Q: Opposite sides of a dice always add up to 7. What number is face down on the table?
+P: die 2
+T: number
+* 5
+- 1
+- 4
+- 6
+W: The top shows 2, and 2 plus 5 makes 7, so 5 is on the bottom.
+
+Q: The first cog turns clockwise. Which way does the last one turn?
+P: gears 5
+T: picture
+* Clockwise
+- Anticlockwise
+- It doesn't move
+W: Each cog turns the opposite way to the one before. The 1st, 3rd and 5th all turn clockwise.
+
+Q: What animal is hiding in this sentence? THE MAP AND ATLAS ARE MISSING
+T: hidden
+* PANDA
+- CAMEL
+- TIGER
+- MOOSE
+W: Look across the words: ma-P AND A-tlas.
+
+Q: My mum has one brother. That brother has only one sister. Who is she?
+T: family
+* My mum
+- My aunt
+- My gran
+- My cousin
+W: His only sister has to be my mum.
+
+Q: Three friends all shake hands with each other once. How many handshakes is that?
+T: number
+* 3
+- 6
+- 9
+- 2
+W: Call them A, B and C. The handshakes are A with B, A with C, and B with C.
+
+Q: Turn this calculator upside down. What word does it show?
+P: seg 7738
+T: flip
+* BELL
+- BILL
+- HELL
+- SELL
+W: Upside down, 7738 reads BELL. The 8 looks like a B, the 3 like an E and the 7s like Ls.
+
+Q: A clock chimes once at 1 o'clock, twice at 2 o'clock and so on. How many chimes from 1 o'clock up to and including 4 o'clock?
+T: number
+* 10
+- 4
+- 8
+- 12
+W: 1 + 2 + 3 + 4 = 10 chimes.
+
+## 50
+Q: If A=1, B=2, C=3 and so on, which of these words adds up to the most?
+T: code
+* BEE
+- CAB
+- DAD
+- BAG
+W: BEE is 2+5+5 = 12. BAG is 10, DAD is 9 and CAB is 6.
+
+Q: A coin is under the left cup. You swap the left and middle cups, then the middle and right, then the left and right. Where's the coin now?
+P: cups
+T: route
+* Left
+- Middle
+- Right
+W: The coin goes left to middle, middle to right, then right to left. It's back where it started.
+
+Q: Nan has a purse full of 20p and 5p coins, and nothing else. She pays exactly 50p using as few coins as she can. How many coins is that?
+P: coins 20 5
+T: number
+* 4
+- 3
+- 5
+- 10
+W: Two 20ps make 40p, then two 5ps make it up to 50p. That's 4 coins.
+
+Q: Which comes next? AZ, BY, CX...
+T: pattern
+* DW
+- DV
+- WD
+- EV
+W: The first letters go forwards from A. The second letters go backwards from Z. So it's D and W.
+
+Q: How many blocks are in this pile? There are no hidden gaps.
+P: cubes 21/11
+T: count
+* 5
+- 3
+- 4
+- 6
+W: There are 4 blocks on the bottom and 1 on top, which makes 5.
+
+Q: How many times does the letter E appear in this? SEVEN TREES WERE SEEN HERE
+T: count
+* 10
+- 8
+- 9
+- 11
+W: There are 2 Es in each of the 5 words, which makes 10.
+
+Q: On this keypad, one of these words has a different code from the others. Which one?
+P: keypad
+T: code
+* HOLD
+- HOME
+- GOOD
+- GONE
+W: HOME, GOOD and GONE are all 4663. HOLD is 4653, because L is on the 5.
+
+Q: Every row and every column has one of each shape and one of each colour. What's missing?
+P: shapegrid cr sb ty / sy tr cb / tb cy ?
+T: pattern
+* Red square
+- Blue square
+- Red triangle
+- Yellow circle
+W: The bottom row needs a square, and it already has blue and yellow, so the square must be red.
+
+Q: What one word can go after SUN, FLASH and MOON?
+T: join
+= LIGHT
+W: Sunlight, flashlight and moonlight.
+
+Q: How many circles weigh the same as one square?
+P: scales t=ccc s=tc
+T: balance
+* 4
+- 3
+- 5
+- 2
+W: A triangle weighs 3 circles. A square weighs a triangle and a circle, so that's 4 circles.
+
+Q: How many cuts does it take to saw a long plank into 5 pieces?
+T: trick
+* 4
+- 5
+- 6
+- 10
+W: The first cut already gives you 2 pieces, so 4 cuts make 5.
+
+Q: Which of these words uses all five vowels: A, E, I, O and U?
+T: letters
+* EDUCATION
+- EXPLOSION
+- BEAUTIFUL
+- IMPORTANT
+W: EDUCATION has E, U, A, I and O. The others all have at least one missing.
+
+Q: Max finished the race straight after Noah. Lily didn't win. Only the three of them were running. Who came last?
+T: logic
+* Lily
+- Max
+- Noah
+W: Lily didn't win, and Max was behind Noah, so Noah won. Max was straight after him, which leaves Lily last.
+
+Q: The 1st of the month is a Tuesday. What day is the 20th?
+T: days
+* Sunday
+- Saturday
+- Monday
+- Tuesday
+W: The 1st, 8th and 15th are all Tuesdays. Five days after the 15th is Sunday the 20th.
+
+Q: Every row follows the same rule. Which number is missing?
+P: grid 2 3 5 / 4 4 2 / 1 6 ?
+T: number
+* 3
+- 2
+- 4
+- 7
+W: Each row adds up to 10. 1 and 6 make 7, so you need a 3.
+
+Q: Tina has 3 more sweets than Jay. Together they have 11. How many does Tina have?
+T: number
+* 7
+- 8
+- 4
+- 6
+W: Tina has 7 and Jay has 4. That's 3 more, and 11 altogether.
+
+Q: Say these letters out loud: X, L, N, C. They sound like what you'd call someone very important. What is it?
+T: sound
+* EXCELLENCY
+- EXECUTIVE
+- LICENSEE
+- ALLIANCE
+W: Ex, ell, en, see sounds like EXCELLENCY, as in "Your Excellency".
+
+Q: One of these is hiding a country. Which one?
+T: hidden
+* We left the spa in silence.
+- They sailed across a calm sea.
+- Put the lamp on my desk.
+- Nobody heard the doorbell ring.
+W: Look where two words meet: SPA IN is hiding SPAIN.
+
+## 40
+Q: Unscramble PLANE to make a country. Where in the world is it?
+T: anagram
+* Asia
+- Africa
+- Europe
+- South America
+W: PLANE has the same letters as NEPAL, which is in Asia.
+
+Q: Which word finishes this? COLD, CORD, CARD, ?, WARM
+T: letters
+* WARD
+- HARD
+- CARE
+- WORD
+W: Only one letter changes each time. CARD to WARD to WARM is the only one that works.
+
+Q: How many blocks are in this pile? There are no hidden gaps.
+P: cubes 32/21
+T: count
+* 8
+- 6
+- 7
+- 9
+W: The columns are 3, 2, 2 and 1 blocks high, which makes 8.
+
+Q: A man has 4 daughters. Each daughter has 1 brother. How many children does the man have?
+T: family
+* 5
+- 8
+- 4
+- 9
+W: The 4 daughters all share the same brother, so there are 4 girls and 1 boy.
+
+Q: Which of these has its letters in alphabetical order?
+T: letters
+* ALMOST
+- ALWAYS
+- ACTUAL
+- ARTIST
+W: A, L, M, O, S, T runs in the same order as the alphabet.
+
+Q: You're in a race and you overtake the person in third place. What place are you in now?
+T: trick
+* Third
+- First
+- Second
+- Fourth
+W: You've taken their place, so you're third. Two people are still ahead of you.
+
+Q: Which number comes next? 2, 3, 5, 8, 13...
+T: number
+* 21
+- 18
+- 20
+- 26
+W: Add the last two numbers each time. 8 plus 13 is 21.
+
+Q: You hold these up in front of a mirror. Which one still reads the same?
+T: flip
+* TOOT
+- NOON
+- PEEP
+- REAR
+W: T and O look the same in a mirror, and TOOT is the same from both ends. N, P, E and R all flip over.
+
+Q: A robot walks 3 steps forward and 2 steps back, over and over. After 10 steps, how many steps away is it from where it started?
+T: route
+* 2
+- 1
+- 5
+- 10
+W: Every 5 steps it only gets 1 step further on. After 10 steps, that's 2.
+
+Q: Rearrange the letters of DYNAMO to spell something that comes round once a week.
+T: anagram
+= MONDAY
+W: DYNAMO has the same letters as MONDAY.
+
+Q: Ben is 4 years older than his sister. Their ages add up to 20. How old is Ben?
+T: ages
+* 12
+- 8
+- 14
+- 16
+W: Ben is 12 and his sister is 8. That's 4 years apart, and 20 altogether.
+
+Q: What word can go after BUTTER, HOUSE and FRUIT?
+T: join
+= FLY
+W: Butterfly, housefly and fruit fly.
+
+Q: What one word goes in front of ROT, PET and GO to make three new words?
+T: join
+= CAR
+W: CARROT, CARPET and CARGO.
+
+Q: Which number comes next? 3, 6, 5, 10, 9, 18...
+T: number
+* 17
+- 36
+- 19
+- 27
+W: Double it, then take away 1, over and over. After 18 you take away 1 to get 17.
+
+Q: Every row, column and diagonal adds up to the same number. What's missing?
+P: grid 8 1 6 / 3 5 7 / 4 9 ?
+T: number
+* 2
+- 3
+- 5
+- 6
+W: They all add up to 15. The bottom row has 4 and 9, which is 13, so you need a 2.
+
+Q: Take one letter off the front, then another. Which of these is still a word both times?
+T: letters
+* CHAIR
+- BREAD
+- CLOWN
+- STOOL
+W: CHAIR becomes HAIR, then AIR. The others run out: BREAD goes to READ, then EAD.
+
+Q: What's the only number that has the same number of letters as the number itself?
+T: letters
+* FOUR
+- THREE
+- FIVE
+- SIX
+W: FOUR has 4 letters. THREE has 5, FIVE has 4 and SIX has 3.
+
+Q: A drawer has 3 black socks and 3 white socks, all mixed up. It's dark. How many must you take out to be sure of a matching pair?
+T: logic
+* 3
+- 2
+- 4
+- 6
+W: The first two might be one of each. The third has to match one of them.
+
+## 30
+Q: How many circles weigh the same as one square?
+P: scales tt=ccc s=tttt
+T: balance
+* 6
+- 8
+- 5
+- 12
+W: 2 triangles weigh 3 circles, so 4 triangles weigh 6 circles. A square weighs 4 triangles.
+
+Q: Two coins add up to 70p. One of them is not a 50p. What are the two coins?
+T: trick
+* A 50p and a 20p
+- Two 35ps
+- A £1 and a 30p
+- It can't be done
+W: ONE of them isn't a 50p: that's the 20p. The other one is.
+
+Q: One of these is hiding a colour. Which one?
+T: hidden
+* The shelf was bare despite the delivery.
+- She ran to catch the last bus home.
+- My uncle forgot his wellies again.
+- We had a picnic beside the river.
+W: Look where two words meet: ba-RE D-espite is hiding RED.
+
+Q: PART turns into TRAP. REWARD turns into DRAWER. What does STRESSED turn into?
+T: letters
+= DESSERTS
+W: Read each word backwards. STRESSED backwards is DESSERTS.
+
+Q: You fold a sheet of paper in half, then in half again. You punch 2 holes through all the layers, away from the folds. How many holes are there when you open it out?
+T: fold
+* 8
+- 2
+- 4
+- 6
+W: Folded twice, the paper is 4 layers thick. 2 holes through 4 layers makes 8.
+
+Q: Which of these is still a word if you swap its first and last letters?
+T: letters
+* NAIL
+- BIRD
+- FISH
+- LAMP
+W: Swap the N and the L in NAIL and you get LAIN, as in "I've lain in bed all day".
+
+Q: Which of these numbers has its letters in alphabetical order?
+T: letters
+* FORTY
+- FOUR
+- TEN
+- SIX
+W: F, O, R, T, Y runs in the same order as the alphabet. No other number does that.
+
+Q: If the day after tomorrow is Friday, what was the day before yesterday?
+T: days
+* Monday
+- Tuesday
+- Sunday
+- Wednesday
+W: Today must be Wednesday. Yesterday was Tuesday, and the day before that was Monday.
+
+Q: On a normal computer keyboard, which of these can you type using only the top row of letters?
+T: letters
+* PROPERTY
+- PICTURE
+- QUALITY
+- POWDER
+W: The top row is Q W E R T Y U I O P, and PROPERTY uses only those. C, A, L and D are on the lower rows.
+
+Q: What comes next? ST, ND, RD, TH...
+T: sequence
+* TH
+- FT
+- SD
+- XT
+W: They're the endings of 1st, 2nd, 3rd and 4th. Next is 5th, which ends in TH.
+
+Q: How many blocks are in this pile? There are no hidden gaps.
+P: cubes 321/211
+T: count
+* 10
+- 8
+- 9
+- 11
+W: The columns are 3, 2 and 1 blocks high at the back, and 2, 1 and 1 at the front. That makes 10.
+
+Q: Which letter comes next? J, A, S, O, N, D, J...
+T: initials
+* F
+- M
+- A
+- J
+W: They're the months, starting with July. After December and January comes February.
+
+Q: Pick any number from 2 to 9. Times it by 9. Add the two digits together. Take away 5. If A=1, B=2 and so on, which letter do you get?
+T: code
+* D
+- E
+- I
+- It depends on the number
+W: The digits in the 9 times table always add up to 9. Take away 5 and you get 4, which is D.
+
+Q: Four people all shake hands with each other once. How many handshakes is that?
+T: number
+* 6
+- 4
+- 8
+- 12
+W: The first person shakes 3 hands, the second has 2 left to shake, and the third has 1. 3+2+1 = 6.
+
+Q: How many triangles are in this picture, of any size?
+P: fan 3
+T: count
+* 6
+- 3
+- 4
+- 5
+W: There are 3 small ones, 2 made of a pair side by side, and the big one: 6.
+
+Q: What comes next? APPLE, ELEPHANT, TRAIN, NIGHT...
+T: sequence
+* TABLE
+- HOUSE
+- NEEDLE
+- GARDEN
+W: Each word starts with the last letter of the one before. NIGHT ends in T, so it's TABLE.
+
+Q: A rope ladder hangs off a floating boat, with its bottom rung just touching the sea. The tide rises 1 metre. How many rungs are now under water?
+T: trick
+* None
+- 1
+- 3
+- 5
+W: The boat floats, so it goes up with the tide and takes the ladder with it.
+
+Q: A shop puts the price of a £100 coat up by 10%. A week later it cuts the new price by 10%. What does the coat cost now?
+T: number
+* £99
+- £100
+- £101
+- £90
+W: Up 10% makes it £110. Then 10% of £110 is £11, so it comes down to £99.
+
+## 20
+Q: A number has two digits that add up to 9. Swap them round and the number gets 27 bigger. What is it?
+T: number
+* 36
+- 27
+- 45
+- 18
+W: 3 and 6 add up to 9, and 63 is 27 more than 36.
+
+Q: A digital clock is turned upside down. Which of these times still looks the same?
+P: seg 12:21 10:10 11:12 20:20
+T: flip
+* 12:21
+- 10:10
+- 11:12
+- 20:20
+W: Upside down, a square 2 is still a 2 and a 1 is still a 1. 12:21 turns into itself. 10:10 would become 01:01.
+
+Q: Which letter comes next? O, T, T, F, F, S, S...
+T: initials
+* E
+- N
+- T
+- O
+W: They're the first letters of One, Two, Three, Four, Five, Six, Seven. Next is Eight.
+
+Q: You roll two normal dice and add them up. Which total are you most likely to get?
+T: number
+* 7
+- 6
+- 8
+- 12
+W: 7 can be made in the most ways: 1 and 6, 2 and 5, 3 and 4, and each the other way round.
+
+Q: Turn these upside down. Which one still reads the same?
+T: flip
+* SWIMS
+- SIMON
+- MOM
+- TOOT
+W: Upside down, M becomes W and W becomes M, while S and I stay the same. SWIMS turns into itself.
+
+Q: You're looking down on three dice. Opposite sides always add up to 7. What do the three faces touching the table add up to?
+P: dice 1 4 6
+T: number
+* 10
+- 11
+- 21
+- 12
+W: Under the 1 is a 6, under the 4 is a 3, and under the 6 is a 1. 6+3+1 = 10.
+
+Q: What's hidden in this sentence? SOME CLEVER OWLS REMEMBER EVERYTHING
+T: initials
+* SCORE
+- CLEAR
+- SWEET
+- CROWS
+W: Take the first letter of each word: S, C, O, R, E.
+
+Q: Which letter is in the name of every odd number?
+T: letters
+* E
+- N
+- T
+- O
+W: Odd numbers end in one, three, five, seven or nine, or they're eleven or a teen. All of those have an E.
+
+Q: A puddle doubles in size every minute. After 10 minutes it covers the whole yard. When did it cover a quarter of the yard?
+T: number
+* After 8 minutes
+- After 5 minutes
+- After 9 minutes
+- After 2 and a half minutes
+W: Work backwards. At 9 minutes it was half the yard, and at 8 minutes it was a quarter.
+
+Q: Sam is 10th from the front of the queue and 10th from the back. How many people are in the queue?
+T: trick
+* 19
+- 20
+- 18
+- 21
+W: There are 9 in front of Sam and 9 behind, plus Sam. That's 19.
+
+Q: Which number comes next? 1, 2, 6, 24, 120...
+T: number
+* 720
+- 240
+- 600
+- 144
+W: Times by 2, then 3, then 4, then 5. Next is times 6, and 120 x 6 = 720.
+
+Q: How many squares are in this picture, of any size?
+P: squares 2
+T: count
+* 5
+- 4
+- 6
+- 8
+W: There are 4 small squares, plus the big one around the outside.
+
+Q: A bag of sand weighs 1kg plus half of its own weight. How much does it weigh?
+T: number
+* 2kg
+- 1.5kg
+- 1kg
+- 3kg
+W: If half the bag is made up by its own weight, the other half must be the 1kg. Two halves make 2kg.
+
+Q: ELEVEN PLUS TWO uses exactly the same letters as another sum. Which one?
+T: anagram
+* TWELVE PLUS ONE
+- TEN PLUS THREE
+- SEVEN PLUS SIX
+- NINE PLUS FOUR
+W: Rearrange the letters of ELEVEN PLUS TWO and you get TWELVE PLUS ONE. They both come to 13, too.
+
+Q: Five friends each give every other friend one present. How many presents is that altogether?
+T: number
+* 20
+- 10
+- 25
+- 15
+W: Each of the 5 friends gives 4 presents. 5 times 4 is 20.
+
+Q: Which number finishes this? 1 = 3, 2 = 3, 3 = 5, 4 = 4, 5 = 4, 6 = ?
+T: code
+* 3
+- 6
+- 5
+- 7
+W: Count the letters in each number's name. ONE has 3, TWO has 3, THREE has 5, and SIX has 3.
+
+Q: 5 bakers take 5 hours to ice 5 cakes, one cake each. How long would 10 bakers take to ice 10 cakes?
+T: trick
+* 5 hours
+- 10 hours
+- 1 hour
+- 2 hours
+W: Each baker takes 5 hours to ice one cake. 10 bakers all work at the same time, so it's still 5 hours.
+
+Q: One box has a prize in it, and only ONE of these labels is true. Which box is it in?
+P: labels The prize is in here. | The prize is not in here. | The prize is not in box 1.
+T: logic
+* Box 2
+- Box 1
+- Box 3
+W: If it was in box 1, labels 1 and 2 would both be true. If it was in box 3, labels 2 and 3 would be. In box 2, only label 3 is true.
+
+## 15
+Q: EON, TOW and THERE could all be in the same list. Which of these could join them?
+T: anagram
+* NET
+- FAR
+- SEVER
+- SIN
+W: They're all numbers with the letters mixed up: ONE, TWO and THREE. NET makes TEN.
+
+Q: This is a digital clock seen in a mirror. What time is it really?
+P: mseg 10:25
+T: flip
+* 10:25
+- 10:22
+- 01:25
+- 10:52
+W: Read it from right to left: 1, 0, then a back-to-front 2 (which looks like a 5) and a back-to-front 5 (which looks like a 2).
+
+Q: In 5 years, Ella will be twice as old as she was 5 years ago. How old is she now?
+T: ages
+* 15
+- 10
+- 20
+- 25
+W: She's 15. In 5 years she'll be 20, and 5 years ago she was 10.
+
+Q: What do you get if you add up all the numbers on a clock face, from 1 to 12?
+T: number
+= 78 | seventy eight
+W: Pair them up: 1+12, 2+11, 3+10 and so on. That's 6 pairs of 13, which is 78.
+
+Q: Move just one match to make this sum right. What does it become?
+P: matches 5+2=8
+T: matches
+* 5 + 3 = 8
+- 6 + 2 = 8
+- 5 + 2 = 7
+- 9 - 2 = 7
+W: In the 2, move the match at the bottom left over to the bottom right. That makes it a 3.
+
+Q: What do you get if you multiply together all the numbers on a phone keypad?
+P: keypad
+T: trick
+= 0 | zero | nothing | nought | none | o
+W: One of the keys is a 0, and anything times 0 is 0.
+
+Q: A big cube is painted red all over, then cut into 27 small cubes. How many of the small cubes have three red sides?
+P: bigcube
+T: count
+* 8
+- 6
+- 12
+- 1
+W: Only the corner pieces have three red sides, and a cube has 8 corners.
+
+Q: You write down every number from 1 to 30. How many times do you write the digit 2?
+T: count
+* 13
+- 3
+- 12
+- 10
+W: 2 and 12 have one each. 20 to 29 all start with a 2, which is 10 more, and 22 has an extra one. That's 13.
+
+Q: Move just one match to make this sum right. What does it become?
+P: matches 2-4=8
+T: matches
+* 2 + 4 = 6
+- 9 - 4 = 5
+- 3 + 5 = 8
+- 8 - 4 = 4
+W: Take the top right match from the 8 to make it a 6, and use it to turn the minus into a plus.
+
+Q: What word starts with UND and ends with UND?
+T: letters
+= UNDERGROUND
+W: UND-ergro-UND. You might catch a train there.
+
+Q: You can swap 4 empty bottles for 1 full one. You start with 16 empty bottles. How many full bottles can you drink altogether?
+T: number
+* 5
+- 4
+- 6
+- 8
+W: 16 empties get you 4 full bottles. Drink those and you have 4 more empties, which get you 1 more.
+
+Q: Which letter comes next? F, S, T, F, F, S, S...
+T: initials
+* E
+- N
+- T
+- F
+W: First, second, third, fourth, fifth, sixth, seventh. Next is eighth.
+
+Q: The three digits in this code are all different, and none of them is zero. What is the code?
+P: lock 947:02 465:20 298:00
+T: logic
+* 475
+- 467
+- 745
+- 495
+W: 2, 9 and 8 are out, so 4 and 7 are in. In 465 the 4 must be spot on, so 4 is first. The 7 can't be last, so it's in the middle, and the 5 is last.
+
+Q: A snail is at the bottom of a 10 metre well. Each day it climbs 3 metres, and each night it slips back 2. On which day does it get out?
+T: trick
+* Day 8
+- Day 10
+- Day 7
+- Day 4
+W: It gains 1 metre every day and night, so after 7 of them it's at 7 metres. On day 8 it climbs the last 3 and it's out.
+
+Q: These lockers are numbered in order, but the photo is upside down. What number is hidden?
+P: lockers 98 99 100 ?
+T: flip
+= 101 | one hundred and one | one hundred and one
+W: Turn it the right way up and it reads 98, 99, 100, 101. The number 101 looks the same either way up.
+
+Q: How many squares are in this picture, of any size?
+P: squares 3
+T: count
+* 14
+- 9
+- 10
+- 13
+W: There are 9 small ones, 4 that are two by two, and the big one. 9+4+1 = 14.
+
+Q: Move just one match to make this sum right. What does it become?
+P: matches 3+8=5
+T: matches
+* 3 + 6 = 9
+- 3 + 5 = 8
+- 8 - 3 = 5
+- 9 - 6 = 3
+W: Take the top right match from the 8 to make it a 6, and put it on the top right of the 5 to make it a 9.
+
+Q: How many triangles are in this picture, of any size?
+P: fan 4
+T: count
+* 10
+- 4
+- 7
+- 8
+W: 4 single ones, 3 made of two, 2 made of three, and the big one. 4+3+2+1 = 10.
+
+## 10
+Q: There are seven numbers in this list, and it's to do with the week. What's the last one? 6, 7, 9, 8, 6, 8...
+T: code
+= 6 | six
+W: They're how many letters there are in Monday, Tuesday, Wednesday, Thursday, Friday and Saturday. Sunday has 6.
+
+Q: Amy says, "Ben is lying." Ben says, "Cal is lying." Cal says, "Amy and Ben are both lying." Only one of them is telling the truth. Who?
+T: logic
+* Ben
+- Amy
+- Cal
+W: If Cal were telling the truth, Ben would be lying, which would make Amy right. So Cal is lying, Ben is right, and Amy is lying about Ben.
+
+Q: Count up in words: one, two, three... What's the first number that has a letter D in it?
+T: letters
+= 100 | one hundred | hundred | a hundred
+W: There's no D in any number until one hunDreD.
+
+Q: A scarf and a hat cost £22 together. The scarf costs £20 more than the hat. How many pounds is the hat?
+T: trick
+= 1 | £1 | £1.00 | one | one pound
+W: The hat is £1 and the scarf is £21. That's £20 more, and £22 altogether.
+
+Q: At 12 o'clock, both hands of a clock point the same way. Roughly how many minutes until they next line up?
+P: clocks 12:00
+T: number
+= 65 | 66 | 65.5 | sixty five
+W: An hour later the minute hand is back at 12, but the hour hand has moved on to 1. It catches up at about 5 past 1.
+
+Q: The three digits in this code are all different, and none of them is zero. What is the code?
+P: lock 216:20 871:00 654:11
+T: logic
+= 256
+W: 8, 7 and 1 are out, so 2 is first and 6 is last. In 654 one is spot on, and the 6 isn't, so it's the 5 in the middle.
+
+Q: Move just one match to make this sum right. What does it become?
+P: matches 3-6=4
+T: matches
+* 9 - 5 = 4
+- 3 + 1 = 4
+- 8 - 4 = 4
+- 9 - 6 = 3
+W: Take the bottom left match from the 6 to make it a 5, and put it on the top left of the 3 to make it a 9.
+
+Q: How many numbers from 1 to 100 have at least one 9 in them?
+T: count
+= 19 | nineteen
+W: 9, 19, 29 and so on up to 99 makes 10. Then 90 to 98 makes 9 more. That's 19.
+
+Q: One year, February has five Sundays in it. What day is the 1st of February that year?
+T: days
+* Sunday
+- Saturday
+- Monday
+- It can't happen
+W: It must be a leap year with 29 days. The Sundays are the 1st, 8th, 15th, 22nd and 29th.
+
+Q: DEFEND, FIRST and CANOPY all have something in common. Which of these has it too?
+T: common
+* STUDENT
+- TEACHER
+- PUPIL
+- SCHOOL
+W: Each one has three letters in a row from the alphabet: DEF, RST, NOP and STU.
+
+Q: A year that isn't a leap year starts on a Monday. What day does it end on?
+T: days
+* Monday
+- Sunday
+- Tuesday
+- Saturday
+W: 365 days is 52 weeks and 1 day. After 52 full weeks there's one day left, and it's a Monday.
+
+Q: 50 people enter a knockout darts contest. Every match knocks one person out. How many matches are needed to find the winner?
+T: number
+= 49 | forty nine
+W: Everyone but the winner has to be knocked out. That's 49 people, so 49 matches.
+
+Q: Which number comes next? 97, 63, 18...
+T: number
+= 8 | eight
+W: Multiply the two digits together each time. 9x7 = 63, 6x3 = 18, and 1x8 = 8.
+
+Q: Move just one match to make this sum right. What does it become?
+P: matches 4+9=3
+T: matches
+* 4 + 5 = 9
+- 7 - 4 = 3
+- 9 - 6 = 3
+- 4 + 4 = 8
+W: Take the top right match from the first 9 to make it a 5, and put it on the top left of the 3 to make it a 9.
+
+Q: A, H, I, M, O, T, U, V, W, X... Which letter finishes the list?
+T: common
+= Y
+W: They're all the capital letters that look the same in a mirror. The last one in the alphabet is Y.
+
+Q: It takes 12 minutes to saw a log into 4 pieces. How many minutes would it take to saw it into 8 pieces?
+T: trick
+= 28 | twenty eight | 28 minutes | 28 mins
+W: 4 pieces needs 3 cuts, so each cut takes 4 minutes. 8 pieces needs 7 cuts, and 7 x 4 = 28.
+
+Q: How many blocks would you need to ADD to turn this into a solid cube, 3 blocks each way?
+P: cubes 321/211/111
+T: count
+= 14 | fourteen
+W: A 3 by 3 by 3 cube has 27 blocks. This pile has 13, so you need 14 more.
+
+## 5
+Q: B, C, D and G are in one gang. A, E, F and H are in the other. Which of these joins A, E, F and H?
+T: common
+* K
+- J
+- O
+- S
+W: A, E, F and H are made only of straight lines, and so is K. B, C, D and G all have a curve.
+
+Q: Which number comes next? 3, 3, 5, 4, 4, 3, 5...
+T: code
+= 5 | five
+W: They're how many letters there are in ONE, TWO, THREE, FOUR, FIVE, SIX and SEVEN. EIGHT has 5.
+
+Q: What's the smallest number of straight cuts that can turn a plain round cake into 8 equal pieces, without moving any of them?
+T: logic
+= 3 | three
+W: Two cuts across the top make 4 pieces. The third goes sideways through the middle and doubles them to 8.
+
+Q: Three jars are labelled TEA, COFFEE and MIXED, but every label is wrong. You can look at one spoonful from one jar to work them all out. Which jar?
+P: jars TEA COFFEE MIXED
+T: logic
+* MIXED
+- TEA
+- COFFEE
+- It can't be done
+W: The MIXED jar must be all tea or all coffee, so one spoonful tells you which. The other two labels are wrong too, so the rest falls into place.
+
+Q: Move just one match to make this sum right. What does it become?
+P: matches 2-9=5
+T: matches
+* 2 + 3 = 5
+- 9 - 4 = 5
+- 8 - 3 = 5
+- 2 + 8 = 10
+W: Take the top left match from the 9 to make it a 3, and use it to turn the minus into a plus.
+
+Q: Which letter comes next? E, O, E, R, E...
+T: sequence
+= X
+W: They're the LAST letters of one, two, three, four and five. Six ends in X.
+
+Q: A grill has room for 2 slices of bread. It toasts one side at a time, and each side takes a minute. What's the fewest minutes it takes to toast 3 slices on both sides?
+T: logic
+= 3 | three | 3 minutes | 3 mins
+W: Call them A, B and C. Toast A and B, then the other side of A with C, then the other sides of B and C. 3 minutes.
+
+Q: You have 9 coins that look the same, but one is heavier. Using balance scales, what's the fewest weighings that will ALWAYS find it?
+T: logic
+= 2 | two
+W: Weigh 3 against 3. That tells you which group of 3 it's in. Then weigh 1 against 1 from that group.
+
+Q: This 12-hour clock says 12:21, which reads the same both ways. It shows 1 o'clock as 1:00. How many minutes until the next time that does?
+T: number
+= 40 | forty | 40 minutes
+W: The next one is 1:01, and that's 40 minutes later.
+
+Q: If CAT is 24 and DOG is 26, what number is PIG?
+T: code
+= 32 | thirty two
+W: A is 1, B is 2 and so on. C+A+T is 3+1+20. P+I+G is 16+9+7, which is 32.
+
+Q: Everyone at a party shakes hands with everyone else once. There are 28 handshakes. How many people are there?
+T: number
+= 8 | eight
+W: Each of 8 people shakes 7 hands, which is 56. But every handshake has two people in it, so halve it to get 28.
+
+Q: When a clock strikes 4, it takes 6 seconds from the first bong to the last. At the same speed, how many seconds does it take to strike 8?
+T: trick
+= 14 | fourteen | 14 seconds
+W: 4 strikes have 3 gaps between them, so each gap is 2 seconds. 8 strikes have 7 gaps, which is 14 seconds.
+
+Q: Which of these words belongs with MIX, CIVIC and LIVID?
+T: common
+* MILD
+- COLD
+- VOICE
+- MUDDY
+W: Every letter is also a Roman numeral: I, V, X, L, C, D or M. MILD uses M, I, L and D.
+
+Q: How many times does the digit 1 appear if you write every number from 1 to 100?
+T: count
+= 21 | twenty one
+W: 10 times in the units (1, 11, 21 and so on), 10 times in the tens (10 to 19), and once more in 100. That's 21.
+
+Q: What job has three sets of double letters in a row?
+T: letters
+= BOOKKEEPER | book keeper | bookkeeping
+W: BOOKKEEPER has OO, KK and EE, one after the other.
+
+Q: A car has done 23932 miles, which reads the same forwards and backwards. How many more miles until that happens again?
+T: number
+= 110 | one hundred and ten | a hundred and ten
+W: The next one is 24042, and that's 110 miles further on.
+
+Q: These numbers all have something in common. Which one is missing? 3, 7, 8, ?, 50, 60
+T: common
+= 40 | forty
+W: The numbers whose names have exactly five letters are three, seven, eight, forty, fifty and sixty.
+
+## 1
+Q: In a secret code A is swapped with Z, B with Y, C with X and so on. Which of these turns into another real word?
+T: code
+* HOLD
+- FISH
+- GAME
+- LAMP
+W: H becomes S, O becomes L, L becomes O and D becomes W. HOLD turns into SLOW.
+
+Q: It takes 49 digits to number all the pages in a booklet, starting at page 1. How many pages has it got?
+T: number
+= 29 | twenty nine
+W: Pages 1 to 9 use 9 digits. That leaves 40, which is 20 more pages with 2 digits each. 9 + 20 = 29.
+
+Q: You drive somewhere at 30 miles an hour and come back the same way at 60. What was your average speed for the whole trip, in miles an hour?
+T: number
+= 40 | forty | 40 mph
+W: Say it's 30 miles each way. Going takes 1 hour and coming back takes half an hour. That's 60 miles in an hour and a half, which is 40 mph.
+
+Q: You write A once, B twice, C three times, D four times and so on. What is the 100th letter you write?
+T: number
+= N
+W: Add 1+2+3 and so on. By the end of M (the 13th letter) you've written 91. The next 14 are all N, so the 100th is N.
+
+Q: Which comes next? 1, 11, 21, 1211...
+T: sequence
+= 111221
+W: Each one describes the one before. 1211 is "one 1, one 2, two 1s", which is written 11 12 21.
+
+Q: Which number comes next? 8, 5, 4, 9, 1, 7...
+T: sequence
+= 6 | six
+W: They're in alphabetical order: eight, five, four, nine, one, seven, then six.
+
+Q: The day before yesterday I was 9. Next year I'll turn 12. What date is my birthday?
+T: days
+* 31 December
+- 1 January
+- 29 February
+- 30 December
+W: Today is 1 January. On 30 December I was 9, on the 31st I turned 10. I'll be 11 this December, and 12 next year.
+
+Q: Which number comes next? 3, 13, 1113, 3113...
+T: sequence
+= 132113
+W: Each one describes the one before out loud. 3113 is "one 3, two 1s, one 3", which is written 13 21 13.
+
+Q: Which number finishes this? 6 = 1, 8 = 2, 99 = 2, 100 = 2, 888 = ?
+T: code
+= 6 | six
+W: Count the holes in the digits. A 6 has one, an 8 has two, a 0 has one. 888 has six.
+
+Q: These cards have a letter on one side and a number on the other. To check the rule "every A has a 4 on the back", which cards MUST you turn over?
+P: cards A B 4 7
+T: logic
+* A and 7
+- A and 4
+- Just A
+- All four
+W: Turn the A to see if there's a 4. Turn the 7 to make sure there's no A. The 4 can have any letter on the back without breaking the rule.
+
+Q: There are 100 people at a party, and at least one is a liar. But whichever two people you pick, at least one of the pair is honest. How many liars are there?
+T: logic
+= 1 | one
+W: If there were two liars you could pick that pair, and neither would tell the truth. So there's exactly one.
+
+Q: In a secret code, VSY means CAT. What does FPH mean?
+T: code
+= DOG
+W: On a computer keyboard, each letter is one key to the right of the real one. F is next to D, P is next to O, and H is next to G.
+
+Q: Which letter comes next? Y, Y, H, L, Y, E, Y, T...
+T: sequence
+= R
+W: They're the LAST letters of the months: JanuarY, FebruarY, MarcH and so on, up to AugusT. SeptembeR ends in R.
+
+Q: A newspaper is one pile of big sheets, folded together in the middle. On one sheet, pages 8 and 21 are side by side. How many pages does the newspaper have?
+T: number
+= 28 | twenty eight
+W: There are 7 pages before page 8, so there must be 7 after page 21. 21 + 7 = 28.
+
+Q: You're in a dark room with 10 coins showing heads and 90 showing tails. You can't tell which is which. You split them into 2 piles so each has the same number of heads, and you may turn coins over. How many coins go in the small pile?
+T: logic
+= 10 | ten
+W: Take any 10 coins and turn them all over. However many heads were in those 10, the flipped pile now matches the heads left in the other.
+
+Q: Four people have to share one torch to cross a bridge at night, two at a time. They take 1, 2, 5 and 10 minutes, and a pair goes at the slower one's speed. What's the fewest minutes it takes to get them all across?
+T: logic
+= 17 | seventeen | 17 minutes
+W: 1 and 2 cross (2), 1 comes back (1), 5 and 10 cross (10), 2 comes back (2), 1 and 2 cross (2). That's 17.
+
+Q: Which number comes next? 1, 8, 11, 69, 88, 96...
+T: flip
+= 101
+W: They're the numbers that look the same upside down. After 96, the next one is 101.
