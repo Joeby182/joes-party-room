@@ -189,7 +189,7 @@ let lastT = performance.now(), sent = 0, capped = 0;
 function tick(now) {
   const dt = Math.min(250, now - lastT); lastT = now; const s = S(), k = s.k; if (s.screen !== "game" || s.paused) return dt;
   if (G.tick(dt)) { const q = S(); if (q.phase === "step" && q.k !== k) { draw(); } else sync(); } // phones don't need every step
-  else if (now - capped > 250) { capped = now; if (["intro", "wheel"].includes(s.phase)) set($("cap"), caption()); liveScores(); if (now - sent > 5000) { sent = now; save(); if (["mghow", "mg"].includes(s.phase)) publish(); } }
+  else if (now - capped > 250) { capped = now; if (["intro", "wheel"].includes(s.phase)) set($("cap"), caption()); liveScores(); if (now - sent > 5000) { sent = now; save(); if (s.phase === "mghow") publish(); } }
   return dt;
 }
 function frame(now) { requestAnimationFrame(frame); const dt = tick(now); const s = S(); if (s.screen === "game" && ["mg", "mgres", "duelres"].includes(s.phase)) return B.clear(); B.frame(s, s.rem, s.paused ? 0 : Math.min(.06, dt / 1000)); }

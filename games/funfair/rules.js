@@ -102,7 +102,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   function walk(n) { S.go = n; advance(); }
   function advance() {
     const p = cur(); if (S.go <= 0) return land(p);
-    const nx = N[p.at].next; if (nx.length > 1 && S.way == null) return enter("fork", { ways: nx.map(id => ({ id, d: 1 + far(id) })), left: S.go });
+    const nx = N[p.at].next; if (nx.length > 1 && S.way == null) return enter("fork", { ways: nx.map(id => ({ id, d: 1 + far(id), a: Math.round(Math.atan2(N[id].y - N[p.at].y, N[id].x - N[p.at].x) * 57.3) })), left: S.go });
     const to = S.way && nx.includes(S.way) ? S.way : nx[0]; S.way = null; const from = p.at; place(p, to); p.st.steps++; S.go--; enter("step", { from, to, left: S.go }); say("step", { id: p.id, from, to, left: S.go });
   }
   function arrive() {
