@@ -12,7 +12,9 @@ return function (canvas, map) {
   Object.entries(N).forEach(([id, n]) => { n.id = id; });
   const ART = ["board", "booth", "token", "ticket", "pz_banana", "balloon_red", "tent_red", "cup_red", ...Object.values(R.ITEMS).map(i => i.pic), ...Object.keys(RIM).map(k => "sp-" + k), ...Object.values(FACE)];
 
-  function size() { const b = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2); W = Math.max(1, b.width); H = Math.max(1, b.height); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+  let sharp = 2, slow = 0; // a TV stick that can't keep up gets a slightly softer picture rather than a jerky one
+  function pace(dt) { if (document.hidden || t < 4) return; slow = Math.max(0, slow + (dt > .034 ? 1 : -1.5)); if (slow > 60 && sharp > .75) { sharp = Math.max(.75, Math.min(sharp, window.devicePixelRatio || 1) * .75); slow = 0; size(); } }
+  function size() { const b = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, sharp); W = Math.max(1, b.width); H = Math.max(1, b.height); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
   addEventListener("resize", size); size();
 
   /* the camera: x,y is the middle of the view, z is screen pixels per map unit */
@@ -108,7 +110,7 @@ return function (canvas, map) {
       else if (what === "hit") shake = 12; else if (what === "slip") shake = 8;
     },
     frame(S, left, dt) {
-      t += dt; crew.tick(dt); crew.begin(); const { f, d, cur } = place(S, left, dt), want = fence(look(S, f, d, cur)); if (!cam) cam = want; const g = 1 - Math.pow(S.phase === "step" ? .02 : .05, dt); cam = fence({ x: lerp(cam.x, want.x, g), y: lerp(cam.y, want.y, g), z: Math.exp(lerp(Math.log(cam.z), Math.log(want.z), g)) });
+      t += dt; if (dt) pace(dt); crew.tick(dt); crew.begin(); const { f, d, cur } = place(S, left, dt), want = fence(look(S, f, d, cur)); if (!cam) cam = want; const g = 1 - Math.pow(S.phase === "step" ? .02 : .05, dt); cam = fence({ x: lerp(cam.x, want.x, g), y: lerp(cam.y, want.y, g), z: Math.exp(lerp(Math.log(cam.z), Math.log(want.z), g)) });
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; if (shake > .2) { c.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= Math.pow(.02, dt); }
       if (window.FairLife) FairLife.spin = S.phase === "wheel" && f > .4 && f < .8 ? 8 : 1;
       const b = pic("board"); if (b.ok) c.drawImage(b.im, X(0), Y(0), map.w * cam.z, PH * cam.z); else { c.fillStyle = "#6cc250"; c.fillRect(0, 0, W, H); paths(); }
