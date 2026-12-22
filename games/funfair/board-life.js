@@ -19,12 +19,12 @@ function blob(c, x, y, rx, ry, col) { c.fillStyle = col; c.beginPath(); c.ellips
 const cars = ["red", "blue", "yellow", "green"].map((c, i) => ({ c, x: [-75, -20, 55, 90][i], y: [-25, 30, -28, 30][i], a: i * 1.7, v: 0, sx: 0, sy: 0, tx: 0, ty: 0, wait: i * .4 })), sparks = [], HX = 98, HY = 44;
 function drive(dt) {
   for (const k of cars) {
-    k.wait -= dt; if (k.wait <= 0 || Math.hypot(k.tx - k.x, k.ty - k.y) < 22) { k.wait = 2 + Math.random() * 3; const o = cars[Math.floor(Math.random() * 4)]; if (o !== k && Math.random() < .55) { k.tx = o.x; k.ty = o.y; } else { k.tx = (Math.random() * 2 - 1) * HX; k.ty = (Math.random() * 2 - 1) * HY; } }
+    k.wait -= dt; if (k.wait <= 0 || Math.hypot(k.tx - k.x, k.ty - k.y) < 22) { k.wait = 2 + Math.random() * 3; const o = cars[Math.floor(Math.random() * 4)]; if (o !== k && Math.random() < .35) { k.tx = o.x; k.ty = o.y; } else { k.tx = (Math.random() * 2 - 1) * HX; k.ty = (Math.random() * 2 - 1) * HY; } }
     const want = Math.atan2(k.tx - k.x, k.ty - k.y), turn = Math.atan2(Math.sin(want - k.a), Math.cos(want - k.a)); k.a += Math.max(-2.6 * dt, Math.min(2.6 * dt, turn)); k.v += ((Math.abs(turn) > 1.4 ? 16 : 44) - k.v) * Math.min(1, dt * 2.5);
     k.sx *= Math.pow(.04, dt); k.sy *= Math.pow(.04, dt); k.x += (Math.sin(k.a) * k.v + k.sx) * dt; k.y += (Math.cos(k.a) * k.v + k.sy) * dt;
     if (Math.abs(k.x) > HX) { k.x = Math.sign(k.x) * HX; k.sx = -Math.sign(k.x) * 40; k.wait = 0; } if (Math.abs(k.y) > HY) { k.y = Math.sign(k.y) * HY; k.sy = -Math.sign(k.y) * 40; k.wait = 0; }
   }
-  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const p = cars[i], q = cars[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1; if (d > 40) continue; const nx = dx / d, ny = dy / d, push = (40 - d) / 2; p.x -= nx * push; p.y -= ny * push; q.x += nx * push; q.y += ny * push; if (Math.hypot(p.sx - q.sx, p.sy - q.sy) < 30) sparks.push({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, t: 0 }); p.sx = -nx * 95; p.sy = -ny * 95; q.sx = nx * 95; q.sy = ny * 95; p.wait = q.wait = .5; }
+  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const p = cars[i], q = cars[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1; if (d > 40) continue; const nx = dx / d, ny = dy / d, push = (40 - d) / 2; p.x -= nx * push; p.y -= ny * push; q.x += nx * push; q.y += ny * push; if (Math.hypot(p.sx - q.sx, p.sy - q.sy) < 30) sparks.push({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, t: 0 }); p.sx = -nx * 95; p.sy = -ny * 95; q.sx = nx * 95; q.sy = ny * 95; p.wait = q.wait = 2.5; [[p, -1], [q, 1]].forEach(([k, s]) => { k.tx = Math.max(-HX, Math.min(HX, k.x + s * nx * 130)); k.ty = Math.max(-HY, Math.min(HY, k.y + s * ny * 90 + (Math.random() - .5) * 50)); }); }
 }
 function rink(c, dt) {
   if (!ride(c, "rink", 0)) return; for (let s = Math.min(dt, .1); s > 0; s -= .02) drive(Math.min(s, .02)); const X = 1225, Y = 500;
