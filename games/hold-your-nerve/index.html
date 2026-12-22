@@ -186,8 +186,8 @@ button:disabled{filter:grayscale(1);opacity:.5;cursor:default}
 .pod .pawn{height:8.5rem;width:auto}.pod.p1 .pawn{height:10.5rem}
 .pod .trophy{height:7rem;margin-bottom:.2rem}
 .pod .who{font-size:1.6rem;line-height:1.1;max-width:100%;overflow-wrap:anywhere;margin:.2rem 0}
-.pod.p1 .who{font:400 2.2rem/1.05 var(--disp);color:var(--gold)}
-.podium.tie .pod.p1 .who{font-size:1.65rem}
+.pod.p1 .who{font:400 min(2.2rem,calc(18.4rem/var(--w,1)))/1.05 var(--disp);color:var(--gold)}
+.podium.tie .pod.p1 .who{font-size:min(1.65rem,calc(18.4rem/var(--w,1)))}
 .pod .blk{width:100%;background:linear-gradient(180deg,#22326a,#0c1430);border:.16rem solid var(--brass);border-bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.25rem;height:var(--h)}
 .pod .blk b{font:700 2.9rem/1 Jost;color:var(--gold)}
 #finalLead{font-size:2.8rem;color:var(--ink);text-align:center}

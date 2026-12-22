@@ -46,6 +46,9 @@ body.cta{background:radial-gradient(120% 70% at 50% 30%,#0f5c38 0%,#083a23 55%,#
 .ca-big{font:800 30px/1.15 Cinzel,Georgia,serif;text-align:center;color:#e6c36a}
 .ca-mid{font-size:21px;text-align:center;font-weight:600;line-height:1.35}
 .ca-seat{width:120px;height:120px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:radial-gradient(circle,#fff 0 58%,#d8d8d8 59% 64%,#fff 65%);color:#111;font:900 50px Cinzel,Georgia,serif;box-shadow:0 0 0 5px #e6c36a,0 14px 30px rgba(0,0,0,.5)}
+/* phones with less height: a smaller card, so Keep and Swap are both on the screen */
+@media (max-height:760px){.ca-stage{min-height:36vh}.pc{width:min(60vw,36vh*.714)}.ca-btns button{min-height:68px}}
+@media (max-height:640px){.ca{gap:8px}.ca-stage{min-height:34vh}.pc{width:min(60vw,34vh*.714)}.ca-sub{font-size:17px}.ca-log{font-size:14px}.ca-btns{gap:10px}.ca-btns button{min-height:58px;font-size:21px}}
 `;
   const VALS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   const SUITS = ['♠', '♥', '♦', '♣'];

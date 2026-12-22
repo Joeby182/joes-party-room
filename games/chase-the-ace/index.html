@@ -27,6 +27,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.05;font-weight:700}
 .danger{background:linear-gradient(180deg,#e45463,#a8202f);color:#fff;font-weight:700;border-radius:14px;padding:10px 22px;box-shadow:0 2px 0 #5d0f18}
 .hint{color:var(--mut);font-size:14px;margin:8px 0 0}
 #shint{text-align:center}
+.allgames{align-self:center;color:var(--mut);font-size:15px;padding:8px}
 
 /* ---------- setup ---------- */
 #setup{overflow:auto}
@@ -215,7 +216,8 @@ box-shadow:0 0 0 clamp(8px,1.6vw,16px) var(--wood),0 0 0 calc(clamp(8px,1.6vw,16
 .rcode{color:var(--mut);font-weight:600}
 .rcode b{color:var(--gold);letter-spacing:.08em}
 @media (max-aspect-ratio:1/1),(max-width:760px){.vturn{grid-column:1/-1}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}#win .rays{animation:none}}
+/* The cards always move and the announcements always wait, even with the device's Reduce Motion setting on: that is the game. Only the winner screen's decorations calm down. */
+@media (prefers-reduced-motion:reduce){#win .rays,#win svg.crown{animation:none}}
 </style>
 </head>
 <body>
@@ -251,6 +253,7 @@ box-shadow:0 0 0 clamp(8px,1.6vw,16px) var(--wood),0 0 0 calc(clamp(8px,1.6vw,16
       <ol id="plist"></ol>
       <button id="startb" class="gold">Start game</button>
       <p class="hint" id="shint"></p>
+      <a class="allgames" href="../../">← All games</a>
     </div>
     <div class="tablewrap" id="ptbl"></div>
   </div>
@@ -300,7 +303,7 @@ const IC = {
   dn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
   x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches; // only the confetti checks this, never the game
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -487,7 +490,7 @@ function flyCard(from, to, delay, dur) {
   const anim = c.animate([
     { transform: `translate(${from[0] - w / 2}px,${from[1] - h / 2}px) rotate(0deg) scale(.9)`, opacity: 1 },
     { transform: `translate(${to[0] - w / 2}px,${to[1] - h / 2}px) rotate(${rot + 360}deg) scale(1)`, opacity: 1 }
-  ], { duration: RM ? 1 : dur, delay: RM ? 0 : delay, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'both' });
+  ], { duration: dur, delay: delay, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'both' });
   return anim.finished.then(() => c);
 }
 async function deal() {
@@ -497,7 +500,7 @@ async function deal() {
   const jobs = ord.map((id, i) => {
     const s = seatEl(id); if (!s) return Promise.resolve();
     const to = centreOf(s.querySelector('.hand'));
-    setTimeout(() => play('flick'), RM ? 0 : i * 140);
+    setTimeout(() => play('flick'), i * 140);
     return flyCard(from, to, i * 140, 460).then(c => { s.querySelector('.hand').classList.remove('none'); c.remove(); });
   });
   await Promise.all(jobs);
@@ -509,12 +512,12 @@ async function collect() {
   const hands = [...document.querySelectorAll('#gtbl .hand:not(.none)')];
   const jobs = hands.map((h, i) => {
     const from = centreOf(h); h.classList.add('none');
-    setTimeout(() => play('flick'), RM ? 0 : i * 90);
+    setTimeout(() => play('flick'), i * 90);
     return flyCard(from, to, i * 90, 420).then(c => { c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).finished.then(() => c.remove()); });
   });
   await Promise.all(jobs);
   S.dealt = false; save();
-  await sleep(RM ? 0 : 250);
+  await sleep(250);
 }
 let skipSpin = false;
 async function spin(target) {
@@ -525,7 +528,7 @@ async function spin(target) {
   const skip = () => { skipSpin = true; };
   wrap.addEventListener('pointerdown', skip);
   for (let k = 0; k <= steps; k++) {
-    if (skipSpin || RM) break;
+    if (skipSpin) break;
     document.querySelectorAll('#gtbl .seat.spin').forEach(s => s.classList.remove('spin'));
     const s = seatEl(ids[k % n]); if (s) s.classList.add('spin');
     play('tick');
@@ -535,7 +538,7 @@ async function spin(target) {
   document.querySelectorAll('#gtbl .seat.spin').forEach(s => s.classList.remove('spin'));
   const s = seatEl(target); if (s) s.classList.add('spin');
   play('chip');
-  await sleep(RM ? 0 : 500);
+  await sleep(500);
   if (s) s.classList.remove('spin');
   wrap.removeEventListener('pointerdown', skip);
 }
@@ -722,9 +725,11 @@ function menuSheet() {
   openSheet(`<h2>Menu</h2><p>Starting a new game clears this one.</p><div class="col">
     <button class="gold" id="mnsame">New game, same players</button>
     <button class="ghost" id="mnnew">${virt() ? 'New game, new room code' : 'New game, new players'}</button>
+    <button class="ghost" id="mhub">All games</button>
     <button class="ghost" id="mclose">Back to the game</button></div>`);
   $('#mnsame').onclick = () => confirmNew(true);
   $('#mnnew').onclick = () => confirmNew(false);
+  $('#mhub').onclick = () => { location.href = '../../'; };
   $('#mclose').onclick = closeSheet;
 }
 function confirmNew(same) {
@@ -898,7 +903,7 @@ async function dealRound() {
   order.forEach(id => { S.V.hands[id] = deck.pop(); });
   setFx('deal');
   await lockAll(); commit();
-  await sleep(RM ? 0 : 300); // give phones a moment, so their deal lands with the TV's
+  await sleep(300); // give phones a moment, so their deal lands with the TV's
   await deal();
   S.V.phase = 'turns'; S.V.log = '';
   commit();
@@ -933,7 +938,7 @@ async function vAct(a) {
   } else if (id === S.dealer) {
     V.hands[id] = V.deck.pop(); V.phase = 'busy'; V.log = `${p.name} swapped with the deck`;
     setFx('deck', { a: id }); await lockAll(); commit();
-    await animDeck(id); await sleep(RM ? 0 : 400);
+    await animDeck(id); await sleep(400);
   } else {
     const tid = V.order[V.turn + 1], t = get(tid);
     if (isKing(V.hands[tid])) {
@@ -946,7 +951,7 @@ async function vAct(a) {
       [V.hands[id], V.hands[tid]] = [V.hands[tid], V.hands[id]];
       V.phase = 'busy'; V.log = `${p.name} swapped with ${t.name}`;
       setFx('swap', { a: id, b: tid }); await lockAll(); commit();
-      await animSwap(id, tid); await sleep(RM ? 0 : 450);
+      await animSwap(id, tid); await sleep(450);
     }
   }
   V.turn++;
@@ -962,13 +967,13 @@ async function vReveal() {
   V.phase = 'reveal'; V.open = []; V.low = null; V.log = 'Cards on the table!';
   setFx('reveal'); commit();
   play('deal');
-  await sleep(RM ? 0 : 900);
-  for (const id of V.order) { V.open.push(id); play('flick'); commit(); await sleep(RM ? 0 : 380); }
+  await sleep(900);
+  for (const id of V.order) { V.open.push(id); play('flick'); commit(); await sleep(380); }
   const min = Math.min(...V.order.map(id => cval(V.hands[id])));
   V.low = V.order.filter(id => cval(V.hands[id]) === min);
   V.log = `Lowest card: ${VALS[min] === 'A' ? 'Ace' : VALS[min]}`;
   play('lose'); commit();
-  await sleep(RM ? 0 : 2200);
+  await sleep(2200);
   busy = false;
   await roundResult(VALS[min], V.low);
 }

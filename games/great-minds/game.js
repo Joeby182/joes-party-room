@@ -491,6 +491,7 @@ function awards() {
   if (l && l.solo > 1 && (!lone[1] || lone[1].solo < l.solo)) out.push(["One of a kind", `${esc(l.name)} gave ${l.solo} answers nobody else did`]);
   return out;
 }
+const longest = n => Math.max(...(n.match(/[^\s-]+-?/g) || [""]).map(w => w.length)); // the longest bit of a name that can't wrap
 function drawFinal() {
   const r = ranking(), top = r[0] ? r[0].score : 0, champs = top ? r.filter(p => p.score === top) : [];
   $("finalLead").textContent = !top ? "Not a single match all night!" : champs.length > 1 ? "It's a tie at the top!" : "Tonight's greatest mind";
@@ -499,7 +500,7 @@ function drawFinal() {
   const order = three.length === 3 ? [three[1], three[0], three[2]] : three;
   const H = { 1: "9.4rem", 2: "7.6rem", 3: "6.4rem" }, mine = document.querySelector("#podium .host-m");
   $("podium").className = "podium" + (champs.length > 1 ? " tie" : "");
-  $("podium").innerHTML = A.host() + order.map(p => { const n = place(p); return `<div class="pod p${n}${n === 1 ? " lit" : ""}">${A.bulb(p.col, initial(p))}<div class="who">${esc(p.name)}</div><div class="blk" style="--h:${H[n]}"><b>${p.score}</b>${p.score === 1 ? "point" : "points"}</div></div>`; }).join("");
+  $("podium").innerHTML = A.host() + order.map(p => { const n = place(p); return `<div class="pod p${n}${n === 1 ? " lit" : ""}">${A.bulb(p.col, initial(p))}<div class="who" style="--w:${longest(p.name)}">${esc(p.name)}</div><div class="blk" style="--h:${H[n]}"><b>${p.score}</b>${p.score === 1 ? "point" : "points"}</div></div>`; }).join("");
   $("podium").querySelector(".host-m").dataset.mood = mine ? mine.dataset.mood : top ? "wow" : "oops";
   $("rest").innerHTML = r.slice(three.length).map(p => `<span style="--c:${p.col}">${place(p)}. ${esc(p.name)}<b>${p.score}</b></span>`).join("");
   $("awards").innerHTML = awards().map(([h, t]) => `<div class="panel award"><h3>${h}</h3><p>${t}</p></div>`).join("");

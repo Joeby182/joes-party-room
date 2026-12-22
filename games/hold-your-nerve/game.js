@@ -428,6 +428,7 @@ function drawSlots() {
     em.className = ok ? "ok" : "";
   });
 }
+const longest = n => Math.max(...(n.match(/[^\s-]+-?/g) || [""]).map(w => w.length)); // the longest bit of a name that can't wrap
 function drawFinal() {
   const r = ranking(), top = r[0] ? r[0].score : 0, champs = top ? r.filter(p => p.score === top) : [];
   $("finalLead").textContent = !top ? "Nobody scored a single point" : champs.length > 1 ? "It's a tie at the top" : "Tonight's winner";
@@ -437,7 +438,7 @@ function drawFinal() {
   const order = three.length === 3 ? [three[1], three[0], three[2]] : three.length === 2 ? [three[0], three[1]] : three;
   const H = { 1: "8.5rem", 2: "6.8rem", 3: "5.2rem" };
   $("podium").className = "podium" + (champs.length > 1 ? " tie" : "");
-  $("podium").innerHTML = A.butler() + order.map(p => { const n = place(p); return `<div class="pod p${n}">${n === 1 && champs.length === 1 ? `<img class="trophy" src="../../live/trophy.svg" alt="">` : ""}${A.pawn(p.col, initial(p))}<div class="who">${esc(p.name)}</div><div class="blk" style="--h:${H[n]}"><b>${p.score}</b>${p.score === 1 ? "point" : "points"}</div></div>`; }).join("");
+  $("podium").innerHTML = A.butler() + order.map(p => { const n = place(p); return `<div class="pod p${n}">${n === 1 && champs.length === 1 ? `<img class="trophy" src="../../live/trophy.svg" alt="">` : ""}${A.pawn(p.col, initial(p))}<div class="who" style="--w:${longest(p.name)}">${esc(p.name)}</div><div class="blk" style="--h:${H[n]}"><b>${p.score}</b>${p.score === 1 ? "point" : "points"}</div></div>`; }).join("");
   $("rest").innerHTML = r.slice(three.length).map(p => `<span style="--c:${p.col}">${place(p)}. ${esc(p.name)}<b>${p.score}</b></span>`).join("");
 }
 function confetti(n) {

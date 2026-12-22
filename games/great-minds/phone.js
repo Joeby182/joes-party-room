@@ -38,6 +38,8 @@ body.minds #playView{padding-top:36px}
 .gm .stick{position:sticky;bottom:0;background:linear-gradient(transparent,#4d1c0a 30%);padding:18px 0 12px;margin-bottom:-12px;display:grid}
 .gm .who button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin-top:10px;font-size:22px;background:#3a1407;border-color:#f2a922}.gm .who button.go{color:#2a0f05;justify-content:center}.gm .who .dotc{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid #fff}
 .gm .rows{display:grid;gap:6px}.gm .rows div{display:flex;justify-content:space-between;padding:8px 14px;background:rgba(22,7,2,.6);border-left:9px solid var(--c);border-radius:8px;font-size:19px;font-weight:700}.gm .rows .me{outline:3px solid #ffd766}
+/* small phones */
+@media (max-height:640px){.gm .cap{gap:8px;padding-top:8px}.gm .cap button{min-height:50px;font-size:18px;padding:8px 10px}.gm .bulb{height:120px}.gm .sm .bulb{height:84px}.gm .h{font-size:34px}.gm .q{font-size:23px;padding:10px}.gm input{min-height:58px}.gm button.big{min-height:60px;font-size:26px}}
 `;
   let ctx = null, key = "", timer = null, styled = false, bound = false, endArmed = false, gid = null;
   // What this phone sent, and what is being typed, by question number. pick is the captain's first tap when joining.
@@ -124,7 +126,7 @@ body.minds #playView{padding-top:36px}
     if (S.paused) return mid(`<p class="h">Paused</p>`, isCap ? "" : `<p class="tv">Back in a moment</p>`) +
       cap(btn("resume", "Carry on", "go") + (S.phase === "q" ? btn("skip", "Swap this question") : "") + btn("end", endArmed ? "Tap again to end the game" : "End the game", "end"));
 
-    const pause = cap(btn("pause", "❚❚ Pause")), move = cap(`<div class="r">${btn("pause", "❚❚ Pause")}${btn("next", "Move on ▶", "go")}</div>`), ph = S.phase;
+    const pause = cap(btn("pause", "❚❚ Pause")), move = cap(`<div class="r">${btn("pause", "❚❚ Pause")}${btn("next", "Move on ▶︎", "go")}</div>`), ph = S.phase;
     if (ph === "intro") return mid(bulb("lit"), `<p class="h">Watch the TV</p>`, `<p class="t">Here's how to play.</p>`) + move;
     if (ph === "round") return mid(bulb(), `<p class="h">${S.round >= S.rounds ? "Double points!" : "Round " + S.round}</p>`, `<p class="t">Get ready.</p>`) + move;
     if (ph === "q" || ph === "lock") {
@@ -138,7 +140,7 @@ body.minds #playView{padding-top:36px}
     const g = S.groups.find(x => x.ks.includes(p.k));
     if (ph === "check" && isCap && S.groups.length) return `<p class="h" style="font-size:30px">Any the same?</p><p class="t">${pick ? "Now tap the one it matches" : "Tap two answers to join them"}</p>
       <div class="join">${S.groups.map(x => `<div><button type="button" class="a${pick === x.label ? " on" : ""}" data-a="${esc(x.label)}"><span>${esc(x.label)}</span>${x.ks.length > 1 ? `<em>${x.ks.length}</em>` : ""}</button>${x.forms > 1 ? `<button type="button" class="x" data-split="${esc(x.label)}">Pull apart</button>` : ""}</div>`).join("")}</div>
-      <div class="sp"></div><div class="stick"><button type="button" class="go big" data-cap="next">All done ▶</button></div>`;
+      <div class="sp"></div><div class="stick"><button type="button" class="go big" data-cap="next">All done ▶︎</button></div>`;
     if (ph === "reveal" || ph === "check") {
       const tail = ph === "reveal" ? move : "";
       if (!g) return (S.done && !S.answered.includes(me.id) ? mid(bulb("sm dark"), `<div class="res no">No answer this time</div>`, look) : mid(bulb("think"), look)) + tail;

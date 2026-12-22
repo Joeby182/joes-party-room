@@ -12,11 +12,14 @@ html,body{height:100%;background:#000;overflow:hidden;-webkit-user-select:none;u
 #stage{position:fixed;inset:0;display:grid;place-items:center}
 #stage img{max-width:100vw;max-height:100vh;width:100vw;height:56.25vw;max-height:100vh;object-fit:contain;display:block}
 #count{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));font:600 14px/1 Arial,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:8px 12px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none}
+#hub{position:fixed;left:max(76px,calc(env(safe-area-inset-left) + 62px));bottom:max(14px,env(safe-area-inset-bottom));height:48px;display:flex;align-items:center;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;font:600 16px/1 Arial,sans-serif;text-decoration:none}
+#hub[hidden]{display:none}
 </style>
 </head>
 <body>
 <div id="stage"><img id="slide" src="s/s-01.jpg" alt="Slide 1 of 26"></div>
 <div id="count"></div>
+<a id="hub" href="../../">← All games</a>
 <script>
 {
   const N = 26, img = document.getElementById("slide"), count = document.getElementById("count");
@@ -26,6 +29,7 @@ html,body{height:100%;background:#000;overflow:hidden;-webkit-user-select:none;u
   const preload = k => { if (k >= 0 && k < N && !pre.has(k)) { pre.add(k); new Image().src = src(k); } };
   const go = (k, quiet) => {
     i = Math.max(0, Math.min(N - 1, k));
+    document.getElementById("hub").hidden = i > 0 && i < N - 1; // only on the first and last slides
     img.src = src(i); img.alt = "Slide " + (i + 1) + " of " + N;
     preload(i + 1); preload(i + 2); preload(i - 1);
     try { history.replaceState(null, "", "#slide-" + (i + 1)); } catch (_) {}
