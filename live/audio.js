@@ -2,6 +2,7 @@
  *
  *   const snd = PartyAudio.create({ pack: "derby", ctx: ac, on: () => soundOn, synth: SFX, map: { ding: "right" } });
  *   snd.fx("cheer");  snd.say("win", { p: 3 });  snd.ambience("seaside");
+ *   snd.layer("stadium-roar", .4);   // a loop whose loudness the game changes as it goes; several can play at once, 0 fades it out
  *   const l = snd.line("sure"); if (l) { bubble(l.text); snd.say("sure", { n: l.n }); }   // words on screen too
  *
  * voice: false makes a game effects only: no announcer, and the sound button is just on and off.
@@ -134,7 +135,22 @@
       ramp(g.gain, c, def.vol == null ? .3 : def.vol, 1.5);
       amb = { name, s, g, c };
     }
-    const refresh = () => { if (!on()) { waiting = null; hush(); } ambience(wantAmb); };
+    // Loops that run together at whatever loudness the game asks for, so a crowd can build up.
+    const layers = {}, relayer = () => Object.keys(layers).forEach(n => layer(n, layers[n].want));
+    async function layer(name, vol) {
+      const L = layers[name] || (layers[name] = {}); L.want = vol;
+      const def = M && M.fx[name], level = () => on() ? L.want * (def.vol == null ? 1 : def.vol) : 0;
+      if (!def) return;
+      if (L.g) return ramp(L.g.gain, L.c, level(), .8);
+      const c = ready();
+      if (!c || !vol || L.busy) return;
+      L.busy = true; const b = await buffer(c, def.files[0], true); L.busy = false;
+      if (!b) return;
+      const s = c.createBufferSource(), g = c.createGain();
+      s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(out(c).amb); s.start();
+      L.g = g; L.c = c; ramp(g.gain, c, level(), .8);
+    }
+    const refresh = () => { if (!on()) { waiting = null; hush(); } ambience(wantAmb); relayer(); };
 
     // One button steps through: everything, effects only, off. Without an announcer it is just on and off.
     function cycle(setOn) {
@@ -172,10 +188,11 @@
       const c = ready(); if (!c || !M) return;
       ((M.packs && M.packs[pack]) || []).forEach(n => M.fx[n] && M.fx[n].files.forEach(f => buffer(c, f, true)));
       if (wantAmb && !amb) ambience(wantAmb);
+      relayer();
     }
     ["pointerdown", "keydown"].forEach(e => addEventListener(e, () => setTimeout(warm, 250), { passive: true }));
 
-    return { fx, say, line, hush, ambience, refresh, cycle, label };
+    return { fx, say, line, hush, ambience, layer, refresh, cycle, label };
   }
   window.PartyAudio = { create };
 })();

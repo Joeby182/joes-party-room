@@ -1,4 +1,13 @@
 {
+ "stadium": {"prompt": "large football stadium crowd ambience before a match, steady excited murmur, no music, no announcer, seamless loop", "secs": 16, "takes": 1, "vol": 1, "loop": true, "ambience": true},
+ "stadium-clap": {"prompt": "football stadium crowd clapping in rhythm and shouting encouragement, building excitement, no music, no words, seamless loop", "secs": 12, "takes": 1, "vol": 1, "loop": true, "ambience": true},
+ "stadium-roar": {"prompt": "huge football stadium crowd roaring and cheering continuously at full volume, ecstatic, no music, seamless loop", "secs": 10, "takes": 1, "vol": 1, "loop": true, "ambience": true},
+ "hooter": {"prompt": "very loud ice hockey arena goal horn, one long deep blast, end of the game", "secs": 2.6, "takes": 1, "vol": 0.6},
+ "floodlight": {"prompt": "huge stadium floodlights switching on, heavy electrical clunk then a low hum, dry", "secs": 1.6, "takes": 1, "vol": 0.6},
+ "reel-click": {"prompt": "mechanical number counter wheel clicking round by one digit, crisp heavy clunk, close-mic, dry", "secs": 0.5, "takes": 3, "vol": 0.7, "wobble": 0.05},
+ "crowd-hey": {"prompt": "football crowd shouting one short sharp hey together, dry, very short", "secs": 1, "takes": 3, "vol": 0.4, "wobble": 0.05},
+ "match-theme": {"prompt": "rousing brass and drums theme tune for a Saturday night sports highlights programme, bright, triumphant, short opening ending on a big final hit, instrumental, original", "secs": 7, "takes": 1, "vol": 0.55},
+ "match-sting": {"prompt": "short punchy brass and snare sports television sting, two seconds, ends on a clean hit, instrumental", "secs": 2.2, "takes": 2, "vol": 0.5},
  "flap": {"prompt": "one single flap of an old mechanical split-flap departure board clacking over, crisp, close-mic, dry", "secs": 0.5, "takes": 3, "vol": 0.6, "wobble": 0.06},
  "flap-run": {"prompt": "old railway station split-flap display board rattling rapidly as all its letters flip over, then stopping, close-mic, dry", "secs": 1.8, "takes": 2, "vol": 0.6, "wobble": 0.04},
  "disco-theme": {"prompt": "1970s Saturday night television game show theme, funky wah-wah guitar, punchy brass section and strings, short opening flourish ending on a big final hit, instrumental", "secs": 7, "takes": 1, "vol": 0.6},

@@ -129,6 +129,8 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
 <script src="../games/hold-your-nerve/phone.js"></script>
 <script src="../games/great-minds/art.js"></script>
 <script src="../games/great-minds/phone.js"></script>
+<script src="../games/reel-it-off/art.js"></script>
+<script src="../games/reel-it-off/phone.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -231,6 +233,7 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
     ChaseAce.reset();
     HoldNerve.reset();
     GreatMinds.reset();
+    ReelOff.reset();
     clearInterval(timer);
     document.body.className = '';
     PR.store('me', null);
@@ -251,6 +254,7 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
     else if (S.game === 'cta') ChaseAce.render({ S, me, send, gotAt, esc, $ });
     else if (S.game === 'nerve') HoldNerve.render({ S, me, send, gotAt, esc, $ });
     else if (S.game === 'minds') GreatMinds.render({ S, me, send, gotAt, esc, $ });
+    else if (S.game === 'reel') ReelOff.render({ S, me, send, gotAt, esc, $ });
     else buzzer();
   }
 

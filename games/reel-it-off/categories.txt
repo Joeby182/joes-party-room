@@ -1,0 +1,609 @@
+# Reel It Off categories, one per line. Add a line anywhere and push.
+# The heading decides when it comes up. Lines starting with # are ignored.
+# Easy = kids can play. Medium = most people. Tricky = grown-ups.
+# Double or Bust = the last round, where teams need 8, so only put big easy categories there.
+
+## Easy
+Animals with stripes or spots
+Farm animals
+Animals you'd see at the zoo
+Animals that live in the sea
+Animals that can fly
+Animals with a tail
+Animals bigger than a person
+Animals smaller than your hand
+Pets people keep
+Baby animal names
+Noises animals make
+Insects and creepy crawlies
+Dinosaurs
+Things with wings
+Things that have wheels
+Things that fly
+Things that float
+Things that are red
+Things that are yellow
+Things that are green
+Things that are round
+Things that are cold
+Things that are hot
+Things that are sticky
+Things that are fluffy
+Things that are smelly
+Things that are noisy
+Things that are slippery
+Things that are sharp
+Things that bounce
+Things that melt
+Things that light up
+Things that come in pairs
+Things you can climb
+Things you can ride
+Things you can kick
+Things you can open
+Things you can blow up
+Things you wear on your feet
+Things you wear on your head
+Things you wear when it's cold
+Things you take to the beach
+Things you take on holiday
+Things you find in a park
+Things you find in a school
+Things you find in a pencil case
+Things you find in a school bag
+Things you find in the garden
+Things you find in the sky
+Things you find under the bed
+Things in the bathroom
+Things in the bedroom
+Things in the living room
+Things in a toy box
+Things you see at a birthday party
+Things you see at the seaside
+Things you see at a funfair
+Things you see on a farm
+Things you see at a wedding
+Things you do before bed
+Things you do in the morning
+Things you do in the snow
+Things you do at a swimming pool
+Things you eat with a spoon
+Things you eat with your fingers
+Things you put on toast
+Things you put in a sandwich
+Things you put on a pizza
+Things you have for breakfast
+Things you eat at a picnic
+Things you can make out of potatoes
+Things you'd find in a lunchbox
+Things you'd put on an ice cream
+Things made of paper
+Things made of wood
+Things made of glass
+Things that use batteries
+Things that have buttons
+Things that have legs but can't walk
+Things that have teeth
+Things that have a screen
+Things that need charging
+Things with a handle
+Things with a zip
+Things you can draw with
+Things you can sit on
+Things you can hide behind
+Things smaller than a grape
+Things bigger than a house
+Things a baby needs
+Things a dog does
+Things a cat does
+Things your mum or dad always says
+Things a teacher says
+Things a pirate would have
+Things a knight would have
+Things a witch would have
+Things a doctor uses
+Things a builder uses
+Things a hairdresser uses
+Things an astronaut needs
+Things you'd find in a castle
+Things you'd find in a jungle
+Things you'd find in space
+Things you'd find in the freezer
+Ice cream flavours
+Crisp flavours
+Fizzy drinks
+Kinds of cake
+Kinds of biscuit
+Chocolate bars
+Kinds of sweets
+Puddings
+Green vegetables
+Fruits you have to peel
+Shapes
+Days, months and seasons
+Kinds of weather
+Kinds of shoes
+Kinds of hat
+Kinds of ball
+Kinds of dance
+Playground games
+Party games
+Board games
+Card games
+Video games
+Superheroes
+Baddies from films and stories
+Disney films
+Animated films
+Children's TV programmes
+Cartoon characters
+Fairy tales
+Nursery rhymes
+Famous bears
+Famous mice and rats
+Famous dogs, real or made up
+Famous cats, real or made up
+Harry Potter characters
+Characters who wear a cape
+Magical creatures
+Musical instruments you blow
+Musical instruments you hit
+Songs with actions
+Christmas songs
+Things you'd find in a Christmas stocking
+Things you'd find at Halloween
+Big vehicles
+Jobs where you wear a uniform
+Jobs at a hospital
+Jobs at a school
+Rooms and spaces in a house
+Shops on the high street
+Olympic sports
+Sports with a ball
+Sports you do in water
+Words that rhyme with cat
+Words that rhyme with bee
+Words that rhyme with day
+Words that rhyme with hair
+Animals beginning with C
+Animals beginning with S
+Foods beginning with B
+Foods beginning with C
+Boys' names beginning with J
+Girls' names beginning with E
+Ways to say hello or goodbye
+Ways to get to school
+Ways to say yes
+Languages
+
+## Medium
+Cheeses
+Kinds of bread
+Kinds of pasta
+Kinds of pie
+Kinds of soup
+Kinds of fish you can eat
+Kinds of meat
+Kinds of nuts
+Kinds of beans and pulses
+Kinds of potato dish
+Kinds of egg dish
+Herbs and spices
+Sauces and condiments
+Sandwich fillings
+Curries
+Things on a Chinese takeaway menu
+Things in a full English breakfast
+Things on a Sunday roast
+Things you'd order at a chippy
+Things you'd find in a fruit salad
+Things you add to a cup of tea or coffee
+Things you barbecue
+Things you bake
+Things that come in a tin
+Things that come in a jar
+Things that come in a tube
+Things you'd find on a cheeseboard
+Breakfast cereals
+Cocktails
+Beers, lagers and ciders
+Soft drinks that aren't fizzy
+Fast food chains
+Coffee shops and bakeries
+Supermarkets
+Chocolates in a tin at Christmas
+Things people argue about at Christmas
+Things people complain about
+Things people collect
+Things people are scared of
+Things people do on a train
+Things people do when they're bored
+Things people do when they can't sleep
+Things people lose
+Things people put off doing
+Things people buy at the airport
+Things people say about the weather
+Things people say on the phone
+Things people say to a dog
+Things people say when they're late
+Things you'd hear at a football match
+Things you'd hear at a wedding
+Things you'd hear on a plane
+Things you shouldn't say to your boss
+Things you'd find in a handbag
+Things you'd find in the drawer full of odds and ends
+Things you'd find in a shed
+Things you'd find in a car boot
+Things you'd find in a glovebox
+Things you'd find in a hotel room
+Things you'd find in an office
+Things you'd find in a pub
+Things you'd find in a museum
+Things you'd find at an airport
+Things you'd find at a train station
+Things you'd find at a hospital
+Things you'd find in a charity shop
+Things you'd find in a first aid kit
+Things you'd find in a toolbox
+Things you'd find in a sewing box
+Things you'd find on a map
+Things you'd find on a desk
+Things you'd find up a mountain
+Things you'd pack for camping
+Things you'd pack for a festival
+Things you'd take to a desert island
+Things you'd do if you won the lottery
+Things you'd do on a first date
+Things you need for painting a room
+Things you plug in
+Things you fold
+Things you throw away
+Things you recycle
+Things you can catch
+Things you can break
+Things you can lose
+Things you can spread
+Things you can stack
+Things you can win
+Things you can borrow from a neighbour
+Things you do at the gym
+Things you do in a car
+Things you do every day
+Things you do with your hands
+Things you only use once
+Things that take ages
+Things that have keys
+Things that have numbers on
+Things that come in a dozen or a pack
+Things that get smaller as you use them
+Things that make you sneeze
+Things that make you jump
+Things that make you cry
+Things that make people happy
+Things that go up and down
+Things that spin
+Things that open and close
+Things that smell lovely
+Things that stretch
+Things that are always late
+Things that cost less than a pound
+Things that have a bell
+Things that have strings
+Things that have scales
+Things made of rubber
+Things made of leather
+Things made of metal in the kitchen
+Things with a lid
+Breeds of dog
+Kinds of bird
+Garden birds
+Kinds of tree
+Kinds of flower
+Kinds of monkey or ape
+Animals that live underground
+Animals that come out at night
+Animals from Australia
+Animals from Africa
+Animals with horns or antlers
+Parts of a car
+Parts of a bike
+Parts of a house
+Parts of the face
+Bones and organs
+Kinds of fabric
+Kinds of coat or jacket
+Kinds of trousers
+Kinds of bag
+Kinds of chair or seat
+Kinds of light
+Kinds of boat
+Kinds of building
+Kinds of music
+Kinds of paper
+Kinds of tea
+Hairstyles
+Jewellery and accessories
+Make-up and beauty products
+Household chores
+Hobbies
+Excuses for being late
+Excuses for not doing your homework
+New Year's resolutions
+Jobs where you work outdoors
+Jobs where you work at night
+Jobs in a theatre or on a film set
+Winter Olympic sports
+Sports where you wear a helmet
+Sports with a bat, racket or stick
+Football teams in England
+Football teams in Scotland
+Famous footballers
+Famous tennis players
+Musical instruments with strings
+British bands
+Boy bands and girl groups
+Musicals
+Rock bands
+Solo singers
+Songs by The Beatles
+Songs by Abba
+Songs by Queen
+Songs with a colour in the title
+Songs with a person's name in the title
+Songs everyone sings at a party
+Soap operas
+Quiz and game shows
+Cooking shows
+Talent shows
+Police and detective shows
+British sitcoms
+TV presenters
+Famous Davids
+Famous Johns
+Famous Emmas
+Famous chefs
+Famous comedians
+Famous queens and kings
+Famous scientists and inventors
+James Bond films
+Christmas films
+Scary films
+Films with a number in the title
+Films with an animal in them
+Film series with three or more films
+Children's books
+Books by Roald Dahl
+Characters in Star Wars
+Toy Story characters
+Famous animals from books
+Car makes
+Clothes shops
+Things you'd buy in a DIY shop
+Mobile phone apps
+Websites people use every day
+Seaside towns in the UK
+Cities in England
+Rivers and lakes
+Islands
+Holiday destinations
+Tourist attractions in London
+Countries in Europe
+Countries in Asia
+Countries in South and Central America
+Countries beginning with S
+Countries beginning with M
+American cities
+Space words
+Words for money
+Words for being tired
+Words for something really good
+Words that rhyme with light
+Words that rhyme with train
+Words with a double O in them
+Things beginning with Q
+Things beginning with Z
+Foods beginning with P
+Animals beginning with B
+Jobs beginning with P
+
+## Tricky
+African countries
+Countries ending in A
+Countries with red, white and blue flags
+Countries with a coastline on the Mediterranean
+Countries that drive on the left
+Island nations
+Landlocked countries
+Countries that have hosted the Olympics
+Countries that have been in a football World Cup final
+Capital cities in Europe
+Capital cities outside Europe
+Capital cities beginning with B
+American states
+American states beginning with M or N
+Australian cities
+Cities with an underground or metro
+Counties of England
+Cities in Scotland and Wales
+Towns ending in "ham"
+Towns ending in "ton"
+London Underground stations
+Rivers of the world
+Mountains and mountain ranges
+Deserts, volcanoes and natural wonders
+Airports around the world
+Airlines
+Currencies, past and present
+British Prime Ministers
+American Presidents
+Wives of Henry VIII and other Tudors
+Greek and Roman gods
+Shakespeare plays
+Charles Dickens books
+Agatha Christie stories and characters
+Classic novels
+Novels turned into films
+Famous poets
+Famous painters
+Classical composers
+Operas and ballets
+Famous explorers
+Famous double acts
+Famous siblings
+Famous fictional detectives
+Famous people from Wales
+Famous people with a title, like Sir or Dame
+People who have played James Bond or a Bond villain
+Actors who have played Doctor Who
+Steven Spielberg films
+Tom Hanks films
+Films that won the Oscar for Best Picture
+Films set in space
+Films with a colour in the title
+Films with only one word in the title
+Songs from the 1960s
+Songs from the 1980s
+Number one singles from the 1990s
+Songs with a place in the title
+Songs with a day or a month in the title
+Eurovision winners, countries or singers
+Bands with an animal in the name
+Bands beginning with "The"
+Singers known by just one name
+Albums everyone's parents owned
+Sitcoms from the 1970s and 80s
+Children's TV from the 1980s and 90s
+Shops that have disappeared from the high street
+Toys from the 1980s and 90s
+Discontinued sweets, snacks and drinks
+Things people had before mobile phones
+Things you'd find in a 1970s living room
+Chemical elements
+Metals
+Gemstones
+Bones in the body
+Muscles in the body
+Vitamins, minerals and what they're in
+Medical specialists
+Phobias, or things people have phobias of
+Units of measurement
+Shapes with more than four sides, and solid shapes
+Prime numbers over ten
+Square numbers
+Computer and internet words
+Punctuation marks and symbols
+Words from French used in English
+Words from Italian used in English
+Words with no letter E, six letters or longer
+Words that rhyme with station
+Words that are the same backwards
+Words with a silent letter
+Collective nouns for animals
+Sayings with an animal in them
+Sayings with a colour in them
+Sayings with a body part in them
+Proverbs
+Superstitions
+Cockney rhyming slang
+Horse racing words
+Cricket words
+Golf words
+Tennis words
+Snooker words
+Racecourses
+Football grounds
+Cricket and rugby grounds
+Formula One drivers
+Formula One circuits
+Olympic gold medallists
+Winners of Strictly Come Dancing or I'm a Celebrity
+Rugby teams, league or union
+Heavyweight boxers
+Yoga poses and exercise moves
+Gin, whisky and vodka brands
+Wines and grape varieties
+French cheeses
+Kinds of mushroom
+Cuts of meat
+Shellfish and other seafood
+Cooking methods
+Fashion designers and labels
+Watch, shoe and handbag brands
+Newspapers and magazines
+Kinds of architecture and building features
+Parts of a ship
+Parts of a horse, or things a horse wears
+Ways to say hello in other languages
+Things invented in Britain
+Things named after a person
+Things with a Latin name you actually know
+
+## Double or Bust
+Animals
+Fruits
+Vegetables
+Colours
+Countries
+Things in a kitchen
+Things in a fridge
+Things in a supermarket
+Things you wear
+Things in a classroom
+Things you eat
+Things you drink
+Things you do at a party
+Things in this room
+Things made of plastic
+Things made of metal
+Things you can buy for under ten pounds
+Things that are white
+Things that are black
+Things that are blue
+Things that are orange
+Things that are soft
+Things that are heavy
+Things that make a noise
+Things that need electricity
+Things you clean
+Things you do outdoors
+Things you do on holiday
+Things you can hold in one hand
+Things in a town centre
+Things you find in a wood or forest
+Things in a car
+Parts of the body
+Sports
+Jobs
+Girls' names
+Boys' names
+Girls' names beginning with A
+Boys' names beginning with D
+Films
+TV programmes
+Songs
+Singers and bands
+Famous people
+Famous women
+Famous men
+Cartoon and film characters
+Football teams
+Musical instruments
+Toys and games
+Shops
+Cities anywhere in the world
+Towns and cities in the UK
+Pieces of furniture
+Tools
+Pizza toppings
+Takeaway foods
+Sweets and chocolate bars
+Puddings, cakes and biscuits
+Sea creatures
+Birds
+Ways to travel
+School subjects and lessons
+Things that are cold or frozen
+Words beginning with B
+Words beginning with S
+Words of three letters
+Foods beginning with S
