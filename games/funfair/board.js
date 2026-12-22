@@ -7,10 +7,10 @@ const INK = "#1d2a6b", CREAM = "#fff6e0", GOLD = "#ffc42e", RED = "#e2342d", GRE
 const RIM = { token: "#2f8df5", bin: "#e2342d", helter: "#ff8a1f", wheel: "#8e4be0", stall: "#3fae49", tent: "#ff5fa8", showdown: "#ffc42e" }, FACE = { token: "token", bin: "can_red", helter: "helter", wheel: "bigwheel", stall: "stall", tent: "mystery", showdown: "mallet" };
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, io = t => { t = clamp(t); return t * t * (3 - 2 * t); }, back = t => { t = clamp(t) - 1; return 1 + t * t * (2.7 * t + 1.7); };
 return function (canvas, map) {
-  const c = canvas.getContext("2d"), N = map.nodes, R = FairRules, crew = Fair.actors(c, () => null), pic = Fair.pic, HIGH = 96;
+  const c = canvas.getContext("2d"), PH = map.ph || map.h, N = map.nodes, R = FairRules, crew = Fair.actors(c, () => null), pic = Fair.pic, HIGH = 96;
   let W = 1, H = 1, dpr = 1, pad = { top: 0, bottom: 0 }, cam = null, aim = null, tour = 0, t = 0, floats = [], bits = [], shake = 0, spots = {}, hold = null;
   Object.entries(N).forEach(([id, n]) => { n.id = id; });
-  const ART = ["board", "booth", "token", "ticket", "pz_banana", "balloon_red", ...Object.keys(RIM).map(k => "sp-" + k), ...Object.values(FACE), ...(map.live || []).map(q => q.pic)];
+  const ART = ["board", "booth", "token", "ticket", "pz_banana", "balloon_red", ...Object.keys(RIM).map(k => "sp-" + k), ...Object.values(FACE)];
 
   function size() { const b = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2); W = Math.max(1, b.width); H = Math.max(1, b.height); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
   addEventListener("resize", size); size();
@@ -86,7 +86,7 @@ return function (canvas, map) {
   const api = {
     art: ART, clear() { floats = []; bits = []; }, get wide() { return least(); }, inset(top, bottom) { pad = { top, bottom }; }, cut() { cam = null; }, size,
     say(what, d) { // little reactions, on top of what the phases already show
-      if (what === "tokens") { const q = spots[d.id]; if (q) floats.push({ id: d.id, s: (d.n > 0 ? "+" : "\u2212") + Math.abs(d.n), col: d.n > 0 ? "#fff" : "#ffb0a8", t: 0, k: floats.filter(f => f.id === d.id && f.t < .5).length }); if (q && d.n > 0) burst(q.x, q.y - 60, [GOLD, "#fff"], Math.min(20, 6 + d.n)); }
+      if (what === "tokens") { const q = spots[d.id]; if (q) floats.push({ id: d.id, s: (d.n > 0 ? "+" : "\u2212") + Math.abs(d.n), col: d.n > 0 ? "#fff" : "#ffb0a8", t: 0, k: Math.min(3, floats.filter(f => f.id === d.id && f.t < .5).length) }); if (q && d.n > 0) burst(q.x, q.y - 60, [GOLD, "#fff"], Math.min(20, 6 + d.n)); }
       else if (what === "shield") { const q = spots[d.id]; if (q) floats.push({ id: d.id, s: "Lucky Duck!", col: GOLD, t: 0, k: 1 }); }
       else if (what === "short") { const q = spots[d.id]; if (q) floats.push({ id: d.id, s: `${d.need} more for a ticket!`, col: "#ffe2a0", t: -.2, k: 0, small: 1 }); }
       else if (what === "ticket") { const q = spots[d.id]; if (q) burst(q.x, q.y - 90, [GOLD, "#fff", RED, "#2f8df5"], 60, 340); shake = 10; }
@@ -96,8 +96,7 @@ return function (canvas, map) {
       t += dt; crew.tick(dt); crew.begin(); const { f, d, cur } = place(S, left, dt), want = fence(look(S, f, d, cur)); if (!cam) cam = want; const g = 1 - Math.pow(S.phase === "step" ? .02 : .05, dt); cam = fence({ x: lerp(cam.x, want.x, g), y: lerp(cam.y, want.y, g), z: Math.exp(lerp(Math.log(cam.z), Math.log(want.z), g)) });
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; if (shake > .2) { c.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= Math.pow(.02, dt); }
       const b = pic("board"); if (b.ok) c.drawImage(b.im, X(0), Y(0), map.w * cam.z, PH * cam.z); else { c.fillStyle = "#6cc250"; c.fillRect(0, 0, W, H); paths(); }
-      if (b.ok) (map.live || []).forEach(q => { // rides that turn: strips of drawings laid exactly over the picture
-        const p = pic(q.pic); if (!p.ok) return; const i = Math.floor(t * (q.fps || 10)) % q.frames, fw = p.im.width / q.frames; c.drawImage(p.im, i * fw, 0, fw, p.im.height, X(q.x), Y(q.y), q.w * cam.z, q.h * cam.z); });
+      if (b.ok && window.FairLife) { c.save(); c.translate(X(0), Y(0)); c.scale(cam.z, cam.z); FairLife.draw(c, t); c.restore(); } // board-life.js: rides that turn, ducks that swim
       Object.values(N).forEach(space);
       if (S.screen === "game") Object.keys(S.traps).forEach(id => { const n = N[id]; spr("pz_banana", n.x + 16, n.y - 6, 44, { r: Math.sin(t * 2) * .06 }); });
       // which way? big arrows on the ground

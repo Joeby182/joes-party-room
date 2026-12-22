@@ -120,7 +120,9 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
 
     const ph = S.phase, g = S.mg, df = g && Fair.byId[g.id], q = by(S.turn), pause = cap(btn("pause", "Pause"));
     const things = p.items.length ? `<div class="items">${p.items.map(k => `<div class="it">${img(R.ITEMS[k].pic)}<span>${R.ITEMS[k].name}<small>${R.ITEMS[k].what}</small></span></div>`).join("")}</div>` : "";
-    const watch = (h, t = "Watch the TV") => `<p class="hd">${h}</p><div class="sp"></div>${p.items.length > 1 ? face1(p).replace('"me"', '"me sm"') : face1(p)}${purse(p)}<p>${t}</p>${things}<div class="sp"></div><div class="sp"></div>${pause}`;
+    // How everybody's doing, best first.
+    const table = `<div class="rows tight">${S.players.slice().sort((a, b) => b.tickets - a.tickets || b.tokens - a.tokens).map(q => `<div class="${q === p ? "mine" : ""}">${img(`c-${q.char}-idle`, "f")}<span>${esc(q.name)}</span>${q.tickets} ${img("ticket")} ${q.tokens} ${img("token")}</div>`).join("")}</div>`;
+    const watch = (h, t = "Watch the TV") => `<p class="hd">${h}</p><div class="sp"></div>${p.items.length > 1 || S.players.length > 3 ? face1(p).replace('"me"', '"me sm"') : face1(p)}${purse(p)}<p>${t}</p>${things}<div class="sp"></div>${things ? "" : table}${pause}`;
     if (ph === "intro" || ph === "order") return watch("Welcome to the fair!", "How to play is on the TV.").replace(pause, cap(btn("skip", "Skip this")));
     if (g && ["mgpick", "duel"].includes(ph)) return watch(ph === "duel" ? (g.who.includes(p.id) ? "You're in a showdown!" : "Showdown!") : "Mini-game time!");
     if (ph === "mghow") {
