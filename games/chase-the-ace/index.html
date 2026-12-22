@@ -290,6 +290,7 @@ box-shadow:0 0 0 clamp(8px,1.6vw,16px) var(--wood),0 0 0 calc(clamp(8px,1.6vw,16
 <script src="../../live/mqtt.min.js"></script>
 <script src="../../live/qrcode.js"></script>
 <script src="../../live/live.js"></script>
+<script src="../../live/bots.js"></script>
 <script src="../../live/audio.js"></script>
 <script src="../../live/cards.js"></script>
 <script>
@@ -826,7 +827,7 @@ function drawJoin() {
 function startRoom() {
   if (room) return;
   getTvKey().catch(() => {});
-  room = PR.host({ key: 'chaseace', onMessage: onPhone, onStatus: setNet, onReady: () => { drawJoin(); publish(); } });
+  room = PR.host({ key: 'chaseace', onMessage: onPhone, peek: () => S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } });
   drawJoin();
 }
 function stopRoom() { if (room) { room.end(); room = null; } }

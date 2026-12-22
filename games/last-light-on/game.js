@@ -477,7 +477,7 @@ const old = store(SAVE);
 if (old && old.v === 1 && Date.now() - (old.at || 0) < 6 * 3600e3) { S = old; S.players.forEach(p => p.on = false); if (S.screen === "game") S.paused = "back"; }
 LightPuzzles.load().then(() => { ready = true; }).catch(() => {});
 soundLabel(); draw(); soundNote();
-room = PR.host({ key: "light", onMessage: onPhone, onStatus: setNet, onReady: () => { drawJoin(); publish(); } });
+room = PR.host({ key: "light", onMessage: onPhone, peek: () => S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } });
 drawJoin(); TVNav.autofocus();
 window.__light = { get S() { return S; }, command, setRem: n => { S.rem = n; }, enter, draw, sync }; // for tests
 }

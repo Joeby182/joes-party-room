@@ -326,6 +326,7 @@ html.tv .card,html.tv .joinbox,html.tv .photo{box-shadow:none}
 <script src="../../live/mqtt.min.js"></script>
 <script src="../../live/qrcode.js"></script>
 <script src="../../live/live.js"></script>
+<script src="../../live/bots.js"></script>
 <script src="../../live/tvnav.js"></script>
 <script src="../../live/audio.js"></script>
 <script src="donkey.js"></script>
@@ -957,8 +958,11 @@ async function keepAwake() { try { if ("wakeLock" in navigator && !wake) { wake 
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") keepAwake(); else if (S?.phase === "live") pause(); });
 
 /* ======================= boot ======================= */
+// Phones that said hello while the "carry on?" question was up are online.
+const markOnline = teams => { const live = S.teams.filter(t => t.on); teams.forEach(t => t.on = live.some(x => x.id === t.id)); };
 function resumeFrom(data) {
-  S = data.S; undoStack = data.undo || [];
+  markOnline(data.S.teams);
+  S = data.S; fixCaptain(); undoStack = data.undo || [];
   if (S.phase === "live") S.phase = "paused";
   S.auto = null; if (S.screen === "race" && S.phase !== "paused" && S.winner < 0) S.hold = true;
   $("resumeBox").classList.remove("on");
@@ -975,7 +979,7 @@ function boot() {
   if (saved?.S?.screen === "setup") { S = saved.S; S.teams.forEach(t => t.on = false); }
   renderLobby();
   QBank.load().then(() => { bankReady = true; }).catch(() => {});
-  room = PR.host({ key: "derby", onMessage: onPhone, onStatus: setNet, onReady: () => { drawJoin(); publish(); } });
+  room = PR.host({ key: "derby", onMessage: onPhone, peek: () => S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } });
   drawJoin();
   if (saved?.S && saved.S.screen !== "setup") {
     const s = saved.S;
@@ -983,7 +987,7 @@ function boot() {
     $("resumeText").textContent = `There's a race in progress: ${s.teams.map(t => t.name).join(", ")}, after ${s.qn} question${s.qn === 1 ? "" : "s"}.`;
     $("resumeBox").classList.add("on");
     $("resumeBtn").onclick = async () => { ac(); try { await QBank.load(); bankReady = true; } catch (_) {} resumeFrom(saved); };
-    $("discardBtn").onclick = () => { $("resumeBox").classList.remove("on"); S.teams = s.teams.map(t => ({ ...t, pos: 0, right: 0 })); S.kicked = s.kicked || []; renderLobby(); save(); publish(); };
+    $("discardBtn").onclick = () => { $("resumeBox").classList.remove("on"); markOnline(s.teams); S.teams = s.teams.map(t => ({ ...t, pos: 0, right: 0 })); S.kicked = s.kicked || []; fixCaptain(); renderLobby(); save(); publish(); };
   }
 }
 boot();
