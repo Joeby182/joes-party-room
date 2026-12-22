@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090b">
+<title>Last Light On – Joe's Party Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&family=Big+Shoulders+Display:wght@700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%2307090b%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2230%22 fill=%22%23ffc961%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2240%22 fill=%22none%22 stroke=%22%23ffc961%22 stroke-opacity=%22.35%22 stroke-width=%228%22/%3E%3C/svg%3E">
+<style>
+/* Everything is sized in rem, and 1rem is a fraction of the screen (see fit() in game.js), so the page
+   looks the same on a 4:3 iPad, a widescreen TV and a Fire Stick's small viewport. */
+:root{--dark:#07090b;--panel:#141a20;--edge:#3b4550;--ink:#f6f1e6;--dim:#aab3bf;--amber:#ffc961;--green:#3df59a;--red:#ff3d4a;--paper:#f6f1e6;--disp:"Big Shoulders Display",Impact,system-ui,sans-serif;color-scheme:dark}
+html{font-size:min(1.5625vw,2.08vh)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--dark);color:var(--ink);font:400 1.15rem/1.3 Lexend,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--disp);font-weight:800;line-height:1}
+button{font:inherit;font-weight:700;color:inherit;cursor:pointer;border:.12rem solid #7e8896;background:#262e37;border-radius:.7rem;padding:.5rem 1.1rem;min-height:2.8rem}
+button:hover{background:#323c47}button:focus-visible{outline:.2rem solid var(--amber);outline-offset:.15rem}
+button.go{background:var(--amber);color:#14171c;border-color:#ffe3a8}
+button:disabled{opacity:.45;cursor:default}
+.dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:#888}.dot.on{background:var(--green)}.dot.wait{background:var(--amber)}
+.qr svg{display:block;width:100%;height:auto}
+/* studio: beams from above and a shiny floor */
+#set{position:fixed;inset:0;z-index:-1;background:radial-gradient(70% 55% at 50% 112%,#2a2f36,transparent 70%),linear-gradient(#0d1216,#07090b 60%,#12161a)}
+#set i{position:absolute;top:-6%;width:16%;height:92%;background:linear-gradient(rgba(255,214,140,.22),rgba(255,214,140,0) 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0}
+#set i:nth-child(1){left:4%;transform:rotate(-14deg)}#set i:nth-child(2){left:27%;transform:rotate(-5deg)}#set i:nth-child(3){left:57%;transform:rotate(5deg)}#set i:nth-child(4){left:80%;transform:rotate(14deg)}
+#set.final{background:radial-gradient(60% 55% at 50% 100%,#4a1217,transparent 72%),#060708}#set.final i{opacity:.35}
+.logo{font:800 1rem/.86 var(--disp);letter-spacing:.01em;color:var(--ink);white-space:nowrap;display:inline-block}
+.logo .on{color:var(--amber)}
+.logo .bulb{display:inline-block;width:.62em;height:.62em;border-radius:50%;margin:0 .07em 0 .04em;vertical-align:.03em;background:radial-gradient(circle at 38% 32%,#fff,#ffe3a2 30%,#ffc04a 70%);box-shadow:0 0 .18em #ffc961,0 0 .55em rgba(255,190,80,.75)}
+.screen{position:fixed;inset:0;display:none;padding:.9rem calc(1.6rem + env(safe-area-inset-right)) .7rem calc(1.6rem + env(safe-area-inset-left))}
+.screen.on{display:flex;flex-direction:column}
+
+/* people and lamps */
+.s .un,.who .un{fill:#1c2228}.s .lit,.who .lit{transition:opacity .18s}
+.s .bar,.who .bar{fill:#ffd58a;transition:fill .2s}
+.s.off .lit{opacity:0}.s.off .bar{fill:#2b3239}
+.who{display:block;height:100%;width:auto;margin:0 auto}.who .desk{fill:#20272e;stroke:#4a5561;stroke-width:1.5}.who text{fill:var(--ink)}
+.who .bar{fill:var(--green)}
+
+/* ---------- lobby ---------- */
+#lobby{align-items:center;justify-content:center;gap:1.2rem}
+#lobby .logo{font-size:8.6rem}
+.tag{font-size:1.6rem;text-align:center;margin-top:.6rem}
+.lgrid{display:grid;grid-template-columns:18.5rem minmax(0,1fr);gap:1.6rem;width:min(100%,76rem)}
+.box{background:rgba(20,26,32,.92);border:.12rem solid var(--edge);border-radius:1.1rem}
+.join{padding:1.2rem;text-align:center;display:grid;gap:.45rem;justify-items:center;align-content:center}
+.join h2{font-size:1.9rem;color:var(--amber)}.join .qr{background:#fff;padding:.7rem;width:12.5rem;border-radius:.6rem}.join small{color:var(--dim);font-size:1.05rem}
+#joinUrl{font-size:1.1rem;overflow-wrap:anywhere;line-height:1.15}#roomCode{font:700 3.5rem/1 Lexend;letter-spacing:.12em;margin-right:-.12em;color:var(--amber)}
+.cast{padding:1.2rem 1.4rem;display:flex;flex-direction:column;gap:.8rem;min-height:26rem}
+.cast h2{font-size:2.2rem;color:var(--amber)}.cast h2 span{font:400 1.15rem Lexend;color:var(--dim)}
+#players{display:grid;grid-template-columns:repeat(6,1fr);gap:.7rem .3rem;flex:1;align-content:center}
+.pl{position:relative;text-align:center;animation:lampon .5s both}.pl .fig{height:6.4rem}.pl b{display:block;font-size:1.12rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl small{display:block;color:var(--amber);font-size:.92rem;line-height:1.1}.pl.off{opacity:.45}
+.pl button{position:absolute;right:0;top:0;width:2rem;min-height:2rem;padding:0;border-radius:50%;line-height:1;opacity:.75}
+@keyframes lampon{0%,30%{filter:brightness(.2)}15%,45%{filter:brightness(1.7)}100%{filter:none}}
+.empty{grid-column:1/-1;text-align:center;font-size:1.7rem}.empty small{display:block;font-size:1.15rem;color:var(--dim);margin-top:.4rem}
+.startrow{display:flex;align-items:center;gap:1.1rem}#startBtn{font:800 2.1rem var(--disp);padding:.5rem 1.8rem;flex:none}#startNote{color:var(--dim);line-height:1.25}#startNote b{color:var(--ink)}
+.links{display:flex;gap:1.3rem;align-items:center;font-size:1.05rem}.links a,.links button{color:var(--ink);font-weight:400;background:none;border:0;text-decoration:underline;padding:.2rem .3rem;min-height:2.4rem;display:inline-flex;align-items:center}
+
+/* ---------- game ---------- */
+#game{gap:.6rem}
+.head{display:flex;align-items:center;gap:1.2rem;height:4.9rem;flex:none}
+.head .logo{font-size:2.9rem}
+#cap{flex:1;font-size:1.32rem;line-height:1.16;color:var(--ink);text-align:center;transition:opacity .25s;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#cap.off{opacity:0}
+.host{display:flex;gap:.35rem}.host button{width:2.7rem;min-height:2.7rem;padding:0;border-radius:50%;display:grid;place-items:center;opacity:.75}.host button:focus,.host button:hover{opacity:1}.host svg{width:1.25rem;height:1.25rem}
+.corner{display:flex;align-items:center;gap:.6rem;flex:none}.corner .qr{background:#fff;padding:.3rem;width:4.7rem;border-radius:.3rem}.corner small{display:block;color:var(--dim);font-size:.85rem;line-height:1.1;max-width:8.6rem;overflow-wrap:anywhere}.corner b{font-size:1.6rem;letter-spacing:.1em;color:var(--amber);line-height:1.1}
+.ladder{display:flex;align-items:center;gap:.4rem;height:3.4rem;flex:none}
+.rung{flex:1;text-align:center;font:800 1.55rem/2.5rem var(--disp);border-radius:.5rem;background:#1a2127;color:#8893a0;border:.1rem solid #2d363f}
+.rung.done{background:#4b3c1c;color:var(--amber);border-color:#7a6028}.rung.now{background:var(--amber);color:#14171c;border-color:#fff;font-size:2.1rem;line-height:3rem;flex:1.4;box-shadow:0 0 1.4rem rgba(255,201,97,.6)}
+.pot{flex:none;min-width:11rem;margin-left:.6rem;text-align:right;line-height:1}.pot small{display:block;color:var(--dim);font-size:1rem}.pot b{font:800 2.4rem/1 var(--disp);color:var(--amber)}
+#main{position:relative;flex:1;min-height:0}
+#crowd{position:absolute;left:0;right:0;bottom:0;height:19.8rem;transition:opacity .6s}#crowd svg{width:100%;height:100%;display:block}
+#main.dim #crowd{opacity:.13}#main.half #crowd{opacity:.42}
+#panel{position:absolute;inset:0;display:flex;flex-direction:column;gap:.8rem}
+
+/* the puzzle */
+.qcard{flex:1.5;min-height:0;background:var(--paper);color:#14171c;border-radius:1.1rem;padding:1rem 1.6rem;display:flex;align-items:center;justify-content:center;gap:1.4rem;position:relative}
+.qcard .txt{flex:1;font-weight:700;font-size:var(--fs,2.3rem);line-height:1.2;text-align:center;text-wrap:balance}
+.qcard .pic{flex:none;height:min(100%,calc(29rem/var(--ar)));width:auto;max-width:29rem}
+.qcard.wide{flex-direction:column;gap:.7rem}.qcard.wide .txt{flex:none}.qcard.wide .pic{min-height:0;height:min(14rem,calc(56rem/var(--ar)));flex:0 1 min(14rem,calc(56rem/var(--ar)));max-width:100%}
+.timer{display:flex;align-items:center;gap:.9rem;height:2.3rem;flex:none;line-height:1}.timer div{flex:1;display:flex;justify-content:space-between}
+.timer i{width:1.35rem;height:1.35rem;border-radius:50%;background:#242b32}.timer i.l{background:radial-gradient(circle at 38% 32%,#fff,#ffe3a2 30%,#ffc04a 72%);box-shadow:0 0 .7rem rgba(255,190,80,.65)}
+.timer.low i.l{background:radial-gradient(circle at 38% 32%,#fff,#ff9aa1 28%,#ff3d4a 72%);box-shadow:0 0 .7rem rgba(255,61,74,.7)}
+.timer b{font-size:2.1rem;min-width:2.9rem;text-align:right;color:var(--amber)}.timer.low b{color:#ff8a93}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;flex:1;min-height:0}.opts.three{grid-template-columns:repeat(3,1fr)}.opts.four{grid-template-columns:repeat(4,1fr)}.opts.three,.opts.four{flex:0 0 5rem}
+.opt{display:grid;place-items:center;text-align:center;background:#1d252c;border:.14rem solid #5b6673;border-radius:.9rem;font-weight:700;font-size:1.85rem;line-height:1.1;padding:.2rem .8rem;min-height:3.9rem}.opt.lg{font-size:1.45rem}
+.typeit{flex:1;display:grid;place-items:center;font-size:1.9rem;border:.14rem dashed #5b6673;border-radius:.9rem;color:var(--dim);min-height:4.4rem}
+.ans{flex:1.5;display:grid;grid-template-columns:minmax(16rem,.75fr) 1.25fr;gap:1rem;min-height:0}
+.ans .a{display:grid;place-content:center;text-align:center;background:radial-gradient(circle at 50% 35%,#fff0c9,#ffc961 65%,#eba52e);color:#14171c;border-radius:1rem;padding:.6rem 1rem;box-shadow:0 0 2.6rem rgba(255,201,97,.5);animation:lampon .6s both}.ans .a small{font-size:1.15rem}.ans .a b{font-size:var(--as,2.6rem);line-height:1.05;overflow-wrap:anywhere}
+.ans .w{display:grid;align-content:center;background:#1d252c;border-radius:1rem;padding:.8rem 1.4rem;font-size:1.6rem;line-height:1.26}
+.answer .qcard{flex:1.35}
+
+/* big moments */
+.bigpct{margin:auto;text-align:center;text-shadow:0 .2rem 1.5rem #000}.bigpct b{display:block;font:800 15rem/.84 var(--disp);color:var(--amber);animation:lampon .7s both}.bigpct p{font-size:2.1rem;margin-top:.9rem}.bigpct p+p{font-size:1.6rem;color:#9fd0ff;margin-top:.4rem}
+.count{text-align:center;text-shadow:0 .15rem 1rem #000}.count b{font:800 5.4rem/.9 var(--disp);color:var(--amber);font-variant-numeric:tabular-nums}.count span{font-size:1.9rem;margin-left:.7rem}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin:auto 0}.step{padding:1.3rem 1.2rem;text-align:center;display:grid;gap:.7rem;justify-items:center;align-content:start}.step h3{font-size:2.5rem;color:var(--amber)}.step p{font-size:1.42rem;line-height:1.25}
+.step .art{height:5.6rem;display:flex;align-items:center;gap:1rem}.step .lamp{height:5.6rem}.lamp .halo{fill:var(--c);opacity:.3}.lamp .glass{fill:var(--c)}
+.choice{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}.side{border-radius:1.2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;text-align:center;padding:1rem}.side h2{font-size:4rem}.side p{font-size:1.6rem}.side.t{background:linear-gradient(#ffdc93,#f0ac38);color:#14171c}.side.g{background:linear-gradient(#a51624,#4d0910)}
+.names{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}.names span{background:var(--c);color:#fff;text-shadow:0 .06rem .25rem #000;border:.12rem solid #fff;border-radius:2rem;padding:.12rem .9rem;font-size:1.35rem;font-weight:700}
+
+/* front row */
+#front{display:flex;justify-content:center;gap:.2rem;height:11.4rem;flex:none;padding-top:.3rem}
+.seat{flex:1 1 0;max-width:9.5rem;position:relative;text-align:center;display:flex;flex-direction:column}
+.seat::before{content:"";position:absolute;left:50%;top:-.4rem;width:min(9rem,112%);height:7.8rem;transform:translateX(-50%);background:linear-gradient(rgba(255,226,165,.05),rgba(255,226,165,.36));clip-path:polygon(36% 0,64% 0,100% 100%,0 100%);transition:opacity .2s}
+.seat .fig{height:7.1rem;position:relative}
+.seat b{font-size:1.18rem;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.seat em{font-style:normal;font-size:1.02rem;line-height:1.3;color:var(--dim);white-space:nowrap;position:relative}.seat em.ok{color:var(--green)}.seat em.ps{color:#9fd0ff}
+.seat.out .lit{opacity:0}.seat.out .bar{fill:var(--red)}.seat.out::before{opacity:0}.seat.out b{color:var(--dim)}
+.seat.took .bar{fill:var(--amber)}.seat.off{opacity:.5}
+/* the camera pulls down to the front row while a puzzle is up */
+#front.low{height:8.3rem}#front.low .fig{height:4.6rem}#front.low .seat::before{height:5.2rem}#front,#front .fig{transition:height .5s}
+.many .seat b{font-size:1.02rem}.many .seat em{font-size:.92rem}
+
+/* ---------- final ---------- */
+#final{align-items:center;justify-content:center;gap:1.1rem;text-align:center}
+#final h2{font-size:4.6rem;color:var(--amber)}#finalSub{font-size:1.9rem}
+.champs{display:flex;gap:2.2rem;justify-content:center}.champ .fig{height:12rem}.champ b{font-size:2.1rem;display:block;line-height:1.1;max-width:18rem;overflow-wrap:anywhere}.champ small{font-size:1.5rem;color:var(--amber)}
+.bor{padding:.9rem 1.6rem;font-size:1.6rem}.bor b{color:var(--amber)}
+.table{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(15rem,20rem));gap:.35rem 1rem;justify-content:center}.table div{display:flex;justify-content:space-between;gap:.8rem;background:rgba(255,255,255,.07);border-left:.45rem solid var(--c);padding:.25rem .9rem;font-size:1.3rem}.table span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow{display:flex;gap:1rem;align-items:center}.frow .go{font:800 2rem var(--disp);padding:.5rem 1.8rem}.frow a{color:var(--ink)}
+
+/* ---------- overlays ---------- */
+#pausedBox{position:absolute;inset:0;z-index:15;background:#0d1216;border:.12rem solid var(--edge);border-radius:1.1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;text-align:center}#pausedBox h2{font-size:5rem;color:var(--amber)}#pausedBox p{font-size:1.5rem}#pausedBox div{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.ov{position:fixed;inset:0;z-index:100;display:none;place-items:center;background:rgba(4,6,8,.86);padding:1rem}.ov.on{display:grid}
+.ov .box{background:#141a20;padding:1.5rem;width:min(40rem,100%);max-height:94vh;overflow:auto;display:grid;gap:.8rem}.ov h2{font-size:2.6rem;color:var(--amber)}.ov .g2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:.6rem;background:rgba(255,255,255,.06);padding:.25rem .3rem .25rem .9rem;border-radius:.5rem}.prow span{flex:1}
+.ov .qr{background:#fff;padding:1rem;width:min(22rem,100%);margin:0 auto}
+#toast{position:fixed;left:50%;top:1rem;transform:translate(-50%,-250%);background:var(--paper);color:#14171c;border-radius:.7rem;padding:.7rem 1.4rem;z-index:200;transition:transform .3s;font-size:1.35rem;font-weight:700}#toast.on{transform:translate(-50%,0)}
+.conf{position:fixed;top:-2rem;width:.8rem;height:1.2rem;z-index:50;animation:confall linear forwards;pointer-events:none}@keyframes confall{to{transform:translateY(112vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.pl,.bigpct b,.ans .a{animation:none}}
+</style>
+</head>
+<body>
+<div id="set"><i></i><i></i><i></i><i></i></div>
+
+<section class="screen on" id="lobby">
+  <div style="text-align:center"><div id="bigLogo"></div><div class="tag">Twelve puzzles. No general knowledge. One wrong answer and your light goes out.</div></div>
+  <div class="lgrid">
+    <div class="box join"><h2>Join on your phone</h2><div class="qr" id="qr" aria-label="QR code to join on a phone"></div><small>or go to</small><div id="joinUrl">…</div><small>and type the code</small><div id="roomCode">····</div><small><span class="dot wait" id="netDot"></span> <span id="netTxt">Connecting…</span></small></div>
+    <div class="box cast"><h2>The front row <span id="pcount"></span></h2><div id="players"></div>
+      <div class="startrow"><button type="button" class="go" id="startBtn" data-tvfirst disabled>Start the show</button><div id="startNote"></div></div></div>
+  </div>
+  <div class="links"><a href="../../">← All games</a><button type="button" id="newRoomBtn">New room code</button><button type="button" id="lSound">Sound: on</button></div>
+</section>
+
+<section class="screen" id="game">
+  <header class="head"><div id="smallLogo"></div><div id="cap" class="off" aria-live="polite"></div>
+    <div class="host" id="host">
+      <button type="button" id="hPause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+      <button type="button" id="hNext" title="Move on now (N)" aria-label="Move on now" data-tvfirst><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l11 8L5 20zM17 4h3v16h-3z"/></svg></button>
+      <button type="button" id="hFlag" title="Flag this puzzle" aria-label="Flag this puzzle"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h2v18H5zM8 4h11l-3 4 3 4H8z"/></svg></button>
+      <button type="button" id="hMenu" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v3H3zM3 10.5h18v3H3zM3 16h18v3H3z"/></svg></button>
+    </div>
+    <div class="corner"><div class="qr" id="cqr"></div><div><small id="cUrl"></small><b id="cCode"></b></div></div>
+  </header>
+  <div class="ladder"><div id="ladder" style="display:contents"></div><div class="pot"><small>Prize pot</small><b id="pot">£0</b></div></div>
+  <div id="main"><div id="crowd"></div><div id="panel"></div></div>
+  <div id="front"></div>
+</section>
+
+<section class="screen" id="final">
+  <h2 id="finalLead"></h2><p id="finalSub"></p><div class="champs" id="champs"></div><div class="box bor" id="bor"></div><div class="table" id="table"></div>
+  <div class="frow"><button type="button" class="go" id="againBtn" data-tvfirst>Play again</button><button type="button" id="lobbyBtn">Back to the lobby</button><a href="../../">All games</a></div>
+</section>
+
+<div class="ov" id="menuOv" role="dialog" aria-modal="true" aria-label="Menu"><div class="box"><h2>Menu</h2>
+  <div class="g2"><button type="button" class="go" id="mClose" data-tvfirst>Carry on</button><button type="button" id="mSound">Sound: on</button><button type="button" id="mQr">Show join code</button><button type="button" id="mSkip">Swap this puzzle</button><button type="button" id="mEnd">End game now</button><button type="button" id="mQuit">Quit to the lobby</button></div>
+  <h3 style="font-size:1.8rem">Front row</h3><div id="mPlayers" style="display:grid;gap:.4rem"></div></div></div>
+<div class="ov" id="flagOv" role="dialog" aria-modal="true" aria-label="Flag this puzzle"><div class="box"><h2>Flag this puzzle?</h2><p id="flagQ"></p><p>It won't come up again on this device.</p><div class="g2"><button type="button" class="go" id="flagYes">Yes, flag it</button><button type="button" id="flagCancel">Cancel</button></div></div></div>
+<div class="ov" id="qrOv" role="dialog" aria-modal="true" aria-label="Join code"><div class="box" style="text-align:center"><h2>Join on your phone</h2><div class="qr" id="qr2"></div><p id="qrTxt" style="font-size:1.3rem"></p><button type="button" class="go" id="qrClose">Close</button></div></div>
+<div id="toast" role="status"></div>
+
+<script src="../../live/mqtt.min.js"></script>
+<script src="../../live/qrcode.js"></script>
+<script src="../../live/live.js"></script>
+<script src="../../live/tvnav.js"></script>
+<script src="../../live/audio.js"></script>
+<script src="art.js"></script>
+<script src="pics.js"></script>
+<script src="puzzles.js"></script>
+<script src="game.js"></script>
+<!-- Full-screen button: shows on mouse move or tap, fades after 3s. Hidden where the browser can't go full screen (iPhone). -->
+<button id="fsBtn" type="button" aria-label="Full screen" title="Full screen" style="position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:9999;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s;padding:0;min-height:0;-webkit-tap-highlight-color:transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fsIcon" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<script>
+{
+  const b = document.getElementById("fsBtn"), ic = document.getElementById("fsIcon"), d = document, el = d.documentElement;
+  const can = d.fullscreenEnabled || d.webkitFullscreenEnabled;
+  const cur = () => d.fullscreenElement || d.webkitFullscreenElement;
+  const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (b && can) {
+    b.style.display = "flex";
+    let t;
+    const show = () => { if (mouse && cur()) return; b.style.opacity = "1"; b.style.pointerEvents = "auto"; clearTimeout(t); t = setTimeout(() => { b.style.opacity = "0"; b.style.pointerEvents = "none"; }, 3000); };
+    const sync = () => { const on = !!cur(); ic.setAttribute("d", on ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"); b.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); b.title = b.getAttribute("aria-label"); if (on && mouse) { b.style.opacity = "0"; b.style.pointerEvents = "none"; } };
+    b.addEventListener("click", e => {
+      e.stopPropagation();
+      try {
+        if (cur()) (d.exitFullscreen || d.webkitExitFullscreen).call(d)?.catch?.(() => {});
+        else (el.requestFullscreen || el.webkitRequestFullscreen).call(el)?.catch?.(() => {});
+      } catch (_) {}
+      show();
+    });
+    ["fullscreenchange", "webkitfullscreenchange"].forEach(n => d.addEventListener(n, sync));
+    ["pointermove", "pointerdown", "keydown"].forEach(n => addEventListener(n, show, { passive: true }));
+    show();
+  }
+}
+</script>
+</body>
+</html>

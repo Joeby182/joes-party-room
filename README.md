@@ -6,7 +6,7 @@ Family party games for the TV. Live at https://joeby182.github.io/joes-party-roo
 - `play/` – the phone page. Players scan the QR code on the TV or type the 4-letter room code.
 - `test/` – phone test room (join and buzz) to check phones work before a party.
 - `live/` – shared live-room code. Phones and the TV talk through a free public MQTT relay (HiveMQ, backup EMQX). `live.js` has `PR.host()` for TV pages.
-- `games/` – one folder per game. Donkey Derby, Hold Your Nerve, Great Minds, Say Owt! and Celebrity Imposter use phones; Chase the Ace can.
+- `games/` – one folder per game. Donkey Derby, Hold Your Nerve, Great Minds, Last Light On, Say Owt! and Celebrity Imposter use phones; Chase the Ace can.
 - `games/say-owt/prompts.txt` – the Say Owt! sentences, one per line. `___` is a blank, `{A}` and `{B}` become players' names. Add lines and push.
 - `games/say-owt/phone.js` – the Say Owt! phone screens (loaded by `play/`).
 - `games/chase-the-ace/phone.js` – Chase the Ace phone screens for Phones mode (loaded by `play/`). The TV page works without phones in Real cards mode.
@@ -15,6 +15,8 @@ Family party games for the TV. Live at https://joeby182.github.io/joes-party-roo
 - `games/great-minds/prompts.txt` – the Great Minds questions, one per line under a `## Subject`. Add lines and push.
 - `games/great-minds/same-words.txt` – different words that count as the same answer (`tv = telly`). Add lines and push. `real-words.txt` stops real words being taken for misspellings of each other.
 - `games/great-minds/` – `game.js` runs the show on the TV, `match.js` decides which answers are the same, `phone.js` is the phone screens (loaded by `play/`), `art.js` draws everything.
+- `games/last-light-on/puzzles.txt` – the Last Light On puzzles under `## 90` down to `## 1` (the percentage of people we'd expect to solve them). `Q:` question, `P:` picture (kinds are in `pics.js`), `T:` type, `*` right answer, `-` wrong ones, or `=` for a typed answer with other spellings split by `|`, and `W:` why. Add puzzles and push.
+- `games/last-light-on/` – `game.js` runs the show on the TV, `puzzles.js` picks puzzles and marks typed answers, `pics.js` draws the puzzle pictures, `phone.js` is the phone screens (loaded by `play/`), `art.js` draws the studio.
 - `games/reel-it-off/categories.txt` – the Reel It Off categories, one per line under `## Easy`, `## Medium`, `## Tricky` or `## Double or Bust`. Add lines and push.
 - `games/reel-it-off/` – `game.js` runs the game on the TV and takes the score by touch, `phone.js` is the scorer's phone screen (loaded by `play/`), `art.js` draws the logo, the commentator and the stadium.
 - `live/audio.js` – the shared sound player: recorded effects, announcer lines and background ambience, with each game's simple tones as a fallback.
