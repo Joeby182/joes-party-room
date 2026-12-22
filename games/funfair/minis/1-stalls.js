@@ -8,13 +8,14 @@
     id: "strength", name: "Test Your Strength", skill: "timing", icon: "bell", bg: "sky", secs: 0, unit: "points", duel: true, bot: [130, 285], music: "ff-jolly", poses: ["go", "back"],
     how: ["Tap to swing the hammer.", "Stop it on the green to ring the bell. You get three swings."], art: ["striker", "mallet", "puck", "bell"],
     make(g) {
-      const SW = [{ v: .62, z: .055 }, { v: .92, z: .048 }, { v: 1.3, z: .042 }]; let n = 0, ph = "aim", t = 0, spot = .7, pos = 0, got = 0, dir = 0, best = 0, base = 0, ring = 0;
-      const next = () => { ph = "aim"; t = g.rf(0, 1); spot = g.rf(.42, .86); };
+      const SW = [{ v: .62, z: .055 }, { v: .92, z: .048 }, { v: 1.3, z: .042 }]; let n = 0, ph = "aim", t = 0, spot = .7, pos = 0, got = 0, dir = 0, best = 0, base = 0, ring = 0, from = 0;
+      const next = () => { ph = "aim"; t = from = g.rf(0, 1); spot = g.rf(.42, .86); };
       const needle = () => { const q = (t * SW[n].v) % 2; const x = q < 1 ? q : 2 - q; return x * x * (3 - 2 * x); };
       return {
         start: next,
         step(dt) {
           t += dt; ring = Math.max(0, ring - dt);
+          g.clock(ph === "aim" ? 12 - (t - from) : null, 12); if (ph === "aim" && t - from > 12) this.down();
           if (ph === "aim") pos = needle();
           else if (ph === "swing" && t > .26) { ph = "rise"; t = 0; g.fx("thud"); g.fx("ff-whack"); g.shake(12); g.buzz(60); }
           else if (ph === "rise") {
