@@ -386,7 +386,7 @@ function drawCover() {
   $("cover").innerHTML = S.paused ? `<div class="full"><h2>Paused</h2><p>${S.paused === "nophones" ? "Waiting for a phone to come back" : S.paused === "back" ? "Picking up where you left off" : "Take your time"}</p><div class="r"><button type="button" class="go" data-cmd="resume" data-tvfirst>Carry on</button><button type="button" data-cmd="end">End game</button></div></div>`
     : S.phase === "intro" ? `<div class="full"><div class="how">
       <div style="--c:#0b77b3"><img src="pics/1f411.webp" alt=""><h3>See a number</h3><p>Then something new comes along.</p></div>
-      <div style="--c:#cf2468"><div class="pp"><div class="plate m">${A.arrow("more")}MORE</div><div class="plate l">${A.arrow("less")}LESS</div></div><h3>More or less?</h3><p>Is the new one bigger or smaller? Tap your phone.</p></div>
+      <div style="--c:#cf2468"><div class="pp"><div class="plate m">${A.arrow("more")}MORE</div><div class="plate l">${A.arrow("less")}LESS</div></div><h3>More or less?</h3><p>Is its number bigger or smaller? Only the numbers count, not the units.</p></div>
       <div style="--c:#6a3bcb">${A.hearts(2, 3)}<h3>Three lives</h3><p>A wrong guess, or no guess, costs one. Last one standing wins.</p></div></div></div>` : "";
 }
 $("cover").addEventListener("click", e => { const b = e.target.closest("[data-cmd]"); if (b) { ac(); command(b.dataset.cmd); } });

@@ -32,12 +32,13 @@
     return !f.about ? rest : w ? "about " + rest : rest ? rest + ", roughly" : "roughly";
   }
 
-  /* How hard each setting is. lo and hi are how many times bigger or smaller the next number is,
-     from the first number to the last step: it starts with giveaways and closes in. */
+  /* How hard each setting is. lo and hi are how many times bigger or smaller the next number can be,
+     on the first question and at the last step. It starts with giveaways and closes in with every
+     question. Most games last 8 to 12 questions, so it has to be tight by then. */
   const LEVELS = {
-    gentle: { label: "Gentle", sub: "Big gaps, good for kids", lv: "k", lo: [5, 1.8], hi: [3000, 20], steps: 18 },
-    family: { label: "Family", sub: "Easy, then tricky", lv: "kf", lo: [3, 1.25], hi: [1000, 3], steps: 14 },
-    fiendish: { label: "Fiendish", sub: "Close calls from the off", lv: "kfa", lo: [1.8, 1.15], hi: [60, 1.8], steps: 10 }
+    gentle: { label: "Gentle", sub: "Big gaps, good for kids", lv: "k", lo: [6, 1.5], hi: [3000, 5], steps: 11 },
+    family: { label: "Family", sub: "Easy, then tricky", lv: "kf", lo: [5, 1.15], hi: [1000, 1.8], steps: 10 },
+    fiendish: { label: "Fiendish", sub: "Close calls from the off", lv: "kfa", lo: [1.6, 1.15], hi: [12, 1.45], steps: 8 }
   };
   const NEVER_CLOSER = 1.15;
   // Big numbers are the surprising ones, so small ones turn up less often.
@@ -47,18 +48,22 @@
     return a.find(f => (r -= weight(f)) < 0) || a[a.length - 1];
   }
 
+  // What was asked lately. Older ones can come round again, or Gentle, with fewer facts, would run dry.
+  const recent = (pool, used) => { const ids = new Set(pool.map(f => f.id)); return new Set(used.filter(u => ids.has(u)).slice(-Math.floor(pool.length * .5))); };
+
   // n: which question this is. used: ids asked before on this TV. cats: subjects so far, newest last.
   function pick(all, level, a, n, used, cats) {
     const L = LEVELS[level], t = Math.min(1, (n - 1) / L.steps), at = r => r[0] * Math.pow(r[1] / r[0], t);
     const lo = Math.max(NEVER_CLOSER, at(L.lo)), last = cats.slice(-2);
-    // Now and then the next number is a long way off, or the game would get stuck among small numbers.
-    const hi = Math.random() < (a.v < 200 ? .6 : .25) ? Math.max(at(L.hi), 2000) : at(L.hi);
-    const old = new Set(used), pool = all.filter(f => L.lv.includes(f.lv) && f.id !== a.id && f.v !== a.v);
+    const hi = at(L.hi);
+    const played = new Set(used.slice(-cats.length)); // never the same thing twice in a game
+    const pool = all.filter(f => L.lv.includes(f.lv) && f.id !== a.id && f.v !== a.v && !played.has(f.id)), old = recent(pool, used);
     const gap = f => f.v > a.v ? f.v / a.v : a.v / f.v;
     // More or less is decided first, by the toss of a coin, so nobody can play the odds.
     const up = Math.random() < .5;
-    const tries = [[lo, hi, 1, 1, 1], [lo, hi * 4, 1, 1, 1], [NEVER_CLOSER, hi * 4, 1, 1, 1], [lo, hi * 4, 1, 1, 0], [NEVER_CLOSER, Infinity, 1, 0, 0], [NEVER_CLOSER, Infinity, 0, 0, 0]];
-    for (const [l, h, fresh, mix, coin] of tries) {
+    // If nothing fits, the subject can repeat, then the coin is dropped, and only then does the gap open up.
+    const tries = [[lo, hi, 1, 1, 1], [NEVER_CLOSER, hi, 1, 1, 1], [NEVER_CLOSER, hi, 1, 0, 1], [NEVER_CLOSER, hi * 1.4, 1, 0, 1], [NEVER_CLOSER, hi * 1.4, 1, 0, 0], [NEVER_CLOSER, hi * 3, 1, 0, 0], [NEVER_CLOSER, hi * 3, 0, 0, 0], [NEVER_CLOSER, Infinity, 1, 0, 0], [NEVER_CLOSER, Infinity, 0, 0, 0]];
+    for (const [l, h, fresh, mix, coin] of tries) { // fresh: not asked lately. mix: a new subject. coin: the side that was tossed
       const c = pool.filter(f => gap(f) >= l && gap(f) <= h && (!fresh || !old.has(f.id)) && (!mix || !last.includes(f.cat)) && (!coin || (f.v > a.v) === up));
       if (c.length > (coin ? 2 : 0)) return any(c);
     }
@@ -66,7 +71,7 @@
   }
   // The first number is a middling one, so it can go either way.
   function first(all, level, used) {
-    const old = new Set(used), p = all.filter(f => LEVELS[level].lv.includes(f.lv) && f.v >= 200 && f.v <= 1e5), c = p.filter(f => !old.has(f.id));
+    const p = all.filter(f => LEVELS[level].lv.includes(f.lv) && f.v >= 200 && f.v <= 1e5), old = recent(p, used), c = p.filter(f => !old.has(f.id));
     return any(c.length ? c : p);
   }
 
