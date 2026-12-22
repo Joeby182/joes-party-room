@@ -291,10 +291,54 @@ The host of Last Light On: a deep, commanding British man in a dark studio. Calm
 - **best**: And here's your Best of the Rest. / Out of the game, but never out of the running. Your Best of the Rest!
 - **bye**: Goodnight, everybody. Mind how you go in the dark. / Thanks for playing. Last one out, turn off the light.
 
+### `moreless` (80 lines)
+
+The host of More or Less: a quick, sassy Northern woman with a twinkle in her eye. She's on your side, but she will laugh at you.
+
+- **welcome**: Hello, you gorgeous lot, and welcome to More or Less! / Evening, all! Sit up straight, it's time for More or Less! / Welcome to More or Less, the game where a wild guess is a perfectly good plan!
+- **rules**: I'll give you a number. You tell me if the next one's more, or less. That's it. That's the game. / It's simple. Is it more, or is it less? Get it wrong and it'll cost you a life. You've got three.
+- **first**: Here's your first number. Have a good look at it. / Right then, let's see what we're starting with.
+- **ask**: So, is it more, or is it less? / More or less? What do you reckon? / Go on then. More, or less? / Have a think. More or less? / What does your gut say? / Up or down? Get your answers in. / Trust yourself. Or don't. More or less? / Ooh, now there's a question. / No conferring. I can see you. / This one's caught better people than you. / Don't look at your neighbour, they haven't a clue either. / Now this one, I had to look up.
+- **hurry**: Five seconds! / Come on, pick one! / Quick, quick, quick! / Any time you like! / Tick tock!
+- **reveal**: Let's see it, then. / Right, let's have a look. / Spin those numbers! / Here it comes. / Ready? Don't look away. / Moment of truth.
+- **more**: It's more! / More! / It's more! Loads more! / Up it goes! It's more!
+- **less**: It's less! / Less! / It's less! Way less! / Down it goes! It's less!
+- **all**: Every single one of you! Who's been revising? / All of you! Well, I'll have to make it harder. / A full house! Look at you clever things. / Not one wrong. I'm almost disappointed.
+- **some**: Ooh, that's cost a few of you. / Some very smug faces in here. And some not. / If you lost a life there, I'd blame somebody else. / Unlucky! It was a good guess. It was wrong, but it was good. / Half of you are geniuses. The other half are good company. / Oh dear. We don't talk about that one.
+- **one**: All of you got it, except one. No names. We all know. / Just the one of you wrong. Oh, bless.
+- **nobody**: Nobody! Not one of you! Oh, that's made my night. / All wrong! Every last one of you! Magnificent. / Well, that was a disaster. Shall we never mention it again?
+- **lone**: Only one of you got that! Take a bow! / One right answer in the whole room. Somebody's showing off.
+- **last-life**: Somebody's down to their last life. No pressure. / One life left for some of you. Choose wisely. / Careful now. Some of you can't afford another one.
+- **out**: And that's you out. Don't go far, you can still play for best of the rest. / Out! It was lovely having you. / Oh, we've lost one. Off you pop, and keep guessing. / That's your last life gone. Get the kettle on.
+- **outs**: That's more than one of you out! What a bloodbath! / Ooh, a clear-out! Off you all go.
+- **spared**: You'd all have been out! I can't have that. Lives back, let's go again. / All of you, wrong, at once! Nobody wins like that. Try another.
+- **harder**: Right, that's the easy ones done. The numbers are getting closer. / Warm-up's over. This is where it gets tricky. / Let's tighten it up a bit, shall we?
+- **final**: And then there were two. / Just two of you left. Oh, I like this bit.
+- **win**: We have a winner! Take a bow, you absolute star! / That's it! Last one standing! Give them a round of applause! / The champion of More or Less! I never doubted you. Well, once.
+- **draw**: I can't split you! It's a draw. Share it nicely. / Nobody's budging! We'll call it a draw.
+- **solo**: And that's your lot! Not bad at all. Fancy beating it? / All out of lives! Go on, have another go.
+- **scores**: Here's how it finished. / Let's see who did what.
+
 ## Effects
 
 | Name | Takes | What it is |
 | --- | --- | --- |
+| `ml-theme` | 1 | bright upbeat modern electro funk game show theme, slap bass, tight handclaps, punchy brass stabs and a rising synth, finishing on one big happy hit, instrumental, original |
+| `ml-think` | 1 | playful light funk game show thinking music, plucky muted bass, finger snaps, soft marimba, curious and bouncy, unobtrusive, instrumental, seamless loop (loops) |
+| `ml-final` | 1 | tense funky game show underscore, low pulsing slap bass, ticking hi-hat, held suspense strings, last two players left, instrumental, seamless loop (loops) |
+| `ml-roll` | 2 | large mechanical number counter with rolling drums spinning very fast, whirring and clicking, building in speed, close, dry, no music |
+| `ml-land` | 2 | heavy mechanical counter drums slamming to a stop one after another, three solid clunks then a bright bell ding, dry |
+| `ml-more` | 2 | short game show sting going up, quick rising brass and synth run ending on a bright high hit, positive, two seconds, ends cleanly |
+| `ml-less` | 2 | short game show sting going down, quick falling brass and synth slide ending on a deep funky bass note, playful, two seconds, ends cleanly |
+| `ml-lock` | 3 | loud chunky arcade button being pressed once, solid click with a bright electronic blip, close-mic, dry |
+| `ml-right` | 2 | happy bouncy game show correct sound, two quick rising marimba and bell notes with a handclap, short |
+| `ml-life` | 3 | one red balloon popping then a small sad falling whistle, comedic, short, dry |
+| `ml-out` | 2 | comedic game over sound, cartoon trapdoor clunk then a long falling slide whistle and a distant soft thud |
+| `ml-slide` | 2 | large smooth heavy panel sliding quickly across and locking into place, whoosh then a soft thunk, studio set moving |
+| `ml-spare` | 1 | relieved studio audience laughing and sighing with a cheeky wah-wah guitar chord, short |
+| `ml-harder` | 1 | game show level up sting, funky bass run climbing by one step with a snare hit, short |
+| `ml-join` | 3 | friendly bouncy pop with one bright marimba note, player joined, very short |
+| `ml-win` | 1 | triumphant electro funk winner music, soaring brass, slap bass, handclaps and confetti cannon, big final hit, instrumental |
 | `ll-theme` | 1 | epic modern prime time television quiz show opening theme, deep cinematic drums, pulsing low synth, bold brass and strings rising to one huge final hit, dramatic and glossy, instrumental, original |
 | `ll-think` | 1 | television quiz show thinking music bed, steady low synth pulse, soft ticking percussion, muted plucked notes, suspenseful but unobtrusive, instrumental, seamless loop (loops) |
 | `ll-hurry` | 1 | urgent television quiz show countdown music, fast ticking percussion and rising tense strings over a pounding low pulse, instrumental, seamless loop (loops) |

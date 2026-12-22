@@ -11,7 +11,7 @@ window.PRBots = (function () {
   const NAMES = ['Barry Bot', 'Sheila Bot', 'Trevor Bot', 'Maureen Bot', 'Kev Bot', 'Doris Bot', 'Nigel Bot'];
   const COUNTS = [1, 2, 3, 5, 7];
   // What each game keeps about questions it has already asked.
-  const USED = ['quiznight-used-v1', 'minds.used', 'sayowt.used', 'ci.used', 'light.used'];
+  const USED = ['quiznight-used-v1', 'minds.used', 'sayowt.used', 'ci.used', 'light.used', 'moreless.used'];
 
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const chance = p => Math.random() < p;
@@ -93,6 +93,12 @@ window.PRBots = (function () {
         if (S.phase === 'playing' && V && V.phase === 'turns' && V.order[V.turn] === b.id) act('t' + S.dealNo + '.' + V.turn, 2, 4, () => ({ t: 'act', d: S.dealNo, k: V.turn, a: V.hands[b.id] % 13 >= 6 ? 'keep' : 'swap' }));
         // As dealer: once every card is turned over, stick with a 7 or better, or turn over a card from the deck.
         if (S.phase === 'playing' && V && V.phase === 'dealer' && S.dealer === b.id) act('d' + S.dealNo, 2, 4, () => ({ t: 'act', d: S.dealNo, k: V.turn, a: V.hands[b.id] % 13 >= 6 ? 'keep' : 'swap' }));
+      }
+    },
+    moreless: {
+      play(S, b, p, act) {
+        const more = S.b && S.b.v > S.a.v;
+        if (S.phase === 'ask' && !S.ans[b.id]) act('q' + S.qn, 1.5, 9, () => ({ t: 'ans', n: S.qn, d: chance(.72) === more ? 'more' : 'less' }));
       }
     },
     light: {

@@ -1,0 +1,556 @@
+# The More or Less facts. One per line under a subject:
+#
+#   k | 74244 | Seats at Old Trafford | | 🏟️ | A note shown after the answer (optional)
+#
+#   1. who would know it: k = kids too, f = family, a = grown-ups only
+#   2. the number, no commas. Put ~ in front if it's rounded or an estimate (the TV then says "about")
+#   3. what it is. Keep it short: it has to be read from the sofa
+#   4. what the number is measured in, if it needs saying: metres, days, £ ... ($ and £ go in front)
+#   5. a picture: any emoji. Run  node tools/more-or-less-pics.js  afterwards to fetch new ones
+#   6. an optional extra line for the reveal
+#
+# Each block starts with src: where the numbers were checked, December 2026.
+# Don't add anything that changes fast. The game never compares two numbers that are close.
+
+## Football and stadiums
+src: en.wikipedia.org/wiki/List_of_football_stadiums_in_England
+f | 90000 | Seats at Wembley Stadium | | 🏟️
+k | 74244 | Seats at Old Trafford | | 🏟️
+f | 62850 | Seats at the Tottenham Hotspur Stadium | | 🏟️
+k | 61276 | Seats at Anfield | | 🏟️
+f | 52719 | Seats at St James' Park, Newcastle | | 🏟️
+f | 48095 | Seats at Sunderland's Stadium of Light | | 🏟️
+k | 37645 | Seats at Elland Road, Leeds | | 🏟️
+f | 34835 | Seats at Hillsborough, Sheffield | | 🏟️
+f | 24433 | Seats at Valley Parade, Bradford | | 🏟️
+f | 24329 | Seats at Huddersfield Town's ground | | 🏟️
+f | 16616 | Seats at Blackpool's Bloomfield Road | | 🏟️
+f | 10561 | Fans who fit in The Shay, Halifax | | 🏟️
+a | 5021 | Fans who fit in Harrogate Town's ground | | 🏟️
+src: en.wikipedia.org/wiki/List_of_stadiums_in_England
+f | 82000 | Seats at Twickenham | | 🏉
+f | 18350 | Fans who fit in Headingley cricket ground | | 🏏
+f | 30000 | Fans who fit in Lord's cricket ground | | 🏏
+src: en.wikipedia.org/wiki/List_of_footballers_with_100_or_more_Premier_League_goals
+f | 260 | Premier League goals scored by Alan Shearer | | ⚽
+f | 213 | Premier League goals scored by Harry Kane | | ⚽
+f | 208 | Premier League goals scored by Wayne Rooney | | ⚽
+a | 175 | Premier League goals scored by Thierry Henry | | ⚽
+a | 108 | Premier League goals scored by Peter Crouch | | ⚽
+f | 103 | Premier League goals scored by Cristiano Ronaldo | | ⚽
+src: en.wikipedia.org/wiki/List_of_FIFA_World_Cup_records_and_statistics
+a | 173850 | Crowd at the 1950 World Cup decider | | 🏆 | At the Maracanã in Rio, and still the record
+f | 5 | World Cups won by the men of Brazil | | 🏆
+a | 13 | Goals Just Fontaine scored at one World Cup | | ⚽ | For France in 1958. Nobody has beaten it
+src: en.wikipedia.org/wiki/FA_Cup
+f | 14 | FA Cups won by Arsenal | | 🏆
+f | 747 | Teams in the FA Cup this season | | 🏆
+src: en.wikipedia.org/wiki/Leeds_United_F.C.
+f | 57892 | Biggest crowd ever at Elland Road | | 🏟️ | Against Sunderland in 1967
+a | 773 | Games Jack Charlton played for Leeds United | | ⚽
+a | 238 | Goals Peter Lorimer scored for Leeds United | | ⚽
+
+## Sport
+src: en.wikipedia.org/wiki/All-time_Olympic_Games_medal_table
+f | 1025 | Olympic medals ever won by Great Britain | | 🏅 | Summer and Winter Games together
+f | 3137 | Olympic medals ever won by the USA | | 🏅 | Summer and Winter Games together
+f | 94 | Olympic medals ever won by Jamaica | | 🏅
+a | 42 | Olympic medals ever won by Ireland | | 🏅
+a | 616 | Olympic medals ever won by Norway | | 🎿 | Most of them on snow and ice
+a | 41 | Olympic medals ever won by India | | 🏅
+f | 619 | Olympic medals ever won by Australia | | 🏅
+src: en.wikipedia.org/wiki/Wimbledon_Championships
+f | ~34000 | Strawberries eaten at Wimbledon in a year | kilos | 🍓 | In 2017
+f | 14979 | Seats on Centre Court at Wimbledon | | 🎾
+f | ~250 | Ball boys and girls at Wimbledon | | 🎾
+a | 3600000 | Prize for winning the Wimbledon singles in 2026 | £ | 🎾
+a | 26150 | All the prize money at Wimbledon in 1968 | £ | 🎾 | The first year they paid any
+src: en.wikipedia.org/wiki/Snooker
+k | 22 | Balls on a snooker table at the start | | 🎱
+f | 147 | Highest break in snooker, without a foul | | 🎱
+src: en.wikipedia.org/wiki/Darts
+k | 180 | Top score with three darts | | 🎯
+f | 170 | Highest checkout in darts | | 🎯
+f | 237 | Distance you throw a dart from | cm | 🎯
+src: en.wikipedia.org/wiki/Usain_Bolt
+k | 8 | Olympic gold medals Usain Bolt holds | | 🥇
+f | 195 | Usain Bolt's height | cm | 🏃
+src: en.wikipedia.org/wiki/London_Marathon
+f | 59830 | Finishers in the 2026 London Marathon | | 🏃
+f | 1338544 | People who applied for the 2027 London Marathon | | 👟
+src: common knowledge
+k | 11 | Players in a football team | | ⚽
+k | 90 | Minutes in a football match | | ⚽
+f | 15 | Players in a rugby union team | | 🏉
+k | 18 | Holes on a full golf course | | ⛳
+k | 10 | Pins in ten-pin bowling | | 🎳
+k | 300 | Perfect score in ten-pin bowling | | 🎳
+
+## Animals
+src: www.gov.wales/survey-agriculture-and-horticulture-june-2025-html
+k | ~8810000 | Sheep in Wales | | 🐑 | Nearly three for every person who lives there
+f | ~1079500 | Cows in Wales | | 🐄
+f | ~28100 | Pigs in Wales | | 🐖
+f | ~12092100 | Farm birds in Wales | | 🐔
+src: www.ukpetfood.org/information-centre/statistics/uk-pet-population.html
+k | ~15500000 | Pet dogs in the UK | | 🐶 | Counted in 2026
+k | ~13000000 | Pet cats in the UK | | 🐱 | Counted in 2026
+k | ~500000 | Pet rabbits in the UK | | 🐰
+f | ~700000 | Pet tortoises and turtles in the UK | | 🐢
+f | ~600000 | Horses and ponies in the UK | | 🐴
+f | ~1400000 | Pet birds living indoors in the UK | | 🦜
+src: en.wikipedia.org/wiki/Fastest_animals
+f | ~38 | Top speed of an ostrich | mph | 🐦
+src: en.wikipedia.org/wiki/Largest_and_heaviest_animals
+k | ~110000 | Weight of a blue whale | kilos | 🐋 | As heavy as 18 African elephants
+k | ~6000 | Weight of an African elephant | kilos | 🐘
+f | ~2000 | Weight of a white rhino | kilos | 🦏
+f | ~1800 | Weight of a hippo | kilos | 🦛
+f | ~1000 | Weight of a giraffe | kilos | 🦒
+f | ~104 | Weight of an ostrich | kilos | 🐦
+f | ~450 | Weight of a saltwater crocodile | kilos | 🐊
+src: en.wikipedia.org/wiki/Elephant
+f | ~300 | Most food an elephant eats in a day | kilos | 🐘
+a | 26 | Teeth in an elephant's mouth, tusks included | | 🐘
+src: en.wikipedia.org/wiki/Giraffe
+f | ~45 | Length of a giraffe's tongue | cm | 🦒
+src: en.wikipedia.org/wiki/Honey_bee
+f | ~60000 | Worker bees in a big hive | | 🐝
+f | ~2000 | Eggs a queen bee can lay in a day | | 🐝
+a | 960000 | Brain cells in a honey bee | | 🐝
+src: en.wikipedia.org/wiki/List_of_animals_by_number_of_neurons
+a | ~250000 | Brain cells in an ant | | 🐜
+a | ~760000000 | Brain cells in a cat | | 🐱
+a | ~86000000000 | Brain cells in a person | | 🧠
+src: en.wikipedia.org/wiki/Dog
+k | 42 | Teeth in a grown-up dog's mouth | | 🐶
+f | ~63 | Days a dog is pregnant for | days | 🐶
+f | ~450 | Official breeds of dog | | 🐩
+src: en.wikipedia.org/wiki/List_of_longest-living_organisms
+f | 38 | Age of the oldest cat ever | years | 🐱 | Creme Puff, from Texas
+f | 43 | Age Tish the goldfish lived to | years | 🐠 | Won at a fair in 1956
+f | 62 | Age Old Billy the horse is said to have reached | years | 🐴
+a | 507 | Age of the oldest clam ever found | years | 🐚 | Named Ming, after the dynasty it was born in
+f | ~211 | Age a bowhead whale can reach | years | 🐋
+src: common knowledge
+k | 8 | Legs on a spider | | 🕷️
+k | 6 | Legs on a ladybird | | 🐞
+k | 14 | Legs on a woodlouse | | 🐛
+k | 3 | Hearts in an octopus | | 🐙
+k | 4 | Legs on a crocodile | | 🐊
+
+## Places and people
+src: en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_population
+f | ~8232000000 | People in the world | | 🌍
+f | ~1404890000 | People in China | | 🐼
+f | ~1429404000 | People in India | | 🐅
+f | ~341785000 | People in the USA | | 🗽
+f | ~214212000 | People in Brazil | | 🎭
+f | ~122650000 | People in Japan | | 🍣
+f | ~131232000 | People in Mexico | | 🌮
+f | ~108613000 | People in Egypt | | 🐪
+f | ~83299000 | People in Germany | | 🥨
+k | ~69487000 | People in the UK | | 💂
+f | ~58944000 | People in Italy | | 🍕
+k | ~49802000 | People in Spain | | 💃
+f | ~41798000 | People in Canada | | 🍁
+k | ~27921000 | People in Australia | | 🦘
+f | ~37232000 | People in Poland | | 🥟
+f | ~10372000 | People in Greece | | 🏛️
+f | ~11424000 | People in Portugal | | 🐓
+f | ~18172000 | People in the Netherlands | | 🌷
+f | ~2775000 | People in Jamaica | | 🏝️
+f | ~5526000 | People in the Republic of Ireland | | ☘️
+f | ~5357000 | People in New Zealand | | 🥝
+f | ~396500 | People in Iceland | | 🌋
+a | ~588000 | People in Malta | | ⛵
+f | ~85000 | People on the Isle of Man | | 🏍️
+f | ~104500 | People in Jersey | | 🐄
+a | ~38200 | People in Gibraltar | | 🐒
+a | ~38900 | People in Monaco | | 🎰
+a | ~56900 | People in Greenland | | 🧊
+a | ~3660 | People in the Falkland Islands | | 🐧
+f | 882 | People in Vatican City | | ⛪
+a | 35 | People on the Pitcairn Islands | | 🏝️ | The smallest population of any territory
+src: en.wikipedia.org/wiki/List_of_ONS_built-up_areas_in_England_by_population
+k | ~536300 | People in Leeds | | 🦉 | 2021 census
+f | ~334000 | People in Bradford | | 🍛 | 2021 census
+f | ~141700 | People in Huddersfield | | 🏘️ | 2021 census
+f | ~88100 | People in Halifax | | 🏘️ | 2021 census
+f | ~97900 | People in Wakefield | | 🏘️ | 2021 census
+f | ~500500 | People in Sheffield | | 🍴 | 2021 census
+k | ~149100 | People in Blackpool | | 🎡 | 2021 census
+f | ~470400 | People in Manchester | | 🐝 | 2021 census
+f | ~506600 | People in Liverpool | | 🎸 | 2021 census
+f | ~1121400 | People in Birmingham | | 🏙️ | 2021 census
+f | ~59500 | People in Scarborough | | 🏖️ | 2021 census
+f | ~20700 | People in Skegness | | 🏖️ | 2021 census
+f | ~94100 | People in Bath | | 🛁 | 2021 census
+f | ~141700 | People in York | | 🏰 | 2021 census
+f | ~75500 | People in Harrogate | | 🫖 | 2021 census
+
+## Buildings and landmarks
+src: en.wikipedia.org/wiki/Natural_History_Museum,_London
+f | 7116929 | Visitors to the Natural History Museum in 2025 | | 🦖
+k | ~80000000 | Specimens in the Natural History Museum | | 🦋
+src: en.wikipedia.org/wiki/List_of_tallest_structures_in_the_United_Kingdom
+f | 310 | Height of The Shard | metres | 🏙️
+f | 331 | Height of Emley Moor mast | metres | 📡 | The tallest tower in Britain that stands up by itself
+a | 188 | Height of the BT Tower | metres | 📡
+a | 170 | Height of Portsmouth's Spinnaker Tower | metres | ⛵
+a | 123 | Height of Salisbury Cathedral | metres | ⛪
+src: en.wikipedia.org/wiki/List_of_tallest_buildings
+f | 828 | Height of the Burj Khalifa in Dubai | metres | 🏙️ | The tallest building in the world
+f | 163 | Floors in the Burj Khalifa | | 🏙️
+f | 381 | Height of the Empire State Building | metres | 🏙️ | Without the aerial
+src: en.wikipedia.org/wiki/Blackpool_Tower
+k | 158 | Height of Blackpool Tower | metres | 🗼
+f | ~5000000 | Bricks in Blackpool Tower | | 🧱
+f | ~25000 | Lights on Blackpool Tower | | 💡
+f | 563 | Steps up Blackpool Tower | | 🪜 | From the roof of the building to the top
+f | ~290000 | Cost of building Blackpool Tower | £ | 💷 | It opened in 1894
+src: en.wikipedia.org/wiki/Eiffel_Tower
+k | 330 | Height of the Eiffel Tower | metres | 🗼
+a | 2500000 | Rivets holding the Eiffel Tower together | | 🔩
+a | 18038 | Pieces of iron in the Eiffel Tower | | 🗼
+f | 5889000 | Visitors to the Eiffel Tower in 2022 | | 🗼
+src: en.wikipedia.org/wiki/Buckingham_Palace
+k | 775 | Rooms in Buckingham Palace | | 👑
+k | 78 | Bathrooms in Buckingham Palace | | 🛁
+f | 188 | Staff bedrooms in Buckingham Palace | | 🛏️
+f | ~50000 | Guests at Buckingham Palace each year | | 🫖
+src: en.wikipedia.org/wiki/Big_Ben
+k | 96 | Height of Big Ben's tower | metres | 🕰️
+f | 334 | Steps up to Big Ben | | 🕰️
+f | 1296 | Pieces of glass in Big Ben's four clock faces | | 🕰️
+src: en.wikipedia.org/wiki/Tower_Bridge
+f | ~1000 | Times Tower Bridge opens in a year | | 🌉
+f | ~40000 | People crossing Tower Bridge each day | | 🌉
+src: en.wikipedia.org/wiki/London_Eye
+k | 135 | Height of the London Eye | metres | 🎡
+k | 32 | Capsules on the London Eye | | 🎡 | Numbered up to 33, because there's no 13
+f | ~30 | Time one turn of the London Eye takes | minutes | 🎡
+src: en.wikipedia.org/wiki/Great_Pyramid_of_Giza
+f | ~2300000 | Stone blocks in the Great Pyramid | | 🐫
+f | 139 | Height of the Great Pyramid | metres | 🐫
+src: en.wikipedia.org/wiki/Great_Wall_of_China
+f | ~13170 | Length of the Great Wall of China | miles | 🧱
+src: en.wikipedia.org/wiki/Statue_of_Liberty
+f | 93 | Height of the Statue of Liberty | metres | 🗽 | From the ground to the torch
+src: en.wikipedia.org/wiki/Humber_Bridge
+f | 2220 | Length of the Humber Bridge | metres | 🌉
+
+## Out and about
+src: en.wikipedia.org/wiki/List_of_busiest_airports_in_the_United_Kingdom
+f | 84481178 | Passengers through Heathrow in 2025 | | 🛫
+f | 32072136 | Passengers through Manchester Airport in 2025 | | 🛫
+f | 4447024 | Passengers through Leeds Bradford Airport in 2025 | | 🛫
+src: en.wikipedia.org/wiki/Boeing_747
+f | 1574 | Boeing 747 jumbo jets ever built | | ✈️
+k | 18 | Wheels on a jumbo jet | | ✈️
+src: en.wikipedia.org/wiki/Concorde
+f | 20 | Concordes ever built | | ✈️
+f | 1354 | Top speed of Concorde | mph | ✈️
+f | ~173 | Concorde's fastest trip from New York to London | minutes | ✈️ | A record set in 1996
+src: www.gov.uk/government/news/preserving-our-post-boxes
+k | ~115300 | Post boxes in the UK | | 📮 | Counted in 2015
+src: en.wikipedia.org/wiki/List_of_highest_points_in_the_United_Kingdom
+k | 1345 | Height of Ben Nevis | metres | ⛰️
+k | 1085 | Height of Snowdon | metres | ⛰️
+f | 978 | Height of Scafell Pike | metres | ⛰️
+f | 736 | Height of Whernside | metres | 🥾 | The highest of the Yorkshire Three Peaks
+src: en.wikipedia.org/wiki/List_of_tallest_mountains
+k | 8849 | Height of Mount Everest | metres | 🏔️
+src: en.wikipedia.org/wiki/List_of_mountains_of_the_British_Isles_by_height
+a | 2756 | Mountains in Britain and Ireland | | ⛰️ | Counting anything over 600 metres
+src: en.wikipedia.org/wiki/Loch_Ness
+k | ~230 | Depth of Loch Ness | metres | 🦕
+src: en.wikipedia.org/wiki/List_of_longest_rivers_of_the_United_Kingdom
+f | 220 | Length of the River Severn | miles | 🏞️ | The longest in Britain
+src: en.wikipedia.org/wiki/M25_motorway
+f | 117 | Length of the M25 | miles | 🚗
+src: en.wikipedia.org/wiki/M62_motorway
+f | 107 | Length of the M62 | miles | 🚗
+f | ~144000 | Vehicles a day on the M62 in West Yorkshire | | 🚚
+f | 372 | Highest point of the M62 | metres | 🛣️ | The highest motorway in England
+src: en.wikipedia.org/wiki/Channel_Tunnel
+f | ~31 | Length of the Channel Tunnel | miles | 🚄
+f | 75 | Deepest point of the Channel Tunnel | metres | 🚄
+f | ~15000 | People building the Channel Tunnel at its busiest | | 👷
+src: en.wikipedia.org/wiki/London_Underground
+f | 272 | Stations on the London Underground | | 🚇
+k | 11 | Lines on the London Underground | | 🚇
+f | 426 | Escalators on the London Underground | | 🚇
+f | ~1216000000 | Journeys on the London Underground in a year | | 🚇
+src: en.wikipedia.org/wiki/Alton_Towers
+f | ~2875000 | Visitors to Alton Towers in 2025 | | 🎢
+k | 14 | Times The Smiler turns you upside down | | 🎢 | A world record for a roller coaster
+f | 11 | Roller coasters at Alton Towers | | 🎢
+f | 910 | Size of the Alton Towers resort | acres | 🎢
+src: en.wikipedia.org/wiki/The_Big_One_(roller_coaster)
+k | 213 | Height of The Big One at Blackpool | feet | 🎢
+k | 74 | Top speed of The Big One at Blackpool | mph | 🎢
+f | 5497 | Length of The Big One's track | feet | 🎢
+src: en.wikipedia.org/wiki/Glastonbury_Festival
+f | ~210000 | People at Glastonbury | | ⛺
+a | 1 | Price of a ticket to the first Glastonbury | £ | 🎟️ | In 1970, and you got free milk
+f | 373.50 | Price of a Glastonbury ticket in 2025 | £ | 🎟️
+
+## Telly
+src: en.wikipedia.org/wiki/Gavin_%26_Stacey
+f | 22 | Episodes of Gavin & Stacey | | 💍 | Christmas specials included
+src: en.wikipedia.org/wiki/List_of_television_programs_by_episode_count
+f | ~11700 | Episodes of Coronation Street | | 🍺
+f | ~10600 | Episodes of Emmerdale | | 🐑
+f | 9235 | Episodes of Neighbours | | 🏘️ | It finished in December 2025
+f | ~8800 | Episodes of Home and Away | | 🏖️
+f | ~8700 | Episodes of Countdown | | 🔤
+f | ~6970 | Episodes of EastEnders | | 🥁
+f | ~6050 | Episodes of Hollyoaks | | 📺
+k | ~5290 | Episodes of Blue Peter | | ⛵
+f | ~4750 | Episodes of Sesame Street | | 🍪
+a | 3640 | Episodes of Jackanory | | 📖
+src: en.wikipedia.org/wiki/List_of_The_Simpsons_episodes
+k | ~809 | Episodes of The Simpsons | | 🍩
+src: en.wikipedia.org/wiki/List_of_Friends_episodes
+f | 236 | Episodes of Friends | | ☕
+src: en.wikipedia.org/wiki/List_of_Only_Fools_and_Horses_episodes
+f | 64 | Episodes of Only Fools and Horses | | 🚐
+f | 24350000 | Viewers for Only Fools and Horses, Christmas 1996 | | 🚐 | The night Del and Rodney became millionaires
+src: en.wikipedia.org/wiki/Last_of_the_Summer_Wine
+f | 295 | Episodes of Last of the Summer Wine | | 🍷
+src: en.wikipedia.org/wiki/Fawlty_Towers
+f | 12 | Episodes of Fawlty Towers | | 🏨 | That's all they ever made
+src: en.wikipedia.org/wiki/Dad's_Army
+f | 80 | Episodes of Dad's Army | | 🪖
+src: en.wikipedia.org/wiki/Teletubbies
+k | 365 | Episodes of the original Teletubbies | | 🌞 | One for every day of the year
+src: en.wikipedia.org/wiki/List_of_British_comedy_series_by_episode_count
+a | 129 | Episodes of Birds of a Feather | | 🪶
+a | 106 | Episodes of Not Going Out | | 🛋️
+src: en.wikipedia.org/wiki/List_of_most_watched_television_broadcasts_in_the_United_Kingdom
+f | 32300000 | UK viewers for the 1966 World Cup final | | ⚽
+f | 30150000 | Viewers for EastEnders, Christmas 1986 | | 🥁 | Den gave Angie her divorce papers
+f | 19110000 | Viewers for the Gavin & Stacey finale | | 💍 | Christmas Day 2024
+f | 15050000 | Viewers for the 2015 Bake Off final | | 🍰
+f | 28400000 | UK viewers for Charles and Diana's wedding | | 💒
+f | 29850000 | UK viewers for the Euro 2020 final | | ⚽
+
+## Films
+src: en.wikipedia.org/wiki/List_of_highest-grossing_films
+f | 2923710708 | Avatar's takings at the box office | $ | 💙
+f | 2257906828 | Titanic's takings at the box office | $ | 🚢
+f | 1656943394 | Takings of The Lion King remake | $ | 🦁
+f | 1450026933 | Frozen 2's takings at the box office | $ | ❄️
+f | 1447138421 | Barbie's takings at the box office | $ | 👛
+f | 1360783214 | Takings of The Super Mario Bros. Movie | $ | 🍄
+f | 1159444662 | Minions' takings at the box office | $ | 🍌
+a | 1108594137 | Skyfall's takings at the box office | $ | 🕴️
+f | 1066970811 | Toy Story 3's takings at the box office | $ | 🤠
+a | 1342139727 | Takings of the last Harry Potter film | $ | 🪄
+src: en.wikipedia.org/wiki/List_of_James_Bond_films
+f | 25 | Official James Bond films | | 🍸
+f | 7 | James Bond films starring Roger Moore | | 🍸
+src: common knowledge
+k | 101 | Dalmatians in the Disney film | | 🐶
+k | 7 | Dwarfs who live with Snow White | | 🍎
+
+## Music
+src: en.wikipedia.org/wiki/List_of_artists_by_number_of_UK_Singles_Chart_number_ones
+f | 21 | UK number ones by Elvis Presley | | 🕺
+f | 18 | UK number ones by The Beatles | | 🎸
+f | 14 | UK number ones by Westlife | | 🎤
+f | 9 | UK number ones by ABBA | | 🪩
+f | 9 | UK number ones by the Spice Girls | | 🌶️
+f | 12 | UK number ones by Take That | | 🎤
+f | 8 | UK number ones by Oasis | | 🎸
+a | 1451 | Songs that have ever been UK number one | | 🎵 | Up to February 2026
+src: en.wikipedia.org/wiki/List_of_million-selling_singles_in_the_United_Kingdom
+f | ~4940000 | UK copies of Candle in the Wind 1997 sold | | 🕯️ | Britain's best-selling single
+f | ~3830000 | UK copies of Do They Know It's Christmas? sold | | 🎄
+f | ~2630000 | UK copies of Bohemian Rhapsody sold | | 🎹
+a | ~2100000 | UK copies of Mull of Kintyre sold | | 🎵
+f | ~1825000 | UK copies of Last Christmas sold | | 🎁
+f | ~1844000 | UK copies of Barbie Girl sold | | 👛
+f | ~1111000 | UK copies of the Teletubbies' single sold | | 🌞
+f | ~1030000 | UK copies of Bob the Builder's single sold | | 👷
+src: en.wikipedia.org/wiki/List_of_best-selling_albums_in_the_United_Kingdom
+f | ~7500000 | UK copies of Queen's Greatest Hits sold | | 👑 | Britain's best-selling album
+f | ~6600000 | UK copies of ABBA Gold sold | | 🪩
+f | ~5700000 | UK copies of Adele's 21 sold | | 🎤
+a | ~5400000 | UK copies of Sgt. Pepper sold | | 🥁
+f | ~4500000 | UK copies of Michael Jackson's Thriller sold | | 🧟
+f | ~3300000 | UK copies of Michael Bublé's Christmas sold | | 🎄
+f | ~3600000 | UK copies of Bat Out of Hell sold | | 🦇
+src: common knowledge
+k | 88 | Keys on a piano | | 🎹
+k | 6 | Strings on a guitar | | 🎸
+f | 4 | Strings on a violin | | 🎻
+
+## Food and drink
+src: www.guinnessworldrecords.com (hot dog eating, August 2026)
+k | 76 | Hot dogs Joey Chestnut ate in ten minutes | | 🌭 | In buns, on the 4th of July 2021
+src: nutriscan.app/calculators/greggs-nutrition-calculator (from Greggs' own guide)
+k | 347 | Calories in a Greggs sausage roll | | 🥐
+f | 411 | Calories in a Greggs steak bake | | 🥧
+f | 436 | Calories in a Greggs cheese and onion bake | | 🧀
+k | 236 | Calories in a Greggs jam doughnut | | 🍩
+f | 310 | Calories in a Greggs yum yum | | 🥨
+f | 321 | Calories in a Greggs bacon roll | | 🥓
+f | 11 | Calories in a black coffee from Greggs | | ☕
+k | 154 | Calories in Greggs hash browns | | 🥔
+f | 176 | Calories in a Greggs gingerbread man | | 🍪
+src: www.scrapehero.com/location-reports/10-largest-food-chains-in-the-uk
+f | ~2800 | Greggs shops in the UK | | 🥐
+f | ~1510 | McDonald's restaurants in the UK | | 🍟
+f | ~1020 | KFC restaurants in the UK | | 🍗
+f | ~1330 | Domino's Pizza shops in the UK | | 🍕
+f | ~2080 | Subway shops in the UK | | 🥪
+src: whito.co.uk/research/uk-high-street-business-counts (Office for National Statistics)
+f | ~46600 | Takeaway businesses in the UK | | 🥡
+f | ~29900 | Pub and bar businesses in the UK | | 🍺
+f | ~52700 | Hair and beauty businesses in the UK | | 💇
+src: tea.co.uk (UK Tea and Infusions Association)
+k | ~100000000 | Cups of tea drunk in the UK every day | | ☕
+src: common knowledge
+k | 57 | Varieties on a tin of Heinz | | 🥫
+k | 12 | Eggs in a dozen | | 🥚
+k | 13 | Rolls in a baker's dozen | | 🥖
+f | 568 | Millilitres in a pint | | 🍺
+
+## Toys and games
+src: www.brickfanatics.com/the-biggest-lego-sets-of-all-time-june-2026
+f | 12060 | Pieces in the biggest LEGO set | | 🧱 | The Sagrada Família, out in 2026
+f | 10001 | Pieces in the LEGO Eiffel Tower | | 🗼
+f | 9090 | Pieces in the LEGO Titanic | | 🚢
+f | 7541 | Pieces in the big LEGO Millennium Falcon | | 🚀
+src: en.wikipedia.org/wiki/Lego
+f | ~36000000000 | LEGO bricks made in a year | | 🧱
+f | ~600000000000 | LEGO pieces made by 2015 | | 🧱
+a | 915103765 | Ways to join six of the same LEGO brick | | 🧱 | All with eight studs on top
+src: en.wikipedia.org/wiki/Monopoly_(game)
+k | 1500 | Money you start Monopoly with | £ | 💷
+k | 40 | Spaces on a Monopoly board | | 🎲
+f | 400 | Price of Mayfair in Monopoly | £ | 🎩
+f | 60 | Price of the Old Kent Road in Monopoly | £ | 🏚️
+f | 32 | Houses in a Monopoly set | | 🏠
+src: en.wikipedia.org/wiki/Scrabble
+k | 100 | Tiles in a Scrabble set | | 🔤
+k | 225 | Squares on a Scrabble board | | 🔤
+a | 876 | Record score in a tournament Scrabble game | | 🔤
+f | ~150000000 | Scrabble sets sold around the world | | 🔤
+src: en.wikipedia.org/wiki/Pokémon
+k | 1025 | Kinds of Pokémon | | ⚡ | As of early 2026
+k | 151 | Pokémon in the very first games | | ⚡
+src: en.wikipedia.org/wiki/Mr._Men
+k | ~250000000 | Mr. Men and Little Miss books sold | | 📚
+src: common knowledge
+k | 52 | Cards in a pack, without the jokers | | 🃏
+k | 64 | Squares on a chessboard | | ♟️
+k | 32 | Pieces in a chess set | | ♟️
+k | 28 | Dominoes in a set | | 🎲
+k | 90 | Numbers in a game of bingo | | 🎱
+k | 21 | Spots on a dice | | 🎲
+k | 3 | Darts you throw on each turn | | 🎯
+k | 54 | Coloured squares on a Rubik's Cube | | 🧊
+
+## Books and stories
+src: en.wikipedia.org/wiki/List_of_best-selling_books
+k | ~600000000 | Harry Potter books sold | | 🪄
+f | ~100000000 | Copies of The Hobbit sold | | 💍
+f | ~80000000 | Copies of The Da Vinci Code sold | | 🕵️
+k | ~43000000 | Copies of The Very Hungry Caterpillar sold | | 🐛
+f | ~150000000 | Peter Rabbit books sold | | 🐰
+f | ~20000000 | Copies of Charlie and the Chocolate Factory sold | | 🍫
+f | ~160000000 | Twilight books sold | | 🧛
+src: en.wikipedia.org/wiki/Harry_Potter
+k | 766 | Pages in the longest Harry Potter book | | 📖 | Order of the Phoenix
+f | 1083594 | Words in all seven Harry Potter books | | 📚
+src: common knowledge
+k | 7 | Harry Potter books | | 🦉
+k | 40 | Thieves Ali Baba met | | 🏺
+
+## History
+src: en.wikipedia.org/wiki/The_Mousetrap
+f | ~30000 | London performances of The Mousetrap | | 🪤 | It reached 30,000 in March 2025
+src: en.wikipedia.org/wiki/List_of_British_monarchs_by_length_of_reign
+k | 25782 | Days Elizabeth II was Queen | | 👑 | Just over 70 years
+f | 23226 | Days Victoria was Queen | | 👑
+f | 13795 | Days Henry VIII was King | | 🍗
+f | 327 | Days Edward VIII was King | | 💔 | He gave it up to marry Wallis Simpson
+a | 9 | Days Lady Jane Grey was Queen | | 👑
+a | 788 | Days Richard III was King | | 🐎 | He was found under a car park in Leicester
+a | 282 | Days Harold was King before Hastings | | 🏹
+src: en.wikipedia.org/wiki/Titanic
+f | 2208 | People aboard the Titanic | | 🚢
+k | 20 | Lifeboats on the Titanic | | 🛟
+k | 4 | Funnels on the Titanic | | 🚢 | One of them was mostly for show
+f | 269 | Length of the Titanic | metres | 🚢
+f | ~3000000 | Rivets in the Titanic | | 🔩
+src: common knowledge
+k | 6 | Wives of Henry VIII | | 💍
+k | 1066 | The year of the Battle of Hastings | | 🏹
+k | 1966 | The year England's men won the World Cup | | 🏆
+k | 240 | Old pennies in a pound | | 🪙
+f | 116 | Years the Hundred Years' War lasted | | ⚔️
+
+## Space
+src: en.wikipedia.org/wiki/List_of_moons
+f | 293 | Known moons of Saturn | | 🪐
+f | 115 | Known moons of Jupiter | | 🌕
+k | 2 | Moons of Mars | | 🌑
+f | 29 | Known moons of Uranus | | 🌌
+src: en.wikipedia.org/wiki/List_of_Solar_System_objects_by_size
+k | 12742 | Distance across the Earth | km | 🌍
+k | 3475 | Distance across the Moon | km | 🌕
+f | 1391400 | Distance across the Sun | km | ☀️
+f | 6779 | Distance across Mars | km | 🔴
+f | 139772 | Distance across Jupiter | km | 🪐
+a | 2377 | Distance across Pluto | km | ❄️
+src: en.wikipedia.org/wiki/Moon
+f | ~238900 | Distance from the Earth to the Moon | miles | 🌙
+src: en.wikipedia.org/wiki/Moon_landing
+k | 12 | People who have walked on the Moon | | 🧑‍🚀
+src: common knowledge
+k | 8 | Planets going round the Sun | | 🪐
+k | 365 | Days the Earth takes to go round the Sun | | 🌍
+
+## People and bodies
+src: en.wikipedia.org/wiki/List_of_bones_of_the_human_skeleton
+k | 206 | Bones in a grown-up | | 🦴
+f | ~270 | Bones in a newborn baby | | 👶 | Some of them join up as you grow
+f | 27 | Bones in your hand | | ✋
+f | 26 | Bones in your foot | | 🦶
+k | 24 | Ribs in your body | | 🩻
+src: en.wikipedia.org/wiki/Human_tooth
+k | 32 | Teeth in a full grown-up set | | 🦷
+k | 20 | Baby teeth in a full set | | 🦷
+src: en.wikipedia.org/wiki/Human_body
+a | ~30000000000000 | Cells in your body | | 🧬
+src: en.wikipedia.org/wiki/Robert_Wadlow
+f | 272 | Height of the tallest man ever | cm | 📏 | Robert Wadlow, 8 feet 11 inches
+f | 199 | Weight of the tallest man ever | kilos | ⚖️ | Robert Wadlow
+
+## Everyday numbers
+src: arithmetic and common knowledge
+k | 1440 | Minutes in a day | | ⏰
+k | 3600 | Seconds in an hour | | ⏱️
+k | 86400 | Seconds in a day | | ⏱️
+k | 168 | Hours in a week | | 🗓️
+k | 8760 | Hours in a normal year | | 🗓️
+k | 604800 | Seconds in a week | | ⏰
+f | 31536000 | Seconds in a normal year | | 🎆
+k | 52 | Weeks in a year | | 🗓️
+k | 26 | Letters in the alphabet | | 🔤
+k | 1000 | Grams in a kilo | | ⚖️
+f | 1760 | Yards in a mile | | 📏
+f | 5280 | Feet in a mile | | 👣
+k | 100 | Years in a century | | 🎂
+k | 360 | Degrees in a circle | | ⭕
+k | 100 | Temperature water boils at | °C | 🫖
+k | 999 | The number for an emergency | | 🚒
+f | 14 | Pounds in a stone | | ⚖️
+k | 24 | Doors on an advent calendar | | 🎄
+k | 5000 | Metres in a 5K run | | 👟
+k | 70 | Speed limit on a motorway | mph | 🚗
+f | 650 | MPs in the House of Commons | | 🏛️
