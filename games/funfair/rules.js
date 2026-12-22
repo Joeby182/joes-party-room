@@ -186,7 +186,8 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
     }
     // Nobody's phone finished a group game: call it off, and give everyone a little something.
     if (def().group && !m.all && ids.some(id => !auto(by(id)))) { const won = {}; ids.forEach(id => { won[id] = gain(by(id), 3, "mini"); }); enter("mgres", { res, at, won, off: 1 }); return say("mgres", { win: [] }); }
-    const pr = PRIZES[Math.max(2, Math.min(6, ids.length))], won = {}; ids.forEach(id => { const p = by(id), k = at[id]; won[id] = gain(p, pr[k - 1] || 2, "mini"); if (k === 1) { p.st.wins++; if (ids.some(q => at[q] > 1)) p.dice = 1; } });
+    // Scoring nothing never wins more than 3, however many others drew with you.
+    const pr = PRIZES[Math.max(2, Math.min(6, ids.length))], won = {}; ids.forEach(id => { const p = by(id), k = at[id]; won[id] = gain(p, res[id] > 0 ? pr[k - 1] || 2 : Math.min(3, pr[k - 1] || 2), "mini"); if (k === 1) { p.st.wins++; if (ids.some(q => at[q] > 1)) p.dice = 1; } });
     enter("mgres", { res, at, won }); say("mgres", { win: ids.filter(id => at[id] === 1) });
   }
 
