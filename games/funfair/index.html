@@ -150,6 +150,7 @@ button:disabled{opacity:.5;cursor:default}
 #wipe{position:fixed;inset:0;z-index:20;pointer-events:none;visibility:hidden;background:repeating-conic-gradient(from 0deg at 50% 50%,var(--red) 0 15deg,#fff 15deg 30deg);clip-path:circle(0)}
 #wipe.go{visibility:visible;animation:wipe .9s ease-in-out}
 @keyframes wipe{0%{clip-path:circle(0)}45%,55%{clip-path:circle(75%)}100%{clip-path:circle(0)}}
+body.solo .corner,body.solo .links,body.solo #fsBtn{display:none!important}
 </style>
 </head>
 <body>

@@ -13,7 +13,7 @@ const S = () => G.S, plural = (n, one, many = one + "s") => `${n} ${n === 1 ? on
 function lobby(keep) { return { v: 1, gid: Math.random().toString(36).slice(2, 9), screen: "lobby", len: prefs.len, captain: keep ? keep.captain : null, kicked: keep ? keep.kicked : [], order: [], traps: {}, booths: [], phase: "", k: 0, d: {}, rem: 0, total: 0, paused: false, winners: [], awards: [],
   players: keep ? keep.players.filter(p => p.on || R.isBot(p.id)).map(p => Object.assign(G.newPlayer(p.id, p.name, p.char, p.col), { on: p.on })) : [] }; }
 function boot(state) { G = R.create({ map, minis: Fair.games.filter(d => !d.off), say: heard, recent: (store(USED) || []).slice(-24), demo: !!demo, S: state }); if (!state) G.S = lobby(); }
-function save() { S().at = Date.now(); store(SAVE, S()); }
+function save() { if (PR.params.get("solo")) return; S().at = Date.now(); store(SAVE, S()); }
 // What the phones need, and no more: they get this every time something changes.
 function publish() {
   if (!room) return; const s = S(), g = s.mg, c = s.screen === "game" ? G.cur() : null;
@@ -218,13 +218,16 @@ let wake = null; async function keepAwake() { try { if (navigator.wakeLock && !w
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S().screen === "game") keepAwake(); });
 
 /* ================= start ================= */
-const old = demo ? null : store(SAVE); boot(null);
+const old = demo || PR.params.get("solo") ? null : store(SAVE); boot(null);
 // A refresh carries on where it was: the lobby keeps its players, a game comes back paused.
 if (old && old.v === 1 && Date.now() - (old.at || 0) < 6 * 3600e3 && old.players.every(p => map.nodes[p.at])) { old.players.forEach(p => p.on = R.isBot(p.id)); if (old.screen === "game") old.paused = "back"; boot(old); }
 Fair.load(B.ART || B.art).then(() => {}); Fair.load(CH.flatMap(c => ["idle", "blink", "walk", "bw", "cheer", "happy", "sad", "fly", "go"].map(q => `c-${c}-${q}`)));
 soundLabel(); draw(); fit();
 if (demo) { for (let i = 0; i < demo; i++) onPhone({ t: "join", id: "bot-" + i, name: ["Barry", "Sheila", "Trev", "Maureen", "Kev", "Doris"][i] }); G.start(PR.params.get("len") || "short"); draw(); }
-else { room = PR.host({ key: "funfair", onMessage: onPhone, peek: S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } }); drawJoin(); TVNav.autofocus(); }
+else { room = PR.host({ key: PR.params.get("solo") ? "funfair-solo" : "funfair", onMessage: onPhone, peek: S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } }); drawJoin(); TVNav.autofocus(); }
 requestAnimationFrame(frame);
-window.__fair = { join: onPhone, sync: draw, get S() { return S(); }, get G() { return G; }, command, B }; // for tests
+// solo.html: the TV and a phone together on one phone, with pretend players.
+const soloPage = +PR.params.get("solo") || 0; if (soloPage) { if (window.PRBots) PRBots.detach("funfair-solo"); document.body.classList.add("solo"); if (R.LENGTHS[PR.params.get("len")]) S().len = PR.params.get("len"); if (S().screen !== "lobby" || S().players.length) { G.S = lobby(); S().len = PR.params.get("len") || "short"; draw(); } }
+function solo(n) { ["Barry", "Sheila", "Trev", "Maureen", "Kev"].slice(0, n).forEach((name, i) => addPlayer({ id: "bot-" + i, name })); fixCaptain(); sync(); }
+window.__fair = { solo, join: onPhone, sync: draw, get S() { return S(); }, get G() { return G; }, command, B }; // for tests
 }
