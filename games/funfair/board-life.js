@@ -5,7 +5,7 @@
  * Pictures and the RIDES line are made by tools/funfair-art (board.py life, then lifepack.py). */
 window.FairLife = (function () {
 "use strict";
-const RIDES = {"wheel": {"x": 250.0, "y": 0.0, "w": 540.0, "h": 276.92, "n": 18, "cols": 4}, "carousel": {"x": 341.15, "y": 380.0, "w": 268.46, "h": 230.0, "n": 24, "cols": 5}, "rink": {"x": 1108.08, "y": 421.15, "w": 246.15, "h": 136.15, "n": 1, "cols": 1}, "pond": {"x": 354.62, "y": 690.0, "w": 275.38, "h": 138.46, "n": 1, "cols": 1}};
+const RIDES = {"wheel": {"x": 250.0, "y": 0.0, "w": 540.0, "h": 276.92, "n": 18, "cols": 4}, "carousel": {"x": 341.15, "y": 380.0, "w": 268.46, "h": 230.0, "n": 24, "cols": 5}, "rink": {"x": 1108.08, "y": 421.15, "w": 246.15, "h": 136.15, "n": 1, "cols": 1}, "pond": {"x": 354.62, "y": 690.0, "w": 275.38, "h": 138.46, "n": 1, "cols": 1}, "waltzer": {"x": 1090.0, "y": 672.69, "w": 280.0, "h": 178.46, "n": 40, "cols": 6}};
 const FPS = { wheel: 9, carousel: 15, waltzer: 15 }, SE = Math.sin(50 * Math.PI / 180), TAU = Math.PI * 2;
 const base = document.currentScript ? new URL("art/", document.currentScript.src).href : "art/", pics = {};
 function pic(n) { let p = pics[n]; if (!p) { p = pics[n] = { ok: false, im: new Image() }; p.im.onload = () => { p.ok = true; }; p.im.src = `${base}life-${n}.webp`; } return p; }
