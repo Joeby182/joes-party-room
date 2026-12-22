@@ -7,12 +7,13 @@
   const anyOf = (g, list) => g.fromSeat(g.pick(list.map(g.seatOf).sort((a, b) => a - b))), any = n => Math.floor(Math.random() * n);
 
   /* ---------- 9. Prize Auction: secret bids on a mystery box ---------- */
-  const PRIZES = [["pz_banana", "a banana skin", -4], ["pz_boot", "a smelly boot", 0], ["pz_sock", "one sock", 1], ["pz_fish", "a goldfish", 5], ["pz_telly", "an old telly", 7], ["pz_teddy", "a giant teddy", 9], ["pz_cup", "a gold cup", 12], ["pz_crown", "a crown", 16]];
+  const PRIZES = [["pz_banana", "a banana skin", -4], ["pz_boot", "a smelly boot", 0], ["pz_sock", "one sock", 1], ["pz_fish", "a goldfish", 5], ["pz_telly", "an old telly", 7], ["pz_teddy", "a giant teddy", 9], ["pz_cup", "a gold cup", 12], ["pz_crown", "a crown", 16],
+    ["pigeon", "a cross pigeon", -3], ["pie", "a cold pie", 2], ["apple_red", "a toffee apple", 3], ["pl_alien", "a squeaky alien", 4], ["jar", "a jar of sweets", 6], ["pl_penguin", "a toy penguin", 6], ["pl_uni", "a fluffy unicorn", 8], ["bob_gold", "a golden duck", 13]];
   Fair.add({
     id: "auction", most: 110, name: "Prize Auction", skill: "bluffing", icon: "mystery", bg: "stallbg", secs: 0, unit: "tokens", group: true, fits: [2, 6], music: "ff-tense", noScore: true,
     how: ["Bid in secret for a mystery box. Highest bid pays up and wins it.", "You each get a different clue. Tokens you keep still count."], art: ["mystery", "token", ...PRIZES.map(p => p[0])],
     make(g) {
-      const n = g.players.length, money = Array(n).fill(20), won = g.players.map(() => []), lots = g.shuffle(PRIZES.slice()).slice(0, 4), ROUNDS = 4; if (!lots.some(p => p[2] >= 9)) lots[g.ri(0, 3)] = PRIZES[g.ri(5, 7)];
+      const n = g.players.length, money = Array(n).fill(20), won = g.players.map(() => []), lots = g.shuffle(PRIZES.slice()).slice(0, 4), ROUNDS = 4; if (!lots.some(p => p[2] >= 9)) lots[g.ri(0, 3)] = g.pick(PRIZES.filter(p => p[2] >= 9));
       let r = 0, ph = "", t = 0, bid = 4, clues = [], bids = null, win = -1, drag = false; const worth = i => money[i] + won[i].reduce((a, p) => a + p[2], 0);
       function lot() { const real = lots[r]; const deck = g.players.map(() => g.shuffle([real, ...g.shuffle(PRIZES.filter(p => p !== real)).slice(0, 2)])); clues = g.players.map((_, i) => deck[g.seatOf(i)]); ph = "bid"; t = 0; bid = Math.min(4, money[0]); bids = null; win = -1; g.fx("ff-gavel"); }
       function send() { if (ph !== "bid") return; ph = "wait"; t = 0; g.clock(null); g.fx("tap"); g.table(bid, (p, i) => { const v = clues[i].reduce((a, q) => a + q[2], 0) / 3; return clamp(Math.round(v * g.rf(.45, 1.05) + g.rf(-1, 1)), 0, money[i]); }, all => { bids = all; ph = "show"; t = 0; g.fx("drumroll-short"); }, .9); }

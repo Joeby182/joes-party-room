@@ -5,7 +5,7 @@
  * Pictures and the RIDES line are made by tools/funfair-art (board.py life, then lifepack.py). */
 window.FairLife = (function () {
 "use strict";
-const RIDES = {"wheel": {"x": 250.0, "y": 0.0, "w": 540.0, "h": 276.92, "n": 18, "cols": 4}};
+const RIDES = {"wheel": {"x": 250.0, "y": 0.0, "w": 540.0, "h": 276.92, "n": 18, "cols": 4}, "carousel": {"x": 341.15, "y": 380.0, "w": 268.46, "h": 230.0, "n": 24, "cols": 5}, "rink": {"x": 1108.08, "y": 421.15, "w": 246.15, "h": 136.15, "n": 1, "cols": 1}, "pond": {"x": 354.62, "y": 690.0, "w": 275.38, "h": 138.46, "n": 1, "cols": 1}};
 const FPS = { wheel: 9, carousel: 15, waltzer: 15 }, SE = Math.sin(50 * Math.PI / 180), TAU = Math.PI * 2;
 const base = document.currentScript ? new URL("art/", document.currentScript.src).href : "art/", pics = {};
 function pic(n) { let p = pics[n]; if (!p) { p = pics[n] = { ok: false, im: new Image() }; p.im.onload = () => { p.ok = true; }; p.im.src = `${base}life-${n}.webp`; } return p; }
@@ -37,7 +37,7 @@ const DUCKS = [["yellow", 0, 1], ["pink", 1.15, 1], ["blue", 2.45, .96], ["gold"
 function pond(c, t) {
   if (!ride(c, "pond", 0)) return; const X = 470, Y = 767;
   DUCKS.map(([k, a0, r], i) => { const a = a0 + t * (r > .6 ? .16 : .25) + Math.sin(t * .5 + i * 2) * .1, x = Math.cos(a) * 98 * r, y = Math.sin(a) * 52 * r; return { k, i, x: X + x, y: Y + y * SE, f: Math.atan2(-Math.sin(a) * 98, Math.cos(a) * 52) + Math.sin(t * .9 + i) * .16 }; }).sort((a, b) => a.y - b.y).forEach(q => {
-    const b = Math.sin(t * 2.6 + q.i * 1.7), g = (t * .5 + q.i * .37) % 1; c.lineWidth = 1.6; c.strokeStyle = `rgba(255,255,255,${.5 * (1 - g)})`; c.beginPath(); c.ellipse(q.x, q.y + 3, 14 + g * 14, 8 + g * 8, 0, 0, TAU); c.stroke(); blob(c, q.x + 3, q.y + 2, 17, 10, "rgba(8,60,120,.3)"); facing(c, "duck_" + q.k, q.f, q.x, q.y - 8 + b * 1.6, 62);
+    if (!pic("duck_" + q.k).ok) return; const b = Math.sin(t * 2.6 + q.i * 1.7), g = (t * .5 + q.i * .37) % 1; c.lineWidth = 1.6; c.strokeStyle = `rgba(255,255,255,${.5 * (1 - g)})`; c.beginPath(); c.ellipse(q.x, q.y + 3, 14 + g * 14, 8 + g * 8, 0, 0, TAU); c.stroke(); blob(c, q.x + 3, q.y + 2, 17, 10, "rgba(8,60,120,.3)"); facing(c, "duck_" + q.k, q.f, q.x, q.y - 8 + b * 1.6, 62);
   });
 }
 
