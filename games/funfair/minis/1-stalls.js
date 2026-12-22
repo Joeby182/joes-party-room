@@ -15,7 +15,7 @@
         start: next,
         step(dt) {
           t += dt; ring = Math.max(0, ring - dt);
-          g.clock(ph === "aim" ? 12 - (t - from) : null, 12); if (ph === "aim" && t - from > 12) this.down();
+          g.clock(ph === "aim" && t - from > 6 ? 12 - (t - from) : null, 6); if (ph === "aim" && t - from > 12) this.down();
           if (ph === "aim") pos = needle();
           else if (ph === "swing" && t > .26) { ph = "rise"; t = 0; g.fx("thud"); g.fx("ff-whack"); g.shake(12); g.buzz(60); }
           else if (ph === "rise") {

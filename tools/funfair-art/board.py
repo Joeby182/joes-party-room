@@ -48,7 +48,7 @@ nodes['r24']['to']='r3'; nodes['m8']['to']='r11'          # where each slide com
 for k in 'r5 r13 r20 r36 m9'.split(): nodes[k]['booth']=True   # the ticket booth moves between these
 def write():
     out=os.path.join(HERE,'../../games/funfair/board-map.js'); rows=',\n'.join(f'    {k}: {json.dumps(v)}' for k,v in nodes.items())
-    open(out,'w').write('/* The funfair board: every space, where it is on art/board.webp (1600 x 1000) and where it leads.\n * Made by tools/funfair-art/board.py. Two entries in next is a fork. */\n'+f'window.FairMap = {{\n  w: 1600, h: 1000, start: "{START}",\n  nodes: {{\n{rows},\n  }},\n}};\n')
+    open(out,'w').write('/* The funfair board: every space, where it is on art/board.webp (1600 x 1000) and where it leads.\n * Made by tools/funfair-art/board.py. Two entries in next is a fork. */\n'+f'window.FairMap = {{\n  w: 1600, h: 1000, ph: 1090, start: "{START}",\n  nodes: {{\n{rows},\n  }},\n}};\n')
 def check():
     from collections import Counter
     print(len(nodes),'spaces',dict(Counter(v['type'] for v in nodes.values())),'gaps',[round(g) for g in gaps],'forks',[k for k,v in nodes.items() if len(v['next'])>1])

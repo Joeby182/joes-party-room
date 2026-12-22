@@ -1,10 +1,11 @@
 /* The rides on the board, going round: big wheel, carousel, waltzer, dodgems and the duck pond.
  *   FairLife.draw(c, t)   c is already scaled to map units (1600 x 1000); t is seconds. Call it straight after the board picture.
+ * FairLife.seat(k) is where the big wheel's car k (0 to 9) hangs just now, for anyone riding in it; FairLife.spin = 8 speeds the wheel up.
  * Rides are sheets of patches cut to lie exactly over art/board.webp. The dodgems and ducks are driven from here.
  * Pictures and the RIDES line are made by tools/funfair-art (board.py life, then lifepack.py). */
 window.FairLife = (function () {
 "use strict";
-const RIDES = {};
+const RIDES = {"wheel": {"x": 250.0, "y": 0.0, "w": 540.0, "h": 276.92, "n": 18, "cols": 4}};
 const FPS = { wheel: 9, carousel: 15, waltzer: 15 }, SE = Math.sin(50 * Math.PI / 180), TAU = Math.PI * 2;
 const base = document.currentScript ? new URL("art/", document.currentScript.src).href : "art/", pics = {};
 function pic(n) { let p = pics[n]; if (!p) { p = pics[n] = { ok: false, im: new Image() }; p.im.onload = () => { p.ok = true; }; p.im.src = `${base}life-${n}.webp`; } return p; }
@@ -41,12 +42,15 @@ function pond(c, t) {
 }
 
 // The wheel's cars hang the right way up whatever the wheel does, so they are pictures of their own.
-function wheel(c, t) {
-  const r = RIDES.wheel, g = pic("gond"); if (!r || !g.ok) return; const n = Math.floor(t * FPS.wheel), i = n % r.n; if (!ride(c, "wheel", i)) return; const s = g.im.height;
-  for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 + (n % (r.n * 10)) / r.n * Math.PI / 5, x = 455 + Math.cos(a) * 161.2, y = 114.5 - Math.sin(a) * 103.6; c.drawImage(g.im, k % 5 * s, 0, s, s, x - 31, y - 31, 62, 62); }
+let turn = 0; const seat = k => { const a = k * Math.PI / 5 + Math.floor(turn) / 18 * Math.PI / 5; return { x: 455 + Math.cos(a) * 161.2, y: 114.5 - Math.sin(a) * 103.6 }; };
+function wheel(c, dt) {
+  turn = (turn + dt * FPS.wheel * api.spin) % 180;
+  const r = RIDES.wheel, g = pic("gond"); if (!r || !g.ok) return; const i = Math.floor(turn) % r.n; if (!ride(c, "wheel", i)) return; const s = g.im.height;
+  for (let k = 0; k < 10; k++) { const q = seat(k); c.drawImage(g.im, k % 5 * s, 0, s, s, q.x - 31, q.y - 31, 62, 62); }
 }
 let was = 0;
-return { draw(c, t) {
-  const dt = Math.max(0, Math.min(.1, t - was)); was = t; wheel(c, t); ["carousel", "waltzer"].forEach(k => RIDES[k] && ride(c, k, Math.floor(t * FPS[k]) % RIDES[k].n)); rink(c, dt); pond(c, t);
+const api = { spin: 1, seat, draw(c, t) {
+  const dt = Math.max(0, Math.min(.1, t - was)); was = t; wheel(c, dt); ["carousel", "waltzer"].forEach(k => RIDES[k] && ride(c, k, Math.floor(t * FPS[k]) % RIDES[k].n)); rink(c, dt); pond(c, t);
 } };
+return api;
 })();

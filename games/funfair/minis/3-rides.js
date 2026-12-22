@@ -76,7 +76,7 @@
         down(p) { if (ph === "aim") grab = { y: p.y, a: ang }; }, move(p) { if (grab && ph === "aim") { const a = clamp(grab.a + (grab.y - p.y) * .0065, .22, 1.42); if (Math.abs(a - ang) > .02) g.fx("tick", { vol: .15 }); ang = a; } }, up() { grab = null; },
         hold(id, on) { if (id !== "fire" || ph !== "aim") return; if (on) { hold = true; pow = 0; up = 1; } else if (hold) { hold = false; ph = "fly"; t = 0; const v = 13 + 21 * pow; b = { x: 0, y: 3, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: 0 }; g.fx("ff-cannon"); g.voice(g.me.char, "go"); g.shake(16); g.buzz(90); g.burst(px(0) + Math.cos(ang) * 62, gy() - 34 - Math.sin(ang) * 62, ["#fff", "#e6ebf5", "#cfd6e4"], 24, { v: 200, r: 11, g: -60 }); } },
         step(dt) {
-          t += dt; g.clock(ph === "aim" ? 15 - t : null, 15); if (ph === "aim" && t > 15) { if (!hold) this.hold("fire", true); else this.hold("fire", false); }
+          t += dt; g.clock(ph === "aim" && t > 8 ? 15 - t : null, 7); if (ph === "aim" && t > 15) { if (!hold) this.hold("fire", true); else this.hold("fire", false); }
           if (hold) { pow += up * dt * 1.05; if (pow > 1) { pow = 1; up = -1; } if (pow < 0) { pow = 0; up = 1; } if (Math.random() < dt * 14) g.fx("tick", { vol: .3, rate: .7 + pow }); }
           if (ph === "fly") for (let i = 0; i < 3; i++) { const d = dt / 3 * 1.35; b.vy -= 9.8 * d; b.vx += wind * d * .55; b.x += b.vx * d; b.y += b.vy * d; b.r = Math.atan2(b.vy, b.vx);
             if (wall && !b.bonk && Math.abs(b.x - wall) < 4 && b.y < WALLH * .72 * (1 - Math.abs(b.x - wall) / 9)) { b.bonk = 1; b.vx *= -.25; b.vy = 2; g.fx("boing"); g.shake(8); g.voice(g.me.char, "aww"); }

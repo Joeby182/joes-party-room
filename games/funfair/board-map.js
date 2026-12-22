@@ -1,7 +1,7 @@
 /* The funfair board: every space, where it is on art/board.webp (1600 x 1000) and where it leads.
  * Made by tools/funfair-art/board.py. Two entries in next is a fork. */
 window.FairMap = {
-  w: 1600, h: 1000, start: "r0",
+  w: 1600, h: 1000, ph: 1090, start: "r0",
   nodes: {
     r0: {"x": 800, "y": 893, "type": "token", "next": ["r1"]},
     r1: {"x": 710, "y": 890, "type": "token", "next": ["r2"]},

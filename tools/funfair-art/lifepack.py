@@ -10,7 +10,9 @@ AREA=dict(wheel=(250,0,540,300),carousel=(335,370,330,260),waltzer=(1090,665,280
 b=Image.open(board).convert('RGB'); src=open(G+'board-life.js').read(); rides=json.loads(re.search(r'RIDES = (\{.*?\});',src).group(1))
 if os.path.exists(L+'/skirt.png'):
     s=Image.open(L+'/skirt.png').convert('RGB'); out=Image.new('RGB',(3200,2180)); out.paste(b.crop((0,0,3200,2000)),(0,0)); m=Image.new('L',s.size,255); m.paste(Image.linear_gradient('L').resize((3200,60)),(0,0)); out.paste(s,(0,2180-s.size[1]),m); b=out
-    b.save(A+'board.webp',quality=84,method=6); print('board',b.size)
+    a=np.asarray(b).copy(); l,q=a[1688:1772,1590].astype(float),a[1688:1772,1606].astype(float)     # a hairline where the path's two ends meet
+    for x in range(1590,1607): f=(x-1590)/16; a[1688:1772,x]=l*(1-f)+q*f
+    b=Image.fromarray(a); b.save(A+'board.webp',quality=84,method=6); print('board',b.size)
 for k,(x,y,w,h) in AREA.items():
     f=sorted(glob.glob(f'{L}/{k}-*.png'))
     if not f: continue
