@@ -202,6 +202,13 @@ html.tv .pic{transition:none}html.tv .door,html.tv .cast{animation:none}
   });
   TVNav.autofocus();
 }
+
+// Holding the big title for two seconds opens the funfair mini-games being tried out. They aren't on the shelves yet.
+{ const h = document.querySelector("h1"); let timer = 0, at = null; const drop = () => clearTimeout(timer);
+  h.style.cssText += ";user-select:none;-webkit-user-select:none;-webkit-touch-callout:none";
+  h.addEventListener("pointerdown", e => { drop(); at = [e.clientX, e.clientY]; timer = setTimeout(() => location.href = "games/funfair/try.html", 2000); });
+  addEventListener("pointermove", e => { if (at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 30) drop(); });
+  ["pointerup", "pointercancel"].forEach(n => addEventListener(n, drop)); h.addEventListener("contextmenu", e => e.preventDefault()); }
 </script>
 </body>
 </html>

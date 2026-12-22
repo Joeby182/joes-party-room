@@ -51,6 +51,10 @@ textarea{width:100%;border:3px solid var(--ink);border-radius:14px;padding:8px 1
 #quit{position:absolute;left:calc(var(--px,0px) + 8px);top:calc(env(safe-area-inset-top) + 8px);width:46px;height:46px;border-radius:50%;border:4px solid var(--ink);background:var(--cream);font:800 22px/1 "Baloo 2",system-ui;padding:0;z-index:2}
 #turn{display:none}
 .hide{display:none!important}
+.loop{display:inline-block;background-repeat:no-repeat;background-size:auto 100%;animation:loop .62s steps(var(--n)) infinite}
+@keyframes loop{to{background-position:calc(var(--n)*var(--w)*-1) 0}}
+#cast .loop{--w:64px;width:64px;height:64px;display:block;margin:0 auto}.row .loop{--w:46px;width:46px;height:46px}.sheet .im .loop{--w:128px;width:128px;height:128px}.tile .loop{--w:70px;width:70px;height:70px}
+.row img.sad{transform-origin:50% 92%;animation:sulk 1.8s ease-in-out infinite alternate}@keyframes sulk{from{transform:rotate(-3deg)}to{transform:rotate(3deg) scaleY(.96)}}
 .load{font:400 24px Chango,system-ui;color:#fff}
 @media (orientation:landscape) and (max-height:500px){#turn{display:grid;position:fixed;inset:0;z-index:90;background:var(--ink);color:#fff;place-items:center;font:400 26px Chango,system-ui;text-align:center;padding:20px}}
 </style>
@@ -79,13 +83,13 @@ textarea{width:100%;border:3px solid var(--ink);border-radius:14px;padding:8px 1
 const $ = id => document.getElementById(id), KEY = "pr.fair.try", esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 let mem = { char: "duck", best: {}, mark: {}, note: {} }; try { Object.assign(mem, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
-const LABEL = { keep: "Keep", change: "Change", bin: "Bin" }, img = n => `<img src="art/${n}.webp" alt="" loading="lazy">`, icon = d => img(d.menuIcon || d.icon);
+const LABEL = { keep: "Keep", change: "Change", bin: "Bin" }, img = n => (/^c-\w+-(walk|bw|pole|cheer)$/.test(n) ? `<span class="loop" style="--n:${n.endsWith("walk") ? 8 : 6};background-image:url(art/${n}.webp)"></span>` : `<img src="art/${n}.webp" alt="" loading="lazy"${n.endsWith("-sad") ? ' class="sad"' : ""}>`), icon = d => img(d.menuIcon || d.icon);
 let live = null, token = 0;
 
 function menu() {
   const done = Fair.games.filter(d => mem.mark[d.id]).length;
   $("lead").textContent = `Tap a game to try it. ${done ? `You've marked ${done} of ${Fair.games.length}.` : "The other players are pretend."}`;
-  $("cast").innerHTML = Object.entries(Fair.CHARS).map(([k, v]) => `<button type="button" data-char="${k}" aria-pressed="${mem.char === k}">${img(`c-${k}-${mem.char === k ? "happy" : "idle"}`)}${v.name}</button>`).join("");
+  $("cast").innerHTML = Object.entries(Fair.CHARS).map(([k, v]) => `<button type="button" data-char="${k}" aria-pressed="${mem.char === k}">${img(`c-${k}-${mem.char === k ? "cheer" : "idle"}`)}${v.name}</button>`).join("");
   $("grid").innerHTML = Fair.games.map((d, i) => `<button type="button" class="tile panel" data-game="${d.id}"><span class="im">${icon(d)}</span>${i + 1}. ${esc(d.name)}<small>${mem.best[d.id] != null ? `Best ${mem.best[d.id]}` : d.skill}</small>${mem.mark[d.id] ? `<span class="mk ${mem.mark[d.id]}">${LABEL[mem.mark[d.id]]}</span>` : ""}</button>`).join("");
   $("sound").textContent = Fair.soundOn ? "Sound: on" : "Sound: off";
 }
@@ -111,7 +115,7 @@ function result(d, r) {
   const mine = r.scores[0], best = mem.best[d.id] == null || mine > mem.best[d.id]; if (best) { mem.best[d.id] = mine; save(); }
   const rows = d.crew.map((p, i) => ({ p, i, s: r.scores[i], n: r.places[i] })).sort((a, b) => a.n - b.n || a.i - b.i), won = r.places[0] === 1;
   Fair.fx(won ? "fanfare" : "right"); Fair.voice(mem.char, won ? "yay" : "aww", { delay: 350 });
-  show(`<div class="sheet panel"><h2>${won ? "You won!" : `You came ${["", "1st", "2nd", "3rd", "4th"][r.places[0]]}`}</h2>${rows.map(q => `<div class="row ${q.i ? "" : "me"}"><i>${q.n}</i>${img(`c-${q.p.char}-${q.n === 1 ? "happy" : q.n === rows.length ? "sad" : "idle"}`)}<span>${q.i ? q.p.name : "You"}</span><b>${q.s}</b></div>`).join("")}${marks(d.id)}<div class="two"><button class="big" type="button" data-again="${d.id}">Again</button><button class="big g" type="button" data-next="${d.id}">Next game</button></div><button class="big b" type="button" data-menu="1">All games</button></div>`);
+  show(`<div class="sheet panel"><h2>${won ? "You won!" : `You came ${["", "1st", "2nd", "3rd", "4th"][r.places[0]]}`}</h2>${rows.map(q => `<div class="row ${q.i ? "" : "me"}"><i>${q.n}</i>${img(`c-${q.p.char}-${q.n === 1 ? "cheer" : q.n === rows.length ? "sad" : "idle"}`)}<span>${q.i ? q.p.name : "You"}</span><b>${q.s}</b></div>`).join("")}${marks(d.id)}<div class="two"><button class="big" type="button" data-again="${d.id}">Again</button><button class="big g" type="button" data-next="${d.id}">Next game</button></div><button class="big b" type="button" data-menu="1">All games</button></div>`);
 }
 function listText() {
   const of = m => Fair.games.filter(d => mem.mark[d.id] === m).map(d => d.name + (mem.note[d.id] ? ` (${mem.note[d.id].trim()})` : "")), notes = Fair.games.filter(d => !mem.mark[d.id] && mem.note[d.id]).map(d => `${d.name} (${mem.note[d.id].trim()})`);

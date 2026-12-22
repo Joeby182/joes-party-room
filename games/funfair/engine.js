@@ -17,6 +17,9 @@
  *
  * Players: g.players is everyone, you first: { name, char, col, bot }. In a group game g.table(mine, botPick, then)
  * gathers one secret choice from each player, and is the only place other people's choices come in.
+ * Characters move by themselves. Any picture called c-<character>-<pose> breathes, blinks, hops when happy, sags when
+ * sad and pops when the pose changes; g.who() also walks when it slides along. Options: still (don't move: a puzzle or a
+ * statue), ride (sitting in something, so never walk), phase (0..1, to drive a walk by hand). See "characters in motion".
  * A finished game reports { score, scores, places }: the board turns places into tokens and the bonus dice. */
 window.Fair = (function () {
   "use strict";
@@ -34,12 +37,17 @@ window.Fair = (function () {
   function pic(name) {
     if (pics[name]) return pics[name];
     const im = new Image(); im.decoding = "async";
-    const p = pics[name] = { im, ok: false };
-    p.done = new Promise(r => { im.onload = () => { p.ok = true; r(); }; im.onerror = () => { delete pics[name]; console.warn("No picture: " + name); r(); }; });
+    const p = pics[name] = { im, ok: false, name };
+    p.done = new Promise(r => { im.onload = () => { p.ok = true; r(); }; im.onerror = () => { setTimeout(() => delete pics[name], 5000); console.warn("No picture: " + name); r(); }; });
     im.src = ART + name + ".webp";
     return p;
   }
   const load = names => Promise.all([...new Set(names)].map(n => pic(n).done));
+
+  /* ---------- characters in motion ---------- */
+  // Loops drawn in 3D, one long picture each. [drawings, loops a second]. A pose uses its loop once that has loaded.
+  const LOOPS = { walk: [8, 1.5], bw: [6, 1.6], pole: [6, 1], cheer: [6, 1.7] }, ASLOOP = { happy: "cheer" };
+  const WHO = /^c-([a-z]+)-([a-z]+)$/;
 
   /* ---------- small helpers ---------- */
   const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
@@ -106,6 +114,7 @@ window.Fair = (function () {
       by: y => y, bs: 1,
       // Draw a picture w wide with its centre at x,y. o: r turn, fx flip, sx/sy stretch, a see-through, ax/ay which point sits at x,y (0..1), h fit to a height instead
       spr(name, x, y, w, o = {}) {
+        const m = WHO.exec(name); if (m) return actor(m[1], m[2], x, y, w, o);
         const p = pic(name); if (!p.ok) return 0;
         const ar = p.im.height / p.im.width; let hh = w * ar; if (o.h) { hh = o.h; w = hh / ar; }
         c.save(); c.translate(x, y); if (o.r) c.rotate(o.r); c.scale((o.fx ? -1 : 1) * (o.sx || 1), o.sy || 1); if (o.a != null) c.globalAlpha *= clamp(o.a);
@@ -113,7 +122,7 @@ window.Fair = (function () {
       },
       size: name => { const p = pic(name); return p.ok ? [p.im.width, p.im.height] : [1, 1]; },
       // A character standing with its feet at x,y. All the poses share one frame, so they line up.
-      who(char, pose, x, y, h, o = {}) { if (o.shadow !== 0) g.shadow(x, y, h * .3); g.spr(`c-${char}-${pose}`, x, y + h * .085, 0, Object.assign({ h: h * 1.17, ay: 1 }, o)); },
+      who(char, pose, x, y, h, o = {}) { if (o.shadow !== 0) g.shadow(x, y, h * .3); g.spr(`c-${char}-${pose}`, x, y + h * .085, 0, Object.assign({ h: h * 1.17, ay: 1, feet: 1 }, o)); },
       shadow(x, y, w, a = .22) { c.fillStyle = `rgba(20,24,70,${a})`; c.beginPath(); c.ellipse(x, y, w, w * .28, 0, 0, 7); c.fill(); },
       text(s, x, y, size = 24, o = {}) {
         c.font = `${o.body ? 800 : 400} ${size}px ${o.body ? '"Baloo 2"' : "Chango"},system-ui,sans-serif`; c.textAlign = o.align || "center"; c.textBaseline = "middle";
@@ -145,6 +154,36 @@ window.Fair = (function () {
     };
     let live = {};
 
+    // One character for this frame. Which one it is: the first Puddle drawn this frame is the first Puddle drawn last frame, and so on.
+    let cast = {}, seen = {}, now = 0;
+    function actor(char, pose, x, y, w, o) {
+      const n = seen[char] = (seen[char] || 0) + 1, key = char + n, id = char.charCodeAt(0) * .37 + char.length + n * .9;
+      let a = cast[key]; if (!a || now - a.t > .25) a = cast[key] = { pose, at: -9, x, y, vx: 0, face: 1, t: now };
+      const dt = now - a.t; if (dt > 0) { const v = (x - a.x) / dt; a.vx += ((Math.abs(v) > 900 ? 0 : v) - a.vx) * Math.min(1, dt * 14); a.x = x; a.t = now; }
+      if (a.pose !== pose) { a.pose = pose; a.at = now; }
+      const calm = o.still || o.phase != null, t = now + id; let show = pose, r = 0, sx = 1, sy = 1, up = 0, fx = !!o.fx, ph = o.phase;
+      const walk = o.feet && !o.still && !o.ride && (pose === "idle" || pose === "happy") && Math.abs(a.vx) > 45;
+      if (walk) { if (pic(`c-${char}-walk`).ok) { show = "walk"; fx = a.vx < 0; if (ph == null) ph = t * Math.min(2.1, .7 + Math.abs(a.vx) / 230) % 1; } else up = Math.abs(Math.sin(t * 11)) * .05; r = clamp(a.vx / 3000, -.08, .08); }
+      else if (!calm) {
+        if (pose === "idle") { const b = Math.sin(t * 2.7); sy = 1 + b * .016; sx = 1 - b * .011; r = Math.sin(t * 1.35) * .014; if ((t * (.9 + id % .3)) % 3.3 < .13 && pic(`c-${char}-blink`).ok) show = "blink"; }
+        else if (pose === "happy") { const q = Math.abs(Math.sin(t * 5.3)), land = Math.max(0, 1 - q * 4); up = q * .075; sy = 1 + q * .035 - land * .07; sx = 1 - q * .02 + land * .06; r = Math.sin(t * 5.3) * .035; }
+        else if (pose === "sad") { const b = Math.sin(t * 1.7); sy = .975 + b * .014; sx = 1.012 - b * .008; r = Math.sin(t * 1.1) * .028; }
+        else if (pose === "fly") { r = Math.sin(t * 13) * .05; sy = 1 + Math.sin(t * 17) * .025; }
+        else if (pose === "pull") { const b = Math.sin(t * 6); sy = 1 + b * .02; sx = 1 - b * .025; }
+        else if (pose === "back" || pose === "go") { const b = Math.sin(t * 3.1); sy = 1 + b * .014; sx = 1 - b * .01; }
+        const p = (now - a.at) / .34; if (p < 1) { const e = Math.sin(p * 9.4) * (1 - p) * (pose === "go" ? .17 : .12); sy *= 1 + e; sx *= 1 - e * .7; }
+        if (o.ride) { r += clamp(-a.vx / 2600, -.1, .1); up = 0; }
+      }
+      const loop = LOOPS[show] ? show : !calm && ASLOOP[show] && pic(`c-${char}-${ASLOOP[show]}`).ok ? ASLOOP[show] : null; let p = pic(`c-${char}-${loop || show}`), k2 = loop && LOOPS[loop], i = 0;
+      if (!p.ok) { p = pic(`c-${char}-${pose === "bw" ? "back" : pose === "walk" ? "idle" : pose}`); k2 = null; if (!p.ok) return 0; } // still loading: the plain pose stands in
+      if (k2) i = Math.floor(((((ph == null ? t * k2[1] : ph) % 1) + 1) % 1) * k2[0]);
+      const fw = k2 ? p.im.height : p.im.width, ar = p.im.height / fw; let hh = w * ar; if (o.h) { hh = o.h; w = hh / ar; }
+      // turn, squash and hop from the feet, whichever point of the picture the game placed
+      const ay = o.ay == null ? .5 : o.ay, foot = hh * (.925 - ay);
+      c.save(); c.translate(x, y); if (o.r) c.rotate(o.r); c.scale(o.sx || 1, o.sy || 1); c.translate(0, foot - up * hh); if (r) c.rotate(r); c.scale((fx ? -1 : 1) * sx, sy); if (o.a != null) c.globalAlpha *= clamp(o.a);
+      const dx = -w * (o.ax == null ? .5 : o.ax), dy = -hh * ay - foot; if (k2) c.drawImage(p.im, i * fw, 0, fw, p.im.height, dx, dy, w, hh); else c.drawImage(o.tint ? tinted(p.name, o.tint) : p.im, dx, dy, w, hh); c.restore(); return hh;
+    }
+
     const tints = {};
     function tinted(name, col) {
       const id = name + col; if (tints[id]) return tints[id];
@@ -170,7 +209,7 @@ window.Fair = (function () {
       opts.onDone({ id: def.id, score: scores[0], scores, places });
     }
     function step(dt) {
-      clock += dt; if (phase === "play") g.t += dt;
+      clock += dt; now += dt; if (phase === "play") g.t += dt;
       const due = timers.filter(q => q.at <= clock); if (due.length) { timers = timers.filter(q => q.at > clock); due.forEach(q => q.f()); }
       if (phase === "count") { const n = Math.floor(clock / .7); if (n !== uid && n < 3) { uid = n; fx("tick", { rate: 1 + n * .08 }); } if (clock >= 2.1) { phase = "play"; clock = 0; fx("whistle"); buzz(40); if (live.start) live.start(); } if (live.idle) live.idle(dt); }
       else if (phase === "play") {
@@ -183,7 +222,7 @@ window.Fair = (function () {
       shakeN = Math.max(0, shakeN - dt * 34); flash = Math.max(0, flash - dt * 2.6); scoreBump = Math.max(0, scoreBump - dt * 5);
     }
     function draw() {
-      hits = []; c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1;
+      hits = []; seen = {}; c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1;
       if (shakeN) c.translate((looks() - .5) * shakeN, (looks() - .5) * shakeN);
       if (def.bg) g.bg(); if (live.draw) live.draw(c);
       for (const b of bits) { c.globalAlpha = clamp((b.life - b.t) * 3); c.fillStyle = b.col; if (b.sq) { c.save(); c.translate(b.x, b.y); c.rotate(b.a); c.scale(1, Math.cos(b.a * 1.7)); c.fillRect(-b.r, -b.r * .6, b.r * 2, b.r * 1.2); c.restore(); } else { c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fill(); } } c.globalAlpha = 1;
@@ -223,7 +262,7 @@ window.Fair = (function () {
     };
   }
   // Everything a game needs before it can start.
-  const POSES = ["idle", "happy", "sad"];
+  const POSES = ["idle", "happy", "sad", "blink", "cheer"];
   function ready(def, players) {
     const chars = def.poses === 0 ? [] : players.slice(0, def.group || def.cast ? 9 : 1).flatMap(p => [...POSES, ...(def.poses || [])].map(q => `c-${p.char}-${q}`));
     return Promise.all([load([def.icon, ...(def.bg ? ["bg-" + def.bg] : []), ...(def.art || []), ...chars]), document.fonts ? Promise.race([Promise.all([document.fonts.load("20px Chango"), document.fonts.load('800 20px "Baloo 2"')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {}) : 0]);

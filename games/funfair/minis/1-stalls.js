@@ -6,7 +6,7 @@
   /* ---------- 1. Test Your Strength: stop the needle in the gold, three times, getting quicker ---------- */
   Fair.add({
     id: "strength", name: "Test Your Strength", skill: "timing", icon: "bell", bg: "sky", secs: 0, unit: "points", bot: [130, 285], music: "ff-jolly", poses: ["go", "back"],
-    how: ["Tap to swing the hammer.", "Hit the gold for a big ding. You get three swings."], art: ["striker", "mallet", "puck", "bell"],
+    how: ["Tap to swing the hammer.", "Stop it on the green to ring the bell. You get three swings."], art: ["striker", "mallet", "puck", "bell"],
     make(g) {
       const SW = [{ v: .62, z: .055 }, { v: .92, z: .048 }, { v: 1.3, z: .042 }]; let n = 0, ph = "aim", t = 0, spot = .7, pos = 0, got = 0, dir = 0, best = 0, base = 0, ring = 0;
       const next = () => { ph = "aim"; t = g.rf(0, 1); spot = g.rf(.42, .86); };
@@ -16,7 +16,7 @@
         step(dt) {
           t += dt; ring = Math.max(0, ring - dt);
           if (ph === "aim") pos = needle();
-          else if (ph === "swing" && t > .2) { ph = "rise"; t = 0; g.fx("thud"); g.fx("ff-whack"); g.shake(12); g.buzz(60); }
+          else if (ph === "swing" && t > .26) { ph = "rise"; t = 0; g.fx("thud"); g.fx("ff-whack"); g.shake(12); g.buzz(60); }
           else if (ph === "rise") {
             const T = .35 + got / 100 * .5; dir = g.ease.out(t / T) * got / 100;
             if (t >= T) {
@@ -31,7 +31,7 @@
           g.shadow(262, by, 70); g.spr("striker", 262, by + 14, 0, { h: 520, ay: 1 });
           const track = by - 62, rise = 385; g.spr("bell", 262, track - rise - 34, 62, { r: ring ? Math.sin(ring * 40) * .25 * ring : 0, ay: .1 }); g.spr("puck", 262, track - dir * rise, 40);
           const win = ph === "hold" || ph === "rise"; g.who(g.me.char, ph === "swing" ? "go" : win && got > 70 ? "happy" : win && got < 45 ? "sad" : "idle", 112, by + 6, 170);
-          const a = ph === "swing" ? lerp(-.9, 1.28, g.ease.in(t / .2)) : ph === "aim" ? -.9 + Math.sin(g.t * 3) * .05 : 1.28; g.spr("mallet", 172, by - 60, 52, { r: a, ay: .95 });
+          const a = ph === "swing" ? (t < .1 ? lerp(.05, -.75, g.ease.out(t / .1)) : lerp(-.75, 1.28, g.ease.in((t - .1) / .16))) : ph === "aim" ? .05 + Math.sin(g.t * 3) * .05 : 1.28; g.spr("mallet", 166, by - 46, 52, { r: a, ay: .93 });
           // the power bar
           const x = 24, w = 342, y = Math.min(by + 34, g.H - 66); g.card(x, y, w, 48, { r: 24 }); c.save(); g.rr(x + 6, y + 6, w - 12, 36, 18); c.clip();
           const gr = c.createLinearGradient(x, 0, x + w, 0), z = SW[n].z; [[0, "#e2342d"], [spot * .5, "#ff8a2a"], [spot - z - .02, "#ffd84a"], [spot + z + .02, "#ffd84a"], [Math.min(1, spot + .3), "#ff8a2a"], [1, "#e2342d"]].forEach(([p, q]) => gr.addColorStop(clamp(p), q)); c.fillStyle = gr; c.fillRect(x, y, w, 48);
@@ -265,7 +265,7 @@
           cells.forEach((q, i) => {
             const b = box(i), a = g.ease.back(clamp(t * 5 - i * .12)), s = b.h * a; if (a <= 0) return;
             const hit = wait && i === odd; g.spr("frame", b.x, b.y, 0, { h: s * (hit ? 1.08 : 1), r: hit ? Math.sin(g.t * 30) * .06 : wrong === i && lock ? Math.sin(g.t * 60) * .05 : 0 });
-            g.spr(`c-${q.ch}-${q.pose}`, b.x, b.y + s * .05, 0, { h: s * .8 * q.s, r: q.r, fx: q.fx, a: wait && !hit ? .25 : 1 });
+            g.spr(`c-${q.ch}-${q.pose}`, b.x, b.y + s * .05, 0, { h: s * .8 * q.s, r: q.r, fx: q.fx, still: 1, phase: 0, a: wait && !hit ? .25 : 1 });
             if (wrong === i && lock) { c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 2.5; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(b.x + Math.cos(k * 1.1) * s * .36, b.y + Math.sin(k * 1.1) * s * .42); c.stroke(); } }
           });
         },
@@ -276,7 +276,7 @@
   /* ---------- 8. Waltzer: tap each car on the beat, one-two-three, faster and faster ---------- */
   Fair.add({
     id: "waltzer", name: "Waltzer", skill: "rhythm", icon: "waltz_red", bg: "fair", secs: 0, unit: "points", bot: [150, 420], music: null, cast: true,
-    how: ["Tap to spin each car as it reaches the front.", "Keep to the beat. It gets faster!"], art: ["waltz_floor", "waltz_red", "waltz_blue", "waltz_green", "waltz_purple", ...EVERY.flatMap(k => [`c-${k}-idle`, `c-${k}-happy`])],
+    how: ["Tap to spin each car as it reaches the front.", "Keep to the beat. It gets faster!"], art: ["waltz_floor", "waltz_red", "waltz_blue", "waltz_green", "waltz_purple", ...EVERY.flatMap(k => [`c-${k}-idle`, `c-${k}-happy`, `c-${k}-blink`, `c-${k}-cheer`])],
     make(g) {
       // The tune: bars of three, each with the beats you tap. Times come from the tempo, so it can speed up.
       const notes = [], music = [], COL = ["red", "blue", "green", "purple"], ROOT = [0, 0, 5, 0, 7, 7, 0, 0], MEL = [[12, 16, 19], [16, 19, 24], [17, 21, 24], [19, 16, 12], [14, 19, 23], [17, 14, 11], [12, 16, 19], [24, 19, 16]], f = n => 130.81 * Math.pow(2, n / 12);

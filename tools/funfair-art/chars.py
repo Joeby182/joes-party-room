@@ -281,6 +281,8 @@ if __name__=='__main__':
     for n in names:
         for p in poses:
             for fr in ([int(q) for q in only.split(',')] if only and p in LOOPS else range(LOOPS.get(p,1))):
+                f=f'c-{n}-{p}'+(f'-{fr}' if p in LOOPS else '')
+                if os.environ.get('SKIP') and os.path.exists(f'{OUT}/{f}.png') and os.path.getmtime(f'{OUT}/{f}.png')>os.path.getmtime(__file__): continue
                 reset(); setup(int(os.environ.get('SM','32'))); build(n,p,fr); b0=snap(); lights()
                 if AZ.get(p)==180: grp(b0,rot=(0,0,180))   # seen from behind, so lit from behind
                 cam((-.1 if p=='pull' else 0,0,1.36 if AZ.get(p,0)!=180 else 1.3),3.2,18 if AZ.get(p)==180 else 9,AZ.get(p,0))
