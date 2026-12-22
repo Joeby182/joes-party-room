@@ -12,22 +12,23 @@ window.LightPuzzles = (function () {
       for (const line of block.split("\n")) {
         if (line.startsWith("## ")) { l = +line.slice(3); continue; }
         const v = line.slice(2).trim();
-        if (line.startsWith("Q:")) p = { l, q: v, id: hash(v), pic: "", kind: "", o: [], a: "", ok: null, w: "" };
+        if (line.startsWith("Q:")) p = { l, q: v, id: "", pic: "", kind: "", o: [], a: "", ok: null, w: "" };
         if (!p) continue;
         if (line.startsWith("P:")) p.pic = v; else if (line.startsWith("T:")) p.kind = v; else if (line.startsWith("W:")) p.w = v;
         else if (line.startsWith("* ")) { p.a = v; p.o.push(v); } else if (line.startsWith("- ")) p.o.push(v);
         else if (line.startsWith("= ")) { p.ok = v.split("|").map(s => s.trim()); p.a = p.ok[0]; }
       }
-      if (p) out.push(p);
+      if (p) { p.id = hash(p.q + p.pic); out.push(p); } // the picture too, as some puzzles share their wording
     }
     return out;
   }
   const load = () => all.length ? Promise.resolve(all) : fetch("puzzles.txt", { cache: "no-cache" }).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => all = parse(t));
   // One puzzle for a level: not used before if possible, and a different kind from the others in this game.
-  function pick(level, kinds, not) {
-    const flagged = get(FLAG), list = all.filter(p => p.l === level && !flagged.includes(p.id) && !not.includes(p.id)); let used = get(KEY);
+  // typed: only puzzles with a typed answer.
+  function pick(level, kinds, not, typed) {
+    const flagged = get(FLAG), list = all.filter(p => p.l === level && (!typed || p.ok) && !flagged.includes(p.id) && !not.includes(p.id)); let used = get(KEY);
     let free = list.filter(p => !used.includes(p.id));
-    if (!free.length) { const ids = all.filter(p => p.l === level).map(p => p.id); put(KEY, used.filter(u => !ids.includes(u))); free = list; }
+    if (!free.length) { const ids = list.map(p => p.id); put(KEY, used.filter(u => !ids.includes(u))); free = list; }
     const fresh = free.filter(p => !kinds.includes(p.kind)), pool = fresh.length ? fresh : free.length ? free : all.filter(p => p.l === level);
     return pool[Math.floor(Math.random() * pool.length)];
   }

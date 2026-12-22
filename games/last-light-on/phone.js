@@ -77,7 +77,7 @@ body.llo .wrap{padding-top:12px;padding-bottom:12px;gap:10px}body.llo #game{gap:
     if (h !== key || !g.querySelector(".ll")) {
       const was = document.getElementById("llIn"), typed = was && was.value, had = was && document.activeElement === was;
       key = h; g.innerHTML = `<div class="ll">${h}</div>`;
-      const i = document.getElementById("llIn"); if (i) { if (typed) i.value = typed; if (had) i.focus(); }
+      const i = document.getElementById("llIn"); if (i) { if (typed && i.dataset.n === was.dataset.n) i.value = typed; if (had) i.focus(); }
       fit();
     }
     clearInterval(timer); tick(); if (!S.paused) timer = setInterval(tick, 200);
@@ -125,7 +125,7 @@ body.llo .wrap{padding-top:12px;padding-bottom:12px;gap:10px}body.llo #game{gap:
       const note = mine.k ? `<p class="note">${S.allin ? "Everyone's answered. Last few seconds!" : S.q.opts ? "Got it. You can still change it." : `Sent: <b>${esc(String(mine.txt).toUpperCase())}</b>. You can still change it.`}</p>` : `<p class="note">${S.q.opts ? "Tap your answer" : "Type your answer"}</p>`;
       const two = S.q.opts && S.q.opts.length !== 3 && S.q.opts.every(o => o.length <= 13 && !/\S{10}/.test(o));
       const body = S.q.opts ? `<div class="a ${two ? "two" : S.q.opts.length === 3 && S.q.opts.every(o => o.length < 8) ? "tri" : ""} ${S.q.opts.length === 3 || S.q.opts.some(o => o.length > 30) ? "one" : ""}">${S.q.opts.map((o, i) => `<button type="button" data-o="${i}" class="${mine.o === i ? "mine" : ""}">${esc(o)}</button>`).join("")}</div>`
-        : `<form autocomplete="off"><input id="llIn" maxlength="24" ${S.q.num ? 'inputmode="numeric"' : 'autocapitalize="characters"'} autocorrect="off" spellcheck="false" aria-label="Your answer" value="${esc(mine.txt || "")}"><button type="submit" class="go">${mine.k ? "Send again" : "Send my answer"}</button></form>`;
+        : `<form autocomplete="off"><input id="llIn" data-n="${S.qn}" maxlength="24" ${S.q.num ? 'inputmode="numeric"' : 'autocapitalize="characters"'} autocorrect="off" spellcheck="false" aria-label="Your answer" value="${esc(mine.txt || "")}"><button type="submit" class="go">${mine.k ? "Send again" : "Send my answer"}</button></form>`;
       return `${state}${clock()}<div class="q"><span>${esc(S.q.text)}</span>${S.q.pic ? LightPics.draw(S.q.pic) : ""}</div>${note}${body}<div class="sp"></div>${foot}`;
     }
     if (ph === "q" || ph === "lock") return state + mid(`<p class="h">Time's up</p>`, look);

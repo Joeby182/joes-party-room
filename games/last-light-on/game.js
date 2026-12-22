@@ -70,7 +70,7 @@ function speak(cue, { p = 2, delay = 0, chance = 1 } = {}) {
 function fresh(keep) {
   return { v: 1, gid: Math.random().toString(36).slice(2, 9), screen: "lobby", captain: keep ? keep.captain : null, kicked: keep ? keep.kicked : [],
     players: keep ? keep.players.map(p => ({ id: p.id, name: p.name, col: p.col, face: p.face, on: p.on, st: "in", pass: true, right: 0, best: -1, miss: 0 })) : [],
-    crowd: [], step: 0, phase: "", rem: 0, total: 0, paused: false, q: null, opts: null, qn: 0, ans: {}, passed: {}, dec: {}, res: null, pot: 0, allin: false, asked: [], kinds: [], end: null };
+    crowd: [], step: 0, phase: "", rem: 0, total: 0, paused: false, q: null, opts: null, qn: 0, ans: {}, passed: {}, dec: {}, res: null, pot: 0, allin: false, asked: [], kinds: [], tap: 0, end: null };
 }
 const byId = id => S.players.find(p => p.id === id), alive = () => S.players.filter(p => p.st === "in");
 const crowdOn = () => S.crowd.reduce((n, c) => n + c.on, 0), lightsOn = () => crowdOn() + S.players.filter(p => p.st !== "out").length;
@@ -222,7 +222,9 @@ function level() {
 }
 function ask() {
   if (!S.players.some(p => p.on)) S.paused = "nophones";
-  const q = LightPuzzles.pick(LV[S.step], S.kinds, S.asked);
+  // At most one of the last three has buttons to tap, so nobody can guess their way to the pot.
+  const late = S.step >= PASS_UNTIL, q = LightPuzzles.pick(LV[S.step], S.kinds, S.asked, late && S.tap && S.tap !== S.step);
+  if (late) { if (!q.ok) S.tap = S.step; else if (S.tap === S.step) S.tap = 0; }
   S.q = q; S.opts = q.ok ? null : LightPuzzles.options(q); S.qn++; S.asked.push(q.id); S.kinds.push(q.kind); LightPuzzles.markUsed(q.id);
   S.ans = {}; S.passed = {}; S.res = null; S.allin = false;
   enter("q"); SFX.lampOn();

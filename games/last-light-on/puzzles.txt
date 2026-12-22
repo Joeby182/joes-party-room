@@ -1361,10 +1361,7 @@ W: 4 single ones, 3 made of two, 2 made of three, and the big one. 4+3+2+1 = 10.
 ## 10
 Q: There are seven numbers in this list, and it's to do with the week. What's the last one? 6, 7, 9, 8, 6, 8...
 T: code
-* 6
-- 7
-- 9
-- 10
+= 6 | six
 W: They're how many letters there are in Monday, Tuesday, Wednesday, Thursday, Friday and Saturday. Sunday has 6.
 
 Q: Amy says, "Ben is lying." Ben says, "Cal is lying." Cal says, "Amy and Ben are both lying." Only one of them is telling the truth. Who?
@@ -1379,30 +1376,21 @@ T: letters
 = 100 | one hundred | hundred | a hundred
 W: There's no D in any number until one hunDreD.
 
-Q: A scarf and a hat cost £22 together. The scarf costs £20 more than the hat. How much is the hat?
+Q: A scarf and a hat cost £22 together. The scarf costs £20 more than the hat. How many pounds is the hat?
 T: trick
-* £1
-- £2
-- £11
-- £3
+= 1 | £1 | £1.00 | one | one pound
 W: The hat is £1 and the scarf is £21. That's £20 more, and £22 altogether.
 
 Q: At 12 o'clock, both hands of a clock point the same way. Roughly how many minutes until they next line up?
 P: clocks 12:00
 T: number
-* 65
-- 60
-- 55
-- 70
+= 65 | 66 | 65.5 | sixty five
 W: An hour later the minute hand is back at 12, but the hour hand has moved on to 1. It catches up at about 5 past 1.
 
 Q: The three digits in this code are all different, and none of them is zero. What is the code?
 P: lock 216:20 871:00 654:11
 T: logic
-* 256
-- 246
-- 254
-- 265
+= 256
 W: 8, 7 and 1 are out, so 2 is first and 6 is last. In 654 one is spot on, and the 6 isn't, so it's the 5 in the middle.
 
 Q: Move just one match to make this sum right. What does it become?
@@ -1416,10 +1404,7 @@ W: Take the bottom left match from the 6 to make it a 5, and put it on the top l
 
 Q: How many numbers from 1 to 100 have at least one 9 in them?
 T: count
-* 19
-- 10
-- 11
-- 20
+= 19 | nineteen
 W: 9, 19, 29 and so on up to 99 makes 10. Then 90 to 98 makes 9 more. That's 19.
 
 Q: One year, February has five Sundays in it. What day is the 1st of February that year?
@@ -1453,10 +1438,7 @@ W: Everyone but the winner has to be knocked out. That's 49 people, so 49 matche
 
 Q: Which number comes next? 97, 63, 18...
 T: number
-* 8
-- 9
-- 2
-- 6
+= 8 | eight
 W: Multiply the two digits together each time. 9x7 = 63, 6x3 = 18, and 1x8 = 8.
 
 Q: Move just one match to make this sum right. What does it become?
@@ -1470,27 +1452,18 @@ W: Take the top right match from the first 9 to make it a 5, and put it on the t
 
 Q: A, H, I, M, O, T, U, V, W, X... Which letter finishes the list?
 T: common
-* Y
-- Z
-- N
-- K
+= Y
 W: They're all the capital letters that look the same in a mirror. The last one in the alphabet is Y.
 
-Q: It takes 12 minutes to saw a log into 4 pieces. How long would it take to saw it into 8 pieces?
+Q: It takes 12 minutes to saw a log into 4 pieces. How many minutes would it take to saw it into 8 pieces?
 T: trick
-* 28 minutes
-- 24 minutes
-- 32 minutes
-- 21 minutes
+= 28 | twenty eight | 28 minutes | 28 mins
 W: 4 pieces needs 3 cuts, so each cut takes 4 minutes. 8 pieces needs 7 cuts, and 7 x 4 = 28.
 
 Q: How many blocks would you need to ADD to turn this into a solid cube, 3 blocks each way?
 P: cubes 321/211/111
 T: count
-* 14
-- 9
-- 13
-- 27
+= 14 | fourteen
 W: A 3 by 3 by 3 cube has 27 blocks. This pile has 13, so you need 14 more.
 
 ## 5
@@ -1504,18 +1477,12 @@ W: A, E, F and H are made only of straight lines, and so is K. B, C, D and G all
 
 Q: Which number comes next? 3, 3, 5, 4, 4, 3, 5...
 T: code
-* 5
-- 4
-- 6
-- 3
+= 5 | five
 W: They're how many letters there are in ONE, TWO, THREE, FOUR, FIVE, SIX and SEVEN. EIGHT has 5.
 
 Q: What's the smallest number of straight cuts that can turn a plain round cake into 8 equal pieces, without moving any of them?
 T: logic
-* 3
-- 4
-- 7
-- 8
+= 3 | three
 W: Two cuts across the top make 4 pieces. The third goes sideways through the middle and doubles them to 8.
 
 Q: Three jars are labelled TEA, COFFEE and MIXED, but every label is wrong. You can look at one spoonful from one jar to work them all out. Which jar?
@@ -1538,35 +1505,22 @@ W: Take the top left match from the 9 to make it a 3, and use it to turn the min
 
 Q: Which letter comes next? E, O, E, R, E...
 T: sequence
-* X
-- E
-- N
-- T
+= X
 W: They're the LAST letters of one, two, three, four and five. Six ends in X.
 
-Q: A grill has room for 2 slices of bread. It toasts one side at a time, and each side takes a minute. What's the quickest you can toast 3 slices on both sides?
+Q: A grill has room for 2 slices of bread. It toasts one side at a time, and each side takes a minute. What's the fewest minutes it takes to toast 3 slices on both sides?
 T: logic
-* 3 minutes
-- 4 minutes
-- 6 minutes
-- 2 minutes
+= 3 | three | 3 minutes | 3 mins
 W: Call them A, B and C. Toast A and B, then the other side of A with C, then the other sides of B and C. 3 minutes.
 
 Q: You have 9 coins that look the same, but one is heavier. Using balance scales, what's the fewest weighings that will ALWAYS find it?
 T: logic
-* 2
-- 3
-- 4
-- 8
+= 2 | two
 W: Weigh 3 against 3. That tells you which group of 3 it's in. Then weigh 1 against 1 from that group.
 
 Q: This 12-hour clock says 12:21, which reads the same both ways. It shows 1 o'clock as 1:00. How many minutes until the next time that does?
-P: seg 12:21
 T: number
-* 40
-- 10
-- 70
-- 100
+= 40 | forty | 40 minutes
 W: The next one is 1:01, and that's 40 minutes later.
 
 Q: If CAT is 24 and DOG is 26, what number is PIG?
@@ -1576,18 +1530,12 @@ W: A is 1, B is 2 and so on. C+A+T is 3+1+20. P+I+G is 16+9+7, which is 32.
 
 Q: Everyone at a party shakes hands with everyone else once. There are 28 handshakes. How many people are there?
 T: number
-* 8
-- 7
-- 14
-- 28
+= 8 | eight
 W: Each of 8 people shakes 7 hands, which is 56. But every handshake has two people in it, so halve it to get 28.
 
-Q: When a clock strikes 4, it takes 6 seconds from the first bong to the last. At the same speed, how long does it take to strike 8?
+Q: When a clock strikes 4, it takes 6 seconds from the first bong to the last. At the same speed, how many seconds does it take to strike 8?
 T: trick
-* 14 seconds
-- 12 seconds
-- 16 seconds
-- 10 seconds
+= 14 | fourteen | 14 seconds
 W: 4 strikes have 3 gaps between them, so each gap is 2 seconds. 8 strikes have 7 gaps, which is 14 seconds.
 
 Q: Which of these words belongs with MIX, CIVIC and LIVID?
@@ -1615,10 +1563,7 @@ W: The next one is 24042, and that's 110 miles further on.
 
 Q: These numbers all have something in common. Which one is missing? 3, 7, 8, ?, 50, 60
 T: common
-* 40
-- 20
-- 30
-- 10
+= 40 | forty
 W: The numbers whose names have exactly five letters are three, seven, eight, forty, fifty and sixty.
 
 ## 1
@@ -1635,36 +1580,24 @@ T: number
 = 29 | twenty nine
 W: Pages 1 to 9 use 9 digits. That leaves 40, which is 20 more pages with 2 digits each. 9 + 20 = 29.
 
-Q: You drive somewhere at 30 miles an hour and come back the same way at 60. What was your average speed for the whole trip?
+Q: You drive somewhere at 30 miles an hour and come back the same way at 60. What was your average speed for the whole trip, in miles an hour?
 T: number
-* 40 mph
-- 45 mph
-- 50 mph
-- 35 mph
+= 40 | forty | 40 mph
 W: Say it's 30 miles each way. Going takes 1 hour and coming back takes half an hour. That's 60 miles in an hour and a half, which is 40 mph.
 
 Q: You write A once, B twice, C three times, D four times and so on. What is the 100th letter you write?
 T: number
-* N
-- M
-- O
-- P
+= N
 W: Add 1+2+3 and so on. By the end of M (the 13th letter) you've written 91. The next 14 are all N, so the 100th is N.
 
 Q: Which comes next? 1, 11, 21, 1211...
 T: sequence
-* 111221
-- 121121
-- 112211
-- 122111
+= 111221
 W: Each one describes the one before. 1211 is "one 1, one 2, two 1s", which is written 11 12 21.
 
 Q: Which number comes next? 8, 5, 4, 9, 1, 7...
 T: sequence
-* 6
-- 2
-- 3
-- 10
+= 6 | six
 W: They're in alphabetical order: eight, five, four, nine, one, seven, then six.
 
 Q: The day before yesterday I was 9. Next year I'll turn 12. What date is my birthday?
@@ -1677,10 +1610,7 @@ W: Today is 1 January. On 30 December I was 9, on the 31st I turned 10. I'll be 
 
 Q: Which number comes next? 3, 13, 1113, 3113...
 T: sequence
-* 132113
-- 331133
-- 113311
-- 311313
+= 132113
 W: Each one describes the one before out loud. 3113 is "one 3, two 1s, one 3", which is written 13 21 13.
 
 Q: Which number finishes this? 6 = 1, 8 = 2, 99 = 2, 100 = 2, 888 = ?
@@ -1704,18 +1634,12 @@ W: If there were two liars you could pick that pair, and neither would tell the 
 
 Q: In a secret code, VSY means CAT. What does FPH mean?
 T: code
-* DOG
-- PIG
-- HEN
-- COW
+= DOG
 W: On a computer keyboard, each letter is one key to the right of the real one. F is next to D, P is next to O, and H is next to G.
 
 Q: Which letter comes next? Y, Y, H, L, Y, E, Y, T...
 T: sequence
-* R
-- Y
-- H
-- L
+= R
 W: They're the LAST letters of the months: JanuarY, FebruarY, MarcH and so on, up to AugusT. SeptembeR ends in R.
 
 Q: A newspaper is one pile of big sheets, folded together in the middle. On one sheet, pages 8 and 21 are side by side. How many pages does the newspaper have?
@@ -1725,24 +1649,15 @@ W: There are 7 pages before page 8, so there must be 7 after page 21. 21 + 7 = 2
 
 Q: You're in a dark room with 10 coins showing heads and 90 showing tails. You can't tell which is which. You split them into 2 piles so each has the same number of heads, and you may turn coins over. How many coins go in the small pile?
 T: logic
-* 10
-- 50
-- 20
-- 45
+= 10 | ten
 W: Take any 10 coins and turn them all over. However many heads were in those 10, the flipped pile now matches the heads left in the other.
 
-Q: Four people have to share one torch to cross a bridge at night, two at a time. They take 1, 2, 5 and 10 minutes, and a pair goes at the slower one's speed. What's the quickest they can all get across?
+Q: Four people have to share one torch to cross a bridge at night, two at a time. They take 1, 2, 5 and 10 minutes, and a pair goes at the slower one's speed. What's the fewest minutes it takes to get them all across?
 T: logic
-* 17 minutes
-- 19 minutes
-- 18 minutes
-- 21 minutes
+= 17 | seventeen | 17 minutes
 W: 1 and 2 cross (2), 1 comes back (1), 5 and 10 cross (10), 2 comes back (2), 1 and 2 cross (2). That's 17.
 
 Q: Which number comes next? 1, 8, 11, 69, 88, 96...
 T: flip
-* 101
-- 100
-- 99
-- 106
+= 101
 W: They're the numbers that look the same upside down. After 96, the next one is 101.
