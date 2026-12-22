@@ -9,8 +9,8 @@
 const MAX = 6, PRICE = 15, START = 8, CASH = 20; // CASH: spare tokens that make a ticket at the very end
 const LENGTHS = { short: { n: 5, name: "Quick go", mins: 15 }, standard: { n: 8, name: "Afternoon out", mins: 25 }, long: { n: 12, name: "All day pass", mins: 40 } };
 // How long each phase lasts, in ms, unless something ends it sooner.
-const T = { intro: 16000, order: 5200, round: 2600, turn: 30000, target: 20000, pickn: 20000, item: 2900, dice: 1700, step: 430, fork: 16000, ticket: 5200, booth: 3400, slip: 2800, land: 2000, slide: 2900, wheel: 5200, stall: 24000, bought: 2300,
-  tent: 2300, event: 4300, versus: 20000, duel: 5200, back: 12000, mgpick: 5200, mghow: 30000, mg: 90000, mgres: 7500, duelres: 6000, award: 5600, cash: 7000, end: 3000 };
+const T = { intro: 16000, order: 5200, round: 2600, turn: 30000, target: 20000, pickn: 20000, item: 3400, dice: 1700, step: 430, fork: 16000, ticket: 5200, booth: 3400, slip: 2800, land: 2000, slide: 5200, wheel: 6800, stall: 24000, bought: 2300,
+  tent: 2600, event: 4300, versus: 20000, duel: 5200, back: 12000, mgpick: 5200, mghow: 30000, mg: 90000, mgres: 7500, duelres: 6000, award: 5600, cash: 7000, end: 3000 };
 // What a stall can sell. use: "roll" (before the dice), "target" (pick somebody), "trap" (left behind you), "keep" (works by itself).
 const ITEMS = {
   sauce: { name: "Raspberry Rocket", pic: "sauce", price: 4, use: "roll", what: "Roll two dice this turn." },
@@ -19,6 +19,8 @@ const ITEMS = {
   banana: { name: "Banana Skin", pic: "pz_banana", price: 3, use: "trap", what: "Leave it here. The next to step on it slips and loses 5 tokens." },
   mallet: { name: "Mighty Mallet", pic: "mallet", price: 4, use: "target", what: "Bonk someone. Their next roll is only 1 to 3." },
   hook: { name: "Cheeky Hook", pic: "hook", price: 6, use: "target", what: "Hook 6 tokens off another player." },
+  cups: { name: "Magic Cups", pic: "cup_red", price: 8, use: "target", what: "Swap places with another player." },
+  drum: { name: "Marching Band", pic: "drum", price: 5, use: "roll", what: "Everybody else pays you 2 tokens." },
   duck: { name: "Lucky Duck", pic: "bob_gold", price: 3, use: "keep", what: "Keeps the next bad thing off you, all by itself." },
 };
 const SPACES = {
@@ -91,13 +93,14 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
     if (k === "sauce") { enter("item", { item: k, by: p.id, then: "turn", dice: 2 }, 2000); }
     else if (k === "flake") enter("pickn", {});
     else if (k === "balloon") { const to = near(p.at); S.go = 0; enter("item", { item: k, by: p.id, from: p.at, to, then: "booth" }, 3600); place(p, to); }
+    else if (k === "drum") { let n = 0; others(p).forEach(q => { n -= gain(q, -2, "band"); }); gain(p, n, "band"); enter("item", { item: k, by: p.id, n, then: "turn", dice }); }
     else if (k === "banana") { S.traps[p.at] = p.id; enter("item", { item: k, by: p.id, then: "turn", dice }, 2000); }
     else enter("target", { item: k, dice });
     say("item", { id: p.id, item: k }); return true;
   }
   function hit(p, v) { // a mallet or a hook lands on somebody
-    const k = S.d.item, dice = S.d.dice, safe = shield(v); let n = 0; if (!safe) { if (k === "mallet") v.slow = 1; else { n = -gain(v, -6, "hook"); gain(p, n, "hook"); } }
-    enter("item", { item: k, by: p.id, on: v.id, safe, n, then: "turn", dice }); say("hit", { item: k, by: p.id, on: v.id, safe });
+    const k = S.d.item, dice = S.d.dice, safe = shield(v); let n = 0; const a = p.at, b = v.at; if (!safe) { if (k === "mallet") v.slow = 1; else if (k === "cups") { place(p, b); place(v, a); } else { n = -gain(v, -6, "hook"); gain(p, n, "hook"); } }
+    enter("item", { item: k, by: p.id, on: v.id, safe, n, a, b, then: "turn", dice }, k === "cups" ? 3900 : 0); say("hit", { item: k, by: p.id, on: v.id, safe });
   }
   function walk(n) { S.go = n; advance(); }
   function advance() {
@@ -228,10 +231,10 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   function decide(p) {
     const d = S.d; if (!p) return nextTurn();
     if (S.phase === "turn") {
-      if (!d.used && isBot(p.id) && p.items.length && rnd() < .75) { const near = far(p.at), i = p.items.findIndex(k => k === "balloon" ? p.tokens >= priceFor(p) : k === "flake" ? near <= 10 && p.tokens >= priceFor(p) : k === "duck" ? false : k === "sauce" ? !p.dice : k === "hook" ? others(p).some(q => q.tokens > 5) : true); if (i >= 0) return useItem(p, i); }
+      if (!d.used && isBot(p.id) && p.items.length && rnd() < .75) { const near = far(p.at), i = p.items.findIndex(k => k === "balloon" ? p.tokens >= priceFor(p) : k === "flake" ? near <= 10 && p.tokens >= priceFor(p) : k === "duck" ? false : k === "cups" ? others(p).some(q => far(q.at) < near - 4) : k === "sauce" ? !p.dice : k === "hook" ? others(p).some(q => q.tokens > 5) : true); if (i >= 0) return useItem(p, i); }
       return roll(p);
     }
-    if (S.phase === "target") { const l = others(p).sort((a, b) => S.d.item === "hook" ? b.tokens - a.tokens : b.tickets - a.tickets || b.tokens - a.tokens); return l.length ? hit(p, rnd() < .7 ? l[0] : pick(l)) : enter("turn", { dice: d.dice, used: 1 }); }
+    if (S.phase === "target") { const l = others(p).sort((a, b) => S.d.item === "hook" ? b.tokens - a.tokens : S.d.item === "cups" ? far(a.at) - far(b.at) : b.tickets - a.tickets || b.tokens - a.tokens); return l.length ? hit(p, d.item === "cups" || rnd() < .7 ? l[0] : pick(l)) : enter("turn", { dice: d.dice, used: 1 }); }
     if (S.phase === "pickn") { const near = far(p.at), n = near <= 10 ? near : ri(6, 10); return roll(p, [n]); }
     if (S.phase === "fork") { const w = d.ways.slice().sort((a, b) => a.d - b.d); S.way = p.tokens >= priceFor(p) || rnd() < .6 ? w[0].id : pick(w).id; return advance(); }
     if (S.phase === "stall") { const can = d.goods.filter(k => ITEMS[k].price <= p.tokens - (far(p.at) < 12 && p.tokens >= PRICE ? PRICE : 0)); return isBot(p.id) && can.length && p.items.length < 3 && rnd() < .8 ? buy(p, pick(can)) : nextTurn(); }
