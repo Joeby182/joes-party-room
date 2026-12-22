@@ -17,6 +17,7 @@ PACKS = {
     "quizmaster": "join tap tick right wrong aww gasp ooh cash coins heartbeat drumroll-short whoosh low-hit out-hit level-up fanfare cheer-big applause",
     "commentator": "join tap tick wrong aww ooh cheer cheer-big applause stadium stadium-clap stadium-roar hooter floodlight reel-click crowd-hey match-theme match-sting flap-run whistle goal drumroll-short trombone",
     "lastlight": "join tap tick heartbeat gasp applause cheer-big ll-theme ll-think ll-hurry ll-final ll-sting ll-stop ll-answer ll-lamp-off ll-lamp-on ll-wave ll-safe ll-pot ll-pass ll-win ll-crowd ll-relief",
+    "moreless": "tap tick heartbeat gasp ooh laugh applause cheer cheer-big aww drumroll-short ml-theme ml-think ml-final ml-roll ml-land ml-more ml-less ml-lock ml-right ml-life ml-out ml-slide ml-spare ml-harder ml-join ml-win",
     "host": "join tap tick wrong aww ooh laugh gasp cheer flap flap-run disco-theme disco-sting right-soft low-hit drumroll-short klaxon trombone cheer-big applause",
 }
 def loudness(src, pre):

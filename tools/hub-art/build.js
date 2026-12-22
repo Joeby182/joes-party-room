@@ -38,6 +38,12 @@ const PICTURES = {
       ${LightArt.crowd(100)}${LightArt.logo()}`,
     after: () => { const s = [...document.querySelectorAll("#KA .s")]; [3, 11, 19, 27, 32, 36, 41, 48, 52, 57, 60, 66, 70, 75, 78, 81, 87, 90, 94, 97].forEach(i => s[i] && s[i].classList.add("on")); }
   },
+  "more-or-less": {
+    draw: () => {
+      const h = (c, pic, l) => `<div class="half" style="position:absolute;top:0;bottom:0;width:800px;left:${l}px;--c:${c};justify-content:flex-end;padding-bottom:70px"><img src="pics/${pic}.webp" style="height:520px"></div>`;
+      return `<style>#KA .half::after{background-size:34px 34px}#KA .mol{position:absolute;left:0;right:0;top:130px;justify-content:center;font-size:280px;filter:drop-shadow(0 14px 30px #0006)}#KA .mol b+u+b{color:#fff}</style>${h("#0b77b3", "1f411", 0)}${h("#cf2468", "1f3df", 800)}${MoreArt.logo()}`;
+    }
+  },
   "great-minds": {
     draw: () => `<style>#KA .host-m{position:absolute;left:60px;bottom:-10px;height:860px;width:auto}#KA .gmlogo{position:absolute;right:60px;top:120px;width:880px;height:auto}#KA .set svg{width:100%;height:100%}#KA .bl{position:absolute;bottom:50px;height:350px}#KA .bl svg{height:100%;width:auto}</style>
       <div class="fill set">${MindsArt.stage()}</div>${MindsArt.host()}${MindsArt.logo()}

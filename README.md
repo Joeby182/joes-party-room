@@ -8,7 +8,7 @@ Family party games for the TV. Live at https://joeby182.github.io/joes-party-roo
 - `test/` – phone test room (join and buzz) to check phones work before a party.
 - `live/` – shared live-room code. Phones and the TV talk through a free public MQTT relay (HiveMQ, backup EMQX). `live.js` has `PR.host()` for TV pages.
 - `live/bots.js` – practice players, for trying a phone game with one phone. Hold the room code in a game's lobby for two seconds. A new phone game needs an entry in `GAMES` there, and `peek` in its `PR.host()` call.
-- `games/` – one folder per game. Donkey Derby, Hold Your Nerve, Great Minds, Last Light On, Say Owt! and Celebrity Imposter use phones; Chase the Ace can.
+- `games/` – one folder per game. Donkey Derby, Hold Your Nerve, Great Minds, Last Light On, More or Less, Say Owt! and Celebrity Imposter use phones; Chase the Ace can.
 - `games/say-owt/prompts.txt` – the Say Owt! sentences, one per line. `___` is a blank, `{A}` and `{B}` become players' names. Add lines and push.
 - `games/say-owt/phone.js` – the Say Owt! phone screens (loaded by `play/`).
 - `games/chase-the-ace/phone.js` – Chase the Ace phone screens for Phones mode (loaded by `play/`). The TV page works without phones in Real cards mode.
@@ -17,6 +17,8 @@ Family party games for the TV. Live at https://joeby182.github.io/joes-party-roo
 - `games/great-minds/prompts.txt` – the Great Minds questions, one per line under a `## Subject`. Add lines and push.
 - `games/great-minds/same-words.txt` – different words that count as the same answer (`tv = telly`). Add lines and push. `real-words.txt` stops real words being taken for misspellings of each other.
 - `games/great-minds/` – `game.js` runs the show on the TV, `match.js` decides which answers are the same, `phone.js` is the phone screens (loaded by `play/`), `art.js` draws everything.
+- `games/more-or-less/facts.txt` – the More or Less numbers, one per line under a `## Subject`, with where each was checked. The top of the file explains the format. Add lines, run `node tools/more-or-less-pics.js` for any new pictures, and push.
+- `games/more-or-less/` – `game.js` runs the game on the TV, `facts.js` reads the numbers and picks the next one, `phone.js` is the phone screens (loaded by `play/`), `art.js` draws the logo and the number wheels. `pics/` are Microsoft's Fluent 3D emoji (MIT licence).
 - `games/last-light-on/puzzles.txt` – the Last Light On puzzles under `## 90` down to `## 1` (the percentage of people we'd expect to solve them). `Q:` question, `P:` picture (kinds are in `pics.js`), `T:` type, `*` right answer, `-` wrong ones, or `=` for a typed answer with other spellings split by `|`, and `W:` why. Add puzzles and push.
 - `games/last-light-on/` – `game.js` runs the show on the TV, `puzzles.js` picks puzzles and marks typed answers, `pics.js` draws the puzzle pictures, `phone.js` is the phone screens (loaded by `play/`), `art.js` draws the studio.
 - `games/reel-it-off/categories.txt` – the Reel It Off categories, one per line under `## Easy`, `## Medium`, `## Tricky` or `## Double or Bust`. Add lines and push.

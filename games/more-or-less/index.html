@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16131f">
+<title>More or Less – Joe's Party Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2316131f%22/%3E%3Cpath d=%22M30 16 52 44H39v34H21V44H8z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M70 86 48 58h13V24h18v34h13z%22 fill=%22%23ff4b5c%22/%3E%3C/svg%3E">
+<style>
+/* Everything is sized in rem, and 1rem is a fraction of the screen (see fit() in game.js), so the page
+   looks the same on a 4:3 iPad, a widescreen TV and a Fire Stick's small viewport. */
+:root{--ink:#16131f;--ink2:#262134;--line:#4a4360;--paper:#fff;--dim:#c3bdd4;--red:#ff4b5c;--ok:#35d07f;--f:Archivo,"Arial Black",system-ui,sans-serif;color-scheme:dark}
+html{font-size:min(1.5625vw,2.08vh)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:#fff;font:600 1.1rem/1.3 var(--f);overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:850;font-stretch:112%;line-height:1.05;letter-spacing:-.01em}
+button{font:inherit;color:#fff;cursor:pointer;border:.14rem solid var(--line);background:var(--ink2);border-radius:.8rem;padding:.5rem 1.1rem;min-height:2.8rem}
+button:hover{background:#352e49}
+button:focus-visible{outline:.22rem solid #fff;outline-offset:.18rem}
+button.go{background:#fff;color:var(--ink);border-color:#fff;font-weight:800}
+button.go:hover{background:#ece8f7}
+button:disabled{opacity:.45;cursor:default}
+.hide{display:none!important}
+.screen{position:fixed;inset:0;display:none}
+.screen.on{display:flex}
+.dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:#888}.dot.on{background:var(--ok)}.dot.wait{background:#ffc53d}
+.qr svg{display:block;width:100%;height:auto}
+.arw{width:1em;height:1em;flex:none;display:block}
+.hts{display:inline-flex;gap:.12em}.hts svg{width:1em;height:.96em;fill:var(--red)}.hts .gone{fill:none;stroke:#756d8c;stroke-width:2.2}
+
+/* the title */
+.mol{display:inline-flex;align-items:baseline;gap:.16em;line-height:.8;white-space:nowrap;color:#fff}
+.mol b{font-weight:900;font-stretch:112%;letter-spacing:-.035em}.mol b i{font-style:normal}
+.mol b+u+b{color:var(--red)}
+.mol u{text-decoration:none;font-weight:700;font-size:.34em;font-stretch:90%;letter-spacing:0;opacity:.85}
+
+/* ---------- a half of the screen: one fact ---------- */
+.half{position:relative;flex:1 1 0;background:var(--c);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.5rem 1.4rem}
+.half::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 30%,rgba(255,255,255,.3),transparent 70%),linear-gradient(180deg,transparent 55%,rgba(10,5,25,.42))}
+.half::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.17) 18%,transparent 20%);background-size:1.5rem 1.5rem;-webkit-mask-image:linear-gradient(200deg,#000,transparent 55%);mask-image:linear-gradient(200deg,#000,transparent 55%)}
+.half>*{position:relative;z-index:1}
+.half .pic{height:12rem;width:12rem;flex:none;filter:drop-shadow(0 1.1rem 1rem rgba(10,5,25,.38))}
+.half h2{font-size:min(2.55rem,3vw);line-height:1.06;text-wrap:balance;margin:.5rem 0 .8rem;min-height:5.4rem;display:flex;align-items:center;text-shadow:0 .12rem .5rem rgba(10,5,25,.28)}
+.half h2.long{font-size:min(2.3rem,2.6vw)}
+
+/* the number, on wheels */
+.drum{--s:min(4.7rem,calc(27rem / (var(--n,1) * .74)));display:inline-flex;align-items:center;justify-content:center;gap:.06em;font-size:var(--s);font-weight:850;font-stretch:80%;line-height:1;background:var(--ink);border-radius:.9rem;padding:.42rem .7rem;height:6.6rem;box-shadow:inset 0 .2rem .5rem #000,0 .8rem 1.6rem rgba(10,5,25,.32)}
+.wh{position:relative;display:block;width:.68em;height:1.22em;overflow:hidden;border-radius:.1em;background:linear-gradient(#cfc8dd,#fff 30%,#fff 68%,#bdb5cf);color:var(--ink)}
+.wh::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(22,19,31,.34),transparent 26%,transparent 74%,rgba(22,19,31,.34))}
+.st{display:block;will-change:transform}.st s{display:block;height:1.22em;line-height:1.24em;text-align:center;text-decoration:none}
+.pt{width:.3em;text-align:center;color:#fff;align-self:flex-end;padding-bottom:.12em}.pt.cur{width:.62em;align-self:center;padding:0}
+.und{height:2.3rem;margin-top:.55rem;font-size:1.65rem;font-weight:750;line-height:2.3rem;text-shadow:0 .1rem .4rem rgba(10,5,25,.35)}
+.note{height:1.7rem;font-size:1.25rem;line-height:1.7rem;font-weight:600;white-space:nowrap}
+
+/* MORE or LESS plates */
+.plates{display:flex;gap:.8rem;height:6.6rem}
+.plate{display:flex;align-items:center;gap:.5rem;width:13rem;justify-content:center;border-radius:.9rem;font-weight:900;font-stretch:108%;font-size:2.5rem;letter-spacing:-.02em;box-shadow:0 .8rem 1.6rem rgba(10,5,25,.32)}
+.plate.m{background:#fff;color:var(--ink)}.plate.l{background:var(--ink);color:#fff}
+.tally{height:2.3rem;margin-top:.55rem;font-size:1.65rem;font-weight:750;line-height:2.3rem;text-shadow:0 .1rem .4rem rgba(10,5,25,.35)}
+
+/* ---------- game ---------- */
+#game{flex-direction:column}
+.head{height:6.2rem;flex:none;display:flex;align-items:center;gap:1.5rem;padding:0 1.2rem 0 1.4rem;background:var(--ink)}
+.head .mol{font-size:3.1rem}
+.cnt{font-size:1.2rem;color:var(--dim);white-space:nowrap}.cnt b{color:#fff;font-weight:800}
+#bubble{flex:1;font-size:1.42rem;line-height:1.18;font-weight:600;text-align:center;text-wrap:balance;transition:opacity .25s}
+#bubble.off{opacity:0}
+.host{display:flex;gap:.4rem;flex:none}
+.host button{width:2.8rem;min-height:2.8rem;padding:0;border-radius:50%;display:grid;place-items:center;border-color:transparent}
+.host svg{width:1.3rem;height:1.3rem}
+.corner{display:flex;align-items:center;gap:.7rem;flex:none}
+.corner .qr{background:#fff;padding:.3rem;width:5.2rem;border-radius:.35rem}
+.corner small{display:block;color:var(--dim);font-size:.85rem;line-height:1.15;max-width:9rem;overflow-wrap:anywhere}
+.corner b{font:850 1.8rem/1.05 var(--f);letter-spacing:.08em}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+#track{position:absolute;inset:0;display:flex;width:150%}
+#track .half{flex:0 0 calc(100% / 3)}
+#track.go{transform:translateX(calc(-100% / 3));transition:transform .95s cubic-bezier(.7,0,.18,1)}
+/* The clock and the big MORE or LESS sit level with the pictures, so they never cover a label. */
+.clock{position:absolute;left:50%;top:27%;width:7.2rem;height:7.2rem;transform:translate(-50%,-50%);z-index:4;transition:transform .3s,opacity .3s}
+.clock.off{transform:translate(-50%,-50%) scale(0);opacity:0}
+.clock svg{width:100%;height:100%;transform:rotate(-90deg)}
+.clock b{position:absolute;inset:0;display:grid;place-items:center;font-size:3rem;font-weight:900;font-stretch:90%}
+.clock.low b{color:var(--red)}
+#verdict{position:absolute;left:50%;top:27%;z-index:5;pointer-events:none;transform:translate(-50%,-50%) scale(.3);opacity:0;display:flex;align-items:center;gap:1rem;padding:.6rem 2.4rem .7rem 1.6rem;font-size:5.4rem;line-height:1;font-weight:900;font-stretch:115%;letter-spacing:-.03em;border-radius:1.6rem;box-shadow:0 1.2rem 3rem rgba(10,5,25,.5)}
+#verdict.more{background:#fff;color:var(--ink)}#verdict.less{background:var(--ink);color:#fff}
+#verdict.on{animation:slam 1.7s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes slam{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}16%{transform:translate(-50%,-50%) scale(1);opacity:1}80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(.9);opacity:0}}
+
+/* the players along the bottom */
+#slots{height:10.4rem;flex:none;display:flex;justify-content:center;gap:.6rem;padding:.8rem 1.2rem;background:var(--ink)}
+.slot{flex:1 1 0;max-width:14.5rem;position:relative;border-radius:.9rem;background:var(--ink2);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:.6rem .5rem .55rem;transition:background .3s,transform .3s,opacity .4s}
+.slot .top{display:flex;align-items:center;gap:.5rem;max-width:100%;width:100%;justify-content:center}
+.slot .ini{flex:none;width:2.5rem;height:2.5rem;border-radius:.7rem;background:var(--c);display:grid;place-items:center;font-size:1.5rem;font-weight:850}
+.slot .nm{font-size:1.3rem;font-weight:750;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .hts{font-size:1.75rem}
+.slot em{font-style:normal;font-size:1.15rem;line-height:1.3;color:var(--dim);display:flex;align-items:center;gap:.3rem;white-space:nowrap;font-weight:650}
+.slot em .arw{font-size:1.2rem}
+.slot.in em{color:#fff}
+.slot.ok{background:#176b41}.slot.ok em{color:#fff}
+.slot.bad{background:#7d1c2f;animation:shake .5s}.slot.bad em{color:#fff}
+.slot.ok:not(.dead){transform:translateY(-.35rem)}
+.slot .hts .pop{animation:pop .7s both}
+@keyframes pop{0%{transform:none;fill:var(--red);stroke:none}35%{transform:scale(1.7);fill:var(--red);opacity:1}60%{transform:scale(1.9);opacity:0;fill:var(--red)}100%{transform:none;opacity:1;fill:none}}
+@keyframes shake{20%{transform:translateX(-.4rem)}40%{transform:translateX(.4rem)}60%{transform:translateX(-.3rem)}80%{transform:translateX(.2rem)}}
+.slot.dead{opacity:.72;background:#1f1b2b}.slot.dead .ini{filter:saturate(.25) brightness(.8)}
+.slot.dead.ok{background:#1d3d2d}.slot.dead.bad{background:#3a1f2a;animation:none}
+.slot.off{opacity:.45}
+#slots.many{gap:.35rem;padding:.8rem .7rem}#slots.many .slot{padding:.6rem .25rem .5rem}#slots.many .top{flex-direction:column;gap:.15rem}#slots.many .ini{width:2.1rem;height:2.1rem;font-size:1.25rem}#slots.many .nm{font-size:1.02rem;max-width:100%}#slots.many .hts{font-size:1.25rem}#slots.many em{font-size:.95rem;gap:.15rem}
+
+/* how to play, and the message panels */
+.full{position:absolute;inset:0;z-index:6;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;text-align:center;padding:1rem 2rem}
+.full h2{font-size:4.4rem}.full p{font-size:1.6rem;color:var(--dim)}
+.full .r{display:flex;gap:1rem}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;width:100%;max-width:76rem;flex:1;max-height:25rem}
+.how>div{border-radius:1.4rem;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:1.2rem 1.4rem;color:#fff}
+.how img{height:8rem}.how h3{font-size:2.1rem}.how p{color:#fff;font-size:1.4rem;line-height:1.25}
+.how .hts{font-size:4.2rem}.how .pp{display:grid;gap:.6rem;height:8rem;align-content:center}.how .plate{height:3.6rem;width:11rem;font-size:1.9rem;box-shadow:none}
+
+/* ---------- lobby ---------- */
+#lobby{background:var(--ink)}
+.lbg{position:absolute;inset:0;display:flex}.lbg .half{justify-content:flex-start;padding-top:0}
+.lob{position:relative;z-index:1;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:1.8rem 2.4rem .7rem;gap:1.1rem}
+.lob .mol{font-size:8.6rem;filter:drop-shadow(0 .5rem 1.2rem rgba(10,5,25,.35))}.lob .mol b+u+b{color:#fff}
+.lob .tag{font-size:1.6rem;font-weight:700;text-shadow:0 .1rem .5rem rgba(10,5,25,.4)}
+.lgrid{display:grid;grid-template-columns:18.5rem minmax(0,1fr);gap:1.2rem;width:min(100%,76rem);flex:1;min-height:0}
+.box{background:var(--ink);border-radius:1.4rem;padding:1.2rem 1.4rem;box-shadow:0 1.2rem 3rem rgba(10,5,25,.35)}
+.join{display:grid;gap:.4rem;justify-items:center;align-content:center;text-align:center}
+.join h2{font-size:1.4rem;white-space:nowrap}.join .qr{background:#fff;padding:.7rem;width:12.6rem;border-radius:.7rem;margin:.2rem 0}
+.join small{color:var(--dim);font-size:1.02rem}#joinUrl{font-size:1.08rem;overflow-wrap:anywhere;line-height:1.15;font-weight:700}
+#roomCode{font:900 3.5rem/1 var(--f);letter-spacing:.1em;margin-right:-.1em}
+.cast{display:flex;flex-direction:column;gap:.8rem}
+.cast h2{font-size:1.7rem}.cast h2 span{font-size:1.1rem;color:var(--dim);font-weight:600;font-stretch:100%}
+#players{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;align-content:start}
+#players:has(.empty){align-content:center}
+#players.many{gap:.4rem .6rem}#players.many .pl{height:3.4rem;padding:.3rem 1.7rem .3rem .3rem;gap:.45rem}#players.many .pl button{top:.65rem}#players.many .ini{width:2.7rem;height:2.7rem;font-size:1.5rem}#players.many .pl b{font-size:.96rem;line-height:1.05;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#players.many small{display:none}
+.pl{position:relative;display:flex;align-items:center;gap:.6rem;background:var(--ink2);border-radius:.9rem;padding:.5rem 2.1rem .5rem .5rem;height:4rem;animation:drop .45s cubic-bezier(.3,1.5,.6,1) both}
+.pl .ini{flex:none;width:3rem;height:3rem;border-radius:.75rem;background:var(--c);display:grid;place-items:center;font-size:1.75rem;font-weight:850}
+.pl b{display:block;font-size:1.25rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl small{display:block;color:var(--dim);font-size:.9rem;line-height:1.15}
+.pl>span:nth-child(2){flex:1}
+.pl.off{opacity:.45}
+.pl button{position:absolute;right:.3rem;top:.95rem;width:2.1rem;min-height:2.1rem;padding:0;border-radius:50%;border:0;background:none;font-size:1.4rem;line-height:1;color:var(--dim)}
+.empty{grid-column:1/-1;text-align:center;font-size:1.7rem;font-weight:750}.empty small{display:block;font-size:1.15rem;color:var(--dim);margin-top:.3rem;font-weight:600}
+@keyframes drop{from{transform:translateY(-2rem);opacity:0}}
+.mix{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.mix button{line-height:1.15;font-size:1.2rem;font-weight:750;padding:.5rem .4rem}.mix small{display:block;font-size:.92rem;color:var(--dim);font-weight:550}
+.mix button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}.mix button[aria-pressed=true] small{color:#4a4360}
+.startrow{display:flex;align-items:center;gap:1.1rem}
+#startBtn{font-size:1.65rem;font-weight:850;padding:.7rem 1.8rem;flex:none}
+#startNote{color:var(--dim);font-size:1.08rem;line-height:1.22}
+.links{display:flex;gap:1.3rem;align-items:center;font-size:1.05rem}
+.links a,.links button{color:#fff;background:none;border:0;text-decoration:underline;text-underline-offset:.2em;padding:.2rem .3rem;min-height:2.3rem;display:inline-flex;align-items:center}
+
+/* ---------- final ---------- */
+#final{flex-direction:column;align-items:center;justify-content:center;gap:1.3rem;padding:1.4rem 2.4rem;background:var(--c,#12824a)}
+#final::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 25%,rgba(255,255,255,.34),transparent 70%),linear-gradient(transparent 50%,rgba(10,5,25,.5))}
+#final>*{position:relative}
+.champ{display:flex;align-items:center;gap:1.6rem;text-align:left}
+.champ img{height:15rem;flex:none;filter:drop-shadow(0 1rem 1rem rgba(10,5,25,.4))}
+.champ p{font-size:1.9rem;font-weight:700}.champ h2{font-size:min(6.4rem,calc(54rem / var(--w,6)));line-height:.98;overflow-wrap:anywhere;text-shadow:0 .2rem 1rem rgba(10,5,25,.35)}
+#fbubble{font-size:1.5rem;min-height:2rem;text-align:center;transition:opacity .25s}#fbubble.off{opacity:0}
+.tbl{display:grid;grid-template-columns:repeat(var(--k,2),1fr);gap:.5rem .8rem;width:min(100%,72rem)}
+.tbl div{display:flex;align-items:center;gap:.7rem;background:var(--ink);border-radius:.8rem;padding:.4rem 1rem .4rem .45rem;font-size:1.35rem;font-weight:700}
+.tbl .ini{flex:none;width:2.4rem;height:2.4rem;border-radius:.6rem;background:var(--c);display:grid;place-items:center;font-weight:850}
+.tbl span:nth-child(2){flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbl small{color:var(--dim);font-size:1.08rem;white-space:nowrap;font-weight:600}
+.tbl .rest{background:#fff;color:var(--ink)}.tbl .rest small{color:#4a4360}.tbl .rest .ini{color:#fff}
+.frow{display:flex;gap:1rem;align-items:center}.frow .go{font-size:1.6rem;padding:.6rem 1.8rem}.frow a{color:#fff}
+
+/* On a 4:3 iPad the top row is tight, so the host's words get the room */
+@media (max-aspect-ratio:3/2){.head{gap:1rem}.head .mol{font-size:2.3rem}.cnt{display:none}#bubble{font-size:1.22rem}}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;z-index:100;display:none;place-items:center;background:rgba(10,7,18,.86);padding:1rem}
+.ov.on{display:grid}
+.ov .box{width:min(38rem,100%);max-height:94vh;overflow:auto;display:grid;gap:.8rem;border:.14rem solid var(--line)}
+.ov h2{font-size:2rem}.ov .g2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.ov .prow{display:flex;justify-content:space-between;align-items:center;gap:.7rem;background:var(--ink2);border-radius:.7rem;padding:.25rem .3rem .25rem .9rem}
+.ov .qr{background:#fff;padding:1rem;width:min(22rem,100%);margin:0 auto;border-radius:.7rem}
+#toast{position:fixed;left:50%;top:1rem;transform:translate(-50%,-250%);background:#fff;color:var(--ink);border-radius:.8rem;padding:.7rem 1.4rem;z-index:200;transition:transform .3s;font-size:1.3rem;font-weight:700}
+#toast.on{transform:translate(-50%,0)}
+.conf{position:fixed;top:-2rem;width:.8rem;height:1.2rem;z-index:50;animation:confall linear forwards;pointer-events:none}
+@keyframes confall{to{transform:translateY(112vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<!-- LOBBY -->
+<section class="screen on" id="lobby">
+  <div class="lbg"><div class="half" style="--c:#0b77b3"></div><div class="half" style="--c:#cf2468"></div></div>
+  <div class="lob">
+    <div id="bigLogo"></div><div class="tag">Is the next number bigger or smaller? Get it wrong and lose a life.</div>
+    <div class="lgrid">
+      <div class="box join">
+        <h2>Join on your phone</h2>
+        <div class="qr" id="qr" aria-label="QR code to join on a phone"></div>
+        <small>or go to</small><div id="joinUrl">…</div><small>and type the code</small>
+        <div id="roomCode">····</div>
+        <small><span class="dot wait" id="netDot"></span> <span id="netTxt">Connecting…</span></small>
+      </div>
+      <div class="box cast">
+        <h2>Players <span id="pcount"></span></h2>
+        <div id="players"></div>
+        <div class="mix" id="mix" role="group" aria-label="How hard"></div>
+        <div class="startrow"><button type="button" class="go" id="startBtn" data-tvfirst disabled>Start the game</button><div id="startNote"></div></div>
+      </div>
+    </div>
+    <div class="links"><a href="../../">← All games</a><button type="button" id="newRoomBtn">New room code</button><button type="button" id="lSound">Sound: on</button></div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="game">
+  <header class="head">
+    <div id="smallLogo"></div><div class="cnt" id="cnt"></div>
+    <div id="bubble" class="off" aria-live="polite"></div>
+    <div class="host" id="host">
+      <button type="button" id="hPause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+      <button type="button" id="hNext" title="Move on now (N)" aria-label="Move on now" data-tvfirst><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l11 8L5 20zM17 4h3v16h-3z"/></svg></button>
+      <button type="button" id="hMenu" title="Menu (M)" aria-label="Menu"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v3H3zM3 10.500h18v3H3zM3 16h18v3H3z"/></svg></button>
+    </div>
+    <div class="corner"><div class="qr" id="cqr"></div><div><small id="cUrl"></small><b id="cCode"></b></div></div>
+  </header>
+  <div id="stage">
+    <div id="track"></div>
+    <div class="clock off" id="clock"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#16131f"/><circle cx="50" cy="50" r="40" fill="none" stroke="#4a4360" stroke-width="9"/><circle id="arc" cx="50" cy="50" r="40" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="251.3"/></svg><b id="clockN"></b></div>
+    <div id="verdict"></div>
+    <div id="cover"></div>
+  </div>
+  <div id="slots"></div>
+</section>
+
+<!-- FINAL -->
+<section class="screen" id="final">
+  <div class="champ" id="champ"></div>
+  <div class="off" id="fbubble" aria-live="polite"></div>
+  <div class="tbl" id="tbl"></div>
+  <div class="frow"><button type="button" class="go" id="againBtn" data-tvfirst>Play again</button><button type="button" id="lobbyBtn">Back to the lobby</button><a href="../../">All games</a></div>
+</section>
+
+<div class="ov" id="menuOv" role="dialog" aria-modal="true" aria-label="Menu"><div class="box">
+  <h2>Menu</h2>
+  <div class="g2"><button type="button" class="go" id="mClose" data-tvfirst>Carry on</button><button type="button" id="mSound">Sound: on</button><button type="button" id="mQr">Show join code</button><button type="button" id="mSkip">Swap this question</button><button type="button" id="mEnd">End game now</button><button type="button" id="mQuit">Quit to the lobby</button></div>
+  <h3 style="font-size:1.4rem">Players</h3><div id="mPlayers" style="display:grid;gap:.4rem"></div>
+</div></div>
+<div class="ov" id="qrOv" role="dialog" aria-modal="true" aria-label="Join code"><div class="box" style="text-align:center">
+  <h2>Join on your phone</h2><div class="qr" id="qr2"></div><p id="qrTxt" style="font-size:1.3rem"></p><button type="button" class="go" id="qrClose">Close</button>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script src="../../live/mqtt.min.js"></script>
+<script src="../../live/qrcode.js"></script>
+<script src="../../live/live.js"></script>
+<script src="../../live/bots.js"></script>
+<script src="../../live/tvnav.js"></script>
+<script src="../../live/audio.js"></script>
+<script src="facts.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+<!-- Full-screen button: shows on mouse move or tap, fades after 3s. Hidden where the browser can't go full screen (iPhone). -->
+<button id="fsBtn" type="button" aria-label="Full screen" title="Full screen" style="position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:9999;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s;padding:0;min-height:0;-webkit-tap-highlight-color:transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fsIcon" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<script>
+{
+  const b = document.getElementById("fsBtn"), ic = document.getElementById("fsIcon"), d = document, el = d.documentElement;
+  const can = d.fullscreenEnabled || d.webkitFullscreenEnabled;
+  const cur = () => d.fullscreenElement || d.webkitFullscreenElement;
+  const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (b && can) {
+    b.style.display = "flex";
+    let t;
+    const show = () => { if (mouse && cur()) return; b.style.opacity = "1"; b.style.pointerEvents = "auto"; clearTimeout(t); t = setTimeout(() => { b.style.opacity = "0"; b.style.pointerEvents = "none"; }, 3000); };
+    const sync = () => { const on = !!cur(); ic.setAttribute("d", on ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"); b.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); b.title = b.getAttribute("aria-label"); if (on && mouse) { b.style.opacity = "0"; b.style.pointerEvents = "none"; } };
+    b.addEventListener("click", e => {
+      e.stopPropagation();
+      try {
+        if (cur()) (d.exitFullscreen || d.webkitExitFullscreen).call(d)?.catch?.(() => {});
+        else (el.requestFullscreen || el.webkitRequestFullscreen).call(el)?.catch?.(() => {});
+      } catch (_) {}
+      show();
+    });
+    ["fullscreenchange", "webkitfullscreenchange"].forEach(n => d.addEventListener(n, sync));
+    ["pointermove", "pointerdown", "keydown"].forEach(n => addEventListener(n, show, { passive: true }));
+    show();
+  }
+}
+</script>
+</body>
+</html>
