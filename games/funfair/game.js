@@ -72,8 +72,8 @@ function heard(what, d) { // something happened in the rules
     case "rolled": fx("ff-dice"); if (d.n >= 9) setTimeout(() => voice(ch, "yay"), 350); break;
     case "step": fx("tap", { rate: .9 + Math.min(12, steps++) * .05 }); fx("ff-tiptoe", { vol: .7 }); break;
     case "tokens": if (d.n > 0) fx(d.n > 6 ? "coins" : "coin"); else { fx("ff-clunk"); if (d.why === "bin" || d.why === "banana") setTimeout(() => voice(ch, "aww"), 300); } break;
-    case "item": fx({ sauce: "ff-squirt", flake: "ff-crunch", balloon: "ff-whee", banana: "ff-splat", mallet: "whoosh", hook: "ff-spin" }[d.item] || "pop"); break;
-    case "hit": { const v = byId(d.on); setTimeout(() => { fx(d.safe ? "ff-squeak" : d.item === "mallet" ? "ff-whack" : "ff-rope"); setTimeout(() => voice((d.safe ? v : v || p).char, d.safe ? "yay" : "aww"), 350); }, 900); break; }
+    case "item": fx({ sauce: "ff-squirt", flake: "ff-crunch", balloon: "ff-whee", banana: "ff-splat", mallet: "whoosh", hook: "ff-spin", cups: "ff-cup", drum: "drumroll-short" }[d.item] || "pop"); break;
+    case "hit": { const v = byId(d.on); setTimeout(() => { fx(d.safe ? "ff-squeak" : d.item === "mallet" ? "ff-whack" : d.item === "cups" ? "ff-cup" : "ff-rope"); setTimeout(() => voice((d.safe ? v : v || p).char, d.safe ? "yay" : "aww"), 350); }, 1450); break; }
     case "shield": fx("ff-squeak"); break;
     case "slip": fx(d.safe ? "ff-squeak" : "slide-whistle"); if (!d.safe) setTimeout(() => { fx("ff-splat"); voice(ch, "aww"); }, 500); break;
     case "short": fx("wrong", { vol: .5 }); break;
@@ -129,7 +129,7 @@ function caption() { // the words at the top while the board is showing
     case "intro": { const i = Math.min(4, Math.floor((1 - s.rem / s.total) * 5)); return [cap("Welcome to the fair!", "Everyone's here for the golden tickets."), cap("Everyone starts here", "Tap your phone to roll the dice, and collect tokens as you go."), cap("Get to a ticket booth", `A golden ticket costs ${R.PRICE} tokens. You buy it as you go past.`), cap("There are always two open", "Sell a ticket and that booth moves somewhere else."), cap("Most golden tickets wins!", "Win tokens in the mini-game at the end of every round.")][i]; }
     case "turn": return cap(`${n}'s turn`, bot ? "" : d.dice > 1 ? "Tap your phone to stop both dice!" : p.tokens >= G.priceFor(p) ? `${plural(near, "step")} to a golden ticket. Tap your phone to stop the dice!` : "Tap your phone to stop the dice!");
     case "pickn": return cap(n, "Pick any number you like."); case "target": return cap(it.name, `Who is ${n} going to pick?`);
-    case "item": { const v = d.on && byId(d.on); return cap(it.name + "!", d.item === "sauce" ? `${n} gets two dice.` : d.item === "balloon" ? `Up, up and away! ${n} is off to the ticket booth.` : d.item === "banana" ? `${n} left a banana skin on the path. Mind your step!` : !v ? "" : d.safe ? `${esc(v.name)}'s Lucky Duck got in the way!` : d.item === "mallet" ? `${n} bonked ${esc(v.name)}! Their next roll is only 1 to 3.` : `${n} hooked ${plural(d.n, "token")} off ${esc(v.name)}!`); }
+    case "item": { const v = d.on && byId(d.on); return cap(it.name + "!", d.item === "sauce" ? `${n} gets two dice.` : d.item === "balloon" ? `Up, up and away! ${n} is off to the ticket booth.` : d.item === "drum" ? `Everybody else pays ${n} 2 tokens for the music.` : d.item === "banana" ? `${n} left a banana skin on the path. Mind your step!` : !v ? "" : s.rem > s.total * .56 ? `${n} is after ${esc(v.name)}!` : d.safe ? `${esc(v.name)}'s Lucky Duck got in the way!` : d.item === "cups" ? `${n} and ${esc(v.name)} have swapped places!` : d.item === "mallet" ? `${n} bonked ${esc(v.name)}! Their next roll is only 1 to 3.` : `${n} hooked ${plural(d.n, "token")} off ${esc(v.name)}!`); }
     case "fork": return cap("Which way?", bot ? "" : `${n}, pick a path on your phone.`);
     case "ticket": return cap("A golden ticket!", `${n} now has ${p.tickets}.`); case "booth": return cap("The booth is moving!", "There's a new place to buy tickets.");
     case "slip": return cap("Whoops!", d.by && byId(d.by) ? `${n} slipped on ${esc(byId(d.by).name)}'s banana skin.` : `${n} slipped on a banana skin.`);
@@ -190,7 +190,7 @@ let lastT = performance.now(), sent = 0, capped = 0;
 function tick(now) {
   const dt = Math.min(250, now - lastT); lastT = now; const s = S(), k = s.k; if (s.screen !== "game" || s.paused) return dt;
   if (G.tick(dt)) { const q = S(); if (q.phase === "step" && q.k !== k) { draw(); } else sync(); } // phones don't need every step
-  else if (now - capped > 250) { capped = now; if (["intro", "wheel"].includes(s.phase)) set($("cap"), caption()); liveScores(); if (now - sent > 5000) { sent = now; save(); if (s.phase === "mghow") publish(); } }
+  else if (now - capped > 250) { capped = now; if (["intro", "wheel", "item"].includes(s.phase)) set($("cap"), caption()); liveScores(); if (now - sent > 5000) { sent = now; save(); if (s.phase === "mghow") publish(); } }
   return dt;
 }
 function frame(now) { requestAnimationFrame(frame); const dt = tick(now); const s = S(); if (s.screen === "game" && ["mg", "mgres", "duelres"].includes(s.phase)) return B.clear(); B.frame(s, s.rem, s.paused ? 0 : Math.min(.06, dt / 1000)); }

@@ -10,7 +10,7 @@ return function (canvas, map) {
   const c = canvas.getContext("2d"), PH = map.ph || map.h, N = map.nodes, R = FairRules, crew = Fair.actors(c, () => null), pic = Fair.pic, HIGH = 96;
   let W = 1, H = 1, dpr = 1, pad = { top: 0, bottom: 0 }, cam = null, aim = null, tour = 0, t = 0, floats = [], bits = [], shake = 0, spots = {}, hold = null;
   Object.entries(N).forEach(([id, n]) => { n.id = id; });
-  const ART = ["board", "booth", "token", "ticket", "pz_banana", "balloon_red", ...Object.keys(RIM).map(k => "sp-" + k), ...Object.values(FACE)];
+  const ART = ["board", "booth", "token", "ticket", "pz_banana", "balloon_red", "tent_red", "cup_red", ...Object.values(R.ITEMS).map(i => i.pic), ...Object.keys(RIM).map(k => "sp-" + k), ...Object.values(FACE)];
 
   function size() { const b = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2); W = Math.max(1, b.width); H = Math.max(1, b.height); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
   addEventListener("resize", size); size();
@@ -37,7 +37,7 @@ return function (canvas, map) {
     const f = S.total ? clamp(1 - left / S.total) : 1, d = S.d || {}, cur = S.order ? S.players.find(p => p.id === S.order[S.turn]) : null;
     for (const p of S.players) {
       const to = stand(S, p); let q = spots[p.id]; if (!q) q = spots[p.id] = { x: to.x, y: to.y, up: 0, mode: "idle", dir: 0 };
-      q.mode = "idle"; q.up = 0; q.r = 0; q.size = 1; q.air = 0; q.back = false; q.with = null; q.ph = null; let tx = to.x, ty = to.y, snap = false;
+      q.mode = "idle"; q.up = 0; q.r = 0; q.size = 1; q.squash = 1; q.air = 0; q.back = false; q.with = null; q.ph = null; let tx = to.x, ty = to.y, snap = false;
       if (cur === p && S.phase === "step") { const a = N[d.from], b = N[d.to]; tx = lerp(a.x, b.x, f); ty = lerp(a.y, b.y, f); q.mode = b.y < a.y - Math.abs(b.x - a.x) * .9 ? "bw" : "walk"; q.dir = b.x < a.x - 4 ? -1 : b.x > a.x + 4 ? 1 : q.dir || 1; q.ph = f + (d.left % 2) * .5; q.ph = ((d.left % 2) + f) / 2; q.up = Math.sin(f * 3.14) * 10; snap = true; }
       else if (cur === p && S.phase === "slide") { // up to the top of the real helter-skelter, round and round, and off the bottom
         const a = N[d.from], b = N[d.to], T = TOWER; snap = true; q.mode = "happy"; q.air = 1;
@@ -52,12 +52,13 @@ return function (canvas, map) {
         else { const g = io((f - .78) / .18); tx = lerp(sx, b.x, g); ty = lerp(sy, b.y, g) - Math.sin(g * 3.14) * 140; q.size = lerp(.8, 1, g); q.mode = g < 1 ? "fly" : "happy"; }
       }
       else if (S.phase === "item" && d.item === "balloon" && d.by === p.id) { const a = N[d.from], b = N[d.to], g = io((f - .15) / .7); tx = lerp(a.x, b.x, g); ty = lerp(a.y, b.y, g); q.up = Math.min(1, Math.min(f / .2, (1 - f) / .14)) * 170; q.mode = "happy"; q.with = "balloon_red"; snap = true; }
+      else if (S.phase === "item" && d.item === "cups" && !d.safe && (d.on === p.id || d.by === p.id)) { const me = d.by === p.id, o = f > .55 ? to : N[me ? d.a : d.b]; tx = o.x; ty = o.y; snap = true; q.mode = f > .8 ? "happy" : "idle"; }
       else if (S.phase === "event" && d.from && cur === p) { const a = N[d.from], b = N[d.to], g = io((f - .35) / .5); tx = lerp(a.x, b.x, g); ty = lerp(a.y, b.y, g); q.up = Math.sin(g * 3.14) * 150; q.mode = g > 0 && g < 1 ? "fly" : "idle"; snap = true; }
       else if (S.phase === "slip" && cur === p) { q.mode = "sad"; q.r = f < .35 ? Math.sin(f / .35 * 3.14) * 1.5 : 0; q.up = f < .35 ? Math.sin(f / .35 * 3.14) * 50 : 0; }
       else if (S.phase === "ticket" && d.id === p.id) q.mode = "happy";
       else if (S.phase === "land" && cur === p) q.mode = d.n > 0 ? "happy" : d.n < 0 ? "sad" : "idle";
       else if (S.phase === "event" && cur === p) q.mode = d.safe ? "happy" : d.bad ? "sad" : "happy";
-      else if (S.phase === "item" && d.on === p.id && !d.safe) { q.mode = "sad"; if (d.item === "mallet" && f > .35) q.squash = 1; }
+      else if (S.phase === "item" && d.on === p.id && !d.safe) { q.mode = "sad"; q.squash = d.item === "mallet" && f > .43 ? .45 + .55 * clamp((f - .5) / .3) : 1; if (f < .4) q.mode = "idle"; }
       else if (S.phase === "bought" && cur === p) q.mode = "happy";
       else if (S.phase === "turn" && cur === p && f < .12) q.mode = "happy";
       if (snap) { q.x = tx; q.y = ty; } else { const g = 1 - Math.pow(.002, dt); q.x = lerp(q.x, tx, g); q.y = lerp(q.y, ty, g); }
@@ -120,7 +121,7 @@ return function (canvas, map) {
       if (S.screen === "game") for (const p of S.players) { const q = spots[p.id]; list.push([q.y + (q.air ? 600 : cur === p ? .5 : 0), () => { if (q.back) return; const x = X(q.x), y = Y(q.y), z = cam.z, h = HIGH * 1.17 * z * q.size; if (!q.air) { c.fillStyle = "rgba(20,24,70,.28)"; c.beginPath(); c.ellipse(x, y, 30 * z * (1 - q.up / 600), 10 * z * (1 - q.up / 600), 0, 0, 7); c.fill(); }
         if (cur === p && S.screen === "game" && ["turn", "fork", "stall", "target", "pickn", "versus"].includes(S.phase)) { c.strokeStyle = GOLD; c.lineWidth = 5 * z; c.beginPath(); c.ellipse(x, y, (38 + Math.sin(t * 5) * 4) * z, (15 + Math.sin(t * 5) * 1.6) * z, 0, 0, 7); c.stroke(); }
         if (q.with) spr(q.with, q.x + 6, q.y - q.up - 108, 74, { ay: 1, r: Math.sin(t * 2) * .06 });
-        const o = { h, ay: .925, key: p.id, r: q.r || 0, a: p.on || FairRules.isBot(p.id) ? 1 : .55 }; if (q.mode === "walk" || q.mode === "bw") { o.phase = q.ph; o.fx = q.mode === "walk" && q.dir < 0; } if (p.slow && S.screen === "game") o.sy = .8;
+        const o = { h, ay: .925, key: p.id, r: q.r || 0, a: p.on || FairRules.isBot(p.id) ? 1 : .55 }; if (q.mode === "walk" || q.mode === "bw") { o.phase = q.ph; o.fx = q.mode === "walk" && q.dir < 0; } o.sy = q.squash * (p.slow && S.phase !== "item" ? .82 : 1); if (o.sy < 1) o.sx = 1 + (1 - o.sy) * .5; if (S.phase === "tent" && cur === p && f > .28) return;
         crew.draw(p.char, q.mode, x, y - q.up * z, 0, o);
         if (!q.air) if (S.screen === "game" && cam.z < least() * 1.25 || (S.phase !== "step" && cur !== p && S.screen === "game")) tag(p, x, y + 16 * z); }]); }
       list.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
@@ -128,7 +129,7 @@ return function (canvas, map) {
         if (S.phase === "turn" || S.phase === "pickn") { const n = d.dice || 1; for (let i = 0; i < n; i++) die(q.x + (i - (n - 1) / 2) * 78, top + Math.sin(t * 4 + i) * 5, 1 + Math.floor((t * 14 + i * 3) % (i ? 6 : cur.slow ? 3 : 10)), true, i ? GOLD : "#fff"); }
         else if (S.phase === "dice") { const l = d.dice; if (l.length > 1 && f > .45) die(q.x, top - 6, d.n, false, "#fff", 66 + 26 * back((f - .45) * 5)); else l.forEach((n, i) => die(q.x + (i - (l.length - 1) / 2) * 78, top - Math.sin(clamp(f * 5) * 3.14) * 30, n, false, i ? GOLD : "#fff", l.length > 1 ? 66 : 66 + 26 * back(f * 4))); }
         else if (S.phase === "step") words(d.left + (f < .5 ? 1 : 0) || "", q.x, top + 18, 54); }
-      sky();
+      sky(); props(S, f, d, cur);
       for (const p of bits) { p.t += dt; p.vy += 620 * dt; p.x += p.vx * dt; p.y += p.vy * dt; c.globalAlpha = clamp((p.life - p.t) * 3); c.fillStyle = p.col; c.beginPath(); c.arc(X(p.x), Y(p.y), p.r * cam.z, 0, 7); c.fill(); } bits = bits.filter(p => p.t < p.life); c.globalAlpha = 1;
       for (const q of floats) { q.t += dt; const s = spots[q.id]; if (!s || q.t < 0) continue; c.globalAlpha = clamp((1.7 - q.t) * 3); words(q.s, s.x, s.y - s.up - HIGH - 20 - q.k * 40 - io(q.t) * 46, (q.small ? 26 : 44) * back(q.t * 5) + .1, q.col); } floats = floats.filter(q => q.t < 1.7); c.globalAlpha = 1;
     },
@@ -141,6 +142,27 @@ return function (canvas, map) {
     if (t > nextLoose) { nextLoose = t + 9 + Math.random() * 14; loose.push({ x: 150 + Math.random() * 1300, y: 300 + Math.random() * 600, t: 0, n: ["balloon_red", "balloon_blue", "balloon_yellow", "balloon_pink"][Math.floor(Math.random() * 4)] }); }
     for (let i = loose.length - 1; i >= 0; i--) { const q = loose[i]; q.t += 1 / 60; const up = q.t * q.t * 16 + q.t * 34; if (up > 1100) { loose.splice(i, 1); continue; } spr(q.n, q.x + Math.sin(q.t * 1.3) * 22, q.y - up, 46 + up * .03, { ay: 1, r: Math.sin(q.t * 1.3) * .12, a: q.t * 2 }); }
   }
+  /* the things people use on each other, and the big moments. f is how far through the phase it is, 0 to 1. */
+  let struck = -1;
+  function once(S, at, fn) { if (struck !== S.k + at) { struck = S.k + at; fn(); } }
+  function props(S, f, d, cur) {
+    const q = cur && spots[cur.id]; if (!q || S.screen !== "game") return; const head = q.y - q.up - HIGH;
+    if (S.phase === "ticket") { // a golden ticket turns over in the light, then drops into their pocket
+      const up = back(f / .22), inn = io((f - .74) / .2), y = lerp(head - 74, q.y - 50, inn), w = lerp(150 * up, 24, inn); glow(q.x, y, 190 * up * (1 - inn)); if (inn < 1) spr("ticket", q.x, y, w, { sx: Math.cos(clamp((f - .1) / .5) * 12.566), r: Math.sin(t * 3) * .08 });
+    } else if (S.phase === "tent") { const g = clamp(f / .3), y = lerp(-520, 0, g * g) + (g >= 1 ? -Math.abs(Math.sin((f - .3) * 22)) * 7 * (1 - f) : 0); if (g >= 1) once(S, .3, () => { shake = 6; burst(q.x, q.y, ["#fff6e0", "#e8cf9a"], 16, 150); }); spr("tent_red", q.x, q.y + 26 + y, 170, { ay: 1, r: f > .4 ? Math.sin(t * 24) * .035 : 0 }); if (f > .4) words("?", q.x + 86, q.y - 150 + Math.sin(t * 5) * 6, 60, GOLD); }
+    else if (S.phase === "event" && f < .2) { const g = f / .2; spr("tent_red", q.x, q.y + 26 - g * g * 520, 170, { ay: 1 }); }
+    else if (S.phase === "item") {
+      const it = R.ITEMS[d.item], v = d.on && spots[d.on];
+      if (v) { const vh = v.y - HIGH;
+        if (f < .28) spr(it.pic, q.x, head - 40, 70 * back(f / .16), { r: Math.sin(t * 8) * .1 });
+        else if (d.item === "mallet") { const g = clamp((f - .3) / .14), w = g < 1 ? -1.5 + g * g * 1.95 : .45 - io((f - .5) / .2) * .8; if (f < .8) spr("mallet", v.x + 64, vh + 74, 54, { ay: 1, r: -w - 1.1 + .3 }); if (g >= 1) once(S, .4, () => { shake = 14; burst(v.x, vh, [GOLD, "#fff"], 26, 260); }); }
+        else if (d.item === "hook") { const dn = io((f - .3) / .18), up = io((f - .52) / .3), y = lerp(vh - 420, vh - 6, dn) - up * 430; spr("hook", v.x, y, 40, { ay: 1 }); if (f > .5 && !d.safe) for (let i = 0; i < Math.min(6, d.n); i++) spr("token", v.x + Math.sin(i * 2.1) * 16, y + 6 + i * 9, 26); }
+        else if (d.item === "cups") { const g = clamp((f - .3) / .5); [q, v].forEach(o => spr("cup_red", o.x, o.y + 12 - (g < .2 ? (1 - g / .2) * 260 : g > .85 ? (g - .85) / .15 * 260 : 0), 104, { ay: 1, r: g > .2 && g < .85 ? Math.sin(t * 26) * .06 : 0 })); }
+        if (d.safe && f > .42) spr("bob_gold", v.x, vh - 26, 78 * back((f - .42) / .14), { r: Math.sin(t * 6) * .15 });
+      } else if (d.item !== "balloon") { const g = clamp((f - .45) / .4), drop = d.item === "banana"; glow(q.x, head - 40, 130 * back(f / .2) * (1 - g)); spr(it.pic, q.x + (drop ? io(g) * 16 : 0), drop ? lerp(head - 40, q.y - 6, g * g) : head - 40, (drop ? lerp(84, 44, g) : 84 * (1 - g)) * back(f / .2) + .1, { r: Math.sin(t * 7) * .1 }); if (!drop && f > .8) once(S, .8, () => burst(q.x, head - 40, [GOLD, "#fff", RED], 24, 220)); }
+    } else if (S.phase === "bought") { const it = R.ITEMS[d.item]; glow(q.x, head - 44, 130 * back(f / .2)); spr(it.pic, q.x, head - 44, 84 * back(f / .2) + .1, { r: Math.sin(t * 6) * .1 }); }
+  }
+  function glow(x, y, r) { if (r < 4) return; c.save(); c.translate(X(x), Y(y)); c.rotate(t * .7); const R2 = r * cam.z, g = c.createRadialGradient(0, 0, 2, 0, 0, R2); g.addColorStop(0, "rgba(255,240,160,.9)"); g.addColorStop(1, "rgba(255,220,90,0)"); c.fillStyle = g; c.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; c.moveTo(0, 0); c.lineTo(Math.cos(a - .14) * R2, Math.sin(a - .14) * R2); c.lineTo(Math.cos(a + .14) * R2, Math.sin(a + .14) * R2); } c.fill(); c.restore(); }
   function tag(p, x, y) { const s = Math.max(13, 15 * cam.z); c.font = `800 ${s}px "Baloo 2",system-ui`; const w = c.measureText(p.name).width + s * 1.1; c.fillStyle = INK; c.beginPath(); c.roundRect(x - w / 2 - 2, y - 2, w + 4, s * 1.35 + 4, s); c.fill(); c.fillStyle = CREAM; c.beginPath(); c.roundRect(x - w / 2, y, w, s * 1.35, s); c.fill(); c.fillStyle = INK; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(p.name, x, y + s * .75); }
   function burst(x, y, cols, n, v = 200) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = v * (.4 + Math.random() * .8); bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, r: 3 + Math.random() * 4, col: cols[i % cols.length], t: 0, life: .7 + Math.random() * .6 }); } }
   return api;
