@@ -98,7 +98,7 @@
 
   /* ---------- 20. Tug of War: heave on the beat ---------- */
   Fair.add({
-    id: "tug", name: "Tug of War", skill: "rhythm", icon: "c-rat-pull", bg: "fair", secs: 0, unit: "points", group: true, fits: [2, 6], team: true, music: "ff-march", poses: ["pull"],
+    id: "tug", name: "Tug of War", live: true, skill: "rhythm", icon: "c-rat-pull", bg: "fair", secs: 0, unit: "points", group: true, fits: [2, 6], team: true, music: "ff-march", poses: ["pull"],
     how: ["Tap left and right in turn, as the ball swings to each side.", "Steady rhythm beats mad tapping!"], art: ["woodball", "c-rat-pull"],
     make(g) {
       // Two teams, drawn for the whole room by seat; an odd one out gets a pretend helper. The rope follows how hard each side has pulled so far.

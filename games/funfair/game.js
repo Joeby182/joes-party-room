@@ -33,10 +33,11 @@ function addPlayer(m) {
   const s = S(); if (s.players.length >= MAXP) return; const ch = CH.includes(m.char) && !s.players.some(p => p.char === m.char) ? m.char : freeChar(), p = G.newPlayer(m.id, uniqueName(cleanName(m.name), m.id), ch, Fair.CHARS[ch].col);
   if (s.screen === "game") { G.join(p); toast(`${p.name} has joined the fair`); } else s.players.push(p); fx("join"); setTimeout(() => voice(ch, "yay"), 250);
 }
+let soonT = 0; // live team games: pass on what the phones said, twice a second at most
 function onPhone(m) {
   const s = S(); if (s.kicked.includes(m.id)) return publish(); const p = byId(m.id);
   if (p && m.t !== "bye" && m.t !== "drop" && !p.on) { p.on = true; if (["live", "act"].includes(m.t)) publish(); }
-  if (m.t === "live" || m.t === "act" || m.t === "tab" || m.t === "done") { const k = s.k; if (G.act(m.id, m) && s.k === k) sync(); else if (S().k !== k) sync(); return; }
+  if (m.t === "live" || m.t === "act" || m.t === "tab" || m.t === "done") { const k = s.k; if (m.t === "live") { if (G.act(m.id, m) && !soonT) soonT = setTimeout(() => { soonT = 0; publish(); }, 400); return; } if (G.act(m.id, m) && s.k === k) sync(); else if (S().k !== k) sync(); return; }
   if (m.t === "join") { if (p) { if (s.screen === "lobby") p.name = uniqueName(cleanName(m.name), p.id); } else if (s.screen !== "game" || !s.players.some(x => !x.on)) addPlayer(m); } // mid-game it may be somebody coming back on another phone, so their phone asks first
   else if (m.t === "new") { if (!p) addPlayer(m); }
   else if (m.t === "claim") { const c = byId(m.pid); if (!c || c.on || p) return publish(); c.on = true; G.S = JSON.parse(JSON.stringify(s).split(JSON.stringify(c.id)).join(JSON.stringify(m.id))); toast(`${c.name} is back`); }
@@ -146,7 +147,7 @@ function how() {
 function rows(d, l) { return `<div class="res${l.length > 4 ? " many" : ""}">${l.map((r, i) => `<div class="r${r.one ? " one" : ""}" style="animation-delay:${.25 + (l.length - i) * .3}s"><span class="badge" style="--c:${PLACE[r.at] || "#5a6bb8"}">${r.lab || ord(r.at)}</span>${chr(r.p.char, r.one ? "happy" : "idle")}<b>${esc(r.p.name)}</b><em>${r.mid || ""}</em><span class="t">${r.end || ""}</span></div>`).join("")}</div>`; }
 function drawPanel() {
   const s = S(), d = s.d, el = $("panel"), g = s.mg, df = g && G.def(); let h = "", dim = true; const mg = $("mg"), on = ["mg", "mgres", "duelres"].includes(s.phase) && g; mg.classList.toggle("hide", !on);
-  if (on) { const bg = `url(art/bg-${df.bg || "fair"}.webp)`; if (mg.dataset.b !== bg) { mg.dataset.b = bg; mg.style.backgroundImage = bg; } if (s.phase === "mg") set(mg, `<div class="veil"></div><div class="row">${g.who.map(byId).filter(Boolean).map(p => `<div class="w" style="--c:${p.col}"><div class="sc" data-s="${esc(p.id)}"></div><div class="bar" data-r="${esc(p.id)}"><i style="width:0"></i></div>${chr(p.char, "idle")}<div class="st" data-t="${esc(p.id)}">${esc(p.name)}</div></div>`).join("")}</div>`); else set(mg, '<div class="veil"></div>'); }
+  if (on) { const bg = `url(art/bg-${df.bg || "fair"}.webp)`; if (mg.dataset.b !== bg) { mg.dataset.b = bg; mg.style.backgroundImage = bg; } if (s.phase === "mg") set(mg, `<div class="veil"></div><div class="row">${g.who.map(byId).filter(Boolean).map(p => `<div class="w" style="--c:${p.col}"><div class="sc" data-s="${esc(p.id)}"></div>${chr(p.char, "idle")}<div class="bx" data-r="${esc(p.id)}"><div class="st" data-t="${esc(p.id)}">${esc(p.name)}</div></div></div>`).join("")}</div>${df.group ? `<div class="pic">${icon(df)}</div>` : ""}`); else set(mg, '<div class="veil"></div>'); }
   switch (s.phase) {
     case "order": h = `<div class="card"><div class="awn"></div><div class="in"><h2 style="margin-bottom:1rem">Here's the running order</h2><div class="line">${s.order.map(byId).filter(Boolean).map((p, i) => `<div class="w" style="animation:in .4s ${i * .45}s backwards"><span class="badge">${ord(i + 1)}</span>${chr(p.char, "happy")}<b>${esc(p.name)}</b></div>`).join("")}</div></div></div>`; break;
     case "round": dim = false; h = `<div class="big">${s.round === s.rounds ? "Last round!" : `Round ${s.round}`}<small>${d.double ? "Token spaces and litter bins count double" : `of ${s.rounds}`}</small></div>`; break;
@@ -164,7 +165,7 @@ function drawPanel() {
 }
 function liveScores() { // while a mini-game is on
   const s = S(), g = s.mg, d = G.def(); if (s.phase !== "mg" || !g) return; const v = id => g.done[id] != null ? g.done[id] : g.live[id] != null ? g.live[id] : R.isBot(id) && !d.group ? Math.round((d.bot[0] + (d.bot[1] - d.bot[0]) * g.skill[id]) * Math.min(1, (s.total - s.rem) / Math.max(20000, d.secs * 1000 + 6000))) : 0, top = Math.max(1, ...g.who.map(v));
-  g.who.forEach(id => { const q = s => document.querySelector(`#mg [data-${s}="${CSS.escape(id)}"]`), n = v(id), sc = q("s"); if (!sc) return; const t = d.group && !g.live[id] && g.done[id] == null ? "" : String(n); if (sc.textContent !== t) sc.textContent = t; q("r").firstElementChild.style.width = Math.max(0, n / top * 100) + "%"; q("r").style.visibility = t ? "" : "hidden"; const p = byId(id), fin = g.done[id] != null; q("t").classList.toggle("y", fin); q("t").textContent = p ? p.name + (fin ? " \u2713" : "") : ""; });
+  g.who.forEach(id => { const q = s => document.querySelector(`#mg [data-${s}="${CSS.escape(id)}"]`), n = v(id), sc = q("s"); if (!sc) return; const t = d.group ? "" : String(n); if (sc.textContent !== t) sc.textContent = t; q("r").style.height = 3.6 + (d.group ? 0 : Math.max(0, n / Math.max(top, d.bot ? d.bot[1] * .7 : 1)) * 12) + "rem"; const p = byId(id), fin = g.done[id] != null; q("t").classList.toggle("y", fin); q("t").textContent = p ? p.name + (fin ? " \u2713" : "") : ""; });
 }
 function drawFinal() {
   const s = S(), l = G.rich(), w = s.winners, top = l.slice(0, 3), spot = [1, 0, 2].filter(i => top[i]), H = [14, 10.5, 8];
@@ -225,5 +226,5 @@ soundLabel(); draw(); fit();
 if (demo) { for (let i = 0; i < demo; i++) onPhone({ t: "join", id: "bot-" + i, name: ["Barry", "Sheila", "Trev", "Maureen", "Kev", "Doris"][i] }); G.start(PR.params.get("len") || "short"); draw(); }
 else { room = PR.host({ key: "funfair", onMessage: onPhone, peek: S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } }); drawJoin(); TVNav.autofocus(); }
 requestAnimationFrame(frame);
-window.__fair = { sync: draw, get S() { return S(); }, get G() { return G; }, command, B }; // for tests
+window.__fair = { join: onPhone, sync: draw, get S() { return S(); }, get G() { return G; }, command, B }; // for tests
 }

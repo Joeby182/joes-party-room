@@ -19,7 +19,7 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
 .ff .chars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .ff .chars button{padding:2px 0 4px;font-size:15px;min-height:0;border-width:3px;border-radius:16px;background:#fff;line-height:1}.ff .chars img{width:100%;display:block;aspect-ratio:1;object-fit:contain}
 .ff .chars button[aria-pressed=true]{background:#ffc42e}.ff .chars button.gone{filter:grayscale(1);opacity:.4}
-.ff .me{align-self:center;width:min(46vw,24vh,210px);aspect-ratio:1;object-fit:contain;animation:ffb 2.4s ease-in-out infinite;transform-origin:50% 92%}
+.ff .me{align-self:center;width:min(56vw,28vh,240px);aspect-ratio:1;object-fit:contain;animation:ffb 2.4s ease-in-out infinite;transform-origin:50% 92%}
 @keyframes ffb{50%{transform:scale(1.025,.965)}}
 .ff .purse{display:flex;justify-content:center;gap:10px}.ff .purse span{display:inline-flex;align-items:center;gap:6px;background:#fff6e0;border:3px solid #1d2a6b;border-radius:30px;padding:2px 14px;font:400 23px/1.4 Chango,system-ui}.ff .purse img{height:26px}
 .ff .dice{display:flex;gap:16px;justify-content:center;flex:1 1 auto;align-items:center;min-height:150px;max-height:340px}
@@ -32,7 +32,7 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
 .ff .who2{display:grid;gap:9px}.ff .who2 button{display:flex;align-items:center;gap:12px;font-size:23px;padding:2px 14px 2px 8px;min-height:66px}.ff .who2 img.f{width:58px;height:58px}.ff .who2 span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ff .who2 em{font:400 17px/1 Chango,system-ui;display:flex;gap:4px;align-items:center}.ff .who2 em img{height:20px}
 .ff .nums{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.ff .nums button{font:400 27px/1 Chango,system-ui;min-height:64px;padding:0}.ff .nums .hit{background:#ffc42e}
 .ff .ways{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;max-height:340px;min-height:180px}.ff .ways button{color:#fff;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}.ff .ways svg{width:min(26vw,15vh);height:auto}.ff .ways b{font:400 22px/1.05 Chango,system-ui}
-.ff .im{align-self:center;height:min(20vh,150px);max-width:70%;object-fit:contain}
+.ff .im{align-self:center;justify-self:center;height:min(20vh,150px);max-width:70%;object-fit:contain}
 .ff .im.l{display:inline-block;aspect-ratio:1;background:0 0/auto 100% no-repeat}
 .ff .cap{border-top:3px dashed rgba(29,42,107,.35);padding-top:9px;display:grid;gap:8px}.ff .cap .r{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ff .cap .r3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.ff .cap button{min-height:50px;font-size:17px;border-width:3px}.ff .cap button.go{font-size:23px;min-height:62px}.ff .cap button[aria-pressed=true]{background:#ffc42e}.ff .cap small{font-weight:700;display:block;font-size:13px}
 .ff .rows{display:grid;gap:6px}.ff .rows div{display:flex;align-items:center;gap:10px;background:#fff6e0;border:3px solid #1d2a6b;border-radius:14px;padding:2px 12px;font-weight:800;font-size:18px}.ff .rows span{flex:1;text-align:left}.ff .rows .mine{background:#ffc42e}.ff .rows img{height:22px}.ff .rows img.f{height:38px}
@@ -118,7 +118,7 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
 
     const ph = S.phase, g = S.mg, df = g && Fair.byId[g.id], q = by(S.turn), pause = cap(btn("pause", "Pause"));
     const things = p.items.length ? `<div class="items">${p.items.map(k => `<div class="it">${img(R.ITEMS[k].pic)}<span>${R.ITEMS[k].name}<small>${R.ITEMS[k].what}</small></span></div>`).join("")}</div>` : "";
-    const watch = (h, t = "Watch the TV") => `<p class="hd">${h}</p>${face1(p)}${purse(p)}<p>${t}</p>${things}<div class="sp"></div>${pause}`;
+    const watch = (h, t = "Watch the TV") => `<p class="hd">${h}</p><div class="sp"></div>${face1(p)}${purse(p)}<p>${t}</p>${things}<div class="sp"></div><div class="sp"></div>${pause}`;
     if (ph === "intro" || ph === "order") return watch("Welcome to the fair!", "How to play is on the TV.").replace(pause, cap(btn("skip", "Skip this")));
     if (g && ["mgpick", "duel"].includes(ph)) return watch(ph === "duel" ? (g.who.includes(p.id) ? "You're in a showdown!" : "Showdown!") : "Mini-game time!");
     if (ph === "mghow") {
