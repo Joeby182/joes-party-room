@@ -62,6 +62,8 @@ h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.05;font-weight:700}
 .startrow{max-width:1100px;width:100%;margin:16px auto 0;text-align:center}
 #startb{font-size:22px;padding:16px 40px;font-family:var(--disp);width:min(100%,520px)}
 
+.allgames{display:inline-block;color:var(--mut);font-size:15px;padding:10px}
+
 /* ---------- playing cards ---------- */
 .pc{width:var(--cw);aspect-ratio:5/7;border-radius:calc(var(--cw)*.08);background:#fbf7ec;color:#141414;position:relative;box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.08);font-family:var(--disp)}
 .pc.red{color:#c21d2f}
@@ -117,7 +119,7 @@ box-shadow:0 0 0 clamp(8px,1.4vw,14px) var(--wood),0 0 0 calc(clamp(8px,1.4vw,14
 .gbtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
 .side{display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,rgba(14,40,28,.92),rgba(6,22,15,.92));border:1px solid rgba(230,195,106,.28);border-radius:22px;padding:16px;min-height:0}
 .side h3{font-size:15px;color:var(--mut);font-family:var(--body);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-#order{list-style:none;margin:0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:4px;flex:1 1 50%;min-height:80px}
+#order{list-style:none;margin:0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:4px;flex:0 1 auto;min-height:80px}
 #order li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.25);font-weight:600;cursor:pointer;min-height:44px}
 #order li .i{font:700 14px var(--disp);color:var(--gold);width:20px;flex:none}
 #order li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -126,7 +128,7 @@ box-shadow:0 0 0 clamp(8px,1.4vw,14px) var(--wood),0 0 0 calc(clamp(8px,1.4vw,14
 #order li.now{background:rgba(230,195,106,.16);outline:1.5px solid rgba(230,195,106,.6)}
 #order li.out{opacity:.45;text-decoration:line-through;text-decoration-color:rgba(210,58,75,.8)}
 #order li.out .chips{display:none}
-#hist{list-style:none;margin:0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:4px;flex:1 1 50%;min-height:60px}
+#hist{list-style:none;margin:0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:4px;flex:1 1 0;min-height:90px}
 #hist li{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.18)}
 #hist li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 #hist li .c{font:700 14px var(--disp);background:#fbf7ec;color:#141414;border-radius:4px;padding:1px 5px;min-width:26px;text-align:center}
@@ -222,8 +224,12 @@ box-shadow:0 0 0 clamp(8px,1.4vw,14px) var(--wood),0 0 0 calc(clamp(8px,1.4vw,14
 @keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
 @keyframes rot{to{transform:rotate(360deg)}}
 
+/* During a game the full-screen button sits in the empty middle of the top bar, off the Higher button. */
+#setup[hidden]~#fsBtn{left:50%!important;bottom:auto!important;top:max(8px,env(safe-area-inset-top))}
+
 #fx{position:fixed;inset:0;pointer-events:none;z-index:30}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}#win .rays{animation:none}}
+/* The cards always move and the announcements always wait, even with the device's Reduce Motion setting on: that is the game. Only the winner screen's decorations calm down. */
+@media (prefers-reduced-motion:reduce){#win .rays,#win svg.crown{animation:none}}
 </style>
 </head>
 <body>
@@ -237,8 +243,8 @@ box-shadow:0 0 0 clamp(8px,1.4vw,14px) var(--wood),0 0 0 calc(clamp(8px,1.4vw,14
     <div class="panel">
       <h2>Cards</h2>
       <div class="modes" id="modes">
-        <button class="mode" data-m="virtual"><span class="ic"><i class="back"></i><i class="back"></i><i class="face">A♥</i></span><b>Virtual cards</b><span>The game shuffles a deck and turns each card over.</span></button>
-        <button class="mode" data-m="physical"><span class="ic"><i class="face">7♥</i><i class="face" style="color:#141414">Q♠</i></span><b>Physical cards</b><span>Use a real deck. Tap in each card as it’s turned over.</span></button>
+        <button class="mode" data-m="virtual"><span class="ic"><i class="back"></i><i class="back"></i><i class="face">A♥︎</i></span><b>Virtual cards</b><span>The game shuffles a deck and turns each card over.</span></button>
+        <button class="mode" data-m="physical"><span class="ic"><i class="face">7♥︎</i><i class="face" style="color:#141414">Q♠︎</i></span><b>Physical cards</b><span>Use a real deck. Tap in each card as it’s turned over.</span></button>
       </div>
       <h2>Starting lives</h2>
       <div class="stepper">
@@ -261,6 +267,7 @@ box-shadow:0 0 0 clamp(8px,1.4vw,14px) var(--wood),0 0 0 calc(clamp(8px,1.4vw,14
   <div class="startrow">
     <button id="startb" class="gold">Shuffle up and play</button>
     <p class="hint" id="shint"></p>
+    <a class="allgames" href="../../">← All games</a>
   </div>
 </section>
 
@@ -318,9 +325,9 @@ const IC = {
 };
 $('#hib').innerHTML = IC.up + 'Higher';
 $('#lob').innerHTML = IC.dn + 'Lower';
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches; // only the confetti checks this, never the game
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sleep = ms => new Promise(r => setTimeout(r, RM ? Math.min(ms, 30) : ms));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 const uid = () => Math.random().toString(36).slice(2, 9);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const newDeck = () => shuffle(SUITS.flatMap(s => Object.keys(LBL).map(v => ({ v: +v, s }))));
@@ -410,7 +417,7 @@ function cardHTML(c, extra) {
   const L = LBL[c.v], s = c.s || '';
   return `<div class="pc ${isRed(c) ? 'red' : ''} ${extra || ''}">${PartyCards.face(L, s)}</div>`;
 }
-function miniCard(c) { return c ? `<span class="c ${isRed(c) ? 'red' : ''}">${LBL[c.v]}${c.s || ''}</span>` : ''; }
+function miniCard(c) { return c ? `<span class="c ${isRed(c) ? 'red' : ''}">${LBL[c.v]}${c.s ? c.s + '︎' : ''}</span>` : ''; }
 function chips(n, max) {
   if (max <= 6) return Array.from({ length: max }, (_, i) => `<span class="chip ${i < n ? '' : 'gone'}"></span>`).join('');
   return `<span class="chip"></span><span class="num">×${n}</span>`;
@@ -487,7 +494,7 @@ function announce(kind, html, ms) {
     void ov.offsetWidth; ov.classList.add('show');
     let done = false;
     const fin = () => { if (done) return; done = true; clearTimeout(t); ov.classList.remove('show'); ov.onclick = null; setTimeout(res, 260); };
-    const t = setTimeout(fin, RM ? Math.min(ms || 2800, 1500) : (ms || 2800));
+    const t = setTimeout(fin, ms || 2800);
     setTimeout(() => { if (!done) ov.onclick = fin; }, 250);
   });
 }
@@ -518,7 +525,7 @@ async function annOrder() {
   ov.className = 'turn'; ov.innerHTML = `<div class="in"><div class="small">Shuffling the order</div><div class="spinname" id="spn"></div></div>`;
   void ov.offsetWidth; ov.classList.add('show');
   const names = S.players.map(p => p.name);
-  if (!RM) for (let k = 0; k < 16; k++) { const el = $('#spn'); if (el) el.textContent = names[(Math.random() * names.length) | 0]; play('tick'); await sleep(60 + k * 9); }
+  for (let k = 0; k < 16; k++) { const el = $('#spn'); if (el) el.textContent = names[(Math.random() * names.length) | 0]; play('tick'); await sleep(60 + k * 9); }
   ov.classList.remove('show'); await sleep(200);
   play('chip');
   await announce('turn', `<div class="mid">Here’s the order</div><ol class="olist">${S.players.map((p, i) => `<li style="animation-delay:${.15 + i * .12}s"><b>${i + 1}</b>${esc(p.name)}</li>`).join('')}</ol><div class="small">${lifeWord(S.lives)} each · Aces high</div>`, 2600 + S.players.length * 250);
@@ -580,7 +587,7 @@ async function slideToLast() {
   // move the revealed card onto the last-card spot
   const a = nx.getBoundingClientRect(), b = $('#lastc').getBoundingClientRect();
   const front = nx.querySelector('.front .pc');
-  if (front && !RM) {
+  if (front) {
     const ghost = front.cloneNode(true);
     Object.assign(ghost.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', margin: 0, zIndex: 31 });
     $('#fx').appendChild(ghost);
@@ -600,7 +607,7 @@ async function dealFirst() {
   play('flick');
   await sleep(400);
   $('#lastc').innerHTML = cardHTML(S.cur, '');
-  $('#lastc').firstElementChild.animate([{ transform: 'rotateY(90deg) scale(.8)' }, { transform: 'none' }], { duration: RM ? 1 : 450, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  $('#lastc').firstElementChild.animate([{ transform: 'rotateY(90deg) scale(.8)' }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' });
   delete $('#lastc').dataset.lock;
   play('flick');
   await sleep(500);
@@ -712,7 +719,7 @@ function cardPicker(title, sub, top, onPick, cancelLabel) {
   let suit = null;
   openSheet(`<h2>${title}</h2><p>${sub}</p>${top || ''}
     <div class="lbl">Suit <small style="color:var(--mut);font-weight:500">optional</small></div>
-    <div class="suits">${SUITS.map(s => `<button data-s="${s}" class="${s === '♥' || s === '♦' ? 'r' : ''}" aria-label="${s}">${s}</button>`).join('')}</div>
+    <div class="suits">${SUITS.map(s => `<button data-s="${s}" class="${s === '♥' || s === '♦' ? 'r' : ''}" aria-label="${s}">${s}︎</button>`).join('')}</div>
     <div class="lbl">Card</div>
     <div class="vals">${Object.keys(LBL).map(v => `<button data-v="${v}" aria-label="${NAME[v] || v}">${LBL[v]}</button>`).join('')}</div>
     ${cancelLabel ? `<div class="acts"><button class="ghost" id="pcancel">${cancelLabel}</button></div>` : ''}`, !cancelLabel);
@@ -753,10 +760,12 @@ function menuSheet() {
   openSheet(`<h2>Menu</h2><p>Starting a new game clears this one.</p><div class="col">
     <button class="gold" id="mnsame">New game, same players</button>
     <button class="ghost" id="mnnew">New game, new players</button>
+    <button class="ghost" id="mhub">All games</button>
     <button class="ghost" id="mclose">Back to the game</button></div>
     <p class="hint">Tap a name in the play order to remove a player or team.</p>`);
   $('#mnsame').onclick = () => confirmNew(true);
   $('#mnnew').onclick = () => confirmNew(false);
+  $('#mhub').onclick = () => { location.href = '../../'; };
   $('#mclose').onclick = closeSheet;
 }
 function confirmNew(same) {

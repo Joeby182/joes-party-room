@@ -219,6 +219,23 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
 .answered{font:900 clamp(14px,1.4vw,20px)/1.2 Nunito,sans-serif;color:#6d5a86;text-align:center}
 #qrOv .card svg{width:min(60vh,320px);height:auto}
 @media(max-width:900px){.lobby{grid-template-columns:minmax(0,1fr)}}
+/* Wide, short screens (an iPad on its side, a TV, a laptop): size the lobby by height so it fits without scrolling. */
+@media(orientation:landscape) and (min-width:901px) and (max-height:1000px){
+#setup{gap:min(22px,1.9vh);padding-top:max(min(22px,2vh),env(safe-area-inset-top));padding-bottom:min(30px,1.6vh)}
+#setup .sign h1{font-size:min(clamp(34px,7vw,96px),8.5vh)}
+#setup .sign p{font-size:min(clamp(13px,1.6vw,20px),2.2vh)}
+.joinbox{gap:min(10px,.9vh);padding:min(clamp(16px,2vw,26px),2.2vh)}
+#qr{width:min(100%,300px,31vh)}
+#roomCode{font-size:min(clamp(52px,6.5vw,96px),8.5vh)}
+#setup .booth{gap:min(18px,1.7vh);padding:min(clamp(18px,3vw,32px),2.4vh) clamp(18px,2.4vw,32px)}
+#setup .pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#setup .mix .pill{font-size:min(18px,1.5vw);padding:8px 6px}
+#setup .go{min-height:min(68px,7vh);position:sticky;bottom:12px;z-index:2}
+#setup .tj svg{max-height:9.5vh}
+.photo{width:min(720px,94vw,96vh)}.photo h2{font-size:min(5vw,6.4vh)}.photo .pic{aspect-ratio:16/7.4}
+.runners{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#win{gap:min(22px,2vh);padding:min(24px,2vh) 16px}
+}
 /* captain + auto-advance */
 .tj .cap,.lane .tag .cap{display:inline-block;background:var(--sun);color:var(--dark);border-radius:999px;font:900 12px/1 Nunito,sans-serif;padding:4px 8px;margin-top:4px;text-shadow:none}
 .lane .tag .cap{margin:2px 0;align-self:flex-start;width:fit-content;font-style:normal;font-size:clamp(9px,.8vw,12px);padding:3px 7px}
@@ -252,7 +269,7 @@ html.tv .card,html.tv .joinbox,html.tv .photo{box-shadow:none}
     <div class="booth">
       <div><h2>Runners <span id="tcount"></span></h2><div class="teamsj" id="teamsJ"></div><p class="hint">One phone per team, up to 6 teams. Saddle colours are drawn as each team joins. The first phone to join is the <b>captain</b>: they can start and pause the race from their phone.</p></div>
       <div class="mix"><h2>Questions for</h2><div class="pills" id="mix"></div></div>
-      <button class="go" id="startBtn" type="button" data-tvfirst disabled>Meet the runners ▶</button>
+      <button class="go" id="startBtn" type="button" data-tvfirst disabled>Meet the runners ▶︎</button>
     </div>
   </div>
   <div class="small-links"><button type="button" class="sndbtn" id="soundCheck">🔊 Sound check</button><button type="button" class="sndbtn" id="tvFull" hidden>⛶ Full screen</button><a href="../../">← All games</a><button type="button" id="newRoomBtn" style="background:none;color:#e8d8ff;font-weight:800;text-decoration:underline">New room code</button></div>
@@ -262,7 +279,7 @@ html.tv .card,html.tv .joinbox,html.tv .photo{box-shadow:none}
 <section class="screen" id="parade">
   <div class="sign"><h1 style="font-size:clamp(28px,5vw,64px)">Meet the runners</h1></div>
   <div class="runners" id="runners"></div>
-  <button class="go" id="offBtn" type="button" data-tvfirst>And they're off! ▶</button>
+  <button class="go" id="offBtn" type="button" data-tvfirst>And they're off! ▶︎</button>
   <div class="autonote" id="paradeAuto"></div>
 </section>
 
@@ -707,11 +724,11 @@ function renderHost() {
   const had = h.contains(document.activeElement) ? document.activeElement.id : null;
   let main = "";
   if (S.winner >= 0) main = `<button class="hb big" type="button" disabled>We have a winner!</button>`;
-  else if ((ph === "idle" || ph === "reveal") && S.hold === "nophones") main = `<button class="hb big" type="button" id="hHoldOff" data-tvfirst>Waiting for phones... Carry on anyway ▶</button>`;
-  else if ((ph === "idle" || ph === "reveal") && S.hold) main = `<button class="hb big" type="button" id="hHoldOff" data-tvfirst>Paused. Carry on ▶ <kbd>P</kbd></button><button class="hb" type="button" id="hNext">Next question now <kbd>N</kbd></button>`;
-  else if (ph === "idle" || ph === "reveal") main = `<button class="hb big" type="button" id="hNext" data-tvfirst>${S.qn ? "Next question ▶" : "First question ▶"}${S.auto ? ` <small>in <span data-autoleft></span></small>` : ""} <kbd>N</kbd></button><button class="hb" type="button" id="hHold">❚❚ Pause <kbd>P</kbd></button>`;
-  else if (ph === "live") main = `<button class="hb" type="button" id="hPause">❚❚ Pause <kbd>P</kbd></button><button class="hb big" type="button" id="hReveal" data-tvfirst>Reveal now <kbd>R</kbd></button>`;
-  else if (ph === "paused") main = `<button class="hb big" type="button" id="hResume" data-tvfirst>Resume the clock ▶ <kbd>P</kbd></button><button class="hb" type="button" id="hReveal">Reveal now</button>`;
+  else if ((ph === "idle" || ph === "reveal") && S.hold === "nophones") main = `<button class="hb big" type="button" id="hHoldOff" data-tvfirst>Waiting for phones... Carry on anyway ▶︎</button>`;
+  else if ((ph === "idle" || ph === "reveal") && S.hold) main = `<button class="hb big" type="button" id="hHoldOff" data-tvfirst>Paused. Carry on ▶︎ <kbd>P</kbd></button><button class="hb" type="button" id="hNext">Next question now <kbd>N</kbd></button>`;
+  else if (ph === "idle" || ph === "reveal") main = `<button class="hb big" type="button" id="hNext" data-tvfirst>${S.qn ? "Next question ▶︎" : "First question ▶︎"}${S.auto ? ` <small>in <span data-autoleft></span></small>` : ""} <kbd>N</kbd></button><button class="hb" type="button" id="hHold">❚❚ Pause <kbd>P</kbd></button>`;
+  else if (ph === "live") main = `<button class="hb" type="button" id="hPause">❚❚ Pause <kbd>P</kbd></button><button class="hb big" type="button" id="hReveal" data-tvfirst>Reveal now <kbd>R</kbd></button>`;
+  else if (ph === "paused") main = `<button class="hb big" type="button" id="hResume" data-tvfirst>Resume the clock ▶︎ <kbd>P</kbd></button><button class="hb" type="button" id="hReveal">Reveal now</button>`;
   h.innerHTML = `${main}
     <button class="hb" type="button" id="hUndo" ${canUndo && ph !== "live" ? "" : "disabled"} title="Undo">↶ <span class="lbl">Undo</span></button>
     <button class="hb" type="button" id="hFlag" ${S.q ? "" : "disabled"} title="Flag this question">⚑ <span class="lbl">Flag</span></button>
@@ -840,7 +857,7 @@ function photoFinish() {
   $("flashbang").classList.remove("go2"); void $("flashbang").offsetWidth; $("flashbang").classList.add("go2");
   $("photo").style.setProperty("--c", w.col);
   $("photo").innerHTML = `<div class="pic"><div class="fin"></div>${donkeySVG(w.col, S.winner + 1).replace("<svg", '<svg class="big"')}<div class="stamp">Photo finish!</div>${rosetteSVG(w.col)}</div>
-    <h2>${esc(w.name)} win!</h2><p>${w.right} right answers in ${S.qn} questions. Donkey rides all round!</p>`;
+    <h2>${esc(w.name)} ${/^the\b|\band\b|&/i.test(w.name) ? "win" : "wins"}!</h2><p>${w.right} right answers in ${S.qn} questions. Donkey rides all round!</p>`;
   const order = S.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.pos - a.pos);
   $("places").innerHTML = order.map((t, k) => `<div style="--c:${t.col}">${k + 1}. ${esc(t.name)} · ${fmt(t.pos)} steps</div>`).join("");
   SFX.fanfare(); snd.say("photo", { p: 3, delay: 1200 }); confetti(); save(); publish();

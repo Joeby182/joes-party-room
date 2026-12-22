@@ -37,6 +37,8 @@ body.nerve{background:#0b1226;background-image:radial-gradient(110% 70% at 50% 0
 .hn .cap button.end{background:none;border-color:#ff98a7;color:#ffc4cc;min-height:48px;font-size:17px}
 .hn .who button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin-top:10px;font-size:22px;background:#18244c}.hn .who .dotc{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid #fff}
 .hn .rows{display:grid;gap:6px}.hn .rows div{display:flex;justify-content:space-between;padding:8px 14px;background:rgba(255,255,255,.07);border-left:7px solid var(--c);font-size:19px;font-weight:600}.hn .rows .me{outline:2px solid #ffdf96}
+/* small phones */
+@media (max-height:640px){.hn .cap{gap:8px;padding-top:8px}.hn .cap button{min-height:50px;font-size:18px;padding:8px 10px}.hn .pawn{height:110px}.hn .pawn.sm{height:72px}.hn .h{font-size:32px}.hn .q{font-size:20px;padding:10px 12px}.hn .a{gap:9px}.hn .a button{min-height:60px}.hn .a i{width:42px;height:42px}}
 `;
   const MIX = [["kids", "Kids"], ["family", "Family"], ["adults", "Grown-ups"], ["all", "Everything"]];
   let ctx = null, key = "", timer = null, styled = false, bound = false, endArmed = false, gid = null;
@@ -104,7 +106,7 @@ body.nerve{background:#0b1226;background-image:radial-gradient(110% 70% at 50% 0
     if (S.paused) return mid(`<p class="h">Paused</p>`, isCap ? "" : `<p class="tv">Back in a moment</p>`) +
       cap(btn("resume", "Carry on", "go") + (S.phase === "q" ? btn("skip", "Swap this question") : "") + btn("end", endArmed ? "Tap again to end the game" : "End the game", "end"));
 
-    const pause = cap(btn("pause", "❚❚ Pause")), move = cap(`<div class="r">${btn("pause", "❚❚ Pause")}${btn("next", "Move on ▶", "go")}</div>`);
+    const pause = cap(btn("pause", "❚❚ Pause")), move = cap(`<div class="r">${btn("pause", "❚❚ Pause")}${btn("next", "Move on ▶︎", "go")}</div>`);
     const look = `<p class="tv">Look at the TV</p>`, ph = S.phase, pot = S.rung ? potAt(S, S.rung - 1) : 0;
     if (ph === "intro") return mid(pawn(), `<p class="h">Watch the TV</p>`, `<p class="t">Here's how to play.</p>`) + move;
     if (ph === "round") return mid(pawn(), `<p class="h">Round ${S.round}</p>`, `<p class="t">Get ready.</p>`) + move;

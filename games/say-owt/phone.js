@@ -93,7 +93,7 @@ body.sayowt{background:#1a0b4d;background-image:radial-gradient(90% 60% at 50% 0
       key = "lobby" + isVip + (n >= min);
       html = isVip
         ? `<div class="sp"></div><p class="bigmsg">You're in!</p><p class="mid">You're in charge of starting the game.</p>
-           ${n >= min ? `<p class="mid" style="font-size:18px;opacity:.85">When everyone's joined, tap Start.</p>${go("soStart", "Start the game ▶")}` : `<p class="tv">Waiting for at least ${min} players…</p>`}<div class="sp"></div>`
+           ${n >= min ? `<p class="mid" style="font-size:18px;opacity:.85">When everyone's joined, tap Start.</p>${go("soStart", "Start the game ▶︎")}` : `<p class="tv">Waiting for at least ${min} players…</p>`}<div class="sp"></div>`
         : `<div class="sp"></div><p class="bigmsg">You're in!</p><p class="mid">Look at the TV.<br>The game starts when everyone's joined.</p><div class="sp"></div>`;
     } else if (S.screen === "final") {
       const order = S.players.slice().sort((a, b) => b.score - a.score);
@@ -102,7 +102,7 @@ body.sayowt{background:#1a0b4d;background-image:radial-gradient(90% 60% at 50% 0
       key = "final" + S.round + p.score + isVip;
       html = `${won ? `<div class="won">You won!<small>${p.score} point${p.score === 1 ? "" : "s"}. Absolute legend.</small></div>` : `<p class="bigmsg">Game over!</p><p class="score">You got <b>${p.score}</b> point${p.score === 1 ? "" : "s"}</p>`}
         <div class="rows">${order.map((x, i) => `<div class="${x.id === me.id ? "me" : ""}"><span>${esc(x.name)}</span><span>${x.score}</span></div>`).join("")}</div>
-        ${isVip ? go("soAgain", "Play again ▶") : `<p class="tv">Look at the TV</p>`}`;
+        ${isVip ? go("soAgain", "Play again ▶︎") : `<p class="tv">Look at the TV</p>`}`;
     } else if (S.phase === "write") {
       const done = (S.done || []).includes(me.id) || R(S.round).sent || R(S.round).passed;
       if (done) {
@@ -137,7 +137,7 @@ body.sayowt{background:#1a0b4d;background-image:radial-gradient(90% 60% at 50% 0
             <p class="mid" style="margin:0">Read this out loud:</p>
             <div class="sentence big"><b class="letter">${esc(e ? e.k : "")}</b> ${full}</div>
             <p class="mid" style="font-size:17px;opacity:.8;margin:0">Answer ${S.step + 1} of ${(S.entries || []).length}</p>
-            <div class="sp"></div>${go("soNext", last ? "Start the vote ▶" : "Next answer ▶")}`;
+            <div class="sp"></div>${go("soNext", last ? "Start the vote ▶︎" : "Next answer ▶︎")}`;
         } else {
           key = "listen" + S.round;
           html = `<div class="sp"></div><p class="bigmsg">Listen up!</p><p class="mid">${esc(rdr ? rdr.name : "The reader")} is reading out the answers.</p><p class="tv">Look at the TV</p><p class="mid" style="font-size:17px;opacity:.8">You'll vote in a moment.</p><div class="sp"></div>`;
@@ -160,7 +160,7 @@ body.sayowt{background:#1a0b4d;background-image:radial-gradient(90% 60% at 50% 0
       key = "reveal" + S.round + won + canMoveOn;
       html = `<div class="sp"></div>${won ? `<div class="won">You won the round!<small>+1 point</small></div>` : `<p class="tv" style="font-size:30px">Look at the TV</p>`}
         <p class="score">Your score: <b>${p.score}</b></p><div class="sp"></div>
-        ${canMoveOn ? `<p class="mid" style="font-size:17px;opacity:.8;margin:0">Everyone had a good laugh? Tap to move on.</p>${go("soNext", S.round >= S.rounds ? "Final scores ▶" : "Next round ▶")}` : ""}`;
+        ${canMoveOn ? `<p class="mid" style="font-size:17px;opacity:.8;margin:0">Everyone had a good laugh? Tap to move on.</p>${go("soNext", S.round >= S.rounds ? "Final scores ▶︎" : "Next round ▶︎")}` : ""}`;
     }
 
     let box = g.firstElementChild;

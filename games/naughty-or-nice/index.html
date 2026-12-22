@@ -92,7 +92,7 @@ function fit(){const p=port(),bl=squarish();app.classList.toggle('blend',bl);app
 const two=(bg,r,c='',p=duo())=>`<section class="scr two ${c}" style="--bg:${bg}"><div class="l pop">${p}</div><div class="r">${r}</div></section>`;
 const halves=(roll)=>`<section class="scr pickr ${roll?'roll':''}"><div class="candy"></div><div class="head"><span>${roll?'No more changing!':'Round '+S.r+(S.back?', everyone’s back in':'')}</span></div><div class="half" id="hN">${photo(0)}<h1>Naughty</h1><div class="do">${NAUGHTY}<p>Arms folded</p></div></div><div class="half n2" id="hY">${photo(1)}<h1>Nice</h1><div class="do">${NICE}<p>Hands on head</p></div></div><div class="foot">${roll?'':btn('roll','Start the drum roll')+btn('snd',snd?'Mute':'Unmute','ghost')+btn('home','Restart','ghost')}</div></section>`;
 function draw(){const v=S.v;let h='';
- if(v==='home')h=two('#14274A',`<h1>Sophia’s Naughty or Nice</h1><p>Stay in your seat and pick a side.<br>Last one left wins!</p><p class="tip">Turn your phone sideways for the TV.</p><div class="row">${btn('rules','Start the game')}${document.fullscreenEnabled?btn('full','Full screen','ghost'):''}</div>`);
+ if(v==='home')h=two('#14274A',`<h1>Sophia’s Naughty or Nice</h1><p>Stay in your seat and pick a side.<br>Last one left wins!</p><p class="tip">Turn your phone sideways for the TV.</p><div class="row">${btn('rules','Start the game')}${document.fullscreenEnabled?btn('full','Full screen','ghost'):''}${btn('hub','All games','ghost')}</div>`);
  if(v==='rules')h=two('#1F3A68',`<h1 style="font-size:7.8rem">How to play</h1><p>Fold your arms for <b>naughty</b>.<br>Hands on your head for <b>nice</b>.<br>No changing once the drum roll starts!<br>If Sophia picks the other one, you’re out.<br>Last one still in wins!</p>${btn('go','Let’s go')}`);
  if(v==='pick')h=halves(false);
  if(v==='roll')h=halves(true);
@@ -106,6 +106,7 @@ const A={
  roll:()=>{S.v='roll'},next:()=>{S.r++;S.back=false;S.v='pick';beep(587,.15)},
  all:()=>{S.r++;S.back=true;S.v='pick';beep(587,.15);beep(784,.2,.12)},
  win:()=>{S.v='win';good()},again:()=>A.go(),home:()=>{S.v='home'},snd:()=>{snd=!snd;beep(660)},
+ hub:()=>{location.href='../../'},
  full:()=>{document.documentElement.requestFullscreen?.().catch(()=>{})}};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;A[a]();if(a!=='full')draw();try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(x){}});
 addEventListener('resize',()=>{fit();paint()});

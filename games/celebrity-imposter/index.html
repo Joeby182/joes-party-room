@@ -247,7 +247,7 @@ table.lb{border-collapse:separate;border-spacing:0 6px;width:min(1100px,100%);fo
         <span>Sound</span><div class="seg"><button type="button" id="sfxOn" aria-pressed="true">On</button></div>
       </div>
       <div class="startrow">
-        <button class="go" id="startBtn" type="button" disabled>Start ▶</button>
+        <button class="go" id="startBtn" type="button" disabled>Start ▶︎</button>
         <span class="muted" id="startNote">Needs at least 3 players.</span>
       </div>
     </div>
@@ -279,7 +279,7 @@ table.lb{border-collapse:separate;border-spacing:0 6px;width:min(1100px,100%);fo
   <div class="champ" id="champ"></div>
   <div class="awards" id="awards"></div>
   <table class="lb" id="lb"></table>
-  <div class="frow"><button class="go" type="button" id="againBtn">Play again ▶</button><button type="button" id="lobbyBtn">Back to the lobby</button><a href="../../" style="align-self:center;color:var(--dim)">All games</a></div>
+  <div class="frow"><button class="go" type="button" id="againBtn">Play again ▶︎</button><button type="button" id="lobbyBtn">Back to the lobby</button><a href="../../" style="align-self:center;color:var(--dim)">All games</a></div>
 </section>
 
 <aside id="corner" class="hide" aria-label="How to join">
@@ -290,7 +290,7 @@ table.lb{border-collapse:separate;border-spacing:0 6px;width:min(1100px,100%);fo
 <div id="hostBar" class="hide">
   <button type="button" id="pauseBtn">Pause</button>
   <button type="button" id="b2"></button>
-  <button type="button" class="go" id="nextBtn">Next ▶</button>
+  <button type="button" class="go" id="nextBtn">Next ▶︎</button>
   <button type="button" id="menuBtn">Menu</button>
 </div>
 
@@ -919,10 +919,10 @@ function drawBar() {
   $("b2").classList.toggle("hide", S.phase !== "results");
   $("b2").textContent = "End game, show scores";
   const label = {
-    reveal: "Start the clues ▶", clue: cur ? `Skip ${nameOf(cur)} ▶` : "Next ▶", talk: "Start voting ▶", vote: "End voting ▶",
-    tally: "Continue ▶", guess: "Out of time ▶", results: "Next round ▶"
+    reveal: "Start the clues ▶︎", clue: cur ? `Skip ${nameOf(cur)} ▶︎` : "Next ▶︎", talk: "Start voting ▶︎", vote: "End voting ▶︎",
+    tally: "Continue ▶︎", guess: "Out of time ▶︎", results: "Next round ▶︎"
   }[S.phase];
-  $("nextBtn").textContent = label || "Next ▶";
+  $("nextBtn").textContent = label || "Next ▶︎";
   $("nextBtn").classList.toggle("hide", S.phase === "guess" && !!S.guess);
 }
 const phoneSVG = `<svg class="phoneIco" viewBox="0 0 60 100" aria-hidden="true"><rect x="4" y="2" width="52" height="96" rx="10" fill="#1c0833" stroke="#e879f9" stroke-width="4"/><rect x="11" y="14" width="38" height="64" rx="4" fill="#7c3aed"/><text x="30" y="56" text-anchor="middle" font-size="30" font-family="Unbounded" fill="#fff">?</text><circle cx="30" cy="88" r="4" fill="#e879f9"/></svg>`;

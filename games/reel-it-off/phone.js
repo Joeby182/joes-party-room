@@ -78,19 +78,19 @@ body.reel{background:#0a1226;background-image:radial-gradient(90% 45% at 50% 0%,
     const up = S.teams.find(t => t.k === S.up);
     if (S.screen === "lobby") return `<p class="h">You're keeping score</p><p class="sub">Tap a name to change it</p>
       <div class="tms${S.teams.length > 4 ? " six" : ""}">${S.teams.map(t => `<div style="--c:${t.col}"><input data-team="${t.k}" maxlength="16" aria-label="Team name" autocomplete="off" enterkeyhint="done">${S.teams.length > S.min ? `<button type="button" data-del="${t.k}" aria-label="Remove this team">×</button>` : ""}</div>`).join("")}</div>
-      ${S.teams.length < S.max ? btn("addteam", "+ Add a team", "alt") : ""}<p class="sub">Categories</p><div class="lv">${S.levels.map(([k, t]) => `<button type="button" data-level="${k}" aria-pressed="${k === S.level}">${t}</button>`).join("")}</div><div class="sp"></div><div class="stick">${btn("start", "Kick off ▶", "go")}</div>`;
+      ${S.teams.length < S.max ? btn("addteam", "+ Add a team", "alt") : ""}<p class="sub">Categories</p><div class="lv">${S.levels.map(([k, t]) => `<button type="button" data-level="${k}" aria-pressed="${k === S.level}">${t}</button>`).join("")}</div><div class="sp"></div><div class="stick">${btn("start", "Kick off ▶︎", "go")}</div>`;
     if (S.screen === "final") return `<p class="h">Full time!</p>${board(S, esc)}<div class="sp"></div>${btn("again", "Play again", "go")}${btn("new", "Change the teams", "alt")}`;
     const ph = S.phase;
-    if (S.paused) return mid(`<p class="h">Paused</p>`) + btn("resume", "Carry on ▶", "go") + btn("swap", "Swap the category", "alt") + btn("end", endArmed ? "Tap again to end the game" : "End the game", "end");
-    if (ph === "how") return mid(`<p class="h">Watch the TV</p>`, `<p class="t">Here's how to play. You'll tap <b>+1</b> for every good answer. Repeats don't count.</p>`) + btn("next", "Let's play ▶", "go");
-    if (ph === "up") return mid(ReelArt.shirt(up.col), `<p class="h">${esc(up.name)}</p>`, `<p class="t">${S.last ? `${S.target} or more doubles their score.` : "Are they ready?"}</p>`) + btn("next", "Start the clock ▶", "go");
+    if (S.paused) return mid(`<p class="h">Paused</p>`) + btn("resume", "Carry on ▶︎", "go") + btn("swap", "Swap the category", "alt") + btn("end", endArmed ? "Tap again to end the game" : "End the game", "end");
+    if (ph === "how") return mid(`<p class="h">Watch the TV</p>`, `<p class="t">Here's how to play. You'll tap <b>+1</b> for every good answer. Repeats don't count.</p>`) + btn("next", "Let's play ▶︎", "go");
+    if (ph === "up") return mid(ReelArt.shirt(up.col), `<p class="h">${esc(up.name)}</p>`, `<p class="t">${S.last ? `${S.target} or more doubles their score.` : "Are they ready?"}</p>`) + btn("next", "Start the clock ▶︎", "go");
     if (ph === "flip") return `<div class="cat">${esc(S.cat)}</div>` + mid(`<p class="h">Get ready to tap</p>`) + btn("swap", "Swap the category", "alt");
     if (ph === "play" || ph === "horn") return `<div class="cat">${esc(S.cat)}</div><div class="now"><div><b id="roN"></b>${S.last ? `of ${S.target}` : "so far"}</div><div class="ck"><b id="roClk"></b>seconds</div></div>
       <button type="button" class="go plus" data-tally="1" aria-label="Add one">+1</button><div class="r"><button type="button" data-tally="-1">Undo</button>${btn("pause", "Pause").replace(">", ph === "horn" ? " disabled>" : ">")}</div>`;
     if (ph === "result") return `<p class="h">${esc(up.name)}</p><p class="t">Is this right?</p><div class="fix"><button type="button" data-tally="-1" aria-label="Take one off">−1</button><b id="roN"></b><button type="button" data-tally="1" aria-label="Add one">+1</button></div>
-      <p class="res ${S.last ? S.count >= S.target ? "ok" : "no" : ""}">${S.last ? S.count >= S.target ? "Doubled!" : "Bust!" : ""} Total ${S.after}</p><div class="sp"></div>${btn("next", `Next: ${esc(S.next)} ▶`, "go")}`;
-    if (ph === "table") return `<p class="h">${S.round === S.turns ? "Before Double or Bust" : `After round ${S.round}`}</p>${board(S, esc)}<div class="sp"></div>${btn("next", S.round === S.turns ? "Double or Bust ▶" : `Round ${S.round + 1} ▶`, "go")}`;
-    return mid(`<p class="h">Double or Bust</p>`, `<p class="t">One turn each. ${S.target} or more doubles their whole score. Fewer, and they get nothing for this round.</p>`) + btn("next", "Let's go ▶", "go");
+      <p class="res ${S.last ? S.count >= S.target ? "ok" : "no" : ""}">${S.last ? S.count >= S.target ? "Doubled!" : "Bust!" : ""} Total ${S.after}</p><div class="sp"></div>${btn("next", `Next: ${esc(S.next)} ▶︎`, "go")}`;
+    if (ph === "table") return `<p class="h">${S.round === S.turns ? "Before Double or Bust" : `After round ${S.round}`}</p>${board(S, esc)}<div class="sp"></div>${btn("next", S.round === S.turns ? "Double or Bust ▶︎" : `Round ${S.round + 1} ▶︎`, "go")}`;
+    return mid(`<p class="h">Double or Bust</p>`, `<p class="t">One turn each. ${S.target} or more doubles their whole score. Fewer, and they get nothing for this round.</p>`) + btn("next", "Let's go ▶︎", "go");
   }
 
   const cap = (a, more) => ctx && ctx.send({ t: "cap", a, ...more });

@@ -360,14 +360,14 @@ function setCount(n) { const [a, b] = $("count").children; setWheel(a, Math.floo
 const btn = (a, t, cls = "", more = "") => `<button type="button" data-cmd="${a}" class="${cls}" ${more}>${t}</button>`;
 function barHTML() {
   const ph = S.phase, go = t => btn("next", t, "go", "data-tvfirst");
-  if (S.paused) return btn("resume", "Carry on ▶", "go", "data-tvfirst") + btn("swap", "Swap the category", "side") + btn("end", "End the game", "side");
-  if (ph === "how") return go("Let's play ▶");
-  if (ph === "up") return go("Start the clock ▶");
+  if (S.paused) return btn("resume", "Carry on ▶︎", "go", "data-tvfirst") + btn("swap", "Swap the category", "side") + btn("end", "End the game", "side");
+  if (ph === "how") return go("Let's play ▶︎");
+  if (ph === "up") return go("Start the clock ▶︎");
   if (ph === "flip") return btn("swap", "Swap the category", "wide", "data-tvfirst");
   if (ph === "play" || ph === "horn") return btn("undo", "Undo", "side") + btn("add", "+1", "go plus", "data-tvfirst") + btn("pause", "Pause", "side", ph === "horn" ? "disabled" : "");
-  if (ph === "result") return btn("undo", "−1", "sm") + btn("add", "+1", "sm") + go(`Next: ${esc(nextName())} ▶`);
-  if (ph === "table") return go(S.round === TURNS ? "On to Double or Bust ▶" : `On to round ${S.round + 1} ▶`);
-  return go("Let's go ▶");
+  if (ph === "result") return btn("undo", "−1", "sm") + btn("add", "+1", "sm") + go(`Next: ${esc(nextName())} ▶︎`);
+  if (ph === "table") return go(S.round === TURNS ? "On to Double or Bust ▶︎" : `On to round ${S.round + 1} ▶︎`);
+  return go("Let's go ▶︎");
 }
 function focusBar() { if (!S || S.screen !== "game") return; TVNav.autofocus($("bar").offsetWidth ? $("bar") : $("host")); }
 const best = () => S.best && byK(S.best.k) ? `<small>To beat</small><b>${S.best.n}</b><small>${teamName(byK(S.best.k))}</small>` : `<small>First to set</small><small>the score to beat</small>`;

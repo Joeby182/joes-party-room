@@ -139,7 +139,7 @@ function fit(){const bl=squarish();app.classList.toggle('blend',bl);const p=port
  const m=app.querySelector('.mid');if(m){const rem=parseFloat(document.documentElement.style.fontSize),w=p?m.clientWidth-2*rem:Math.min(m.clientWidth*.66,(m.clientHeight-1.8*rem)*1.5);m.style.setProperty('--pw',w+'px');m.style.setProperty('--ph',w/1.5+'px');m.style.paddingLeft=rem+'px'}}
 function draw(){
  const v=S.v;let h='';
- if(v==='home')h=two('#14274A',`<h1>Sophia’s Catchphrase</h1><p>Open the tiles and say what you see!</p><p class="tip">Turn your phone sideways for the TV.</p><div class="names">${S.names.map((n,i)=>`<input id="name${i}" data-n="${i}" maxlength="16" autocomplete="off" aria-label="Name of team ${i+1}" value="${esc(n)}" style="background:${C[i]}">`).join('')}</div><div class="row">${btn('rules','Start the game')}${document.fullscreenEnabled?btn('full','Full screen','ghost'):''}</div>`);
+ if(v==='home')h=two('#14274A',`<h1>Sophia’s Catchphrase</h1><p>Open the tiles and say what you see!</p><p class="tip">Turn your phone sideways for the TV.</p><div class="names">${S.names.map((n,i)=>`<input id="name${i}" data-n="${i}" maxlength="16" autocomplete="off" aria-label="Name of team ${i+1}" value="${esc(n)}" style="background:${C[i]}">`).join('')}</div><div class="row">${btn('rules','Start the game')}${document.fullscreenEnabled?btn('full','Full screen','ghost'):''}${btn('hub','All games','ghost')}</div>`);
  if(v==='rules')h=two('#1C6847',`<h1 style="font-size:7.4rem">How to play</h1><p>When the screen turns your colour, it’s your turn.<br>Pick a tile, then you get one guess at the phrase.<br>Fewer tiles means more points, starting at 100.<br>Find Sophia’s bonus tile for an extra 50!<br>One picture in each round hides a real prize.</p>${btn('go','Let’s go')}`,'ginger');
  if(v==='round')h=two(['#B8232F','#1C6847','#1F3A68'][round()],`<h1>Round ${round()+1}</h1><p style="font-size:5rem">${RN[round()]}</p>${btn('begin','Show the first picture')}`,['tree','reindeer','pudding'][round()]);
  if(v==='sure')h=two('#14274A',`<h1>Start again?</h1><p>This ends the game and clears the scores.</p><div class="row">${btn('back','Keep playing')}${btn('wipe','Start again','alt')}</div>`,'snowman');
@@ -160,6 +160,7 @@ const roll=()=>{if(!S.pz||!S.pz.includes(S.p))return;S.pz=S.pz.filter(x=>x!==S.p
 const turn=()=>{flash=true;beep(587,.15);beep(784,.2,.12)};
 const A={
  rules:()=>{S.names.forEach((n,i)=>{if(!n.trim())S.names[i]=DEF[i]});S.v='rules';beep(660)},
+ hub:()=>{location.href='../../'},
  full:()=>{document.documentElement.requestFullscreen?.().catch(()=>{})},
  go:()=>{undo=[];S.pts=[0,0,0,0];S.prizes=[0,0,0,0];S.pf=false;S.pz=[0,1,2].map(r=>r*4+Math.floor(Math.random()*4));setup(0);S.v='round';good()},
  begin:()=>{S.v='play';turn()},
