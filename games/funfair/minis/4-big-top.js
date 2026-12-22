@@ -106,7 +106,7 @@
 
   /* ---------- 29. Toffee Apple Snatch: only you, or nobody ---------- */
   Fair.add({
-    id: "snatch", name: "Toffee Apple Snatch", skill: "bluffing", icon: "apple_red", bg: "stallbg", secs: 0, unit: "points", group: true, fits: [3, 6], music: "ff-silly", noScore: true,
+    id: "snatch", most: 130, name: "Toffee Apple Snatch", skill: "bluffing", icon: "apple_red", bg: "stallbg", secs: 0, unit: "points", group: true, fits: [3, 6], music: "ff-silly", noScore: true,
     how: ["Everyone secretly grabs an apple. Bigger numbers score more.", "If two of you grab the same one, nobody gets it!"], art: ["apple_red", "apple_green", "apple_pink", "apple_yellow", "apple_blue", "apple_purple"],
     make(g) {
       const n = g.players.length, V = [1, 2, 3, 5, 8, 10].slice(-Math.min(6, Math.max(4, n + 1))), COL = ["green", "blue", "yellow", "pink", "purple", "red"].slice(-V.length), pts = Array(n).fill(0), ROUNDS = 7; let r = 0, ph = "", t = 0, mine = -1, acts = null, prev = Array(n).fill(-1);
@@ -127,7 +127,7 @@
 
   /* ---------- 30. Hide and Shriek: one seeker, everyone else hides ---------- */
   Fair.add({
-    id: "hide", name: "Hide and Shriek", skill: "one v all", icon: "ghost", bg: "ghostbg", secs: 0, unit: "points", group: true, fits: [3, 6], music: "ff-sneak", noScore: true,
+    id: "hide", most: 190, name: "Hide and Shriek", skill: "one v all", icon: "ghost", bg: "ghostbg", secs: 0, unit: "points", group: true, fits: [3, 6], music: "ff-sneak", noScore: true,
     how: ["Hide in a ghost train car. One of you is the seeker, who opens three.", "Take it in turns. Stay hidden for 2 points, find someone for 2."], art: ["gcar_shut", "gcar_open", "ghost"],
     make(g) {
       const n = g.players.length, N = 6, pts = Array(n).fill(0), turns = g.shuffle(g.players.map((_, i) => i)).map(g.fromSeat); if (!g.real && turns[0] === 0 && n > 1) { [turns[0], turns[1]] = [turns[1], turns[0]]; } let r = 0, ph = "", t = 0, hid = null, opened = [], found = [], mine = -1, tries = 0, note = "", bag = []; const OPEN = 3, seek = () => turns[r], past = Array(n).fill(-1);
@@ -142,8 +142,8 @@
       return {
         start: next, tap(id) { const k = +id; if (ph === "hide") { g.fx("ff-door"); hideAll(k); } else look(k); },
         step(dt) {
-          t += dt; if (ph === "hide") { g.clock(9 - t, 9); if (t > 9) hideAll(Math.floor(Math.random() * 6)); } else if (ph === "seek") { if (!seek()) { g.clock(10 - t, 10); if (t > 10) look(bag.find(q => !opened.includes(q))); } }
-          else if (ph === "peek" && t > 1.35) { g.clock(null); if (tries >= OPEN || found.length >= n - 1) { ph = "tell"; t = 0; hid.forEach((q, i) => { if (q >= 0 && !found.includes(i)) { pts[i] += 2; const b = box(q); g.float("Safe! +2", b.x, b.y - 96, "#c9ffc4", 20); g.after(i * .15, () => g.voice(g.players[i].char, "yay", { vol: .6 })); } }); } else hunt(); }
+          t += dt; if (ph === "hide") { g.clock(8 - t, 8); if (t > 8) hideAll(Math.floor(Math.random() * 6)); } else if (ph === "seek") { if (!seek()) { g.clock(7 - t, 7); if (t > 7) look(bag.find(q => !opened.includes(q))); } }
+          else if (ph === "peek" && t > 1.2) { g.clock(null); if (tries >= OPEN || found.length >= n - 1) { ph = "tell"; t = 0; hid.forEach((q, i) => { if (q >= 0 && !found.includes(i)) { pts[i] += 2; const b = box(q); g.float("Safe! +2", b.x, b.y - 96, "#c9ffc4", 20); g.after(i * .15, () => g.voice(g.players[i].char, "yay", { vol: .6 })); } }); } else hunt(); }
           else if (ph === "tell" && t > 2.4) { if (++r >= n) { r = n - 1; ph = "end"; g.scores = pts.slice(); g.score = pts[0]; g.finish(); } else next(); }
         },
         draw(c) {

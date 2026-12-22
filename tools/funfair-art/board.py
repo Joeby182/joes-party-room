@@ -153,7 +153,20 @@ if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]!='map':
         for i in range(60):
             x,y=q.uniform(30,1570),q.uniform(40,980)
             if clear(x,y,78): put(lambda:flowers(i),x,y,.7)
+        # below the board: a strip the players' cards can cover (y 1000 to 1090)
+        q=random.Random(5); low=[(800,962,190,40,75)]
+        for _ in range(400):
+            x,y=q.uniform(-10,1610),q.uniform(1040,1150); s=q.uniform(.34,.6); f=tree if q.random()<.5 else bush
+            if y<1075 and f is tree: f=bush
+            if any(abs(x-a)<w+s*60 and abs(y-b)<40 for a,b,w,*_ in low): continue
+            put(f,x,y,s,q.uniform(0,360)); low.append((x,y,s*70,0,0))
+        for x,y in((250,1012),(330,1022),(566,1030),(1010,1034),(1062,1024),(1235,1016)):
+            if all(math.dist((x,y),(b[0],b[1]))>30 for b in low if b[1]<1075): put(lambda:person(**crowd(q.randrange(48))),x,y,.3,q.uniform(-60,60))
         settle()
+    def skirt():
+        """The bottom of the picture, y 940 to 1090. lifepack.py joins it on."""
+        reset(); setup(int(os.environ.get('SM','22'))); S.render.film_transparent=False; scene(); sun(); cam((0,-.45*SE,-.45*CE),16,ELEV,0,dist=40)
+        r=S.render; r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=0,1,0,150/1090; os.makedirs(os.path.join(OUT,'life'),exist_ok=True); render('life/skirt',3200,2180)
     def picture():
         reset(); setup(int(os.environ.get('SM','8'))); S.render.film_transparent=False; scene(); sun(); cam((0,0,0),16,ELEV,0,dist=40); Q=float(os.environ.get('Q','.5'))
         dg=bpy.context.evaluated_depsgraph_get(); dg.update(); d=Vector((0,-CE,SE))
@@ -217,6 +230,7 @@ if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]!='map':
             strip(f'gond_{i}',one_,.62,.62,1,99)
     if 'life' in sys.argv: life(sys.argv[2:])
     if 'movers' in sys.argv: movers()
+    if 'skirt' in sys.argv: skirt()
     if 'picture' in sys.argv: picture()
     if 'spaces' in sys.argv:
         sm=int(os.environ.get('SM','32'))

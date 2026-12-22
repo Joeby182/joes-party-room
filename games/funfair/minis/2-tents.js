@@ -9,7 +9,7 @@
   /* ---------- 9. Prize Auction: secret bids on a mystery box ---------- */
   const PRIZES = [["pz_banana", "a banana skin", -4], ["pz_boot", "a smelly boot", 0], ["pz_sock", "one sock", 1], ["pz_fish", "a goldfish", 5], ["pz_telly", "an old telly", 7], ["pz_teddy", "a giant teddy", 9], ["pz_cup", "a gold cup", 12], ["pz_crown", "a crown", 16]];
   Fair.add({
-    id: "auction", name: "Prize Auction", skill: "bluffing", icon: "mystery", bg: "stallbg", secs: 0, unit: "tokens", group: true, fits: [2, 6], music: "ff-tense", noScore: true,
+    id: "auction", most: 110, name: "Prize Auction", skill: "bluffing", icon: "mystery", bg: "stallbg", secs: 0, unit: "tokens", group: true, fits: [2, 6], music: "ff-tense", noScore: true,
     how: ["Bid in secret for a mystery box. Highest bid pays up and wins it.", "You each get a different clue. Tokens you keep still count."], art: ["mystery", "token", ...PRIZES.map(p => p[0])],
     make(g) {
       const n = g.players.length, money = Array(n).fill(20), won = g.players.map(() => []), lots = g.shuffle(PRIZES.slice()).slice(0, 4), ROUNDS = 4; if (!lots.some(p => p[2] >= 9)) lots[g.ri(0, 3)] = PRIZES[g.ri(5, 7)];
@@ -43,7 +43,7 @@
   /* ---------- 10. Dodgem Duos: think the same as your partner ---------- */
   const SIGNS = ["bob_yellow", "coco_nut", "apple_red", "cone", "balloon_blue", "pie", "ghost", "tent_red", "pz_crown", "pigeon", "tea_pink", "bell", "pl_alien", "carousel"];
   Fair.add({
-    id: "dodgems", name: "Dodgem Duos", skill: "teamwork", icon: "dodgem_red", bg: "dodge", secs: 0, unit: "points", group: true, fits: [3, 6], team: true, music: "ff-silly", noScore: true,
+    id: "dodgems", most: 120, name: "Dodgem Duos", skill: "teamwork", icon: "dodgem_red", bg: "dodge", secs: 0, unit: "points", group: true, fits: [3, 6], team: true, music: "ff-silly", noScore: true,
     how: ["You and your partner pick a picture. No talking!", "Match each other and you ram the other cars."], art: ["dodgem_red", "dodgem_blue", "dodgem_green", ...SIGNS],
     make(g) {
       // Pairs are drawn for the whole room by seat. An odd one out gets a pretend partner. Car 0 is always yours on your own phone.
@@ -120,7 +120,7 @@
 
   /* ---------- 12. Pie Fight: throw or duck ---------- */
   Fair.add({
-    id: "pies", name: "Pie Fight", skill: "bluffing", icon: "pie", bg: "fair", secs: 0, unit: "points", group: true, fits: [3, 6], music: "ff-silly", noScore: true, poses: ["go"],
+    id: "pies", most: 110, name: "Pie Fight", skill: "bluffing", icon: "pie", bg: "fair", secs: 0, unit: "points", group: true, fits: [3, 6], music: "ff-silly", noScore: true, poses: ["go"],
     how: ["Everyone picks at once: splat somebody, or duck.", "A splat is 2 points. Getting splatted costs 1. You only have 3 ducks."], art: ["pie", "piesplat", "bob_yellow"],
     make(g) {
       const n = g.players.length, pts = Array(n).fill(0), ducks = Array(n).fill(3), last = Array(n).fill(-1), ROUNDS = 7; let r = 0, ph = "", t = 0, acts = null, mine = null, hit = [];
@@ -192,7 +192,7 @@
     const T = cy - fh + 6, Z = (c, s, p) => line(c, s, p); ({ pirate() { Z(k, 7, [[cx - 82, T + 14], [cx - 40, T - 34], [cx, T - 46], [cx + 40, T - 34], [cx + 82, T + 14], [cx - 82, T + 14]]); Z(k, 5, arc(cx - ex, ey, er + 5, er + 5, 0, 6.4)); Z(k, 9, arc(cx - ex, ey, er - 2, er - 2, 0, 6.4)); Z(k, 5, [[cx - fw, ey - 26], [cx + fw * .8, ey - 40]]); }, crown() { Z(INKS[4], 7, [[cx - 54, T + 10], [cx - 58, T - 42], [cx - 26, T - 14], [cx, T - 52], [cx + 26, T - 14], [cx + 58, T - 42], [cx + 54, T + 10], [cx - 54, T + 10]]); }, clown() { [-1, 1].forEach(s => { for (let i = 0; i < 3; i++) Z(hc, 6, arc(cx + s * (fw + 10 + i * 3), cy - 44 + i * 24, 17, 15, 0, 6.4)); }); Z(INKS[1], 14, arc(cx, cy + 8, 9, 9, 0, 6.4)); }, bun() { Z(k, 5, arc(cx, T - 14, 24, 21, 0, 6.4)); for (let i = 0; i < 5; i++) Z(k, 4, arc(cx - 40 + i * 20, T + 12, 12, 12, 3.14, 6.28)); }, chef() { Z(k, 5, [[cx - 40, T + 8], [cx - 42, T - 26], ...arc(cx - 34, T - 44, 24, 20, 2, 5), ...arc(cx, T - 58, 26, 22, 3.6, 5.8), ...arc(cx + 34, T - 44, 24, 20, 4.4, 7.3), [cx + 40, T + 8], [cx - 40, T + 8]]); }, wizard() { Z(hc, 6, [[cx - 70, T + 14], [cx + 12, T - 92], [cx + 70, T + 14], [cx - 70, T + 14]]); Z(INKS[4], 5, [[cx - 8, T - 26], [cx + 8, T - 8]]); Z(k, 4, [[cx - 40, cy + 58], [cx, cy + 118], [cx + 40, cy + 58]]); }, cowboy() { Z("#1d2a6b", 7, [[cx - 92, T + 4], [cx - 50, T + 16], [cx + 50, T + 16], [cx + 92, T + 4]]); Z(INKS[4], 6, [[cx - 42, T + 12], [cx - 36, T - 38], [cx, T - 28], [cx + 36, T - 38], [cx + 42, T + 12]]); }, tuft() { for (let i = 0; i < 9; i++) Z(k, 4, [[cx - 40 + i * 10, T + 8], [cx - 50 + i * 12 + w(20), T - 24 + w(22)]]); }, bobby() { Z(INKS[0], 8, [[cx - 56, T + 14], ...arc(cx, T + 6, 46, 58, 3.3, 6.1), [cx + 56, T + 14], [cx - 56, T + 14]]); Z(INKS[4], 6, arc(cx, T - 14, 10, 10, 0, 6.4)); }, mohawk() { for (let i = 0; i < 8; i++) Z(hc, 7, [[cx - 24 + i * 7, T + 6], [cx - 28 + i * 8, T - 52 + w(12)]]); }, bald() { Z(k, 6, arc(cx - 18, cy + 26, 18, 9, 3.4, 6.2)); Z(k, 6, arc(cx + 18, cy + 26, 18, 9, 3.2, 6)); }, bobble() { Z(INKS[1], 6, arc(cx, T + 12, 58, 48, 3.14, 6.28)); Z(INKS[1], 7, [[cx - 60, T + 12], [cx + 60, T + 12]]); Z(INKS[2], 7, arc(cx, T - 46, 12, 12, 0, 6.4)); }, slick() { Z(k, 8, [[cx - fw, cy - 26], [cx - 30, T + 4], [cx, T + 24], [cx + 30, T + 4], [cx + fw, cy - 26]]); [-1, 1].forEach(s => Z(k, 4, [[cx + s * 14, my - 4], [cx + s * 10, my + 14], [cx + s * 5, my - 4]])); } }[hat] || (() => {}))(); return S;
   }
   Fair.add({
-    id: "caricature", name: "Caricature Corner", skill: "drawing", icon: "pole", menuIcon: "c-toffee-go", bg: "table", secs: 0, unit: "votes", group: true, fits: [3, 6], music: "ff-waltz", noScore: true,
+    id: "caricature", most: 140, name: "Caricature Corner", skill: "drawing", icon: "pole", menuIcon: "c-toffee-go", bg: "table", secs: 0, unit: "votes", group: true, fits: [3, 6], music: "ff-waltz", noScore: true,
     how: ["Draw what it says before time runs out.", "Then everyone votes for their favourite."], art: [],
     make(g) {
       const face = g.pick(FACES), INKS = ["#1d2a6b", "#e2342d", "#2f8df5", "#3fae49", "#ffb300", "#ff8fc7"]; let ph = "draw", t = 0, S = [], cur = null, ink = 0, fat = 0, all = [], order = [], votes = null, mine = -1; const DRAW = 40;

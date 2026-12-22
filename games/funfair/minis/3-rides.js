@@ -44,8 +44,8 @@
       return {
         hold(id, on) { press(on); }, tap() {},
         step(dt) {
-          t += dt; if (ph === "x" || ph === "z") waited += dt; g.clock(ph === "x" || ph === "z" ? 14 - waited : null, 14);
-          if (hold) { if (ph === "x") { cx += dt * .36; if (cx >= .97) { cx = .97; press(false); } } else { cz += dt * .4; if (cz >= .95) { cz = .95; press(false); } } } else if (waited > 14) { ph = "down"; t = 0; }
+          t += dt; if (ph === "x" || ph === "z") waited += dt; g.clock(ph === "x" || ph === "z" ? 11 - waited : null, 11);
+          if (hold) { if (ph === "x") { cx += dt * .36; if (cx >= .97) { cx = .97; press(false); } } else { cz += dt * .4; if (cz >= .95) { cz = .95; press(false); } } } else if ((ph === "x" || ph === "z") && waited > 11) { ph = "down"; t = 0; }
           if (ph === "down") { dropY = g.ease.io(t / .8); if (t > .8) { ph = "grab"; t = 0; g.fx("ff-clunk"); let b = null, bd = .13; for (const q of toys) { const d = Math.hypot(q.x - cx, (q.z - cz) * .8); if (d < bd) { bd = d; b = q; } } got = b; slip = b ? (bd < .055 ? 9 : bd < .09 ? (g.rnd() < .6 ? 9 : .55) : g.rf(.2, .6)) : 0; if (b) { b.held = 1; g.buzz(40); } } }
           else if (ph === "grab" && t > .35) { ph = "up"; t = 0; g.fx("ff-motor", { vol: .5 }); }
           else if (ph === "up") { dropY = 1 - g.ease.io(t / 1); if (got && t > slip && slip < 5) { got.held = 0; got.fall = .001; got.fy = dropY; got = null; g.fx("slide-whistle", { rate: .8 }); g.voice(g.me.char, "aww"); } if (t > 1) { ph = "home"; t = 0; } }
@@ -76,7 +76,8 @@
         down(p) { if (ph === "aim") grab = { y: p.y, a: ang }; }, move(p) { if (grab && ph === "aim") { const a = clamp(grab.a + (grab.y - p.y) * .0065, .22, 1.42); if (Math.abs(a - ang) > .02) g.fx("tick", { vol: .15 }); ang = a; } }, up() { grab = null; },
         hold(id, on) { if (id !== "fire" || ph !== "aim") return; if (on) { hold = true; pow = 0; up = 1; } else if (hold) { hold = false; ph = "fly"; t = 0; const v = 13 + 21 * pow; b = { x: 0, y: 3, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: 0 }; g.fx("ff-cannon"); g.voice(g.me.char, "go"); g.shake(16); g.buzz(90); g.burst(px(0) + Math.cos(ang) * 62, gy() - 34 - Math.sin(ang) * 62, ["#fff", "#e6ebf5", "#cfd6e4"], 24, { v: 200, r: 11, g: -60 }); } },
         step(dt) {
-          t += dt; if (hold) { pow += up * dt * 1.05; if (pow > 1) { pow = 1; up = -1; } if (pow < 0) { pow = 0; up = 1; } if (Math.random() < dt * 14) g.fx("tick", { vol: .3, rate: .7 + pow }); }
+          t += dt; g.clock(ph === "aim" ? 15 - t : null, 15); if (ph === "aim" && t > 15) { if (!hold) this.hold("fire", true); else this.hold("fire", false); }
+          if (hold) { pow += up * dt * 1.05; if (pow > 1) { pow = 1; up = -1; } if (pow < 0) { pow = 0; up = 1; } if (Math.random() < dt * 14) g.fx("tick", { vol: .3, rate: .7 + pow }); }
           if (ph === "fly") for (let i = 0; i < 3; i++) { const d = dt / 3 * 1.35; b.vy -= 9.8 * d; b.vx += wind * d * .55; b.x += b.vx * d; b.y += b.vy * d; b.r = Math.atan2(b.vy, b.vx);
             if (wall && !b.bonk && Math.abs(b.x - wall) < 4 && b.y < WALLH * .72 * (1 - Math.abs(b.x - wall) / 9)) { b.bonk = 1; b.vx *= -.25; b.vy = 2; g.fx("boing"); g.shake(8); g.voice(g.me.char, "aww"); }
             if (b.y <= 0) { b.y = 0; const off = Math.abs(b.x - D), pts = b.bonk ? 5 : off < 6.5 ? 100 : Math.max(5, Math.round(92 - off * 3.1)); landed = pts; g.add(pts, px(b.x), gy() - 90, pts === 100 ? g.GOLD : "#fff"); ph = "land"; t = 0; if (pts === 100) { g.fx("splash"); g.fx("cheer"); g.burst(px(D), gy() - 10, ["#fff", "#8fdcff", "#4fc0ff"], 44, { v: 380, up: 180 }); g.voice(g.me.char, "yay"); g.shake(10); } else { g.fx("thud"); g.burst(px(b.x), gy(), ["#8a5a35", "#6cc250"], 14); g.voice(g.me.char, "aww"); } break; } }
@@ -98,7 +99,7 @@
 
   /* ---------- 20. Tug of War: heave on the beat ---------- */
   Fair.add({
-    id: "tug", name: "Tug of War", live: true, skill: "rhythm", icon: "c-rat-pull", bg: "fair", secs: 0, unit: "points", group: true, fits: [2, 6], team: true, music: "ff-march", poses: ["pull"],
+    id: "tug", most: 50, name: "Tug of War", live: true, skill: "rhythm", icon: "c-rat-pull", bg: "fair", secs: 0, unit: "points", group: true, fits: [2, 6], team: true, music: "ff-march", poses: ["pull"],
     how: ["Tap left and right in turn, as the ball swings to each side.", "Steady rhythm beats mad tapping!"], art: ["woodball", "c-rat-pull"],
     make(g) {
       // Two teams, drawn for the whole room by seat; an odd one out gets a pretend helper. The rope follows how hard each side has pulled so far.
