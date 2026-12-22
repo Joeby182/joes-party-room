@@ -42,7 +42,7 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
 @media (max-height:640px){.ff .me{width:min(46vw,22vh)}.ff .items div.it small{font-size:13.5px}body.fair .wrap{padding:8px 12px 10px;gap:7px}.ff{gap:8px}.ff .hd{font-size:25px}.ff .hd.xl{font-size:34px}.ff p{font-size:17px}.ff button.go{min-height:58px;font-size:23px}.ff .dice{min-height:120px}.ff .items button{min-height:50px}.ff .nums button{min-height:54px}.ff .who2 button{min-height:54px;font-size:20px}.ff .who2 img.f{width:46px;height:46px}.ff .chars{gap:6px}.ff .chars img{width:74%;margin:0 auto}.ff .cap button{min-height:46px}.ff .cap button.go{min-height:52px}}
 `;
   const FILES = ["live/audio.js", "games/funfair/engine.js", "games/funfair/minis/1-stalls.js", "games/funfair/minis/2-tents.js", "games/funfair/minis/3-rides.js", "games/funfair/minis/4-big-top.js", "games/funfair/rules.js"];
-  let ctx = null, key = "", loading = null, bound = false, endArmed = false, spin = null, face = [], stopped = [], sent = "", play = null, turnKey = "", wantTab = null;
+  let ctx = null, key = "", loading = null, bound = false, endArmed = false, spin = null, face = [], stopped = [], sent = "", play = null, late = 0, deaf = 0, wasPh = "", turnKey = "", wantTab = null;
   const $ = id => document.getElementById(id), esc = s => PR.esc(s), buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
   const img = (n, cls = "") => `<img ${cls ? `class="${cls}" ` : ""}src="${BASE}art/${n}.webp" alt="">`, plural = (n, one) => `${n} ${n === 1 ? one : one + "s"}`, ord = n => n + (["th", "st", "nd", "rd"][n > 3 ? 0 : n] || "th");
 
@@ -64,7 +64,7 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
     if (!S.paused) { /* a second tap is only good for this screen */ }
     mini(S, p);
     const mg = S.mg, k = JSON.stringify([S.screen, S.phase, S.k, S.paused, S.captain, endArmed, S.players.map(x => [x.id, x.name, x.char, x.on, x.tokens, x.tickets, x.items]), mg && [mg.id, mg.ready, mg.done, mg.duel], S.len, sent, S.full]);
-    if (k === key) return; key = k; const now = S.k + S.phase; if (mine && S.phase === "turn" && turnKey !== now && !S.paused) { turnKey = now; buzz([80, 60, 80]); Fair.fx("ff-bell"); }
+    if (k === key) return; key = k; if (wasPh !== S.phase) { wasPh = S.phase; deaf = Math.max(deaf, Date.now() + 250); } const now = S.k + S.phase; if (mine && S.phase === "turn" && turnKey !== now && !S.paused) { turnKey = now; buzz([80, 60, 80]); Fair.fx("ff-bell"); }
     $("who").textContent = p ? p.name : me.name; const h = view(S, p, mine); clearInterval(spin); spin = null; $("game").innerHTML = `<div class="ff">${h}</div>`; if ($("die0")) dice(S);
   }
 
@@ -74,7 +74,9 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
     const on = p && g && i >= 0 && S.phase === "mg" && !S.paused && !g.done.includes(p.id) && !(play && play.m === g.m && play.over);
     if (play && (S.phase !== "mg" || !g || g.m !== play.m)) { if (play.over && !play.gone) play.gone = 1; end(); }
     if (S.paused && play && !play.over) return end(true);
-    if (on && !play) start(S, g, i);
+    // A phone that comes to a group game late would hold everyone up, so it sits this one out and the TV plays that seat.
+    if (on && !play && Fair.byId[g.id].group && late !== g.m && (g.tab || S.total - S.rem > 6000)) late = g.m;
+    if (on && !play && late !== g.m) start(S, g, i);
     if (play && wantTab && g && g.tab && g.tab.r >= wantTab.r) { const w = wantTab; wantTab = null; w.cb(g.who.map((_, s) => g.tab.r === w.r && g.tab.all[s] != null ? g.tab.all[s] : w.bots[s] != null ? w.bots[s] : w.v)); }
   }
   // Everyone in the game, this phone's player first, then round the seats.
@@ -89,10 +91,10 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
     const net = { table(r, v, bots, cb) { wantTab = { r, v, bots, cb }; send({ t: "tab", m: g.m, r, v, b: bots }); if (ctx) mini(ctx.S, ctx.S.players.find(x => x.id === ctx.me.id)); }, share(v) { const j = JSON.stringify(v), t = Date.now(); if (j === said || t - saidAt < 250) return; said = j; saidAt = t; send({ t: "live", m: g.m, v: me.run && me.run.g ? me.run.g.score : 0, s: v }); }, heard: s => { const q = ctx && ctx.S.mg; return q && q.says ? q.says[s] : null; } };
     me.run = Fair.run(el.firstChild, d, { players: l, seed: g.seed, seat: i, music: false, net: d.group ? net : undefined, safeTop: 0, onDone(r) {
       if (me.over) return; me.over = true; me.score = r.score; clearInterval(me.beat); const all = d.group && r.scores ? g.who.map((_, s) => r.scores[(s - i + n) % n]) : undefined, go = () => { if (play === me && ctx) { send({ t: "done", m: g.m, v: r.score, all }); setTimeout(() => { if (play === me && ctx && ctx.S.phase === "mg" && !ctx.S.mg.done.includes(ctx.me.id)) go(); }, 2500); } }; go();
-      setTimeout(() => { if (me.run) me.run.stop(); if (me.el) me.el.remove(); me.el = me.run = null; key = ""; if (ctx) draw(); }, 1100);
+      setTimeout(() => { if (me.run) me.run.stop(); if (me.el) me.el.remove(); me.el = me.run = null; key = ""; deaf = Date.now() + 1000; if (ctx) draw(); }, 1100);
     } });
   }
-  function end(again) { const p = play; if (!p) return; clearInterval(p.beat); wantTab = null; if (p.run) p.run.stop(); if (p.el) p.el.remove(); play = null; key = ""; }
+  function end(again) { const p = play; if (!p) return; clearInterval(p.beat); wantTab = null; if (p.run) p.run.stop(); if (p.el) { p.el.remove(); deaf = Date.now() + 1000; } play = null; key = ""; }
   function size() { const el = $("ffPlay"); if (!el) return; const w = innerWidth, h = innerHeight, cw = Math.min(w, h * .66), c = el.firstChild; c.style.width = cw + "px"; c.style.height = Math.min(h, cw * 2.3) + "px"; }
   addEventListener("resize", size);
 
@@ -131,7 +133,9 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
       if (g.duel) { const b = g.duel.backs[p.id]; return b ? watch(`You backed ${esc((by(b) || {}).name || "")}`, "3 tokens if they win.") : `<p class="hd">Who's going to win?</p><p>Guess right for 3 tokens.</p>${people(S, g.who.map(by).filter(Boolean), "back")}<div class="sp"></div>`; }
       return watch("Next one's yours", "You joined part-way through, so sit this one out.");
     }
+    if (ph === "mg" && late === g.m && g.who.includes(p.id)) return watch("Back in a moment", "You're back in after this one.");
     if (ph === "mg") { const inIt = g.who.includes(p.id), sc = play && play.score; return inIt ? mid(`<p class="hd xl">${g.done.includes(p.id) || (play && play.over) ? "All done!" : "Here we go!"}</p>`, face1(p, "happy"), sc != null && !df.noScore ? `<p class="hd">${sc} ${df.unit}</p>` : "", "<p>Waiting for the others…</p>") : watch("Watch the TV", "Who's going to win?"); }
+    if (ph === "mgres" && d.off) return watch("Called off!", "3 tokens each, and on we go.");
     if (ph === "mgres" && d.at && d.at[p.id]) { const a = d.at[p.id]; return `<p class="hd xl">${a === 1 ? "You won!" : `You came ${ord(a)}`}</p>${face1(p, a === 1 ? "happy" : a > 2 ? "sad" : "idle")}<p class="hd">+${plural(d.won[p.id], "token")}</p>${purse(p)}${p.dice ? "<p>And a bonus dice on your next turn!</p>" : ""}<div class="sp"></div>${pause}`; }
     if (ph === "duelres" && g) { const inIt = g.who.includes(p.id), ok = (d.right || []).includes(p.id); return watch(inIt ? (!d.win ? "It's a draw!" : d.win === p.id ? "You won!" : "You lost!") : ok ? "Good guess!" : "Showdown over", ok ? "You backed the winner: 3 tokens." : "Watch the TV"); }
     if (!mine || !["turn", "target", "pickn", "fork", "stall", "versus"].includes(ph)) return watch(mine ? "Your turn" : q && ph !== "cash" && ph !== "award" && ph !== "round" ? `${esc(q.name)}'s turn` : ph === "round" ? `Round ${S.round}` : "Watch the TV", mine ? "Watch yourself on the TV!" : "Watch the TV");
@@ -158,14 +162,15 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
   }
   // The number is drawn when the dice is tapped, so quick eyes are no help.
   function down(e) {
-    const b = e.target.closest("[data-die]"); if (!b || !ctx) return; e.preventDefault(); Fair.unlock(); const S = ctx.S, i = +b.dataset.die, p = S.players.find(x => x.id === ctx.me.id), n = S.d.dice || 1; if (S.phase !== "turn" || S.paused || stopped[i] || sent === S.k + "turn") return;
+    const b = e.target.closest("[data-die]"); if (!b || !ctx || Date.now() < deaf) return; e.preventDefault(); Fair.unlock(); const S = ctx.S, i = +b.dataset.die, p = S.players.find(x => x.id === ctx.me.id), n = S.d.dice || 1; if (S.phase !== "turn" || S.paused || stopped[i] || sent === S.k + "turn") return;
     stopped[i] = 1 + Math.floor(Math.random() * (i ? 6 : p.slow ? 3 : 10)); b.textContent = stopped[i]; b.classList.add("st"); buzz(60); Fair.fx("pop"); if (stopped.filter(Boolean).length < n) return;
     const k = S.k, l = stopped.slice(); setTimeout(() => { if (ctx && ctx.S.k === k) act({ a: "roll", n: l }, true); }, 650);
   }
   function act(m, lock) { const S = ctx.S; ctx.send(Object.assign({ t: "act", k: S.k }, m)); if (lock) { sent = S.k + S.phase; const was = sent; setTimeout(() => { if (sent === was) { sent = ""; key = ""; stopped = []; if (ctx) draw(); } }, 3500); draw(); } }
 
+  // Fingers are often still tapping when the screen changes, so a new screen ignores them for a moment (deaf).
   function click(e) {
-    if (!ctx || ctx.S.game !== "funfair" || !window.Fair) return; const b = e.target.closest("button"); if (!b || b.dataset.die) return; const d = b.dataset, { send, me } = ctx; Fair.unlock(); buzz(25); if (!d.act) Fair.fx("tap");
+    if (!ctx || ctx.S.game !== "funfair" || !window.Fair) return; const b = e.target.closest("button"); if (!b || b.dataset.die || Date.now() < deaf) return; const d = b.dataset, { send, me } = ctx; Fair.unlock(); buzz(25); if (!d.act) Fair.fx("tap");
     if (d.char) { send({ t: "char", c: d.char }); Fair.voice(d.char, "yay"); }
     else if (d.iam) send({ t: "claim", pid: d.iam }); else if (d.new) send({ t: "new", name: me.name });
     else if (d.act === "ready") { b.disabled = true; b.textContent = "Ready!"; Fair.fx("pop"); act({ a: "ready" }); }

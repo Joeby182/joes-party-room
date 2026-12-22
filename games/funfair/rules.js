@@ -184,6 +184,8 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
       if (w) { n = -gain(l, -8, "duel"); gain(w, Math.max(5, n), "duel"); w.st.wins++; } else { gain(a, 3, "duel"); gain(b, 3, "duel"); }
       const right = Object.keys(m.duel.backs).filter(id => w && m.duel.backs[id] === w.id && by(id)); right.forEach(id => gain(by(id), 3, "back")); enter("duelres", { res, win: w ? w.id : null, n, right }); return say("duelres", { win: w && w.id });
     }
+    // Nobody's phone finished a group game: call it off, and give everyone a little something.
+    if (def().group && !m.all && ids.some(id => !auto(by(id)))) { const won = {}; ids.forEach(id => { won[id] = gain(by(id), 3, "mini"); }); enter("mgres", { res, at, won, off: 1 }); return say("mgres", { win: [] }); }
     const pr = PRIZES[Math.max(2, Math.min(6, ids.length))], won = {}; ids.forEach(id => { const p = by(id), k = at[id]; won[id] = gain(p, pr[k - 1] || 2, "mini"); if (k === 1) { p.st.wins++; if (ids.some(q => at[q] > 1)) p.dice = 1; } });
     enter("mgres", { res, at, won }); say("mgres", { win: ids.filter(id => at[id] === 1) });
   }
