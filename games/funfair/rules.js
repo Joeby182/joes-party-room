@@ -102,7 +102,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   function walk(n) { S.go = n; advance(); }
   function advance() {
     const p = cur(); if (S.go <= 0) return land(p);
-    const nx = N[p.at].next; if (nx.length > 1 && S.way == null) return enter("fork", { ways: nx.map(id => ({ id, d: 1 + far(id) })), left: S.go });
+    const nx = N[p.at].next; if (nx.length > 1 && S.way == null) return enter("fork", { ways: nx.map(id => ({ id, d: 1 + far(id), a: Math.round(Math.atan2(N[id].y - N[p.at].y, N[id].x - N[p.at].x) * 57.3) })), left: S.go });
     const to = S.way && nx.includes(S.way) ? S.way : nx[0]; S.way = null; const from = p.at; place(p, to); p.st.steps++; S.go--; enter("step", { from, to, left: S.go }); say("step", { id: p.id, from, to, left: S.go });
   }
   function arrive() {
@@ -154,7 +154,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   /* ---------- mini-games ---------- */
   const fits = (d, n) => { const f = d.fits || (d.group ? [2, 6] : [1, 6]); return n >= f[0] && n <= f[1]; };
   function choose(duel) {
-    const n = duel ? 2 : S.players.length, ok = minis.filter(d => fits(d, n) && (duel ? d.duel : true)); const seen = recent.concat(S.played); // least recently played first
+    const some = minis.some(d => d.duel), n = duel ? 2 : S.players.length, ok = minis.filter(d => fits(d, n) && (!duel || d.duel || (!some && !d.group))); const seen = recent.concat(S.played); // least recently played first
     const age = d => seen.lastIndexOf(d.id), sorted = ok.slice().sort((a, b) => age(a) - age(b)), fresh = sorted.filter(d => age(d) < 0), pool = fresh.length >= 3 ? fresh : sorted.slice(0, Math.max(3, Math.ceil(sorted.length * .5)));
     const last = S.played.length ? minis.find(d => d.id === S.played[S.played.length - 1]) : null, vary = pool.filter(d => !last || (d.skill !== last.skill && !(d.group && last.group))); return pick(vary.length ? vary : pool);
   }
@@ -269,6 +269,8 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
     else if (S.phase === "versus" && a === "to") { const v = by(m.id2); if (v && v !== p) { duel(p, v); return true; } }
     return false;
   };
+  // The TV menu can throw a mini-game away: a different one takes its place.
+  G.skipMini = () => { const g = S.mg; if (!g || ["mgres", "duelres"].includes(S.phase)) return; const d = choose(!!g.duel); setMini(d, g.who, g.duel); enter("mghow", g.duel ? { duel: 1 } : {}); };
   G.next = next; return G;
 }
 const api = { create, ITEMS, SPACES, LENGTHS, AWARDS, PRICE, START, CASH, MAX, T, isBot, paths };

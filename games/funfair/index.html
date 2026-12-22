@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2a6b">
+<meta name="robots" content="noindex">
+<title>All the Fun – Joe's Party Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chango&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="art/touch-icon.png">
+<style>
+/* Sizes are in rem, and 1rem is a fraction of the screen (fit() in game.js), so it looks the same on a 4:3 iPad,
+   a widescreen TV and a Fire Stick's small viewport. The board itself is a canvas behind everything (board.js). */
+:root{--ink:#1d2a6b;--cream:#fff6e0;--red:#e2342d;--gold:#ffc42e;--green:#3fae49;--blue:#2f8df5;--head:Chango,"Arial Black",system-ui,sans-serif;color-scheme:light}
+html{font-size:min(1.5625vw,2.08vh)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#8fd4f7;color:var(--ink);font:700 1.15rem/1.25 "Baloo 2",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.hd{font:400 2rem/1.05 var(--head)}
+.pop{color:#fff;-webkit-text-stroke:.5rem var(--ink);paint-order:stroke fill;text-shadow:0 .28rem 0 var(--ink)}
+button,a.btn{font:800 1.15rem/1.1 "Baloo 2",system-ui,sans-serif;color:var(--ink);cursor:pointer;border:.2rem solid var(--ink);background:var(--cream);border-radius:1rem;padding:.55rem 1.1rem;min-height:2.9rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 .28rem 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(.2rem);box-shadow:0 .08rem 0 var(--ink)}
+button:focus-visible,a:focus-visible{outline:.28rem solid #fff;outline-offset:.2rem}
+button.go{background:var(--red);color:#fff;font:400 1.5rem/1 var(--head);padding:.8rem 1.8rem}
+button:disabled{opacity:.5;cursor:default}
+.hide{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+.screen{position:fixed;inset:0;display:none}
+.screen.on{display:block}
+.card{background:var(--cream);border:.28rem solid var(--ink);border-radius:1.8rem;box-shadow:0 .5rem 0 rgba(29,42,107,.55)}
+.awn{height:2.6rem;border-radius:1.5rem 1.5rem 0 0;background:repeating-linear-gradient(90deg,var(--red) 0 2.4rem,#fff 2.4rem 4.8rem);border-bottom:.28rem solid var(--ink);flex:none}
+.im{display:inline-block;background-repeat:no-repeat;background-size:auto 100%;width:var(--w);height:var(--w);vertical-align:middle;flex:none}
+.im.loop{animation:loop .62s steps(6) infinite}
+.im.still{background-size:100% 100%;transform-origin:50% 92%;animation:breathe 2.6s ease-in-out infinite}
+@keyframes loop{to{background-position:calc(var(--w)*-6) 0}}
+@keyframes breathe{50%{transform:scale(1.02,.97)}}
+@keyframes in{from{transform:scale(.4);opacity:0}70%{transform:scale(1.06)}to{transform:none;opacity:1}}
+@keyframes drop{from{transform:translateY(-140%)}70%{transform:translateY(6%)}to{transform:none}}
+
+/* lobby */
+#lobby .wrap{position:absolute;inset:1.4rem 2rem;display:grid;grid-template-columns:18rem 1fr;grid-template-rows:auto 1fr auto;gap:1rem 1.4rem}
+#logo{grid-column:1/-1;text-align:center;font:400 5.2rem/.95 var(--head);color:var(--gold);-webkit-text-stroke:1rem var(--ink);paint-order:stroke fill;text-shadow:0 .45rem 0 var(--ink);animation:drop .9s cubic-bezier(.3,.9,.4,1)}
+#logo span{color:#fff}
+#lobby .join,#lobby .cast{display:flex;flex-direction:column;overflow:hidden}
+.join .in{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;padding:.6rem 1rem;text-align:center}
+.join .hd{font-size:1.55rem}
+.qr{background:#fff;padding:.6rem;border-radius:.8rem;border:.2rem solid var(--ink)}.qr svg{display:block;width:100%;height:100%}
+#qr{width:11.6rem;height:11.6rem}
+#joinUrl{font-weight:800;font-size:1.05rem;overflow-wrap:anywhere;line-height:1.1}
+#roomCode{font:400 3.2rem/1 var(--head);letter-spacing:.14em;margin-right:-.14em;color:var(--red);cursor:default}
+.dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:#bbb}.dot.on{background:var(--green)}.dot.wait{background:var(--gold)}
+.cast .in{flex:1;display:flex;flex-direction:column;gap:.7rem;padding:.8rem 1.1rem 1rem}
+#players{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:.7rem;min-height:0}
+.seat{position:relative;border:.2rem solid var(--ink);border-radius:1.2rem;background:var(--c,#fff);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;--w:8.4rem;min-height:0}
+.seat .im{margin-bottom:-.5rem;margin-top:auto}
+.seat b{width:100%;background:var(--cream);border-top:.2rem solid var(--ink);text-align:center;font-size:1.3rem;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .4rem;z-index:1}
+.seat.none{background:rgba(29,42,107,.07);border-style:dashed;justify-content:center;opacity:.75}
+.seat.off{filter:grayscale(.8);opacity:.7}
+.seat button{position:absolute;top:.4rem;right:.4rem;min-height:0;width:2.2rem;height:2.2rem;padding:0;border-radius:50%;box-shadow:none;z-index:2}
+.seat .cp{position:absolute;top:.4rem;left:.5rem;background:var(--gold);border:.15rem solid var(--ink);border-radius:1rem;padding:0 .6rem;font-size:.95rem;z-index:2}
+#lens{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+#lens button{flex-direction:column;gap:.1rem;font-size:1.2rem}#lens button small{font-weight:700;font-size:.95rem;opacity:.8}
+#lens button[aria-pressed=true]{background:var(--gold)}
+.startrow{display:flex;align-items:center;gap:1rem}#startNote{flex:1;font-size:1.15rem;line-height:1.15}
+.links{grid-column:1/-1;display:flex;gap:.8rem;justify-content:center}.links>*{min-height:2.5rem;padding:.35rem 1rem;font-size:1.05rem}
+
+/* board */
+#top{position:absolute;left:1rem;right:1rem;top:.8rem;display:flex;align-items:flex-start;gap:1rem;pointer-events:none}
+#top>*{pointer-events:auto}
+#rnd{padding:.35rem 1.2rem;font:400 1.3rem/1.2 var(--head);border-radius:1.4rem;text-align:center}#rnd small{display:block;font:800 .95rem/1.1 "Baloo 2",system-ui;color:var(--red)}
+#rnd:empty{display:none}
+#cap{flex:1;text-align:center;pointer-events:none!important}
+#cap>div{display:inline-block;max-width:100%;animation:in .3s ease-out}
+#cap h2{font-size:2.9rem;color:#fff;-webkit-text-stroke:.6rem var(--ink);paint-order:stroke fill;text-shadow:0 .3rem 0 var(--ink)}
+#cap p{display:inline-block;margin-top:.55rem;background:var(--cream);border:.2rem solid var(--ink);border-radius:1.2rem;padding:.2rem 1.1rem;font-size:1.4rem;max-width:44rem;line-height:1.2}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:.5rem}
+.host{display:flex;gap:.4rem}.host button{width:2.9rem;height:2.9rem;padding:0;border-radius:50%}.host svg{width:1.5rem;height:1.5rem}
+.corner{display:flex;align-items:center;gap:.5rem;padding:.35rem .6rem .35rem .35rem;border-radius:1rem;font-size:.85rem;line-height:1}
+.corner .qr{width:4.6rem;height:4.6rem;padding:.25rem;border-radius:.5rem;border-width:.12rem}.corner b{display:block;font:400 1.35rem/1.1 var(--head);color:var(--red)}
+#cards{position:absolute;left:1rem;right:1rem;bottom:.8rem;display:flex;gap:.7rem;justify-content:center;align-items:flex-end}
+.pl{flex:1 1 0;max-width:13rem;position:relative;padding:.35rem .6rem .4rem 4.5rem;height:5.4rem;border-radius:1.2rem;transition:transform .3s,background .3s;--w:5.2rem}
+.pl .im{position:absolute;left:-.3rem;bottom:.1rem}
+.pl b{display:block;font-size:1.2rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .n{display:flex;align-items:center;gap:.25rem;font:400 1.35rem/1.15 var(--head)}.pl .n img{height:1.45rem}.pl .n span{margin-right:.45rem}
+.pl .it{display:flex;gap:.15rem;height:1.5rem}.pl .it img{height:1.5rem;width:1.5rem;object-fit:contain}
+.pl.now{background:var(--gold);transform:translateY(-.7rem)}
+.pl.off{opacity:.65}
+.pl i{position:absolute;right:-.4rem;top:-.8rem;font:400 1rem/1.7rem var(--head);background:var(--c);color:#fff;border:.16rem solid var(--ink);border-radius:50%;width:2rem;height:2rem;text-align:center;-webkit-text-stroke:.25rem var(--ink);paint-order:stroke fill}
+.tk{animation:in .5s}
+
+/* panels over the board */
+#panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:5.4rem 2rem 7.4rem;pointer-events:none}
+#panel.on{display:flex}#panel.dim{background:rgba(29,42,107,.42)}
+#panel .card{animation:in .35s ease-out;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+#panel .in{padding:1rem 1.6rem 1.2rem;text-align:center}
+.big{font:400 6rem/1 var(--head);color:#fff;-webkit-text-stroke:1rem var(--ink);paint-order:stroke fill;text-shadow:0 .5rem 0 var(--ink);text-align:center;animation:in .4s ease-out}
+.big small{display:block;font-size:2rem;-webkit-text-stroke-width:.5rem;color:var(--gold);margin-top:.8rem;text-shadow:0 .25rem 0 var(--ink)}
+.line{display:flex;justify-content:center;gap:.4rem;--w:7.4rem}
+.line .w{display:flex;flex-direction:column;align-items:center;width:8.4rem;position:relative}
+.line .w b{font-size:1.25rem;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-block;background:var(--c,var(--gold));border:.18rem solid var(--ink);border-radius:2rem;font:400 1.4rem/1.35 var(--head);padding:0 .7rem;color:#fff;-webkit-text-stroke:.3rem var(--ink);paint-order:stroke fill;min-width:2.4rem}
+.reel{width:40rem;max-width:100%;height:13rem;overflow:hidden;position:relative;background:#dff0fb}
+.reel .strip{display:flex;height:100%;transition:transform 3.4s cubic-bezier(.12,.7,.12,1)}
+.reel .g{flex:0 0 12rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:.6rem;font-size:1.2rem;line-height:1.05;text-align:center}
+.reel .g img,.reel .g .im{max-height:8rem;max-width:9rem;object-fit:contain;--w:8rem}
+.reel:after{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 6rem);width:12rem;border:.4rem solid var(--red);border-radius:1rem}
+.how{display:grid;grid-template-columns:15rem 1fr;gap:1.4rem;align-items:center;text-align:left;width:50rem;max-width:100%}
+.how .pic{display:flex;justify-content:center;--w:13rem}.how .pic img{max-width:14rem;max-height:14rem;object-fit:contain}
+.how h2{font-size:3rem;color:var(--red)}.how p{font-size:1.75rem;line-height:1.2;margin-top:.6rem}
+.rdy{display:flex;gap:.6rem;justify-content:center;margin-top:1rem;flex-wrap:wrap}.rdy span{border:.18rem solid var(--ink);border-radius:2rem;padding:.1rem 1rem;background:#fff;font-size:1.2rem}.rdy span.y{background:var(--green);color:#fff}
+#mg{position:absolute;inset:0;background-size:cover;background-position:50% 80%}
+#mg .veil{position:absolute;inset:0;background:linear-gradient(rgba(29,42,107,.35),rgba(29,42,107,.05) 40%,rgba(29,42,107,.4))}
+#mg .row{position:absolute;left:3rem;right:3rem;bottom:8rem;display:flex;justify-content:center;gap:1rem;--w:min(12rem,14.500vw)}
+#mg .w{flex:1 1 0;max-width:14rem;text-align:center;display:flex;flex-direction:column;align-items:center}
+#mg .sc{font:400 2.6rem/1 var(--head);color:#fff;-webkit-text-stroke:.55rem var(--ink);paint-order:stroke fill;min-height:2.7rem}
+#mg .st{background:var(--cream);border:.18rem solid var(--ink);border-radius:2rem;padding:0 .9rem;font-size:1.15rem}#mg .st.y{background:var(--gold)}
+#mg .bar{width:80%;height:1rem;border:.18rem solid var(--ink);border-radius:1rem;background:rgba(255,255,255,.85);overflow:hidden;margin:.3rem 0 .4rem}#mg .bar i{display:block;height:100%;background:var(--c);transition:width .8s}
+.res{display:grid;gap:.4rem;width:40rem;max-width:100%}
+.res .r{display:grid;grid-template-columns:4.8rem 4.2rem 1fr auto 6.2rem;align-items:center;gap:.8rem;background:#fff;border:.2rem solid var(--ink);border-radius:1.1rem;padding:.1rem .8rem;font-size:1.5rem;text-align:left;--w:4rem;animation:in .35s ease-out backwards}
+.res .r.one{background:var(--gold)}.res .r b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.res .r em{font-style:normal;opacity:.8;font-size:1.25rem}
+.res .r .t{display:flex;align-items:center;gap:.3rem;justify-content:flex-end;font:400 1.6rem/1 var(--head)}.res .t img{height:1.8rem}
+.res.many .r{--w:3.1rem;font-size:1.35rem;padding:0 .8rem}.res.many .badge{font-size:1.15rem}
+.vs{display:flex;align-items:center;gap:2rem;--w:16rem}.vs .w{display:flex;flex-direction:column;align-items:center}.vs .w:last-child .im{scale:-1 1}
+.vs .nm{font:400 2.2rem/1.1 var(--head);color:#fff;-webkit-text-stroke:.5rem var(--ink);paint-order:stroke fill}
+.evt{display:flex;align-items:center;gap:1.4rem;padding:1.1rem 1.6rem!important;text-align:left!important;max-width:44rem;font-size:2rem;line-height:1.15}.evt img{width:8rem;height:8rem;object-fit:contain;flex:none}.evt small{display:block;font-size:1.35rem;color:var(--red);margin-top:.4rem}
+.goods{display:flex;gap:1rem}.goods div{width:13rem;background:#fff;border:.2rem solid var(--ink);border-radius:1.2rem;padding:.6rem;font-size:1.1rem;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:.3rem}.goods img{height:5.4rem;max-width:100%;object-fit:contain}.goods b{font:400 1.3rem/1.05 var(--head)}.goods span{margin-top:auto;display:flex;align-items:center;gap:.3rem;font:400 1.4rem/1 var(--head);color:var(--red)}.goods span img{height:1.6rem}
+
+/* the end */
+#final .pod{position:absolute;left:0;right:0;bottom:7rem;display:flex;justify-content:center;align-items:flex-end;gap:.8rem}
+.pod .w{width:16rem;text-align:center;--w:14rem}.pod .w.first{--w:19rem;width:20rem}
+.pod .nm{font:400 1.8rem/1.1 var(--head);color:#fff;-webkit-text-stroke:.5rem var(--ink);paint-order:stroke fill;overflow:hidden;text-overflow:ellipsis}.pod .first .nm{font-size:2.6rem}
+.pod .st{border:.28rem solid var(--ink);border-bottom:0;border-radius:1rem 1rem 0 0;background:repeating-linear-gradient(90deg,var(--c1,#e2342d) 0 2rem,#fff 2rem 4rem);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:.8rem;margin-top:-1rem;position:relative}
+.pod .st div{background:var(--cream);border:.2rem solid var(--ink);border-radius:1.4rem;padding:.1rem 1rem;font:400 1.5rem/1.3 var(--head);display:flex;align-items:center;gap:.5rem}.pod .st img{height:1.7rem}
+#ftop{position:absolute;top:1.4rem;left:0;right:0;text-align:center}
+#rest{position:absolute;left:0;right:0;bottom:4.9rem;display:flex;gap:.8rem;justify-content:center}#rest div{padding:.1rem 1rem;border-radius:2rem;display:flex;align-items:center;gap:.5rem}#rest img{height:1.4rem}
+.frow{position:absolute;left:0;right:0;bottom:.9rem;display:flex;gap:1rem;justify-content:center}
+.conf{position:fixed;top:-2rem;width:.8rem;height:1.3rem;z-index:5;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(112vh) rotate(900deg)}}
+
+.ov{position:fixed;inset:0;background:rgba(29,42,107,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:1.5rem}
+.ov.on{display:flex}.ov .box{background:var(--cream);border:.28rem solid var(--ink);border-radius:1.8rem;padding:1.4rem 1.8rem;width:44rem;max-width:100%;max-height:100%;overflow:auto;display:grid;gap:1rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.prow{display:flex;align-items:center;gap:.8rem}.prow span{flex:1}
+#toast{position:fixed;left:50%;top:7.5rem;transform:translate(-50%,-12rem);background:var(--ink);color:#fff;border-radius:2rem;padding:.4rem 1.4rem;transition:transform .3s;z-index:60;font-size:1.3rem}#toast.on{transform:translate(-50%,0)}
+#wipe{position:fixed;inset:0;z-index:20;pointer-events:none;visibility:hidden;background:repeating-conic-gradient(from 0deg at 50% 50%,var(--red) 0 15deg,#fff 15deg 30deg);clip-path:circle(0)}
+#wipe.go{visibility:visible;animation:wipe .9s ease-in-out}
+@keyframes wipe{0%{clip-path:circle(0)}45%,55%{clip-path:circle(75%)}100%{clip-path:circle(0)}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-hidden="true"></canvas>
+<section class="screen on" id="lobby"><div class="wrap">
+  <h1 id="logo">All <span>the</span> Fun</h1>
+  <div class="card join"><div class="awn"></div><div class="in">
+    <div class="hd">Join the fair</div><div class="qr" id="qr" aria-label="QR code to join on a phone"></div>
+    <small>or go to</small><div id="joinUrl">…</div><small>and type the code</small><div id="roomCode">····</div>
+    <small><span class="dot wait" id="netDot"></span> <span id="netTxt">Connecting…</span></small></div></div>
+  <div class="card cast"><div class="awn"></div><div class="in">
+    <div id="players"></div><div id="lens" role="group" aria-label="How long a game"></div>
+    <div class="startrow"><button type="button" class="go" id="startBtn" data-tvfirst disabled>Open the gates</button><div id="startNote"></div></div></div></div>
+  <div class="links"><a class="btn" href="../../">← All games</a><button type="button" id="newRoomBtn">New room code</button><button type="button" id="lSound">Sound: on</button></div>
+</div></section>
+<section class="screen" id="game">
+  <div id="mg" class="hide"></div>
+  <div id="panel"></div>
+  <div id="top"><div class="card" id="rnd"></div><div id="cap" aria-live="polite"></div>
+    <div class="side"><div class="host" id="host">
+      <button type="button" id="hPause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+      <button type="button" id="hNext" title="Move on now (N)" aria-label="Move on now" data-tvfirst><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l11 8L5 20zM17 4h3v16h-3z"/></svg></button>
+      <button type="button" id="hMenu" title="Menu (M)" aria-label="Menu"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v3H3zM3 10.500h18v3H3zM3 16h18v3H3z"/></svg></button></div>
+      <div class="card corner"><div class="qr" id="cqr"></div><div><small>Join in<br>any time</small><b id="cCode"></b></div></div></div></div>
+  <div id="cards"></div>
+</section>
+<section class="screen" id="final"><div id="ftop"></div><div class="pod" id="pod"></div><div id="rest"></div>
+  <div class="frow"><button type="button" class="go" id="againBtn" data-tvfirst>Play again</button><button type="button" id="lobbyBtn">Back to the lobby</button><a class="btn" href="../../">All games</a></div></section>
+<div id="wipe"></div>
+<div class="ov" id="pauseOv" role="dialog" aria-modal="true" aria-label="Paused"><div class="box" style="width:30rem;text-align:center"><h2>Paused</h2><p id="pauseTxt"></p><div><button type="button" class="go" id="pGo" data-tvfirst>Carry on</button></div></div></div>
+<div class="ov" id="menuOv" role="dialog" aria-modal="true" aria-label="Menu"><div class="box"><h2>Menu</h2>
+  <div class="g2"><button type="button" class="go" id="mClose" data-tvfirst>Carry on</button><button type="button" id="mSound">Sound: on</button><button type="button" id="mQr">Show join code</button><button type="button" id="mSkip">Skip this mini-game</button><button type="button" id="mEnd">End game now</button><button type="button" id="mQuit">Quit to the lobby</button></div>
+  <h3 style="font-size:1.4rem">Players</h3><div id="mPlayers" style="display:grid;gap:.4rem"></div></div></div>
+<div class="ov" id="qrOv" role="dialog" aria-modal="true" aria-label="Join code"><div class="box" style="text-align:center;justify-items:center;width:30rem"><h2>Join on your phone</h2><div class="qr" id="qr2" style="width:18rem;height:18rem"></div><p id="qrTxt" style="font-size:1.3rem"></p><button type="button" class="go" id="qrClose">Close</button></div></div>
+<div id="toast" role="status"></div>
+<script src="../../live/mqtt.min.js"></script>
+<script src="../../live/qrcode.js"></script>
+<script src="../../live/live.js"></script>
+<script src="../../live/bots.js"></script>
+<script src="../../live/tvnav.js"></script>
+<script src="../../live/audio.js"></script>
+<script src="engine.js"></script>
+<script src="minis/1-stalls.js"></script>
+<script src="minis/2-tents.js"></script>
+<script src="minis/3-rides.js"></script>
+<script src="minis/4-big-top.js"></script>
+<script src="board-map.js"></script>
+<script src="rules.js"></script>
+<script src="board.js"></script>
+<script src="game.js"></script>
+<!-- Full-screen button: shows on mouse move or tap, fades after 3s. Hidden where the browser can't go full screen (iPhone). -->
+<button id="fsBtn" type="button" aria-label="Full screen" title="Full screen" style="position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:9999;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s;padding:0;min-height:0;-webkit-tap-highlight-color:transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fsIcon" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<script>
+{
+  const b = document.getElementById("fsBtn"), ic = document.getElementById("fsIcon"), d = document, el = d.documentElement;
+  const can = d.fullscreenEnabled || d.webkitFullscreenEnabled;
+  const cur = () => d.fullscreenElement || d.webkitFullscreenElement;
+  const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (b && can) {
+    b.style.display = "flex";
+    let t;
+    const show = () => { if (mouse && cur()) return; b.style.opacity = "1"; b.style.pointerEvents = "auto"; clearTimeout(t); t = setTimeout(() => { b.style.opacity = "0"; b.style.pointerEvents = "none"; }, 3000); };
+    const sync = () => { const on = !!cur(); ic.setAttribute("d", on ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"); b.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); b.title = b.getAttribute("aria-label"); if (on && mouse) { b.style.opacity = "0"; b.style.pointerEvents = "none"; } };
+    b.addEventListener("click", e => {
+      e.stopPropagation();
+      try {
+        if (cur()) (d.exitFullscreen || d.webkitExitFullscreen).call(d)?.catch?.(() => {});
+        else (el.requestFullscreen || el.webkitRequestFullscreen).call(el)?.catch?.(() => {});
+      } catch (_) {}
+      show();
+    });
+    ["fullscreenchange", "webkitfullscreenchange"].forEach(n => d.addEventListener(n, sync));
+    ["pointermove", "pointerdown", "keydown"].forEach(n => addEventListener(n, show, { passive: true }));
+    show();
+  }
+}
+</script>
+</body>
+</html>
