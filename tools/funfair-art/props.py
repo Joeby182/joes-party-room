@@ -342,6 +342,14 @@ def carousel():
 def tree(): cyl((0,0,.4),.16,.9,mat('#8a5a35',.8)); fluff((0,0,1.5),.85,mat('#4fb44a',.8,.05,noise=.4,nscale=6,col2='#66c554'),40,(.35,.5),9)
 @prop(300,5)
 def cloud(): m=mat('#ffffff',.9,0,emit=.25); [ball((x,0,z),r,m) for x,z,r in((-.9,0,.5),(-.35,.25,.68),(.35,.18,.75),(.95,0,.48),(0,-.05,.6))]
+@prop(560,4)
+def ha_balloon():
+    lathe(smoothprof([(.34,0),(.62,.35),(1.25,1.05),(1.62,1.95),(1.5,2.75),(.95,3.35),(.4,3.58),(0,3.62)]),stripes(R,C,8),seg=96); torus((0,0,1.95),1.6,.07,gold()); torus((0,0,.02),.36,.06,gold())
+    [ball((1.62*math.cos(a),1.62*math.sin(a),1.72),(.2,.2,.24),mat([Y,B][i%2],.4,.4)) for i,a in enumerate([k*math.pi/8 for k in range(16)])]; [tube([(.32*x,.32*y,0),(.5*x,.4*y,-.75)],.03,wood()) for x in(-1,1) for y in(-1,1)]
+@prop(300,6)
+def ha_basket():
+    lathe(smoothprof([(.0,-.02),(.62,0),(.74,.12),(.82,.7),(.84,.78)]),stripes('#d99a4e','#b9743a',14)); torus((0,0,.78),.83,.09,mat('#8a4f24',.6)); torus((0,0,.12),.75,.05,mat('#8a4f24',.6))
+    for i in range(9): a=-math.pi+i*math.pi/8; b=snap(); flat([(-.13,0),(.13,0),(0,-.3)],.03,mat([R,Y,B][i%3],.5),(0,0,0)); grp(b,(.9*math.cos(a),.9*math.sin(a),.68),(0,0,math.degrees(a)+90))
 @prop(700,6)
 def stall():
     w=wood(); box((0,-.3,.55),(3.6,.5,1.1),stripes(R,C,2.2,'x'),bev=.05); box((0,-.35,1.14),(3.8,.75,.12),w,bev=.04); [cyl((s*1.75,-.3,1.7),.07,2.4,mat(C),bev=0) for s in(-1,1)]; box((0,.6,1.5),(3.5,.1,2.6),mat('#4a2352',.8)); st=stripes(R,C,2,'x'); o=box((0,-.1,2.95),(4.0,1.5,.08),st,rot=(16,0,0),bev=.02); [ball((-1.88+i*.25,-.84,2.72),(.125,.05,.14),mat(R if i%2 else C,.6)) for i in range(16)]

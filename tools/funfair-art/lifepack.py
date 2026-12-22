@@ -6,6 +6,7 @@ import sys,glob,re,os,json,math
 import numpy as np
 from PIL import Image,ImageFilter
 HERE=os.path.dirname(os.path.abspath(__file__)); G=os.path.join(HERE,'../../games/funfair/'); A=G+'art/'; board,L=sys.argv[1],sys.argv[2]; Z=1.3
+NEED=dict(wheel=18,carousel=24,waltzer=40,rink=1,pond=1)
 AREA=dict(wheel=(250,0,540,300),carousel=(335,370,330,260),waltzer=(1090,665,280,195),rink=(1075,405,310,185),pond=(320,690,310,170))
 b=Image.open(board).convert('RGB'); src=open(G+'board-life.js').read(); rides=json.loads(re.search(r'RIDES = (\{.*?\});',src).group(1))
 if os.path.exists(L+'/skirt.png'):
@@ -15,7 +16,7 @@ if os.path.exists(L+'/skirt.png'):
     b=Image.fromarray(a); b.save(A+'board.webp',quality=84,method=6); print('board',b.size)
 for k,(x,y,w,h) in AREA.items():
     f=sorted(glob.glob(f'{L}/{k}-*.png'))
-    if not f: continue
+    if len(f)<NEED[k]: continue
     W,H=round(w*Z),round(h*Z); ref=np.asarray(b.crop((x*2,y*2,(x+w)*2,(y+h)*2)).resize((W,H),Image.LANCZOS),np.int16); ims=[Image.open(q).convert('RGB').resize((W,H),Image.LANCZOS) for q in f]
     d=np.max([np.abs(np.asarray(Image.fromarray(np.abs(np.asarray(i,np.int16)-ref).max(2).astype(np.uint8)).filter(ImageFilter.MedianFilter(3)))) for i in ims],0)
     m=Image.fromarray(((d>14)*255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(2)); bx=m.getbbox(); m=m.crop(bx); cw,ch=m.size
