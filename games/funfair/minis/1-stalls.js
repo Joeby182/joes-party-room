@@ -249,7 +249,7 @@
   });
 
   /* ---------- 7. Hall of Mirrors: tap the reflection that's wrong ---------- */
-  const EVERY = Object.keys(Fair.CHARS), ALLPOSE = EVERY.flatMap(k => ["idle", "happy", "sad", "pole"].map(p => `c-${k}-${p}`));
+  const EVERY = Fair.LOCALS, ALLPOSE = EVERY.flatMap(k => ["idle", "happy", "sad", "pole"].map(p => `c-${k}-${p}`));
   Fair.add({
     id: "mirrors", name: "Hall of Mirrors", skill: "spotting", icon: "frame", bg: "ghostbg", secs: 40, unit: "points", duel: true, bot: [50, 150], music: "ff-tense",
     how: ["One reflection is different.", "Tap it, quick!"], art: ["frame", ...ALLPOSE],

@@ -249,7 +249,7 @@
   });
 
   /* ---------- 16. Ice Cream Rush: build the order in the right order ---------- */
-  const ICE = ["vanilla", "strawb", "choc", "mint"], CAST = Object.keys(Fair.CHARS).filter(k => k !== "whippy");
+  const ICE = ["vanilla", "strawb", "choc", "mint"], CAST = Fair.LOCALS.filter(k => k !== "whippy");
   Fair.add({
     id: "icecream", name: "Ice Cream Rush", skill: "speed", icon: "scoop_strawb", bg: "kiosk", secs: 45, unit: "points", bot: [80, 240], music: "ff-chase",
     how: ["Copy the order from the bottom up.", "Soon you'll only get a quick look. Tap the bubble to see it again."], art: ["cone", "flake", "sauce", ...ICE.map(k => "scoop_" + k), ...CAST.flatMap(k => ["idle", "happy", "sad", "blink", "walk", "cheer"].map(p => `c-${k}-${p}`))],

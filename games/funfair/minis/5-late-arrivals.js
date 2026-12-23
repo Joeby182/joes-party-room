@@ -116,7 +116,7 @@
     id: "fullhouse", most: 110, name: "Full House", skill: "counting", icon: "tent_blue", bg: "fair", secs: 0, unit: "points", bot: [32, 92], music: "ff-sneak", poses: ["walk"],
     how: ["Watch who goes in the tent, and who comes out.", "Then say how many are still inside. It gets quicker!"], art: ["tent_blue"],
     make(g) {
-      const CH = Object.keys(Fair.CHARS), ROUNDS = 5; let r = 0, ph = "", t = 0, plan = [], walk = [], inside = 0, mine = -1, on = 0; const DOOR = () => ({ x: 195, y: g.by(560) });
+      const CH = Fair.LOCALS, ROUNDS = 5; let r = 0, ph = "", t = 0, plan = [], walk = [], inside = 0, mine = -1, on = 0; const DOOR = () => ({ x: 195, y: g.by(560) });
       function deal() { const N = 4 + r * 2, gap = [1.05, .85, .7, .58, .48][r]; plan = []; let c = 0, at = .4; const who = []; for (let i = 0; i < N; i++) { const go = c > 0 && (c >= 9 || g.rnd() < .33 + r * .02) && i; if (go) { c--; plan.push({ at, dir: -1, side: g.pick([-1, 1]), ch: who.splice(g.ri(0, who.length - 1), 1)[0] }); } else { c++; const ch = g.pick(CH); who.push(ch); plan.push({ at, dir: 1, side: g.pick([-1, 1]), ch }); } at += gap * g.rf(.7, 1.3); } inside = c; walk = []; ph = "watch"; t = 0; on = 0; mine = -1; g.fx("ff-tannoy", { vol: .5 }); }
       function say(v) { if (ph !== "ask") return; mine = v; ph = "tell"; t = 0; g.clock(null); const off = Math.abs(v - inside), p = off === 0 ? 20 : off === 1 ? 10 : off === 2 ? 4 : 0; g.fx("drumroll-short"); g.after(.9, () => { if (p) g.add(p, 195, g.by(300), off ? "#fff" : g.GOLD); g.fx(off === 0 ? "cheer" : off < 3 ? "right-soft" : "trombone"); g.voice(g.me.char, off < 2 ? "yay" : "aww"); if (!off) g.burst(195, g.by(420), [g.GOLD, "#fff", g.BLUE], 34, { v: 320 }); }); }
       const TIME = () => 1.5 - r * .12;

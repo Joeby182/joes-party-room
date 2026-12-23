@@ -28,7 +28,18 @@ window.Fair = (function () {
   const CHARS = {
     duck: { name: "Puddle", col: "#ffc81f" }, coconut: { name: "Conk", col: "#8b5a33" }, floss: { name: "Flossie", col: "#ff8fc7" }, toffee: { name: "Toffee", col: "#e2342d" },
     teddy: { name: "Bobbin", col: "#b8742f" }, rat: { name: "Scrag", col: "#8f94a8" }, whippy: { name: "Whippy", col: "#ffe2a6" }, balloon: { name: "Squeak", col: "#2f8df5" },
+    alien: { name: "Zog", col: "#7ed957" }, spaceman: { name: "Major Wobble", col: "#ff9a3c" }, robot: { name: "Bolts", col: "#4fc3d9" }, moon: { name: "Brie", col: "#f7d774" },
+    star: { name: "Twinkle", col: "#ffb52e" }, cow: { name: "Moona", col: "#d9c8f2" }, rocket: { name: "Whoosh", col: "#ff6b5e" }, blob: { name: "Gloop", col: "#b06cf0" },
   };
+  // The faces that turn up as passers-by in the funfair's mini-games: only the fair's own, so a phone needn't fetch everybody.
+  const LOCALS = Object.keys(CHARS).slice(0, 8);
+  // A map can dress a mini-game its own way: skins.space.ducks = { name, how, icon, bg, pics: { bob_yellow: "ufo_yellow" } }. The game itself doesn't change.
+  // dress("space") puts those on and dress("") takes them off. inTheme(d): does this mini-game belong on the map now showing? only: "space" keeps one to that map.
+  const skins = {};
+  function dress(theme = "") {
+    api.theme = theme; for (const d of games) { if (d.plain) { Object.assign(d, d.plain); delete d.plain; } const k = theme && skins[theme] && skins[theme][d.id]; if (!k) continue; d.plain = { pics: d.pics }; Object.keys(k).forEach(q => { d.plain[q] = d[q]; d[q] = k[q]; }); }
+  }
+  const inTheme = d => d.only ? d.only === api.theme : !api.theme || !!(skins[api.theme] || {})[d.id], skinned = (d, n) => d.pics && d.pics[n] || n;
   const games = [], byId = {};
   const add = def => { games.push(def); byId[def.id] = def; };
 
@@ -156,19 +167,20 @@ window.Fair = (function () {
       /* drawing */
       // The backdrop is 390 x 780. It covers the screen and sits at the bottom; g.by(y) says where a height in the picture ended up.
       bg(name = def.bg, anchor = def.anchor == null ? 1 : def.anchor) {
-        const p = pic("bg-" + name), s = Math.max(1, H / 780), oy = (H - 780 * s) * anchor; g.by = y => oy + y * s; g.bs = s;
+        const p = pic(skinned(def, "bg-" + name)), s = Math.max(1, H / 780), oy = (H - 780 * s) * anchor; g.by = y => oy + y * s; g.bs = s;
         if (p.ok) c.drawImage(p.im, (W - W * s) / 2, oy, W * s, 780 * s); else { c.fillStyle = "#8fd3f2"; c.fillRect(0, 0, W, H); }
       },
       by: y => y, bs: 1,
       // Draw a picture w wide with its centre at x,y. o: r turn, fx flip, sx/sy stretch, a see-through, ax/ay which point sits at x,y (0..1), h fit to a height instead
       spr(name, x, y, w, o = {}) {
+        name = skinned(def, name);
         const m = WHO.exec(name); if (m) return troupe.draw(m[1], m[2], x, y, w, o);
         const p = pic(name); if (!p.ok) return 0;
         const ar = p.im.height / p.im.width; let hh = w * ar; if (o.h) { hh = o.h; w = hh / ar; }
         c.save(); c.translate(x, y); if (o.r) c.rotate(o.r); c.scale((o.fx ? -1 : 1) * (o.sx || 1), o.sy || 1); if (o.a != null) c.globalAlpha *= clamp(o.a);
         c.drawImage(o.tint ? tinted(name, o.tint) : p.im, -w * (o.ax == null ? .5 : o.ax), -hh * (o.ay == null ? .5 : o.ay), w, hh); c.restore(); return hh;
       },
-      size: name => { const p = pic(name); return p.ok ? [p.im.width, p.im.height] : [1, 1]; },
+      size: name => { const p = pic(skinned(def, name)); return p.ok ? [p.im.width, p.im.height] : [1, 1]; },
       // A character standing with its feet at x,y. All the poses share one frame, so they line up.
       // Something sitting IN a picture: the whole picture, then whatever fn draws, then the front of the picture again on top.
       // m is the opening, as parts of the picture: { cy: how far down, rx: half its width, ry: half its height }. fn draws from the middle of it.
@@ -299,7 +311,8 @@ window.Fair = (function () {
   const POSES = ["idle", "happy", "sad", "blink", "cheer"];
   function ready(def, players) {
     const chars = def.poses === 0 ? [] : players.slice(0, def.group || def.cast ? 9 : 1).flatMap(p => [...POSES, ...(def.poses || [])].map(q => `c-${p.char}-${q}`));
-    return Promise.all([load([def.icon, ...(def.bg ? ["bg-" + def.bg] : []), ...(def.art || []), ...chars]), document.fonts ? Promise.race([Promise.all([document.fonts.load("20px Chango"), document.fonts.load('800 20px "Baloo 2"')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {}) : 0]);
+    return Promise.all([load([def.icon, ...(def.bg ? ["bg-" + def.bg] : []), ...(def.art || []), ...chars].map(n => skinned(def, n))), document.fonts ? Promise.race([Promise.all([document.fonts.load("20px Chango"), document.fonts.load('800 20px "Baloo 2"')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {}) : 0]);
   }
-  return { add, games, byId, CHARS, ART, run, actors, pic, ready, load, unlock, fx, voice, setSound, get soundOn() { return soundOn; }, music: n => snd && snd.ambience(n), layer: (n, v) => snd && snd.layer(n, v), rng };
+  const api = { theme: "", dress, inTheme, skins, add, games, byId, CHARS, LOCALS, ART, run, actors, pic, ready, load, unlock, fx, voice, setSound, get soundOn() { return soundOn; }, music: n => snd && snd.ambience(n), layer: (n, v) => snd && snd.layer(n, v), rng };
+  return api;
 })();
