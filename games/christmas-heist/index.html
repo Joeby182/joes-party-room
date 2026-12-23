@@ -112,6 +112,7 @@ h1{text-shadow:0 .5rem 0 #0004}
 .clockw{position:relative;width:100%}.clockw .photo{position:absolute;right:-1rem;bottom:-1rem;width:20rem;margin:0}</style>
 <div id="bg" aria-hidden="true"><i class="pp"></i><i class="vl"></i><i class="sn s1"></i><i class="sn s2"></i><i class="ga"></i><i class="ga la"></i><i class="ga lb"></i></div>
 <main id="app"></main>
+<script src="../../live/resume.js"></script>
 <script>
 {
 const app=document.getElementById('app'),KEY='xmas-heist-1';
@@ -142,7 +143,7 @@ let S,undo=[],tick=null,left=30,snd=true,ac;
 const beep=(f,d=.12,t=0,type='triangle')=>{if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}};
 const good=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,i*.1)),bad=()=>[330,262,196].forEach((f,i)=>beep(f,.3,i*.17,'sawtooth'));
 const fresh=()=>({v:'home',names:[...DEF],teams:[]});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-undo',JSON.stringify(undo.slice(-10)))}catch(e){}};
+const save=()=>{S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-undo',JSON.stringify(undo.slice(-10)))}catch(e){}};
 const mark=()=>{undo.push(JSON.stringify(S));if(undo.length>60)undo.shift()};
 const stop=()=>{clearInterval(tick);tick=null};
 function deal(){const // 32 presents, so each of the 4 teams gets 8 turns
@@ -208,7 +209,13 @@ const A={
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;A[a](b.dataset.i===undefined?undefined:+b.dataset.i);if(a!=='time'&&a!=='full')draw();try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(x){}});
 app.addEventListener('input',e=>{const i=e.target.dataset.n;if(i!==undefined){S.names[i]=e.target.value;save()}});
 addEventListener('resize',()=>{fit();paint()});
-function start(d){let o=d&&d.s;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+// A game left part way through asks "Carry on or start fresh?". A finished one only comes back after a refresh.
+function start(d){if(d&&d.s)return begin(d);let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(!o||['home','rules'].includes(o.v))return begin({s:o});
+ if(o.v==='end')return begin({s:PRResume.reloaded?o:fresh()});
+ fit();PRResume.ask({where:`present ${Math.min(Object.keys(o.open||{}).length+1,(o.deck||[]).length)} of ${(o.deck||[]).length}`,who:(o.teams||[]).map(t=>t.name),at:o.at,look:{bg:"#14274A",card:"#FFFDFB",ink:"#222B33",go:"#B8232F",goInk:"#fff",font:"Poppins,Arial,sans-serif"},
+  carry:()=>{if(o.v==='sure')o.v='board';begin({s:o})},fresh:()=>begin({s:fresh()})})}
+function begin(d){let o=d.s;
  S=o&&o.v?o:fresh();{const n=S.names.slice(0,4);if(S.teams.length&&S.teams.length!==4)S=fresh();S.names=n;delete S.n}for(const d of[...(S.deck||[]),S.cur||{}])if(d.k==='mix'){d.k='coal';delete d.msg}if(['bet','ask','ans','mark'].includes(S.v))S.v='done';if(S.cur&&S.cur.pic==='robin')S.cur.pic='sophia';for(const d of S.deck||[])if(d.k==='task'&&!CH.includes(d.t)){const was=d.t;d.t=shuf(CH.filter(t=>!S.deck.some(x=>x.t===t)))[0]||CH[0];if(S.cur&&S.cur.t===was)S.cur.t=d.t}try{undo=d&&d.u||JSON.parse(localStorage.getItem(KEY+'-undo'))||[]}catch(e){}if(S.v==='home')undo=[];fit();draw()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:S,u:undo.slice(-10)}));hot?.ready?hot.ready(start):start(hot?.data??{});
 }

@@ -28,6 +28,7 @@ Family party games for the TV. Live at https://joeby182.github.io/joes-party-roo
 - `games/reel-it-off/categories.txt` – the Reel It Off categories, one per line under `## Easy`, `## Medium`, `## Tricky` or `## Double or Bust`. Add lines and push.
 - `games/reel-it-off/` – `game.js` runs the game on the TV and takes the score by touch, `phone.js` is the scorer's phone screen (loaded by `play/`), `art.js` draws the logo, the commentator and the stadium.
 - `live/audio.js` – the shared sound player: recorded effects, announcer lines and background ambience, with each game's simple tones as a fallback.
+- `live/resume.js` – the "Carry on or start fresh?" question. Every game asks it when it opens and finds one left part way through. A new game that saves itself must use it (explained at its top).
 - `live/cards.js` – the playing card faces used by both card games, on the TV and on phones.
 - `sounds/` – the recorded files. `sounds/README.md` lists every line and effect, including characters ready for future games.
 - `tools/sounds/` – the scripts for the lines and effects, and the tools that record and build them. Sounds were made with ElevenLabs. No key is stored here.

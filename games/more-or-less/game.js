@@ -476,14 +476,20 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 $("bigLogo").innerHTML = $("smallLogo").innerHTML = A.logo();
 S = fresh();
 const old = store(SAVE);
-// A refresh carries on where it was: the lobby keeps its players, a game comes back paused.
-if (old && old.v === 1 && Date.now() - (old.at || 0) < 6 * 3600e3) {
+// A game that was left part way through comes back paused, behind the "Carry on or start fresh?" question.
+// The lobby keeps its players after a refresh, and so does the winner's screen.
+const recent = old && Date.now() - (old.at || 0) < 6 * 3600e3;
+if (old && old.v === 1 && (old.screen === "game" || (recent && (old.screen === "lobby" || PRResume.reloaded)))) {
   S = old; S.players.forEach(p => p.on = false);
   if (S.screen === "game") S.paused = "back";
-}
+} else if (old) save(); // a finished game is done with
 loadFacts().catch(() => {});
 soundLabel(); draw(); soundNote();
 room = PR.host({ key: "moreless", onMessage: onPhone, peek: () => S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } });
 drawJoin(); TVNav.autofocus();
+if (S.screen === "game") PRResume.ask({ where: S.qn ? `question ${S.qn}` : "", who: S.players.map(p => p.name), at: old.at,
+  look: { bg: "#16131f", card: "#262134", ink: "#fff", go: "#fff", goInk: "#16131f", font: 'Archivo,"Arial Black",system-ui,sans-serif' },
+  watch: () => [S.gid, S.screen, S.phase, S.paused],
+  carry() { ac(); keepAwake(); if (S.paused) command("resume"); }, fresh() { ac(); toLobby(); } });
 window.__more = { get S() { return S; }, command, setRem: n => { S.rem = n; } }; // for tests
 }

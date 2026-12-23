@@ -229,12 +229,18 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 /* ================= start ================= */
 const old = demo || PR.params.get("solo") ? null : store(SAVE); boot(null);
-// A refresh carries on where it was: the lobby keeps its players, a game comes back paused.
-if (old && old.v === 1 && Date.now() - (old.at || 0) < 6 * 3600e3 && old.players.every(p => map.nodes[p.at])) { old.players.forEach(p => p.on = R.isBot(p.id)); if (old.screen === "game") old.paused = "back"; boot(old); }
+// A game that was left part way through comes back paused, behind the "Carry on or start fresh?" question.
+// The lobby keeps its players after a refresh, and so does the winner's screen.
+if (old && old.v === 1 && (old.screen === "game" || (Date.now() - (old.at || 0) < 6 * 3600e3 && (old.screen === "lobby" || PRResume.reloaded))) && old.players.every(p => map.nodes[p.at])) { old.players.forEach(p => p.on = R.isBot(p.id)); if (old.screen === "game") old.paused = "back"; boot(old); }
+else if (old) save(); // a finished game is done with
 Fair.load(B.ART || B.art).then(() => {}); Fair.load(CH.flatMap(c => ["idle", "blink", "walk", "bw", "cheer", "happy", "sad", "fly", "go"].map(q => `c-${c}-${q}`)));
 soundLabel(); draw(); fit();
 if (demo) { for (let i = 0; i < demo; i++) onPhone({ t: "join", id: "bot-" + i, name: ["Barry", "Sheila", "Trev", "Maureen", "Kev", "Doris"][i] }); G.start(PR.params.get("len") || "short"); draw(); }
 else { room = PR.host({ key: PR.params.get("solo") ? "funfair-solo" : "funfair", onMessage: onPhone, peek: S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } }); drawJoin(); TVNav.autofocus(); }
+if (old && S() === old && old.screen === "game") PRResume.ask({ where: old.round ? `round ${old.round} of ${old.rounds}` : "", who: old.players.map(p => p.name), at: old.at,
+  look: { bg: "#2f8df5", card: "#fff6e0", ink: "#1d2a6b", go: "#e2342d", goInk: "#fff", font: '"Baloo 2",system-ui,sans-serif' },
+  watch: () => [S().gid, S().screen, S().phase, S().paused],
+  carry() { keepAwake(); command("resume"); }, fresh() { S().players = S().players.filter(p => p.on && !R.isBot(p.id)); toLobby(); } });
 requestAnimationFrame(frame);
 // solo.html: the TV and a phone together on one phone, with pretend players.
 const soloPage = +PR.params.get("solo") || 0; if (soloPage) { document.body.classList.add("solo"); if (R.LENGTHS[PR.params.get("len")]) S().len = PR.params.get("len"); if (S().screen !== "lobby" || S().players.length) { G.S = lobby(); S().len = PR.params.get("len") || "short"; draw(); } }

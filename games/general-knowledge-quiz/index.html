@@ -20,10 +20,12 @@ html,body{height:100%;background:#000;overflow:hidden;-webkit-user-select:none;u
 <div id="stage"><img id="slide" src="s/s-01.jpg" alt="Slide 1 of 26"></div>
 <div id="count"></div>
 <a id="hub" href="../../">← All games</a>
+<script src="../../live/resume.js"></script>
 <script>
 {
   const N = 26, img = document.getElementById("slide"), count = document.getElementById("count");
   const src = i => "s/s-" + String(i + 1).padStart(2, "0") + ".jpg";
+  const KEY = "sophia-general-knowledge-quiz";
   let i = 0, ct;
   const pre = new Set();
   const preload = k => { if (k >= 0 && k < N && !pre.has(k)) { pre.add(k); new Image().src = src(k); } };
@@ -33,6 +35,7 @@ html,body{height:100%;background:#000;overflow:hidden;-webkit-user-select:none;u
     img.src = src(i); img.alt = "Slide " + (i + 1) + " of " + N;
     preload(i + 1); preload(i + 2); preload(i - 1);
     try { history.replaceState(null, "", "#slide-" + (i + 1)); } catch (_) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ i, at: Date.now() })); } catch (_) {}
     window.claude?.hot?.snapshot?.(() => ({ i }));
     if (!quiet && !(document.fullscreenElement || document.webkitFullscreenElement)) {
       count.textContent = (i + 1) + " / " + N; count.style.opacity = "1";
@@ -50,7 +53,15 @@ html,body{height:100%;background:#000;overflow:hidden;-webkit-user-select:none;u
   addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
   addEventListener("touchend", e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) { e.preventDefault(); go(dx < 0 ? i + 1 : i - 1); } });
   addEventListener("hashchange", () => { const h = fromHash(); if (h != null && h !== i) go(h, true); });
-  const start = d => go(fromHash() ?? (d?.i | 0), true);
+  // A quiz left part way through asks "Carry on or start fresh?". One that got to the last slide only stays there after a refresh.
+  const start = d => {
+    let old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch (_) {}
+    const at = Math.max(0, Math.min(N - 1, fromHash() ?? (d?.i || old?.i || 0)));
+    if (!at || at === N - 1) return go(PRResume.reloaded ? at : 0, true);
+    PRResume.ask({ what: "quiz", where: `slide ${at + 1} of ${N}`, at: old?.i === at ? old.at : 0,
+      look: { bg: "#14274A", card: "#FFFDFB", ink: "#222B33", go: "#B8232F", goInk: "#fff", font: "Poppins,Arial,sans-serif" },
+      carry: () => go(at, true), fresh: () => go(0, true) });
+  };
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>

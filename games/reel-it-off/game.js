@@ -497,16 +497,22 @@ $("lamps").innerHTML = "<i></i>".repeat(30);
 $("count").innerHTML = `<div class="wheel"><div>${"<i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i>".repeat(3)}</div></div>`.repeat(2);
 S = fresh();
 const old = store(SAVE);
-// A refresh carries on where it was: the lobby keeps its teams, a turn in progress comes back paused.
-if (old && old.v === 1 && Date.now() - (old.at || 0) < 6 * 3600e3) {
+// A game that was left part way through comes back paused, behind the "Carry on or start fresh?" question.
+// The lobby keeps its players after a refresh, and so does the winner's screen.
+const recent = old && Date.now() - (old.at || 0) < 6 * 3600e3;
+if (old && old.v === 1 && (old.screen === "game" || (recent && (old.screen === "lobby" || PRResume.reloaded)))) {
   S = old; S.phones.forEach(p => p.on = false);
   if (S.screen === "game" && PHASES[S.phase]) { if (S.phase === "horn") { S.phase = "result"; S.rem = 0; } else S.paused = "back"; }
-}
+} else if (old) save(); // a finished game is done with
 lastAdd = S.rem;
 loadCats().catch(() => {});
 soundLabel(); draw(); fit(); crowd();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
 room = PR.host({ key: "reel", onMessage: onPhone, onStatus: setNet, onReady: () => { drawJoin(); publish(); } });
 drawJoin(); TVNav.autofocus();
+if (S.screen === "game") PRResume.ask({ where: S.round > TURNS ? "the Double or Bust final" : S.round ? `turn ${S.round} of ${TURNS}` : "", who: S.teams.map(t => t.name), at: old.at,
+  look: { bg: "#050b1c", card: "#0f1a33", ink: "#f4f7ff", go: "#ffb52b", goInk: "#1a0d00", font: '"Saira Condensed","Arial Narrow",sans-serif' },
+  watch: () => [S.gid, S.screen, S.phase, S.paused],
+  carry() { ac(); keepAwake(); if (S.paused) command("resume"); }, fresh() { ac(); S.teams = []; toLobby(); } });
 window.__reel = { get S() { return S; }, command, tally, setRem: n => { S.rem = n; } }; // for tests
 }
