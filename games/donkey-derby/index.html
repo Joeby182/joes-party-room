@@ -43,10 +43,6 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
 .hint{margin:6px 0 0;color:#6d5a86;font-size:15px}
 .go{justify-self:center;min-height:68px;padding:0 44px;border-radius:999px;background:var(--sun);color:var(--dark);font:400 clamp(22px,3vw,30px)/1 Bungee,system-ui;box-shadow:0 6px 0 #c79a00,0 14px 28px rgba(0,0,0,.25)}
 .go:active{transform:translateY(4px);box-shadow:0 2px 0 #c79a00}
-.resume{display:none;width:min(920px,100%);background:var(--teal);color:var(--dark);border-radius:20px;padding:16px 20px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:800}
-.resume.on{display:flex}
-.resume button{background:var(--dark);color:#fff;border-radius:999px;min-height:48px;padding:0 22px;font-weight:900}
-.resume .ghost{background:transparent;color:var(--dark);text-decoration:underline}
 .small-links{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 .small-links a{color:#e8d8ff;font-weight:800}
 
@@ -255,7 +251,6 @@ html.tv .card,html.tv .joinbox,html.tv .photo{box-shadow:none}
 <!-- LOBBY -->
 <section class="screen on" id="setup">
   <div class="sign"><h1>Donkey Derby</h1><p>Roll up! Roll up! Grab your phones and join the race</p></div>
-  <div class="resume" id="resumeBox"><span id="resumeText">There's a race in progress.</span><span><button type="button" id="resumeBtn">Carry on racing</button> <button type="button" class="ghost" id="discardBtn">Start fresh</button></span></div>
   <div class="lobby">
     <div class="joinbox">
       <h2>Scan to join</h2>
@@ -327,6 +322,7 @@ html.tv .card,html.tv .joinbox,html.tv .photo{box-shadow:none}
 <script src="../../live/qrcode.js"></script>
 <script src="../../live/live.js"></script>
 <script src="../../live/bots.js"></script>
+<script src="../../live/resume.js"></script>
 <script src="../../live/tvnav.js"></script>
 <script src="../../live/audio.js"></script>
 <script src="donkey.js"></script>
@@ -368,7 +364,7 @@ function freshState(mix) {
 }
 
 /* ======================= persistence ======================= */
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ S, undo: undoStack.slice(-15) })); } catch (_) {} }
+function save() { if (PRResume.open) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify({ S, at: Date.now(), undo: undoStack.slice(-15) })); } catch (_) {} }
 function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (_) { return null; } }
 function pushUndo() { undoStack.push(JSON.stringify(S)); if (undoStack.length > 30) undoStack.shift(); }
 
@@ -875,7 +871,7 @@ function endRace() {
   cancelAnimationFrame(tick); cancelAuto();
   const keep = S.teams.map(t => ({ ...t, pos: 0, right: 0 })), mix = S.mix, kicked = S.kicked, cap = S.captain;
   undoStack = []; S = freshState(mix); S.teams = keep; S.kicked = kicked; S.captain = cap;
-  $("track").innerHTML = ""; ["menuOv", "flagOv", "qrOv"].forEach(o => $(o).classList.remove("on")); $("resumeBox").classList.remove("on");
+  $("track").innerHTML = ""; ["menuOv", "flagOv", "qrOv"].forEach(o => $(o).classList.remove("on"));
   snd.hush(); snd.ambience(null);
   show("setup"); renderLobby(); save(); publish();
 }
@@ -965,7 +961,6 @@ function resumeFrom(data) {
   S = data.S; fixCaptain(); undoStack = data.undo || [];
   if (S.phase === "live") S.phase = "paused";
   S.auto = null; if (S.screen === "race" && S.phase !== "paused" && S.winner < 0) S.hold = true;
-  $("resumeBox").classList.remove("on");
   keepAwake();
   if (S.screen === "parade") { show("parade"); renderParade(); schedule("off", AUTO.parade); }
   else if (S.screen === "win" && S.winner >= 0) { show("race"); renderRace(); photoFinish(); }
@@ -981,14 +976,18 @@ function boot() {
   QBank.load().then(() => { bankReady = true; }).catch(() => {});
   room = PR.host({ key: "derby", onMessage: onPhone, peek: () => S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } });
   drawJoin();
-  if (saved?.S && saved.S.screen !== "setup") {
+  const over = saved?.S && saved.S.winner >= 0;
+  if (saved?.S && saved.S.screen !== "setup" && (!over || PRResume.reloaded)) {
     const s = saved.S;
     s.teams.forEach(t => t.on = false);
-    $("resumeText").textContent = `There's a race in progress: ${s.teams.map(t => t.name).join(", ")}, after ${s.qn} question${s.qn === 1 ? "" : "s"}.`;
-    $("resumeBox").classList.add("on");
-    $("resumeBtn").onclick = async () => { ac(); try { await QBank.load(); bankReady = true; } catch (_) {} resumeFrom(saved); };
-    $("discardBtn").onclick = () => { $("resumeBox").classList.remove("on"); markOnline(s.teams); S.teams = s.teams.map(t => ({ ...t, pos: 0, right: 0 })); S.kicked = s.kicked || []; fixCaptain(); renderLobby(); save(); publish(); };
-  }
+    const carry = async () => { try { await QBank.load(); bankReady = true; } catch (_) {} resumeFrom(saved); save(); };
+    if (over) { carry(); return; }
+    PRResume.ask({ what: "race", where: s.qn ? `question ${s.qn}` : "the start", who: s.teams.map(t => t.name), at: saved.at,
+      look: { bg: "#3a0f63", card: "#16c7c7", ink: "#1b0b2e", go: "#1b0b2e", goInk: "#fff", font: "Nunito,system-ui,sans-serif" },
+      carry() { ac(); carry(); },
+      // Teams whose phones are connected are already in the lobby behind the question.
+      fresh() { ac(); fixCaptain(); renderLobby(); save(); publish(); } });
+  } else if (over) save(); // a finished race is done with
 }
 boot();
 TVNav.autofocus($("setup"));
