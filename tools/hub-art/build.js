@@ -69,8 +69,8 @@ const PICTURES = {
         <div class="fill" style="background:url(art/board.webp) 46% 34%/2500px auto"></div>
         <div class="fill" style="background:linear-gradient(rgba(20,60,130,.34),rgba(20,60,130,0) 46%)"></div>
         <div class="t">${first} <span>${rest.join(" ")}</span></div><div class="m">${GameTitle.map}</div>
-        ${who("whippy", "happy", 250, 330, 480, -4)}${who("coconut", "idle", 1360, 350, 460, 4)}${who("rat", "happy", 520, 400, 500)}${who("floss", "happy", 1090, 390, 500)}
-        ${who("teddy", "happy", 150, 540, 560, -3)}${who("balloon", "happy", 1470, 520, 570, 4)}${who("toffee", "happy", 1130, 545, 580, 2)}${who("duck", "happy", 640, 520, 640, -2)}`;
+        ${who("whippy", "happy", 250, 330, 480, -4)}${who("coconut", "idle", 1345, 300, 440, 4)}${who("rat", "happy", 520, 400, 500)}${who("floss", "happy", 965, 345, 480)}
+        ${who("teddy", "happy", 150, 540, 560, -3)}${who("balloon", "happy", 1455, 515, 540, 4)}${who("toffee", "happy", 1145, 580, 540, 2)}${who("duck", "happy", 630, 540, 620, -2)}`;
     }
   },
   "reel-it-off": {
