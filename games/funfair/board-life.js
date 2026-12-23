@@ -15,7 +15,12 @@ function ride(c, k, at) { const r = RIDES[k], i = Math.floor(at) % r.n, f = at %
 function one(c, k, i) { const r = RIDES[k], p = r && pic(k); if (!p || !p.ok) return false; const w = p.im.width / r.cols, h = p.im.height / Math.ceil(r.n / r.cols); c.drawImage(p.im, i % r.cols * w, Math.floor(i / r.cols) * h, w, h, r.x, r.y, r.w, r.h); return true; }
 // One of a sheet of 24 views, 8 to a row. a is which way it faces: 0 is towards us, a quarter turn is to the right.
 function facing(c, n, a, x, y, s) { const p = pic(n); if (!p.ok) return; const i = ((Math.round(a / TAU * 24) % 24) + 24) % 24, w = p.im.width / 8; c.drawImage(p.im, i % 8 * w, Math.floor(i / 8) * w, w, w, x - s / 2, y - s / 2, s, s); }
-function blob(c, x, y, rx, ry, col) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill(); }
+const blob = (c, x, y, rx, ry, col) => Fair.spot(c, col, x, y, rx, ry);
+// A ripple round a duck, g (0 to 1) of the way out. Painted once at eight sizes: see Fair.spot.
+const rings = []; function ripple(c, x, y, g) {
+  const i = Math.min(7, Math.floor(g * 8)), at = (i + .5) / 8, r0 = 14 + at * 14; let k = rings[i]; if (!k) { k = rings[i] = document.createElement("canvas"); k.width = 128; k.height = 84; const q = k.getContext("2d"); q.translate(64, 42); q.scale(2, 2); q.lineWidth = 1.6; q.strokeStyle = "#fff"; q.beginPath(); q.ellipse(0, 0, r0, 8 + at * 8, 0, 0, TAU); q.stroke(); }
+  const f = (14 + g * 14) / r0; c.save(); c.globalAlpha *= .5 * (1 - g); c.drawImage(k, x - 32 * f, y - 21 * f, 64 * f, 42 * f); c.restore();
+}
 
 /* dodgems: each heads for a spot, and they shove each other when they meet. Distances are flat on the floor. */
 const cars = ["red", "blue", "yellow", "green"].map((c, i) => ({ c, x: [-75, -20, 55, 90][i], y: [-25, 30, -28, 30][i], a: i * 1.7, v: 0, sx: 0, sy: 0, tx: 0, ty: 0, wait: i * .4 })), sparks = [], HX = 98, HY = 44;
@@ -39,7 +44,7 @@ const DUCKS = [["yellow", 0, 1], ["pink", 1.15, 1], ["blue", 2.45, .96], ["gold"
 function pond(c, t) {
   if (!ride(c, "pond", 0)) return; const X = 640, Y = 1000;
   DUCKS.map(([k, a0, r], i) => { const a = a0 + t * (r > .6 ? .16 : .25) + Math.sin(t * .5 + i * 2) * .1, x = Math.cos(a) * 98 * r, y = Math.sin(a) * 52 * r; return { k, i, x: X + x, y: Y + y * SE, f: Math.atan2(-Math.sin(a) * 98, Math.cos(a) * 52) + Math.sin(t * .9 + i) * .16 }; }).sort((a, b) => a.y - b.y).forEach(q => {
-    if (!pic("duck_" + q.k).ok) return; const b = Math.sin(t * 2.6 + q.i * 1.7), g = (t * .5 + q.i * .37) % 1; c.lineWidth = 1.6; c.strokeStyle = `rgba(255,255,255,${.5 * (1 - g)})`; c.beginPath(); c.ellipse(q.x, q.y + 3, 14 + g * 14, 8 + g * 8, 0, 0, TAU); c.stroke(); blob(c, q.x + 3, q.y + 2, 17, 10, "rgba(8,60,120,.3)"); facing(c, "duck_" + q.k, q.f, q.x, q.y - 8 + b * 1.6, 62);
+    if (!pic("duck_" + q.k).ok) return; const b = Math.sin(t * 2.6 + q.i * 1.7), g = (t * .5 + q.i * .37) % 1; ripple(c, q.x, q.y + 3, g); blob(c, q.x + 3, q.y + 2, 17, 10, "rgba(8,60,120,.3)"); facing(c, "duck_" + q.k, q.f, q.x, q.y - 8 + b * 1.6, 62);
   });
 }
 
@@ -51,7 +56,7 @@ function wheel(c) {
 }
 let was = 0;
 const ALL = [...Object.keys(RIDES), "gond", ...cars.map(k => "car_" + k.c), ...new Set(DUCKS.map(d => "duck_" + d[0]))];
-const api = { spin: 1, plain: false, seat, load() { ALL.forEach(pic); }, drop() { ALL.forEach(n => delete pics[n]); }, draw(c, t, sees = () => true) {
+const api = { spin: 1, plain: false, seat, load() { ALL.forEach(pic); }, drop() { ALL.forEach(n => delete pics[n]); rings.length = 0; }, draw(c, t, sees = () => true) {
   const dt = Math.max(0, Math.min(.1, t - was)); was = t; const on = k => { const r = RIDES[k]; return r && sees(r.x - 30, r.y - 30, r.w + 60, r.h + 60); }; // these are the biggest pictures there are, so one that can't be seen isn't drawn at all
   turn = (turn + dt * FPS.wheel * api.spin) % 180; if (on("wheel")) wheel(c); ["carousel", "waltzer"].forEach(k => on(k) && ride(c, k, t * FPS[k])); if (on("rink")) rink(c, dt); if (on("pond")) pond(c, t);
 } };
