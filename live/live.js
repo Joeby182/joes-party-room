@@ -6,6 +6,9 @@
 //   host   retained {on:1, ts} while the TV page is open, {on:0} when it goes
 //   state  retained, the whole game state as the TV sees it (phones draw from it)
 //   in     messages from phones to the TV: {t:"join"|"bye"|"drop"|..., id, ...}
+// A second TV in another house has its own channel, NS + "tv/" + 6 digits + "/", which only exists while both are open:
+//   ask    from the second TV: {t:"watch"|"bye", id}, repeated every few seconds
+//   out    from the main TV: everything the second one needs to draw the same picture. Sent only while one is watching.
 window.PR = (function () {
   // Our own relay (an EMQX Serverless deployment on Joe's free account). Its username and password are
   // visible to anyone who reads this file: they only let someone send messages through this relay,
@@ -40,7 +43,10 @@ window.PR = (function () {
     crypto.getRandomValues(a);
     return Array.from(a, n => n.toString(36)).join('');
   }
+  function newTvCode() { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(100000 + a[0] % 900000); }
+  function cleanTvCode(s) { return String(s || '').replace(/\D/g, '').slice(0, 6); }
   function topic(room, part) { return NS + room + '/' + part; }
+  function tvTopic(tv, part) { return NS + 'tv/' + tv + '/' + part; }
 
   function store(key, val) {
     try {
@@ -94,10 +100,13 @@ window.PR = (function () {
   /* ---------- Host (TV) side ----------
      const room = PR.host({ key: 'derby', onMessage(m){}, onStatus(state, text){}, onReady(){} });
      room.code, room.send(stateObject), room.qr(el), room.newRoom(), room.end()
-     The room code is remembered per game (key), so a refresh keeps the same room. */
+     The room code is remembered per game (key), so a refresh keeps the same room.
+     Second TV: pass mirror() (returns everything a copy of this page needs) and onWatch(howMany). room.makeTvCode()
+     gives the code to show (room.tvCode is '' until then); call room.mirror(events) whenever the picture changes. It does nothing until a second TV is watching. */
   function host(opts) {
     const key = 'host.' + (opts.key || 'room');
-    let code = (store(key) || {}).code || newCode();
+    const kept = store(key) || {}; let code = kept.code || newCode(), tv = cleanTvCode(kept.tv).length === 6 ? kept.tv : '';
+    const watching = new Map(); let sentTv = 0, beat = 0, goodbye = 0;
     let client = null, brokerIdx = 0, sessionTs = Date.now(), last = null, alive = true;
     const status = (s, t) => opts.onStatus && opts.onStatus(s, t);
     const api = {
@@ -105,6 +114,13 @@ window.PR = (function () {
       get link() { return joinLink(code, brokerIdx); },
       get live() { return !!(client && client.connected); },
       text: joinText,
+      get tvCode() { return tv; },
+      makeTvCode() { if (!tv) { tv = newTvCode(); store(key, { code, tv }); if (client && client.connected) client.subscribe(tvTopic(tv, 'ask'), { qos: 1 }); } return tv; },
+      get watching() { return watching.size; },
+      mirror(ev) {
+        if (!watching.size || !client || !client.connected) return;
+        client.publish(tvTopic(tv, 'out'), JSON.stringify(Object.assign({ ts: sessionTs, n: ++sentTv, room: code, b: brokerIdx, ev: ev || [] }, opts.mirror())), { qos: 1 });
+      },
       qr(el) { if (el) el.innerHTML = qrSVG(api.link); },
       send(obj) {
         last = obj;
@@ -112,12 +128,12 @@ window.PR = (function () {
       },
       newRoom() {
         clear(code);
-        code = newCode(); sessionTs = Date.now(); last = null;
-        store(key, { code });
+        code = newCode(); tv = ''; sessionTs = Date.now(); last = null; sentTv = 0;
+        store(key, { code, tv });
         go();
       },
       end() {
-        alive = false;
+        alive = false; clearInterval(beat);
         if (window.PRBots) PRBots.detach(opts.key);
         clear(code);
         if (client) { const c = client; client = null; c.end(); }
@@ -127,9 +143,23 @@ window.PR = (function () {
       if (!client || !client.connected) return;
       client.publish(topic(c, 'state'), '', { retain: true });
       client.publish(topic(c, 'host'), JSON.stringify({ on: 0 }), { retain: true });
+      if (watching.size) { goodbye = 400; client.publish(tvTopic(tv, 'out'), JSON.stringify({ end: 1 }), { qos: 1 }); watching.clear(); opts.onWatch && opts.onWatch(0); }
     }
+    function asked(m) {
+      if (!m || typeof m.id !== 'string' || m.id.length > 40) return;
+      const had = watching.size, fresh = !watching.has(m.id);
+      if (m.t === 'bye') watching.delete(m.id);
+      else if (m.t === 'watch' && (!fresh || had < 8)) { watching.set(m.id, Date.now()); if (fresh) api.mirror(); }
+      if (watching.size !== had) opts.onWatch && opts.onWatch(watching.size);
+    }
+    // A steady beat, so a second TV can tell "nothing is happening" from "the main TV has gone".
+    if (opts.mirror) beat = setInterval(() => {
+      const had = watching.size; watching.forEach((at, id) => { if (Date.now() - at > 25000) watching.delete(id); });
+      if (watching.size !== had) opts.onWatch && opts.onWatch(watching.size);
+      api.mirror();
+    }, 4000);
     async function go() {
-      if (client) { const old = client; client = null; old.end(true); }
+      if (client) { const old = client; client = null; if (goodbye) setTimeout(() => old.end(true), goodbye); else old.end(true); goodbye = 0; } // let a second TV hear it first
       status('wait', 'Connecting…');
       const myCode = code;
       const will = { topic: topic(code, 'host'), payload: JSON.stringify({ on: 0 }), qos: 1, retain: true };
@@ -142,7 +172,7 @@ window.PR = (function () {
       if (!c) { status('', 'Can\'t reach the live relay. Check the Wi-Fi, then refresh.'); return; }
       client = c;
       const hello = () => {
-        c.subscribe([topic(code, 'in'), topic(code, 'host')], { qos: 1 });
+        c.subscribe([topic(code, 'in'), topic(code, 'host')].concat(opts.mirror && tv ? tvTopic(tv, 'ask') : []), { qos: 1 });
         c.publish(topic(code, 'host'), JSON.stringify({ on: 1, ts: sessionTs }), { qos: 1, retain: true });
         if (last) c.publish(topic(code, 'state'), JSON.stringify(last), { qos: 1, retain: true });
         status('on', 'Live');
@@ -159,17 +189,54 @@ window.PR = (function () {
           if (!h || h.on !== 1) c.publish(topic(code, 'host'), JSON.stringify({ on: 1, ts: sessionTs }), { qos: 1, retain: true });
           return;
         }
+        if (tv && opts.mirror && t === tvTopic(tv, 'ask')) return asked(parse(buf));
         if (t !== topic(code, 'in')) return;
         const m = parse(buf);
         if (m && typeof m.id === 'string' && m.id.length <= 40) opts.onMessage(m);
       });
       hello();
     }
-    store(key, { code });
+    store(key, { code, tv });
     go();
     if (window.PRBots) PRBots.attach(opts.key, opts); // practice players (bots.js), for games that pass peek()
     return api;
   }
+
+  /* ---------- A second TV ----------
+     const f = PR.follow({ code: '123456', onData(d){}, onStatus(s){} }); f.stop()
+     Asks every relay for the main TV with that code and passes on what it sends. s: 'none' (nothing has answered yet),
+     'offline' (can't reach any relay), 'on', 'lost' (it was there, now it's quiet), 'ended' (it closed or changed room). */
+  function follow(opts) {
+    const id = 'tv' + newId(), code = cleanTvCode(opts.code), clients = []; let from = null, heardAt = 0, ts = 0, n = 0, now = '', alive = true, tried = 0, ended = false;
+    const status = s => { if (s !== now && alive) { now = s; opts.onStatus && opts.onStatus(s); } };
+    const ask = (c, t) => { if (c.connected) c.publish(tvTopic(code, 'ask'), JSON.stringify({ t, id }), { qos: 0 }); };
+    // Nothing that came over the air may be read as part of the page.
+    const read = buf => { try { return JSON.parse(buf.toString(), (k, v) => typeof v === 'string' ? v.replace(/[<>"]/g, '') : v); } catch (e) { return null; } };
+    brokerList.forEach(url => connect(url).then(c => {
+      if (!alive) return c.end(true);
+      clients.push(c);
+      const hello = () => c.subscribe(tvTopic(code, 'out'), { qos: 1 }, () => ask(c, 'watch'));
+      c.on('connect', hello); hello();
+      c.on('message', (t, buf) => {
+        const d = read(buf); if (!alive || !d || (from && from !== c && Date.now() - heardAt < 12000)) return;
+        if (d.end) { ended = true; return status('ended'); }
+        if (d.ts === ts && d.n <= n) return; // a repeat
+        ts = d.ts; n = d.n; from = c; heardAt = Date.now(); ended = false; opts.onData(d); status('on');
+      });
+    }).catch(() => {}).then(() => { tried++; }));
+    const t0 = Date.now(), timer = setInterval(() => {
+      if (Date.now() - askedAt > 4500) { askedAt = Date.now(); clients.forEach(c => ask(c, 'watch')); }
+      if (ended) return;
+      if (heardAt) { if (Date.now() - heardAt > 12000) status('lost'); }
+      else if (tried === brokerList.length && !clients.length) status('offline');
+      else if (clients.length && Date.now() - t0 > 7000) status('none');
+    }, 500); let askedAt = t0;
+    function stop() { if (!alive) return; alive = false; clearInterval(timer); clients.forEach(c => { ask(c, 'bye'); c.end(); }); }
+    addEventListener('pagehide', e => { if (!e.persisted) stop(); });
+    return { stop };
+  }
+  // Short address for the page where the code is typed.
+  function tvText() { const u = new URL('tv', ROOT); return (u.host + u.pathname); }
 
   // Tiny sound maker for pages without their own. Unlock with a tap first.
   let ac = null;
@@ -185,5 +252,5 @@ window.PR = (function () {
     o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + len);
   }
 
-  return { BROKERS, brokerList, params, ROOT, newCode, cleanCode, newId, topic, store, connect, parse, esc, joinLink, joinText, qrSVG, host, unlockSound, beep };
+  return { BROKERS, brokerList, params, ROOT, newCode, cleanCode, newId, topic, store, connect, parse, esc, joinLink, joinText, qrSVG, host, follow, cleanTvCode, tvText, unlockSound, beep };
 })();
