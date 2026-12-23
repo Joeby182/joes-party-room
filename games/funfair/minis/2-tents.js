@@ -251,7 +251,7 @@
     id: "helter", tv: true, name: "Helter-Skelter Dash", skill: "dodging", icon: "helter", bg: "sky", secs: 35, unit: "points", duel: true, bot: [60, 180], music: "ff-chase", poses: ["back"],
     how: ["Swipe left or right to steer your mat.", "Grab the tokens. Mind the buckets and pigeons!"], art: ["mat_", "bucket", "haybale", "pigeon", "token", "helter"],
     make(g) {
-      let lane = 1, x = 1, v = 9, dist = 0, things = [], nextAt = 14, hurt = 0, sw = null, coins = 0, tilt = 0, far = 0; const FAR = 46;
+      let lane = 1, x = 1, v = 9, dist = 0, things = [], nextAt = 14, open = 1, hurt = 0, sw = null, coins = 0, tilt = 0, far = 0; const FAR = 46;
       // Down the slide: d is how far ahead, 0 is where you sit.
       const P = (l, d) => { const s = 1 / (1 + d * .16), y0 = g.H - 128, yh = g.H * .3, bend = Math.sin((dist + d) * .035) * d * d * .055; return { x: 195 + (l - 1) * 116 * s + bend, y: yh + (y0 - yh) * s, s }; };
       const turn = d => { const n = clamp(lane + d, 0, 2); if (n !== lane) { lane = n; tilt = d; g.fx("whoosh", { vol: .5, rate: 1.2 }); } };
@@ -259,7 +259,7 @@
         down(p) { sw = { x: p.x, done: 0 }; }, move(p) { if (sw && !sw.done && Math.abs(p.x - sw.x) > 22) { turn(p.x > sw.x ? 1 : -1); sw = { x: p.x, done: 1 }; } else if (sw && sw.done && Math.abs(p.x - sw.x) > 46) { turn(p.x > sw.x ? 1 : -1); sw.x = p.x; } }, up(p) { if (sw && !sw.done) turn(p.x > 195 ? 1 : -1); sw = null; },
         step(dt) {
           const top = 12 + g.t * .42; v += (top - v) * dt * (hurt ? .5 : 1.4); dist += v * dt; x += (lane - x) * Math.min(1, dt * 13); tilt *= 1 - dt * 7; hurt = Math.max(0, hurt - dt);
-          while (nextAt < dist + FAR) { const open = g.ri(0, 2), full = g.t > 7 && g.rnd() < .5; for (let l = 0; l < 3; l++) { if (l !== open && (full || g.rnd() < .45)) things.push({ l, d: nextAt, k: g.pick(["bucket", "haybale", "pigeon"]) }); } if (g.rnd() < .7) for (let i = 0; i < 3; i++) things.push({ l: open, d: nextAt + i * 1.6, k: "token" }); nextAt += Math.max(7.5, 12 - g.t * .1) + g.rf(0, 3); }
+          while (nextAt < dist + FAR) { open = clamp(open + g.ri(-1, 1), 0, 2); /* the way through is never more than one lane over from the last one */ const full = g.t > 7 && g.rnd() < .5; for (let l = 0; l < 3; l++) { if (l !== open && (full || g.rnd() < .45)) things.push({ l, d: nextAt, k: g.pick(["bucket", "haybale", "pigeon"]) }); } if (g.rnd() < .7) for (let i = 0; i < 3; i++) things.push({ l: open, d: nextAt + i * 1.6, k: "token" }); nextAt += Math.max(7.5, 12 - g.t * .1) + g.rf(0, 3); }
           for (const o of things) { const q = o.d - dist; if (!o.got && q < .9 && q > -.7 && Math.abs(o.l - x) < .55) { o.got = 1; const p = P(o.l, 0); if (o.k === "token") { coins++; g.add(2); g.fx("coin", { rate: 1 + (coins % 6) * .06 }); g.burst(p.x, p.y - 30, g.GOLD, 7); } else if (!hurt) { hurt = 1.1; v = 3.5; g.fx(o.k === "pigeon" ? "ff-coo" : "ff-crash"); g.shake(16); g.buzz(110); g.burst(p.x, p.y - 20, o.k === "haybale" ? ["#e9bf4d", "#fff"] : o.k === "bucket" ? ["#8fdcff", "#fff"] : ["#aeb6d1", "#fff"], 22); g.voice(g.me.char, "aww"); o.fly = 1; } } if (o.fly) o.fly += dt * 3; }
           things = things.filter(o => o.d > dist - 1.5 && !(o.got && !o.fly) && !(o.fly > 3)); const m = Math.floor(dist / 9); if (m > far) { g.score += m - far; far = m; }
         },

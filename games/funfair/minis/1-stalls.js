@@ -255,11 +255,11 @@
     id: "mirrors", tv: true, name: "Hall of Mirrors", skill: "spotting", icon: "frame", bg: "ghostbg", secs: 40, unit: "points", duel: true, bot: [50, 150], music: "ff-tense",
     how: ["One reflection is different.", "Tap it, quick!"], art: ["frame", ...ALLPOSE],
     make(g) {
-      const LOP = ["toffee", "rat", "whippy", "teddy"]; let lv = 0, cells = [], cols = 2, odd = 0, t = 0, wait = 0, wrong = -1, lock = 0;
+      const LOP = ["balloon", "rat", "whippy", "teddy"], GLUM = ["rat", "coconut"]; /* LOP: plainly different the other way round. GLUM: look much the same sad as not */ let lv = 0, cells = [], cols = 2, odd = 0, t = 0, wait = 0, wrong = -1, lock = 0;
       function deal() {
         const n = lv < 1 ? 4 : lv < 3 ? 6 : lv < 6 ? 9 : lv < 10 ? 12 : 16; cols = n === 4 ? 2 : n === 16 ? 4 : n === 6 ? 2 : 3; odd = g.ri(0, n - 1); t = 0; wrong = -1;
         const how = lv < 2 ? "pose" : g.pick(["pose", "flip", "tilt", "size", "arms"]), ch = how === "flip" ? g.pick(LOP) : g.pick(EVERY), base = how === "arms" ? "idle" : g.pick(["idle", "happy", "sad"]);
-        cells = Array.from({ length: n }, (_, i) => { const o = { ch, pose: base, r: 0, s: 1, fx: false }; if (i === odd) { if (how === "pose") o.pose = g.pick(["idle", "happy", "sad"].filter(q => q !== base)); if (how === "arms") o.pose = "pole"; if (how === "flip") o.fx = true; if (how === "tilt") o.r = g.pick([-.2, .2]); if (how === "size") o.s = .8; } return o; });
+        cells = Array.from({ length: n }, (_, i) => { const o = { ch, pose: base, r: 0, s: 1, fx: false }; if (i === odd) { if (how === "pose") o.pose = g.pick(["idle", "happy", "sad"].filter(q => q !== base && (!GLUM.includes(ch) || q === "happy" || base === "happy"))); if (how === "arms") o.pose = "pole"; if (how === "flip") o.fx = true; if (how === "tilt") o.r = g.pick([-.2, .2]); if (how === "size") o.s = .8; } return o; });
       }
       const box = i => { const rows = Math.ceil(cells.length / cols), top = g.top + 8, bh = (g.H - top - 14) / rows, bw = 378 / cols, s = Math.min(bw / .86, bh, 220); return { x: 6 + bw * (i % cols + .5), y: top + bh * (Math.floor(i / cols) + .5), h: s * .97, w: s * .8, bw, bh }; };
       deal();

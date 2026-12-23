@@ -245,7 +245,7 @@ c.restore();
         step(dt) {
           t += dt; bump = bump.map(v => Math.max(0, v - dt * 6)); if (["theme", "strut", "count"].includes(ph)) S.step(dt);
           if (ph === "theme") { if (S.over(2.6)) { ph = "build"; t = 0; } } else if (ph === "build") { g.clock(BUILD - t, BUILD); if (t > BUILD) ready(); }
-          else if (ph === "strut" && S.over(long)) { if (TWO) judge(); else { ph = "vote"; t = 0; } } else if (ph === "vote") { g.clock(18 - t, 18); if (t > 18) vote(order.find(i => i)); }
+          else if (ph === "strut" && S.over(long)) { if (TWO) judge(); else { ph = "vote"; t = 0; } } else if (ph === "vote") { g.clock(18 - t, 18); if (t > 18) { const l = order.filter(i => i); vote(l[Math.floor(Math.random() * l.length)]); } } // too slow: a vote for anyone, so that nobody always gets it
           else if (ph === "count" && S.over(long + 4)) { ph = "end"; g.scores = votes.slice(); g.score = votes[0]; g.finish(); }
         },
         watch(c) {
