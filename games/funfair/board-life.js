@@ -9,10 +9,11 @@ const RIDES = {"wheel": {"x": 358.08, "y": 33.08, "w": 403.85, "h": 302.31, "n":
 const FPS = { wheel: 9, carousel: 15, waltzer: 15 }, SE = Math.sin(50 * Math.PI / 180), TAU = Math.PI * 2;
 const base = document.currentScript ? new URL("art/", document.currentScript.src).href : "art/", pics = {};
 function pic(n) { let p = pics[n]; if (!p) { p = pics[n] = { ok: false, im: new Image() }; p.im.onload = () => { p.ok = true; }; p.im.src = `${base}life-${n}.webp`; } return p; }
+const SHEETS = ["wheel", "carousel", "waltzer"], sheet = k => Fair.tiles("life-" + k); // the big rides: every drawing is a tile of its own
 
 // at: which drawing, and how far on towards the next one. The next is laid over it part see-through, so a ride with few drawings still turns smoothly (unless the TV is struggling: plain).
 function ride(c, k, at) { const r = RIDES[k], i = Math.floor(at) % r.n, f = at % 1; if (!one(c, k, i)) return false; if (f > .06 && r.n > 1 && !api.plain) { const a = c.globalAlpha; c.globalAlpha = a * f; one(c, k, (i + 1) % r.n); c.globalAlpha = a; } return true; }
-function one(c, k, i) { const r = RIDES[k], p = r && pic(k); if (!p || !p.ok) return false; const w = p.im.width / r.cols, h = p.im.height / Math.ceil(r.n / r.cols); c.drawImage(p.im, i % r.cols * w, Math.floor(i / r.cols) * h, w, h, r.x, r.y, r.w, r.h); return true; }
+function one(c, k, i) { const r = RIDES[k]; if (!r) return false; if (SHEETS.includes(k)) { const b = sheet(k); if (b.ok) b.one(c, i, r.x, r.y, r.w, r.h); return b.ok; } const p = pic(k); if (!p.ok) return false; const w = p.im.width / r.cols, h = p.im.height / Math.ceil(r.n / r.cols); c.drawImage(p.im, i % r.cols * w, Math.floor(i / r.cols) * h, w, h, r.x, r.y, r.w, r.h); return true; }
 // One of a sheet of 24 views, 8 to a row. a is which way it faces: 0 is towards us, a quarter turn is to the right.
 function facing(c, n, a, x, y, s) { const p = pic(n); if (!p.ok) return; const i = ((Math.round(a / TAU * 24) % 24) + 24) % 24, w = p.im.width / 8; c.drawImage(p.im, i % 8 * w, Math.floor(i / 8) * w, w, w, x - s / 2, y - s / 2, s, s); }
 const blob = (c, x, y, rx, ry, col) => Fair.spot(c, col, x, y, rx, ry);
@@ -55,8 +56,8 @@ function wheel(c) {
   for (let k = 0; k < 10; k++) { const q = seat(k); c.drawImage(g.im, k % 5 * s, 0, s, s, q.x - 31, q.y - 31, 62, 62); }
 }
 let was = 0;
-const ALL = [...Object.keys(RIDES), "gond", ...cars.map(k => "car_" + k.c), ...new Set(DUCKS.map(d => "duck_" + d[0]))];
-const api = { spin: 1, plain: false, seat, load() { ALL.forEach(pic); }, drop() { ALL.forEach(n => delete pics[n]); rings.length = 0; }, draw(c, t, sees = () => true) {
+const ALL = [...Object.keys(RIDES).filter(k => !SHEETS.includes(k)), "gond", ...cars.map(k => "car_" + k.c), ...new Set(DUCKS.map(d => "duck_" + d[0]))];
+const api = { spin: 1, plain: false, seat, load() { ALL.forEach(pic); SHEETS.forEach(sheet); }, drop() { ALL.forEach(n => delete pics[n]); Fair.drop(SHEETS.map(k => "life-" + k)); rings.length = 0; }, draw(c, t, sees = () => true) {
   const dt = Math.max(0, Math.min(.1, t - was)); was = t; const on = k => { const r = RIDES[k]; return r && sees(r.x - 30, r.y - 30, r.w + 60, r.h + 60); }; // these are the biggest pictures there are, so one that can't be seen isn't drawn at all
   turn = (turn + dt * FPS.wheel * api.spin) % 180; if (on("wheel")) wheel(c); ["carousel", "waltzer"].forEach(k => on(k) && ride(c, k, t * FPS[k])); if (on("rink")) rink(c, dt); if (on("pond")) pond(c, t);
 } };

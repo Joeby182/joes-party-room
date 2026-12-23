@@ -13,9 +13,9 @@ return function (canvas, map) {
   const trail = FairTrail(map), view = { X: x => X(x), Y: y => Y(y), img: pic, tall: () => HIGH * 1.17 * cam.z * bigger(), get z() { return cam.z; }, get cam() { return cam; }, get W() { return W; }, get H() { return H; } }; // board-route.js: the way to the ticket booths
   const look0 = map.look || {}, life = map.life, BOOTH = look0.booth || "booth", TENT = look0.tent || "tent_red", disc = type => (look0.spaces || {})[type] || "sp-" + type;
   let live = true; // several boards can share the canvas: only the one in use follows its size
-  let W = 1, H = 1, dpr = 1, pad = { top: 0, bottom: 0 }, cam = null, aim = null, tour = 0, t = 0, floats = [], bits = [], shake = 0, spots = {}, hold = null;
+  let W = 1, H = 1, dpr = 1, pad = { top: 0, bottom: 0 }, cam = null, aim = null, tour = 0, t = 0, floats = [], bits = [], shake = 0, spots = {}, hold = null, walker = "";
   Object.entries(N).forEach(([id, n]) => { n.id = id; });
-  const ART = ["token", "ticket", BOOTH, TENT, ...Object.values(R.ITEMS).map(i => i.pic), ...(life ? life.art.concat(Object.values(N).map(n => disc(n.type))) : ["board", ...Object.keys(RIM).filter(k => k !== "rocket").map(disc), ...Object.values(FACE)])];
+  const ART = ["token", "ticket", BOOTH, TENT, ...Object.values(R.ITEMS).map(i => i.pic), ...(life ? life.art.concat(Object.values(N).map(n => disc(n.type))) : [...Object.keys(RIM).filter(k => k !== "rocket").map(disc), ...Object.values(FACE)])];
 
   // A TV that can't manage 30 pictures a second gets a slightly softer one rather than a jerky one. It is judged on two seconds at a time,
   // and stays there: a TV stick that is short of puff only gets slower if the sharp one comes back.
@@ -28,8 +28,8 @@ return function (canvas, map) {
   }
   // Pictures are left for the browser to unpack and throw away as it sees fit. Keeping them all unpacked here (ImageBitmap, or painted on canvases) was
   // tried: it took about 170 MB more, and a TV stick with 1 GB crawled. So only what is on the screen is drawn, and only the map in use keeps its pictures.
-  const POSES = ["idle", "blink", "walk", "bw", "cheer", "happy", "sad", "fly", "go"], had = {}, OWN = life ? life.art : ["board"];
-  function stock() { [...new Set(ART), ...(life ? [] : ["balloon_blue", "balloon_yellow", "balloon_pink"])].forEach(n => pic(n)); if (!life && window.FairLife) FairLife.load(); }
+  const POSES = ["idle", "blink", "walk", "bw", "cheer", "happy", "sad", "fly", "go"], had = {}, BIG = life ? life.big : ["board"], OWN = [...(life ? life.art : []), ...BIG];
+  function stock() { [...new Set(ART), ...(life ? [] : ["balloon_blue", "balloon_yellow", "balloon_pink"])].forEach(n => pic(n)); BIG.forEach(n => Fair.tiles(n)); if (!life && window.FairLife) FairLife.load(); }
   function letGo() { Fair.drop(OWN); if (!life && window.FairLife) FairLife.drop(); }
   function size() { if (!live) return; const b = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, SHARP[level]); W = Math.max(1, b.width); H = Math.max(1, b.height); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
   addEventListener("resize", size); size();
@@ -138,11 +138,11 @@ return function (canvas, map) {
   // The ground is the biggest thing to paint, and most of the time the camera is still. So then it is painted once, at the size it shows, and that copy is used until the camera moves.
   const plate = document.createElement("canvas"), pq = plate.getContext("2d"); let at = "", still = 0, kept = false;
   function ground() {
-    const key = [cam.x, cam.y, cam.z, W, H, dpr, map.h, pad.top, pad.bottom, ...OWN.map(n => pic(n).ok ? 1 : 0)].join(); if (key !== at) { at = key; still = 0; kept = false; } else if (still < 4) still++;
+    const key = [cam.x, cam.y, cam.z, W, H, dpr, map.h, pad.top, pad.bottom, ...BIG.map(n => Fair.tiles(n).ok ? 1 : 0)].join(); if (key !== at) { at = key; still = 0; kept = false; } else if (still < 4) still++;
     if (still < 4 || shake > .2) return soil(); if (!kept) { kept = true; if (plate.width !== canvas.width || plate.height !== canvas.height) { plate.width = canvas.width; plate.height = canvas.height; } const was = c; c = view.c = pq; c.setTransform(dpr, 0, 0, dpr, 0, 0); soil(); c = view.c = was; }
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(plate, 0, 0); c.restore();
   }
-  function soil() { if (life) return life.ground(view); const b = pic("board"); if (b.ok) c.drawImage(b.im, X(0), Y(0), map.w * cam.z, PH * cam.z); else { c.fillStyle = "#6cc250"; c.fillRect(0, 0, W, H); paths(); } }
+  function soil() { if (life) return life.ground(view); const b = Fair.tiles("board"); if (b.ok) { b.ahead(c, X(0), Y(0), map.w * cam.z, PH * cam.z); b.draw(c, X(0), Y(0), map.w * cam.z, PH * cam.z); } else { c.fillStyle = "#6cc250"; c.fillRect(0, 0, W, H); paths(); } }
   function booth(id, a = 1, up = 0, open = true) { const n = N[id]; if (!n) return; const x = n.x, y = n.y - 22 - up; if (life) life.booth(view, n, a, up); else if (!spr("booth", x, y, 150, { ay: 1, a })) { spr("stall", x, y, 130, { ay: 1, a }); } if (open) { const b = Math.max(y - (life ? 208 : 226) + Math.sin(t * 3 + n.x) * 5, cam.y + (26 - pad.top - viewH() / 2) / cam.z); // what a ticket costs, bobbing over the roof, never off the top of the screen unless the booth is too
       if (b < y - 90) { words(R.PRICE, x - 16, b, 40, GOLD); spr("token", x + 32, b - 2, 36); } } }
 
@@ -154,7 +154,7 @@ return function (canvas, map) {
   }
 
   const api = {
-    clear() { floats = []; bits = []; }, on(v) { if (v === live) return; live = v; if (v) { size(); cam = null; stock(); } else { letGo(); signs.clear(); at = ""; plate.width = plate.height = 0; } }, get wide() { return least(); }, get soft() { return level > 0; }, inset(top, bottom) { pad = { top, bottom }; }, cut() { cam = null; }, size,
+    clear() { floats = []; bits = []; }, on(v) { if (v === live) return; live = v; if (v) { size(); cam = null; stock(); } else { letGo(); signs.clear(); at = walker = ""; plate.width = plate.height = 0; } }, get wide() { return least(); }, get soft() { return level > 0; }, inset(top, bottom) { pad = { top, bottom }; }, cut() { cam = null; }, size,
     say(what, d) { // little reactions, on top of what the phases already show
       if (what === "tokens") { const q = spots[d.id]; if (q) floats.push({ id: d.id, s: (d.n > 0 ? "+" : "\u2212") + Math.abs(d.n), col: d.n > 0 ? "#fff" : "#ffb0a8", t: 0, k: Math.min(3, floats.filter(f => f.id === d.id && f.t < .5).length) }); if (q && d.n > 0) burst(q.x, q.y - 60, [GOLD, "#fff"], Math.min(20, 6 + d.n)); }
       else if (what === "shield") { const q = spots[d.id]; if (q) floats.push({ id: d.id, s: R.ITEMS.duck.name + "!", col: GOLD, t: 0, k: 1 }); }
@@ -164,11 +164,11 @@ return function (canvas, map) {
     },
     frame(S, left, dt, calm) { // calm: painted 30 times a second on purpose, so that is not a sign of a slow TV
       t += dt; if (dt) pace(dt, calm ? .045 : .0345); for (const p of S.players) if (!had[p.char]) { had[p.char] = 1; POSES.forEach(q => pic(`c-${p.char}-${q}`)); }
-      crew.tick(dt); crew.begin(); const { f, d, cur } = place(S, left, dt), want = fence(look(S, f, d, cur)); if (!cam) cam = want; const g = 1 - Math.pow(S.phase === "step" ? .02 : .05, dt); cam = fence({ x: lerp(cam.x, want.x, g), y: lerp(cam.y, want.y, g), z: Math.exp(lerp(Math.log(cam.z), Math.log(want.z), g)) });
+      crew.tick(dt); crew.begin(); const { f, d, cur } = place(S, left, dt), want = fence(look(S, f, d, cur)); if (cur && cur.char !== walker) { walker = cur.char; Fair.limber([`c-${walker}-walk`, `c-${walker}-bw`]); } if (!cam) cam = want; const g = 1 - Math.pow(S.phase === "step" ? .02 : .05, dt); cam = fence({ x: lerp(cam.x, want.x, g), y: lerp(cam.y, want.y, g), z: Math.exp(lerp(Math.log(cam.z), Math.log(want.z), g)) });
       if (Math.hypot(cam.x - want.x, cam.y - want.y) * cam.z * dpr < .3 && Math.abs(cam.z / want.z - 1) * Math.max(W, H) * dpr < .6) cam = want; // near enough: come to rest, so the ground can be kept
-      c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; if (shake > .2) { c.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= Math.pow(.02, dt); }
+      c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, W + 1, H + 1); /* all of it is about to be painted, but without this the browser copies the last picture across first */ if (shake > .2) { c.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= Math.pow(.02, dt); }
       if (life) life.spin = S.phase === "wheel" && f > .4 && f < .8 ? 4 : 1; else if (window.FairLife) FairLife.plain = level > 0, FairLife.spin = S.phase === "wheel" && f > .4 && f < .8 ? 8 : 1;
-      if (life) { view.t = t; view.busy = S.phase === "fork"; view.least = least(); ground(); life.back(view); } else { const b = pic("board"); ground();
+      if (life) { view.t = t; view.busy = S.phase === "fork"; view.least = least(); ground(); life.back(view); } else { const b = Fair.tiles("board"); ground();
       if (b.ok && window.FairLife) { c.save(); c.translate(X(0), Y(0)); c.scale(cam.z, cam.z); FairLife.draw(c, t, (x, y, w, h) => X(x + w) > 0 && X(x) < W && Y(y + h) > 0 && Y(y) < H); c.restore(); } } // board-life.js: rides that turn, ducks that swim
       Object.values(N).forEach(space);
       if (S.screen === "game") Object.keys(S.traps).forEach(id => { const n = N[id]; spr(R.ITEMS.banana.pic, n.x + 16, n.y - 6, life ? 60 : 44, { r: Math.sin(t * 2) * .06 }); });

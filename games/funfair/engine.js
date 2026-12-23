@@ -60,7 +60,37 @@ window.Fair = (function () {
     im.src = ART + name + ".webp";
     return p;
   }
-  const drop = names => names.forEach(n => delete pics[n]); // finished with: the browser can have the memory back
+  const drop = names => names.forEach(n => { delete pics[n]; delete big[n]; }); // finished with: the browser can have the memory back
+
+  // The biggest pictures come cut into small tiles (tools/funfair-art/tiles.py). A picture is unpacked the first time it is drawn, and everything on the screen waits for that:
+  // a whole board is a long wait on a TV stick, and it had to be done again whenever there was no room to keep it. A tile takes a moment, and only those in view are needed.
+  // draw(c, x, y, w, h): the whole picture there. ahead(c, x, y, w, h): gets a tile just out of view ready, one each time, by painting a single dot, so call it before anything else is painted. one(c, i, x, y, w, h): only tile i, for a ride.
+  const big = {};
+  function tiles(name) {
+    if (big[name]) return big[name];
+    const b = big[name] = { ok: false, w: 0, h: 0, each: 1 }; let ims = [], q = null, turn = 0;
+    fetch(ART + name + ".tiles").then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(d => {
+      const n = new DataView(d).getUint32(0, true); q = JSON.parse(new TextDecoder().decode(new Uint8Array(d, 4, n))); let at = 4 + n;
+      return Promise.all(q.n.map((len, i) => len && new Promise((yes, no) => { const im = ims[i] = new Image(), url = URL.createObjectURL(new Blob([new Uint8Array(d, at, len)], { type: "image/webp" })); at += len; im.decoding = "async"; im.onload = () => { URL.revokeObjectURL(url); yes(); }; im.onerror = no; im.src = url; })));
+    }).then(() => { b.w = q.w; b.h = q.h; b.each = q.m ? 1 : ims.length; b.ok = true; }).catch(() => { console.warn("No picture: " + name); setTimeout(() => { if (big[name] === b) delete big[name]; }, 5000); });
+    // Every tile and where it lands. The edges fall on whole dots of the screen, so there is never a line between two.
+    function lay(c, x, y, w, h, near, use) {
+      const t = c.getTransform(), k = t.a * w / q.w, j = t.d * h / q.h, X = t.e + t.a * x, Y = t.f + t.d * y, cut = (o, s, i, n, size, all) => Math.round(o + s * (i < n ? i * size : all)), W = c.canvas.width, H = c.canvas.height, mx = near * q.tw * k, my = near * q.th * j;
+      for (let r = 0; r < q.rows; r++) { const y0 = cut(Y, j, r, q.rows, q.th, q.h), y1 = cut(Y, j, r + 1, q.rows, q.th, q.h); if (y1 <= -my || y0 >= H + my || y1 <= y0) continue;
+        for (let i = 0; i < q.cols; i++) { const x0 = cut(X, k, i, q.cols, q.tw, q.w), x1 = cut(X, k, i + 1, q.cols, q.tw, q.w); if (x1 <= -mx || x0 >= W + mx || x1 <= x0 || !ims[r * q.cols + i]) continue; use(ims[r * q.cols + i], x0, y0, x1, y1, q.m + (x0 - X) / k - i * q.tw, q.m + (y0 - Y) / j - r * q.th, k, j, x1 <= 0 || y1 <= 0 || x0 >= W || y0 >= H); } }
+    }
+    b.draw = (c, x, y, w, h) => { const l = []; lay(c, x, y, w, h, 0, (...a) => l.push(a)); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); for (const [im, x0, y0, x1, y1, sx, sy, k, j] of l) c.drawImage(im, sx, sy, (x1 - x0) / k, (y1 - y0) / j, x0, y0, x1 - x0, y1 - y0); c.restore(); };
+    b.ahead = (c, x, y, w, h) => { const l = []; lay(c, x, y, w, h, 1, (im, x0, y0, x1, y1, sx, sy, k, j, out) => { if (out) l.push([im, k, j]); }); if (!l.length) return; const [im, k, j] = l[turn++ % l.length]; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(im, q.m, q.m, 1, 1, 0, 0, k, j); c.restore(); };
+    b.one = (c, i, x, y, w, h) => c.drawImage(ims[i], x, y, w, h);
+    return b;
+  }
+
+  // Loops about to be needed are unpacked in the background, so nobody's first step is held up. They take room, so only the ones named are kept: the rest go back to being ordinary pictures.
+  let limbered = [];
+  function limber(names) {
+    limbered = limbered.filter(p => { if (names.includes(p.name)) return true; if (p.flat) { p.im = p.plain; p.flat.close(); p.flat = null; } return false; });
+    if (window.createImageBitmap) names.forEach(n => { const p = pic(n); if (limbered.includes(p)) return; limbered.push(p); p.done.then(() => p.raw || fetch(p.im.src).then(r => r.blob())).then(raw => { p.raw = raw; return limbered.includes(p) && !p.flat && createImageBitmap(raw); }).then(k => { if (!k) return; if (p.flat || !limbered.includes(p)) return k.close(); p.plain = p.im; p.im = p.flat = k; }).catch(() => {}); });
+  }
   const load = names => Promise.all([...new Set(names)].map(n => pic(n).done));
 
   // A plain round spot or shadow, w and h across its two halves. Shapes are slow for a TV stick's graphics chip and pictures are quick, so each colour is painted once and stretched.
@@ -306,7 +336,7 @@ window.Fair = (function () {
       shakeN = Math.max(0, shakeN - dt * 34); flash = Math.max(0, flash - dt * 2.6); scoreBump = Math.max(0, scoreBump - dt * 5);
     }
     function draw() {
-      hits = []; troupe.begin(); c.setTransform(1, 0, 0, 1, 0, 0); if (wide) c.clearRect(0, 0, canvas.width, canvas.height); c.setTransform(k, 0, 0, k, wide ? -g.watch.l * k : 0, 0); c.globalAlpha = 1;
+      hits = []; troupe.begin(); c.setTransform(1, 0, 0, 1, 0, 0); if (replay) c.clearRect(0, 0, canvas.width, canvas.height); c.setTransform(k, 0, 0, k, wide ? -g.watch.l * k : 0, 0); c.globalAlpha = 1;
       if (shakeN) c.translate((looks() - .5) * shakeN, (looks() - .5) * shakeN);
       if (def.bg) g.bg(); if (wide && live.watch) live.watch(c); else if (live.draw) live.draw(c);
       for (const b of bits) { c.globalAlpha = clamp((b.life - b.t) * 3); c.fillStyle = b.col; if (b.sq) { c.save(); c.translate(b.x, b.y); c.rotate(b.a); c.scale(1, Math.cos(b.a * 1.7)); c.fillRect(-b.r, -b.r * .6, b.r * 2, b.r * 1.2); c.restore(); } else { c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fill(); } } c.globalAlpha = 1;
@@ -375,6 +405,6 @@ window.Fair = (function () {
     const chars = def.poses === 0 ? [] : players.slice(0, def.group || def.cast ? 9 : 1).flatMap(p => [...POSES, ...(def.poses || [])].map(q => `c-${p.char}-${q}`));
     return Promise.all([load([def.icon, ...(def.bg ? ["bg-" + def.bg] : []), ...(def.art || []), ...chars].map(n => skinned(def, n))), document.fonts ? Promise.race([Promise.all([document.fonts.load("20px Chango"), document.fonts.load('800 20px "Baloo 2"')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {}) : 0]);
   }
-  const api = { theme: "", dress, inTheme, skins, add, games, byId, CHARS, LOCALS, ART, run, actors, DIGIT, BEHIND: 1, pic, spot, forget() { spots.clear(); stamps.clear(); }, ready, load, drop, get weight() { return Object.values(pics).reduce((n, p) => n + (p.ok ? p.im.width * p.im.height * 4 : 0), 0) / 1e6; }, unlock, fx, voice, setSound, get soundOn() { return soundOn; }, music: n => snd && snd.ambience(n && tune(n)), layer: (n, v) => snd && snd.layer(n, v), rng };
+  const api = { theme: "", dress, inTheme, skins, add, games, byId, CHARS, LOCALS, ART, run, actors, DIGIT, BEHIND: 1, pic, spot, forget() { spots.clear(); stamps.clear(); }, ready, load, drop, tiles, limber, get weight() { return (Object.values(pics).reduce((n, p) => n + (p.ok ? p.im.width * p.im.height * 4 : 0), 0) + Object.values(big).reduce((n, b) => n + b.w * b.h * 4 * b.each, 0)) / 1e6; }, unlock, fx, voice, setSound, get soundOn() { return soundOn; }, music: n => snd && snd.ambience(n && tune(n)), layer: (n, v) => snd && snd.layer(n, v), rng };
   return api;
 })();

@@ -96,7 +96,7 @@ const bob = (t, p, k, T = 3.2) => Math.sin(t * TAU / T + p) * k, C = WORLDS.cand
 // picture, x, y, width, where it is in its bob. They are drawn after the worlds, so keep them clear of the land.
 const DECO = [["p_ring", 1300, 150, 190, .3], ["p_green", 70, 790, 130, 1.4], ["p_lemon", 2560, 765, 190, 2.2], ["p_pink", 1290, 1395, 160, 3.1], ["p_band", 2520, 95, 120, 4], ["twin_b", 60, 95, 90, 5], ["rock", 1180, 1240, 54, .8], ["rock", 1425, 1250, 40, 2], ["rock", 1235, 345, 46, 3], ["rock", 1435, 575, 56, 4.2], ["rock", 280, 850, 44, 5], ["rock", 2380, 745, 48, 1], ["p_band", -60, 1330, 150, 2], ["p_pink", 2690, 1290, 130, 1]];
 const GATES = [[C.x + 200, C.y + 20, 1], [V.x + 170, V.y + 70, -1]];
-const art = ["sky", "blackhole", "worm", "gate", "ticketplanet", "market", "twin_a", "twin_b", "pad", "ship", "p_ring", "p_band", "p_green", "p_pink", "p_lemon", "rock", "candy", "ice", "lava", "jungle", "ufo"].map(n => "gx-" + n).concat(Object.values(map.look.spaces));
+const art = ["sky-s", "blackhole", "worm", "gate", "ticketplanet", "market", "twin_a", "twin_b", "pad", "ship", "p_ring", "p_band", "p_green", "p_pink", "p_lemon", "rock", "ufo"].map(n => "gx-" + n).concat(Object.values(map.look.spaces));
 
 // Glows are painted once, small, and stretched: working one out afresh every frame is slow on a TV stick.
 let glows = {}; function glow(v, x, y, r, col, a = 1, sy = 1) {
@@ -116,13 +116,15 @@ function little(sky, w, h, scale, r, z) {
 function wormhole(v, x, y, k, t, way = 1) { if (k <= .02) return; glow(v, x, y, 130 * k, "#4be8ff", .7); turned(v, "worm", x, y, 57 * k, way * t * 1.6); v.spr("gx-gate", x, y, 142 * k); }
 
 map.life = {
-  art, glow, wormhole, forget() { glows = {}; small = light = null; }, // forget: the graphics chip lost its pictures
+  art, big: ["gx-sky", ...Object.keys(WORLDS).map(w => "gx-" + w)], glow, wormhole, forget() { glows = {}; small = light = null; }, // forget: the graphics chip lost its pictures
   // The part that never moves by itself: the sky and the four worlds. board.js keeps it as one picture while the camera is still.
   ground(v) {
-    const { c, cam } = v, s = v.img("gx-sky");
+    const { c, cam } = v, s = Fair.tiles("gx-sky"), worlds = Object.keys(WORLDS).map(w => [Fair.tiles("gx-" + w), v.X(WORLDS[w].x - 680), v.Y(WORLDS[w].y - 430)]);
     // The sky is further away than the worlds, so it moves less.
-    if (s.ok) { const w = s.im.width, k = Math.max(v.W / w, v.H / s.im.height) * (1.16 + .12 * clamp(cam.z / v.least - 1, 0, 2)), sw = w * k, sh = s.im.height * k, fx = clamp(cam.x / 2600), fy = clamp(cam.y / 1550); c.drawImage(s.im, -(sw - v.W) * fx, -(sh - v.H) * fy, sw, sh); } else { c.fillStyle = "#3a1c8a"; c.fillRect(0, 0, v.W, v.H); }
-    for (const w in WORLDS) { const { x, y } = WORLDS[w]; if (v.sees(x, y + 60, 680)) v.spr("gx-" + w, x - 680, y - 430, 1360, { ax: 0, ay: 0 }); } // each has its glow painted in
+    const k = s.ok ? Math.max(v.W / s.w, v.H / s.h) * (1.16 + .12 * clamp(cam.z / v.least - 1, 0, 2)) : 1, sw = s.w * k, sh = s.h * k, sx = -(sw - v.W) * clamp(cam.x / 2600), sy = -(sh - v.H) * clamp(cam.y / 1550);
+    for (const [b, x, y] of worlds) if (b.ok) b.ahead(c, x, y, 1360 * v.z, 1360 * b.h / b.w * v.z); if (s.ok) s.ahead(c, sx, sy, sw, sh);
+    if (s.ok) s.draw(c, sx, sy, sw, sh); else { c.fillStyle = "#3a1c8a"; c.fillRect(0, 0, v.W, v.H); }
+    for (const [b, x, y] of worlds) if (b.ok) b.draw(c, x, y, 1360 * v.z, 1360 * b.h / b.w * v.z); // each has its glow painted in
   },
   back(v) {
     const { c, t } = v;
@@ -157,7 +159,7 @@ map.life = {
   over(v, S, cur, r) {
     const c = v.c; if (S.screen !== "game") return; const far = clamp((v.cam.z / v.least - 1.15) * 5);
     if (far < 1 && !["mgpick", "mghow", "mg", "mgres"].includes(S.phase)) { c.globalAlpha = 1 - far; for (const w in WORLDS) { const q = WORLDS[w]; v.words(q.name, q.x, q.y + 312, 52); } c.globalAlpha = 1; }
-    if (far <= 0 || ["intro", "event", "stall"].includes(S.phase)) return; const w = r * 13.5, h = w * .625, x = r, y = r * 5.4, z = w / 2700, mx = q => x + (q + 50) * z, my = q => y + (q + 10) * z, s = v.img("gx-sky");
+    if (far <= 0 || ["intro", "event", "stall"].includes(S.phase)) return; const w = r * 13.5, h = w * .625, x = r, y = r * 5.4, z = w / 2700, mx = q => x + (q + 50) * z, my = q => y + (q + 10) * z, s = v.img("gx-sky-s");
     const scale = c.getTransform().a, wide = Math.round(w * scale); if (s.ok && (!small || small.width !== wide)) small = little(s.im, wide, Math.round(h * scale), scale, r, z);
     c.save(); c.globalAlpha = far; if (small) c.drawImage(small, x, y, w, h); else { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = "#2b1470"; c.fill(); } c.save(); c.beginPath(); c.roundRect(x, y, w, h, r); c.clip(); c.lineJoin = "round";
     (S.booths || []).forEach(b => { const X = mx(N[b].x), Y = my(N[b].y); c.beginPath(); for (let i = 0; i < 10; i++) { const R = (i % 2 ? .42 : .92) * r, a = i * Math.PI / 5 - Math.PI / 2; c.lineTo(X + R * Math.cos(a), Y + R * Math.sin(a)); } c.closePath(); c.lineWidth = r * .3; c.strokeStyle = INK; c.stroke(); c.fillStyle = GOLD; c.fill(); });
