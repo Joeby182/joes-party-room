@@ -127,6 +127,14 @@ def hands(pose,wx,z):
             'cheer':((-wx-.32-.10*math.sin(PH or 0),-.12,z+.50+.20*math.cos(PH or 0)),(wx+.32-.10*math.sin(PH or 0),-.12,z+.50-.20*math.cos(PH or 0))),
             'blink':((-wx-.24,-.15,z-.36),(wx+.24,-.15,z-.36))}[pose]
 FACE={'idle':'idle','happy':'happy','sad':'sad','go':'happy','back':'idle','fly':'happy','pull':'sad','pole':'idle','walk':'idle','bw':'idle','cheer':'happy','blink':'blink'}
+def fibres(paths,r,m):
+    """Many hair-thin strands as one object: spun sugar, coconut husk."""
+    c=bpy.data.curves.new('fi','CURVE'); c.dimensions='3D'; c.bevel_depth=r; c.bevel_resolution=1
+    for P in paths:
+        s=c.splines.new('POLY'); s.points.add(len(P)-1)
+        for i,p in enumerate(P): s.points[i].co=(*p,1); s.points[i].radius=.25+.75*math.sin(math.pi*(i+.5)/len(P))
+        s.use_smooth=True
+    o=bpy.data.objects.new('fi',c); S.collection.objects.link(o); c.materials.append(m); return o
 def duck(p):
     y=mat('#ffc81f',.3,.5); o=mat('#ff7a1a',.35,.5); f=FACE[p]
     lathe(smoothprof([(0,.38),(.42,.42),(.66,.66),(.7,.92),(.56,1.16),(.4,1.3),(.3,1.4)]),y); ball((0,-.02,1.68),(.56,.54,.52),y)
@@ -151,46 +159,94 @@ def duck(p):
             for d in(-1,0,1): ball((d*.11,-.25,.05),(.075,.13,.05),o,rot=(0,0,d*-16))
             g=grp(b,(sx*.28,yy,z)); g.rotation_euler=(math.radians(a),0,0)
 def coconut(p):
-    m=mat('#7a4522',.7,.05,noise=.9,nscale=26,col2='#5b3015'); f=FACE[p]; lm=mat('#8b5a33',.6,.1)
-    ball((0,0,1.18),(.8,.76,.8),m)
-    rnd=random.Random(4)
-    for i in range(46):
-        a=rnd.uniform(0,6.28); r=rnd.uniform(.02,.34); x,y=r*math.cos(a),r*math.sin(a)
-        tube([(x,y,1.92),(x*1.7,y*1.7-.03,2.14+rnd.uniform(0,.12)),(x*2.6+rnd.uniform(-.1,.1),y*2.4,2.2+rnd.uniform(-.05,.2))],.03,mat('#c98d4b',.8,0),[1.2,1,.2])
-    fp=mat('#f3d3a4',.5,.15); ball((0,-.36,1.1),(.6,.46,.5),fp)
-    mouth(0,.9,.2,'sad' if f in('idle','blink') else f); eyes(0,1.26,.17,f,.2,brow=('#3a1d0c',22,.07),skin=fp)
-    for sx,h in zip((-1,1),hands(p,.72,1.1)): arm(sx,(sx*.7,0,1.12),h,lm,.085)
+    """A coconut split open at the front: hairy shell, a thick rim, and the face in the white flesh."""
+    m=mat('#6e3d1d',.8,.03,noise=.9,nscale=26,col2='#4f2911'); f=FACE[p]; lm=mat('#8b5a33',.6,.1); C=Vector((0,0,1.18)); R=.82
+    ball(C,(R,R*.95,R),m); rnd=random.Random(4); H=[[],[]]
+    for i in range(1500):
+        z=rnd.uniform(-.95,.98); a=rnd.uniform(0,6.283); q=math.sqrt(1-z*z); v=Vector((q*math.cos(a),q*math.sin(a),z))
+        if v.y<-.45: continue
+        t=(Vector((0,0,1))-v*v.z)*rnd.choice((1,1,1,-1))+Vector((rnd.uniform(-.5,.5),rnd.uniform(-.5,.5),0)); t=(t-v*t.dot(v)).normalized(); L=rnd.uniform(.12,.3); up=rnd.uniform(.0,.10)
+        H[i%2].append([C+Vector((w.x*R,w.y*R*.95,w.z*R))*(1.004+up*k*k) for k in(0,.33,.66,1) for w in[(v+t*L*k).normalized()]])
+    fibres(H[0],.011,mat('#b57a40',.85,0)); fibres(H[1],.011,mat('#8a5629',.85,0))
+    # the split: a jagged shell edge, then flesh
+    n=120; jag=lambda a:.665+.012*math.sin(a*7+1)+.008*math.sin(a*13); fl=mat('#fffaf0',.45,.3,sss=.12)
+    ball((0,-.36,1.16),(.665,.45,.655),fl); E=[]
+    for i in range(n): a=2*math.pi*i/n; r=jag(a); x,z=r*math.cos(a),r*math.sin(a); E.append((x,-.95*math.sqrt(max(.01,R*R-x*x-z*z))-.02,1.17+z))
+    e=curve(E,.058,mat('#5a2d12',.7,.05,noise=.25,nscale=30)); e.data.splines[0].use_cyclic_u=True
+    T=[[(x,y,1.90),(x*1.7,y*1.7,2.14+rnd.uniform(0,.16)),(x*2.7+rnd.uniform(-.12,.12),y*2.4,2.16+rnd.uniform(-.05,.24))] for i in range(46) for a in[rnd.uniform(0,6.28)] for r in[rnd.uniform(.02,.30)] for x,y in[(r*math.cos(a),r*math.sin(a))]]
+    for t in T: tube(t,.028,mat('#c98d4b',.8,0),[1.2,1,.2])
+    eyes(0,1.25,.18,f,.22,brow=('#4a2510',20,.055),skin=fl); mouth(0,.90,.21,'sad' if f in('idle','blink') else f)
+    for sx,h in zip((-1,1),hands(p,.74,1.1)): arm(sx,(sx*.74,0,1.12),h,lm,.085)
     legs(lm,mat('#2f9e4f',.4,.4),top=.6)
 def floss(p):
-    k=mat('#ff8fc7',.85,0,sss=.25,noise=.8,nscale=9); f=FACE[p]
-    fluff((0,0,1.35),.68,k,150,(.22,.32),2,(1.12,.98,1.05),keep=lambda v:not(v.y<-.3 and (v.x/.70)**2+((v.z+.05)/.60)**2<1)); fluff((.06,0,2.12),.3,k,30,(.3,.5),3); ball((.2,-.02,2.44),(.13,.12,.16),k,rot=(0,25,0))
-    sk=mat('#ffb8dc',.6,.05,sss=.2); ball((0,-.30,1.29),(.60,.46,.50),sk)
-    eyes(0,1.42,.19,f,.22,skin=sk); mouth(0,1.06,.2,f,fangs=True)
-    cheeks(.40,1.17,'#ff7fb8',.075)
+    """Candyfloss: a big soft cloud of spun sugar wound round a striped paper cone."""
+    f=FACE[p]; rnd=random.Random(7); C=Vector((0,0,1.66)); FZ=1.42
+    # the cloud: a ball of overlapping puffs; ray lengths from the middle give its outline
+    PF=[(Vector((0,0,1.62)),.70),(Vector((.10,0,2.24)),.36),(Vector((.02,.0,2.50)),.20)]
+    for z,r,q,n,o in((1.16,.52,.30,7,.2),(1.48,.70,.33,8,.55),(1.84,.62,.33,8,.1),(2.14,.38,.30,6,.4)): PF+=[(Vector((r*math.cos(a),r*.90*math.sin(a),z+.05*math.sin(i*2.1+z))),q*(1+.12*math.sin(i*3.7+z*5))) for i in range(n) for a in[o+i*2*math.pi/n]]
+    def rad(v):
+        b=0
+        for c,r in PF:
+            d=c-C; k=d.dot(v); e=r*r-(d.length_squared-k*k)
+            if e>0: b=max(b,k+math.sqrt(e))
+        return b
+    NA,NZ=128,80; tab=[[rad(Vector((math.sin(t)*math.cos(a),math.sin(t)*math.sin(a),math.cos(t)))) for t in[math.pi*j/NZ for j in range(NZ+1)]] for a in[2*math.pi*i/NA for i in range(NA)]]
+    for _ in range(3): tab=[[(tab[i][j]*2+tab[i-1][j]+tab[(i+1)%NA][j]+tab[i][max(0,j-1)]+tab[i][min(NZ,j+1)])/6 for j in range(NZ+1)] for i in range(NA)]
+    def pt(a,t,o):
+        u=(a/(2*math.pi)*NA)%NA; w=max(0,min(NZ-1e-6,t/math.pi*NZ)); i,j=int(u)%NA,int(w); u-=int(u); w-=j; g=tab[(i+1)%NA]; r=(tab[i][j]*(1-u)+g[j]*u)*(1-w)+(tab[i][j+1]*(1-u)+g[j+1]*u)*w+o
+        return C+Vector((math.sin(t)*math.cos(a),math.sin(t)*math.sin(a),math.cos(t)))*r
+    face=lambda q,g=1:q.y<0 and (q.x/(.53*g))**2+((q.z-FZ)/(.39*g))**2<1
+    vs=[]; 
+    for i in range(NA):
+        for j in range(NZ+1): q=pt(2*math.pi*i/NA,math.pi*j/NZ,-.015); vs.append(q if not face(q,1.08) else q.lerp(C,.25))
+    me=bpy.data.meshes.new('fl'); me.from_pydata(vs,[],[(i*(NZ+1)+j,i*(NZ+1)+j+1,((i+1)%NA)*(NZ+1)+j+1,((i+1)%NA)*(NZ+1)+j) for i in range(NA) for j in range(NZ)]); o=bpy.data.objects.new('fl',me); S.collection.objects.link(o); fin(o,mat('#ffa6d6',1,0,sss=.4,noise=.3,nscale=14))
+    sk=mat('#ffd3ea',.7,.05,sss=.25); ball((0,-.42,FZ),(.60,.50,.45),sk)
+    # spun sugar: very fine threads lying round it, and a few flying loose
+    B=[[],[],[]]
+    for i in range(22000):
+        a=rnd.uniform(0,6.283); t=math.acos(rnd.uniform(-.93,.99)); L=rnd.uniform(.15,.6); cl=rnd.uniform(-.35,.35); loose=rnd.random()**5*.10; ph=rnd.uniform(0,6); P=[]
+        for j in range(7):
+            u=j/6; q=pt(a+L*u/max(.3,math.sin(t)),max(.02,min(3.05,t+cl*u*L+.03*math.sin(ph+u*5))),loose*math.sin(math.pi*u)+.012*math.sin(ph+u*4))
+            if face(q): break
+            P.append(q)
+        if len(P)>3: B[i%3].append(P)
+    for q,c in zip(B,('#ff9ed2','#ffaedb','#ffbfe3')): o=fibres(q,.003,mat(c,1,0,sss=.3,emit=.18)); o.visible_shadow=False   # no shadows between threads, or it looks like hair
+    eyes(0,1.53,.19,f,.22,skin=sk); mouth(0,1.20,.19,f); cheeks(.42,1.30,'#ff7fb8',.075)
+    # the paper cone, with its stripes winding down
+    pp=mat('#fffaf0',.55,.15); rd=mat('#ff4f8b',.5,.2); z0,z1,r0,r1=.30,1.02,.15,.44; lathe([(0,z0),(r0,z0),(r1,z1),(r1-.03,z1)],pp)
+    for s in range(5):
+        vs=[];fs=[];N=30
+        for j in range(N+1):
+            t=j/N; r=r0+(r1-r0)*t+.006; a=s*2*math.pi/5+t*1.6
+            for q in range(7): b=a+q/6*math.pi/5; vs.append((r*math.cos(b),r*math.sin(b),z0+(z1-z0)*t))
+        for j in range(N):
+            for q in range(6): fs.append((j*7+q,j*7+q+1,(j+1)*7+q+1,(j+1)*7+q))
+        me=bpy.data.meshes.new('sp'); me.from_pydata(vs,[],fs); o=bpy.data.objects.new('sp',me); S.collection.objects.link(o); fin(o,rd)
     st=mat('#fff6e6',.5)
-    for sx,h in zip((-1,1),hands(p,.74,1.2)): arm(sx,(sx*.7,0,1.2),h,st,.06,mat('#59c8f5',.4,.4))
-    legs(st,mat('#59c8f5',.4,.5),top=.75,r=.06)
+    for sx,h in zip((-1,1),hands(p,.80,1.2)): arm(sx,(sx*.74,0,1.2),h,st,.06,mat('#59c8f5',.4,.4))
+    legs(st,mat('#59c8f5',.4,.5),top=.42,r=.06,gap=.13)
 def toffee(p):
-    r=mat('#d3131f',.08,1); f=FACE[p]
-    lathe(smoothprof([(0,.5),(.3,.42),(.62,.58),(.84,1.0),(.8,1.42),(.55,1.72),(.22,1.74),(0,1.62)]),r,sub=1)
-    t=mat('#e8941c',.1,1); P=smoothprof([(0,.5),(.3,.42),(.62,.58),(.84,1.0),(.8,1.42)],16); vs=[];fs=[];n=144;kk=26
+    """A shiny red apple on a chunky stick, with golden toffee poured over the top and running down."""
+    r=mat('#d3131f',.1,1); f=FACE[p]
+    P0=smoothprof([(0,.5),(.3,.42),(.62,.58),(.84,1.0),(.8,1.42),(.55,1.72),(.22,1.74),(0,1.62)],16); lathe(P0,r,sub=1)
+    t=mat('#f0a01c',.08,1,sss=.1); P=P0[::-1]; vs=[];fs=[];n=192;kk=40
+    # each run of toffee: where it is, how far down it gets, how wide
+    D=[(-2.62,.86,.17),(-2.12,1.30,.15),(-1.57,1.44,.16),(-1.02,1.26,.14),(-.50,.78,.18),(.05,1.15,.17),(.62,.80,.19),(1.2,1.1,.16),(1.8,.72,.19),(2.4,1.05,.17),(3.05,1.12,.15)]
     for i in range(n):
-        a=2*math.pi*i/n; lim=.80+.10*math.sin(a*6+.6)*(.7+.3*math.sin(a*2.3))+.02*math.sin(a*11)
-        L=[q for q in P if q[1]<=lim or q[0]<.3]; e=len(L)-1
+        a=2*math.pi*i/n-math.pi; lim=1.56
+        for c,z,w in D: d=abs((a-c+math.pi)%(2*math.pi)-math.pi)/w; lim=min(lim,1.56-(1.56-z)*max(0,1-d**2.6)**.5 if d<1 else 1.56)
+        e=next(j for j,q in enumerate(P) if q[0]>.6 and q[1]<=lim)
         for j in range(kk):
-            u=j/(kk-1)*e; q=int(min(e-1,u)); u-=q; r0=L[q][0]*(1-u)+L[q+1][0]*u; z0=L[q][1]*(1-u)+L[q+1][1]*u; th=.05*math.sqrt(max(0,1-(max(0,j/(kk-1)-.8)/.2)**2))-.004*(j==kk-1); vs.append(((r0+th)*math.cos(a),(r0+th)*math.sin(a),z0-.03*(1-j/(kk-1))))
+            u=j/(kk-1)*e; q=int(min(e-1,u)); u-=q; r0=P[q][0]*(1-u)+P[q+1][0]*u; z0=P[q][1]*(1-u)+P[q+1][1]*u; g=max(0,(j/(kk-1)-.8)/.2); th=(.045+.03*(1.56-lim)*(j/(kk-1))**3)*math.sqrt(max(0,1-g*g))-.004*(j==kk-1); k=max(0,min(1,(1.75-z0)/.5))
+            vs.append(((r0+th*k)*math.cos(a),(r0+th*k)*math.sin(a),z0+th*(1-k*.8)))
     for i in range(n):
-        for j in range(kk-1): fs.append((i*kk+j,((i+1)%n)*kk+j,((i+1)%n)*kk+j+1,i*kk+j+1))
+        for j in range(kk-1): fs.append((i*kk+j,i*kk+j+1,((i+1)%n)*kk+j+1,((i+1)%n)*kk+j))
     me=bpy.data.meshes.new('cml'); me.from_pydata(vs,[],fs); o=bpy.data.objects.new('cml',me); S.collection.objects.link(o); fin(o,t,True,1)
-    tube([(0,0,1.6),(.02,0,2.0),(.1,0,2.42)],.075,mat('#e9c590',.6,.1)); ball((.24,-.02,2.0),(.24,.06,.12),mat('#4db648',.35,.4),rot=(0,-28,0))
-    eyes(0,1.28,.19,f,.24,skin=r); mouth(0,.92,.2,f)
-    if f!='happy':
-        for sx in(-1,1):
-            zt={'sad':1.42,'blink':1.22}.get(f,1.49); dr=-1 if f=='blink' else 1; q,_=surf(sx*.24,1.5)
-            for d in(-1,0,1): x0=sx*.24+d*.085+sx*.05; tube([(x0,q.y-.10,zt-(.035*abs(d+.3) if dr>0 else 0)),(x0+d*.02+sx*.035,q.y-.17,zt+dr*.06),(x0+d*.035+sx*.075,q.y-.19,zt+dr*.12)],.022,mat(INK,.4),[1.1,.9,.35])
-    lm=mat('#e9c590',.6,.1)
+    tube([(0,0,1.5),(.02,0,2.1),(.05,0,2.66)],.105,mat('#eccb98',.65,.05,noise=.25,nscale=18)); ball((.05,0,2.66),(.105,.105,.05),mat('#eccb98',.65,.05)); torus((0,0,1.70),.13,.06,t)
+    eyes(0,1.24,.19,f,.24,skin=r); mouth(0,.88,.2,f)
+    lm=mat('#eccb98',.6,.1)
     for sx,h in zip((-1,1),hands(p,.76,1.15)): arm(sx,(sx*.78,0,1.12),h,lm,.065,mat('#ffffff',.45,.3))
-    legs(lm,mat('#ffc42e',.35,.5),top=.55,r=.065)
+    legs(lm,mat('#3fae49',.35,.5),top=.55,r=.065)
 def teddy(p):
     b=mat('#c07a3a',.9,0,noise=.7,nscale=40,col2='#b26c2f'); c=mat('#f1cf9b',.85,0,noise=.4,nscale=40); f=FACE[p]
     ball((0,0,.92),(.58,.5,.6),b); ball((0,-.24,.88),(.42,.34,.42),c); ball((0,-.02,1.72),(.62,.54,.54),b)
@@ -209,23 +265,23 @@ def teddy(p):
         for i,sx in enumerate((-1,1)):
             y,z,a=foot(i); ball((sx*.3,-.05+y*.45,.34+z*.4),(.22,.24,.3),b,rot=(y*-50,0,0)); q=snap(); ball((0,-.13,.15),(.22,.28,.16),b); ball((0,-.37,.18),(.14,.06,.12),c); g=grp(q,(sx*.32,-.05+y,z)); g.rotation_euler=(math.radians(a),0,0)
 def rat(p):
-    g=mat('#8f94a8',.8,.05,noise=.3,nscale=30); k=mat('#ffb0b8',.5,.2); f=FACE[p]
-    ball((0,0,.88),(.52,.46,.56),g); ball((0,-.22,.82),(.36,.3,.4),mat('#d9dce6',.8,0)); ball((0,0,1.6),(.5,.46,.44),g); ball((0,-.42,1.48),(.27,.34,.2),mat('#c3c7d4',.8,0)); ball((0,-.78,1.55),.1,mat('#ff6f86',.25,.7))
+    """A proper rat, not a mouse: long pointed snout, small ears, big front teeth and a thick bare tail."""
+    g=mat('#7d8296',.85,.03,noise=.35,nscale=30); lt=mat('#cfd3df',.8,0); k=mat('#ff9fab',.5,.25); f=FACE[p]
+    ball((0,0,.86),(.56,.48,.58),g); ball((0,-.22,.80),(.38,.31,.42),lt); ball((0,.02,1.66),(.47,.45,.42),g)
+    ball((0,-.34,1.52),(.33,.40,.25),g,rot=(14,0,0)); ball((0,-.62,1.43),(.21,.36,.155),lt,rot=(16,0,0)); ball((0,-.98,1.42),(.115,.10,.095),mat('#ff5f7a',.22,.7))
     for sx in(-1,1):
-        ball((sx*.5,.04,1.98),(.33,.09,.33),g,rot=(0,0,sx*-14)); ball((sx*.49,-.04,1.98),(.24,.06,.24),k,rot=(0,0,sx*-14))
-        for d in(-1,0,1): tube([(sx*.14,-.7,1.46+d*.03),(sx*.36,-.72,1.48+d*.09),(sx*.56,-.64,1.46+d*.15)],.011,mat('#3a3a4a',.5))
-    eyes(0,1.72,.155,f,.19,skin=g); mz=1.40
-    if f=='happy': ball((0,-.60,mz-.10),(.15,.10,.13),mat('#5e0d1c',.5)); ball((0,-.66,mz-.17),(.09,.06,.05),mat('#ff6f7d',.4))
-    k2=Skin(0,mz,.3,.14); q=-1 if f=='sad' else 1; yy=k2.at(0,mz)
-    for sx in(-1,1): box((sx*.044,yy-.012,mz-.075),(.084,.045,.15),mat('#fffdf6',.22,.6),bev=.022)
-    k2.line([(u*.2,mz+q*(.05*u*u*1.2-.02)+.012*abs(u)) for u in [i/10-1 for i in range(21)]],.026,mat(INK,.35),.02,.4)
-    # flat cap
-    cp=mat('#3f6b52',.85,0,noise=.5,nscale=60); ball((0,-.02,2.02),(.44,.46,.16),cp,rot=(10,0,0)); ball((0,-.42,1.98),(.3,.2,.05),cp,rot=(14,0,0)); ball((0,-.02,2.18),.05,cp)
-    tube([(0,.4,.5),(.5,.6,.3),(.95,.4,.5),(1.0,.2,.95),(.85,.2,1.2)],.055,k,[1.4,1.2,1,.7,.3])
+        ball((sx*.42,.06,2.00),(.205,.08,.23),g,rot=(0,sx*24,sx*-14)); ball((sx*.415,-.01,2.0),(.135,.05,.155),k,rot=(0,sx*24,sx*-14))
+        for d in(-1,0,1): tube([(sx*.12,-.84,1.40+d*.03),(sx*.38,-.86,1.42+d*.09),(sx*.62,-.76,1.38+d*.16)],.012,mat('#2f3040',.5))
+    eyes(0,1.80,.15,f,.18,skin=g); y=-.80
+    if f=='happy': ball((0,-.66,1.22),(.16,.16,.13),mat('#5e0d1c',.5)); ball((0,-.74,1.16),(.09,.08,.05),mat('#ff6f7d',.4))
+    for sx in(-1,1): box((sx*.052,y,1.205),(.098,.05,.21),mat('#fff3c4',.25,.6),bev=.024)
+    q=Skin(0,1.30,.22,.09); e=-1 if f=='sad' else 1; q.line([(u*.19,1.305+e*(.06*u*u-.015)) for u in[i/10-1 for i in range(21)]],.024,mat(INK,.35),.012,.4)
+    cp=mat('#3f6b52',.85,0,noise=.5,nscale=60); ball((0,.02,2.09),(.40,.42,.15),cp,rot=(6,0,0)); ball((0,-.36,2.07),(.28,.2,.05),cp,rot=(14,0,0)); ball((0,.02,2.24),.05,cp)
+    tl=[(0,.4,.42),(.5,.62,.22),(1.02,.45,.34),(1.16,.25,.86),(.92,.2,1.22),(1.10,.2,1.56)]; tube(tl,.085,k,[1.5,1.3,1.05,.8,.55,.2])
     for sx,h in zip((-1,1),hands(p,.42,1.05)): arm(sx,(sx*.42,0,1.08),h,g,.09,k,.13,cuff=False)
     with leg():
         for i,sx in enumerate((-1,1)):
-            y,z,a=foot(i); ball((sx*.28,y*.45,.36+z*.4),(.2,.22,.26),g,rot=(y*-50,0,0)); tube([(sx*.28,y*.45,.34+z*.4),(sx*.3,y,.10+z)],.10,g); q=snap(); ball((0,-.18,.08),(.15,.3,.08),k); gg=grp(q,(sx*.3,y,z)); gg.rotation_euler=(math.radians(a),0,0)
+            y,z,a=foot(i); ball((sx*.28,y*.45,.36+z*.4),(.21,.23,.27),g,rot=(y*-50,0,0)); tube([(sx*.28,y*.45,.34+z*.4),(sx*.3,y,.10+z)],.10,g); q=snap(); ball((0,-.12,.07),(.13,.24,.07),k); [ball((d*.09,-.36,.05),(.05,.12,.05),k,rot=(0,0,d*-14)) for d in(-1,0,1)]; gg=grp(q,(sx*.3,y,z)); gg.rotation_euler=(math.radians(a),0,0)
 def whippy(p):
     f=FACE[p]; w=mat('#fff4dc',.4,.35,sss=.2); c=mat('#e0a04e',.6,.15)
     lathe([(0,.36),(.24,.38),(.5,1.02),(.54,1.06),(.54,1.2),(.6,1.22),(.6,1.3),(0,1.3)],c)
@@ -246,24 +302,44 @@ def whippy(p):
     lm=mat('#c98a3c',.6,.1)
     for sx,h in zip((-1,1),hands(p,.5,1.12)): arm(sx,(sx*.5,0,1.14),h,lm,.065,mat('#ff5c8d',.45,.3))
     legs(lm,mat('#ff5c8d',.35,.5),top=.5,r=.065,gap=.17)
+REAR=('happy','go','fly','cheer'); UPRIGHT=('back','pull','pole')
 def balloon(p):
-    b=mat('#2f8df5',.08,1,sss=.15); f=FACE[p]
-    def s(a,c,r,kn=True):
-        A,C=Vector(a),Vector(c); d=(C-A); o=ball((A+C)/2,(r,r,d.length/2),b); o.rotation_euler=d.to_track_quat('Z','Y').to_euler()
-    s((0,0,.72),(0,0,1.42),.3) ; ball((0,-.02,1.76),(.46,.44,.42),b); s((0,-.3,1.6),(0,-.86,1.56),.2); ball((0,-.87,1.625),(.085,.07,.065),mat('#1b3e99',.2,.9))
-    for sx in(-1,1): s((sx*.24,.02,2.02),(sx*.52,.04,2.66),.17); 
-    s((0,.3,.86),(0,.72,1.34),.11); ball((0,.76,1.42),.1,b)
-    eyes(0,1.88,.16,f,.2,skin=b); q=Skin(0,1.52,.2,.12)
-    if f=='happy': mouth(0,1.475,.115,f,teeth=False)
-    else: e=-1 if f=='sad' else 1; q.line([(u*.115,1.485+e*(.045*u*u-.02)) for u in [i/8-1 for i in range(17)]],.022,mat(INK,.35),.008,.3)
-    torus((0,0,1.33),.2,.065,mat('#ffc42e',.3,.6))
-    for sx,h in zip((-1,1),hands(p,.34,1.1)):
-        s((sx*.24,0,1.12),h,.13); ball(h,.145,b); ball((sx*.24,0,1.12),.07,b)
-    with leg():
-        for i,sx in enumerate((-1,1)): y,z,a=foot(i); s((sx*.16,0,.8),(sx*.3,y-.02,.16+z),.17); ball((sx*.32,y-.1,.12+z),(.17,.23,.12),b,rot=(a,0,0))
+    """A twisted balloon dog, seen from the side: on all fours to stand and walk, reared up on its back legs to celebrate, and upright when it has to hold something."""
+    b=mat('#2f8df5',.07,1,sss=.12); f=FACE[p]
+    def s(a,c,r):
+        A,C=Vector(a),Vector(c); d=C-A; L=d.length; e=min(r*1.15,L*.48); P=[(r*math.sin(t*math.pi/2)**.85,-L/2+e*(1-math.cos(t*math.pi/2))) for t in[i/9 for i in range(10)]]; o=lathe(P+[(x,-z) for x,z in reversed(P)],b,seg=48); o.location=(A+C)/2; o.rotation_euler=d.to_track_quat('Z','Y').to_euler(); return o
+    def knot(a,r=.075): ball(a,r,b,seg=24)
+    # head: made looking straight ahead, then turned a little towards us
+    h=snap(); ball((0,.02,0),(.39,.38,.37),b); bpy.context.view_layer.update(); eyes(0,.13,.155,f,.18,skin=b)
+    s((0,-.22,-.10),(0,-.90,-.12),.225); knot((0,-.90,-.12),.075); cyl((0,-1.0,-.12),.05,.11,b,(90,0,0),r2=.10,bev=.01)
+    if f=='happy': ball((0,-.52,-.32),(.14,.24,.11),mat('#5e0d1c',.5)); ball((0,-.60,-.37),(.09,.19,.065),mat('#ff6f7d',.4,.3))
+    else:
+        e=-1 if f=='sad' else 1
+        for sx in(-1,1): curve([(sx*.215,-.40-.32*t,-.17-e*.07*math.sin(t*math.pi)) for t in[i/12 for i in range(13)]],.02,mat(INK,.35))
+    for sx in(-1,1): s((sx*.10,.14,.26),(sx*.36,.50,.80),.185); knot((sx*.11,.14,.27))
+    if p in UPRIGHT:
+        grp(h,(0,-.04,1.78),(4,0,-22)); s((0,.02,1.44),(0,0,.62),.27); knot((0,0,1.44),.10); s((0,.22,.72),(0,.62,1.30),.125); knot((0,.64,1.34),.08)
+        for sx,q in zip((-1,1),hands(p,.34,1.12)): s((sx*.14,-.02,1.24),q,.145); knot((sx*.15,-.02,1.24))
+        with leg():
+            for i,sx in enumerate((-1,1)): y,z,a=foot(i); s((sx*.12,0,.70),(sx*.30,y-.04,.02+z),.185)
+    elif p in REAR:
+        # hips over the back feet, chest up and forward
+        grp(h,(0,-.44,1.86),(-6,0,-22)); s((0,-.30,1.24),(0,-.42,1.66),.185); knot((0,-.29,1.26),.10); s((0,-.27,1.28),(0,.34,.66),.25); knot((0,.35,.66),.10); s((0,.40,.70),(0,.90,1.14),.125); knot((0,.93,1.17),.08)
+        w=PH or 0
+        for sx in(-1,1): k=.16*math.sin(w+(sx>0)*math.pi); s((sx*.13,-.32,1.22),(sx*.32,-1.02,1.26+k+(.12 if p=='fly' else 0)),.165); knot((sx*.12,-.33,1.22))
+        with leg():
+            for i,sx in enumerate((-1,1)): y,z,a=foot(i); s((sx*.11,.32,.68),(sx*.28,.10+y,.02+z),.185)
+    else:
+        lo=.10*(f=='sad'); grp(h,(0,-.60,1.72-lo),(10 if lo else 0,0,-24 if p!='bw' else 0)); s((0,-.48,1.02),(0,-.56,1.52),.185); knot((0,-.48,1.0),.10); s((0,-.44,.98),(0,.54,.98),.26); knot((0,.54,1.0),.10)
+        s((0,.58,1.04),(0,.84,1.64-lo*2),.125); knot((0,.85,1.68-lo*2),.08)
+        with leg():
+            for i,(sx,y0) in enumerate(((-1,-.42),(1,-.42),(1,.50),(-1,.50))): y,z,a=foot(i); s((sx*.10,y0,.94),(sx*.25,y0+y*.8,.02+z),.185)
 CH={'duck':duck,'coconut':coconut,'floss':floss,'toffee':toffee,'teddy':teddy,'rat':rat,'whippy':whippy,'balloon':balloon}
 # How each pose moves: number of drawings in the loop, and which way we see them from.
 LOOPS={'walk':8,'bw':6,'pole':6,'cheer':6}; AZ={'back':180,'bw':180,'pull':-24,'go':-14,'walk':-42}
+# The balloon dog is long, so it is seen from more of an angle.
+TURN={'balloon':{'idle':-44,'blink':-44,'sad':-44,'walk':-58,'bw':168,'happy':-44,'cheer':-44,'fly':-44,'go':-44,'pole':-14,'back':156}}
+def view(name,pose): return TURN.get(name,{}).get(pose,AZ.get(pose,0))
 def build(name,pose,frame=0):
     global PH; LEGS.clear(); n=LOOPS.get(pose); PH=2*math.pi*frame/n if n else None
     if pose=='cheer': ph=PH; hold=globals()['foot']; globals()['foot']=lambda i:(0,0,0); CH[name](pose); globals()['foot']=hold
@@ -284,6 +360,7 @@ if __name__=='__main__':
                 f=f'c-{n}-{p}'+(f'-{fr}' if p in LOOPS else '')
                 if os.environ.get('SKIP') and os.path.exists(f'{OUT}/{f}.png') and os.path.getmtime(f'{OUT}/{f}.png')>os.path.getmtime(__file__): continue
                 reset(); setup(int(os.environ.get('SM','32'))); build(n,p,fr); b0=snap(); lights()
-                if AZ.get(p)==180: grp(b0,rot=(0,0,180))   # seen from behind, so lit from behind
-                cam((-.1 if p=='pull' else 0,0,1.36 if AZ.get(p,0)!=180 else 1.3),3.2,18 if AZ.get(p)==180 else 9,AZ.get(p,0))
+                az=view(n,p); bk=AZ.get(p)==180
+                if bk: grp(b0,rot=(0,0,180))   # seen from behind, so lit from behind
+                cam((-.1 if p=='pull' else 0,0,1.36 if not bk else 1.3),3.2,18 if bk else 9,az)
                 render(f'c-{n}-{p}'+(f'-{fr}' if p in LOOPS else ''),px)
