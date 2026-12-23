@@ -31,8 +31,8 @@ const DOORS = {}; // DOORS[a][b]: how many doors from a to b
 PLACES.forEach(a => { const d = DOORS[a] = { [a]: 0 }; let ring = [a], k = 0; while (ring.length) { k++; ring = ring.flatMap(r => ROOMS[r].next.filter(n => d[n] == null && (d[n] = k))); } });
 
 // How long each phase lasts, in ms, unless something ends it sooner.
-const T = { intro: 14000, card: 60000, hour: 3500, die: 5500, where: 35000, move: 7000, talk: 45000, choose: 22000, took: 7000, post: 30000, reply: 32000, told: 9000, dark: 5000, name: 22000, breath: 16000, lights: 9500, inquest: 120000,
-  mgpick: 4500, mghow: 20000, mg: 120000, mgres: 8500, accuse: 150000, vote: 30000, unmask: 13000, wishes: 9000, award: 6000, read: 6500 };
+const T = { intro: 21000, card: 60000, hour: 4000, die: 5500, where: 35000, move: 7000, talk: 45000, choose: 22000, took: 7000, post: 30000, reply: 32000, told: 12000, dark: 5000, name: 22000, breath: 16000, lights: 11000, inquest: 120000,
+  mgpick: 5800, mghow: 20000, mg: 120000, mgres: 8500, accuse: 150000, vote: 30000, unmask: 16000, wishes: 9000, award: 6000, read: 6500 };
 // Phases where people decide something. Those who don't in time have it decided for them.
 const DECIDE = ["card", "where", "choose", "post", "reply", "name", "vote"], TALK = ["talk", "inquest", "accuse"];
 const isBot = id => String(id).startsWith("bot-"), clamp = (n, a, b) => Math.max(a, Math.min(b, n)), round = n => Math.round(n / 100) * 100;
@@ -155,7 +155,7 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
     const L = length(); if (n > S.hours) return enter("accuse"); if (!played && L.games.includes(n) && minis.length) return pickMini(); begin(n);
   }
   function begin(n) { const L = length(); S.hour = n; const deaths = S.players.length === 4 ? L.deaths.slice(0, 1) : L.deaths; if (deaths.includes(n) && living().length > 2) return enter("dark"); hour(); }
-  function hour() { S.players.forEach(p => { p.made = 0; p.haunt = null; }); enter("hour"); }
+  function hour() { S.players.forEach(p => { p.made = 0; p.haunt = null; }); enter("hour", {}, S.hour === S.hours ? 7500 : 0); }
   function die() { const f = pick([1, 2, 2, 3, 3, 9]); say("die", { n: f }); enter("die", { doors: f }); }
 
   /* ---------- moving ---------- */

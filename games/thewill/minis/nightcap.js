@@ -44,23 +44,19 @@ W.add({
   priv: (M, s) => ({ bad: M.ph === "poison" ? M.bad[s] : null }),
   tv(who) {
     let shown = 0, was = "";
-    const X = (i, n) => 800 + (i - (n - 1) / 2) * Math.min(230, 1400 / n);
-    function glass(c, x, y, s, bad, empty) {
-      c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = "rgba(0,0,0,.45)"; c.beginPath(); c.ellipse(0, 78, 52, 12, 0, 0, 7); c.fill();
-      const g = c.createLinearGradient(-45, 0, 45, 0); g.addColorStop(0, "rgba(255,240,205,.55)"); g.addColorStop(.25, "rgba(255,240,205,.12)"); g.addColorStop(.8, "rgba(255,240,205,.16)"); g.addColorStop(1, "rgba(255,240,205,.6)");
-      if (!empty) { c.beginPath(); c.moveTo(-39, -14); c.quadraticCurveTo(-40, 42, -6, 44); c.lineTo(6, 44); c.quadraticCurveTo(40, 42, 39, -14); c.closePath(); const q = c.createLinearGradient(0, -14, 0, 44); if (bad) { q.addColorStop(0, "#7ecb3a"); q.addColorStop(1, "#22590f"); } else { q.addColorStop(0, "#d98a2b"); q.addColorStop(1, "#5e2208"); } c.fillStyle = q; c.fill(); c.beginPath(); c.ellipse(0, -14, 39, 8, 0, 0, 7); c.fillStyle = bad ? "#b4f06a" : "#f0ae55"; c.fill(); }
-      c.beginPath(); c.moveTo(-36, -62); c.quadraticCurveTo(-56, 48, -6, 48); c.lineTo(-5, 68); c.quadraticCurveTo(-34, 70, -36, 78); c.lineTo(36, 78); c.quadraticCurveTo(34, 70, 5, 68); c.lineTo(6, 48); c.quadraticCurveTo(56, 48, 36, -62); c.closePath(); c.fillStyle = g; c.fill(); c.lineWidth = 2.5; c.strokeStyle = "rgba(255,243,215,.7)"; c.stroke(); c.beginPath(); c.ellipse(0, -62, 36, 7, 0, 0, 7); c.stroke(); c.restore();
-    }
+    const X = (i, n) => 800 + (i - (n - 1) / 2) * Math.min(220, 1340 / n);
+    // The two pictures share a foot; the poisoned one is taller because of its steam.
+    const glass = (c, x, y, h, a) => { c.fillStyle = "rgba(0,0,0,.5)"; c.beginPath(); c.ellipse(x, y - h * .05, h * .22, h * .05, 0, 0, 7); c.fill(); if (a < 1) W.stand(c, "glass", x, y, h, 1 - a); if (a > 0) W.stand(c, "glass-bad", x, y, h * 1.186, a); };
     return function draw(c, M, dt) {
-      W.cover(c, "r-dining", 0, 0, 1600, 900); c.fillStyle = "rgba(10,5,3,.62)"; c.fillRect(0, 0, 1600, 900); const tb = c.createLinearGradient(0, 520, 0, 900); tb.addColorStop(0, "#4d2a14"); tb.addColorStop(1, "#1a0c05"); c.fillStyle = tb; c.fillRect(0, 520, 1600, 380); c.fillStyle = "rgba(255,200,120,.25)"; c.fillRect(0, 520, 1600, 3);
+      W.cover(c, "table", 0, 0, 1600, 900); const tb = c.createLinearGradient(0, 0, 0, 900); tb.addColorStop(0, "rgba(10,5,3,.8)"); tb.addColorStop(.35, "rgba(10,5,3,.45)"); tb.addColorStop(.62, "rgba(10,5,3,.05)"); tb.addColorStop(.8, "rgba(10,5,3,.55)"); tb.addColorStop(1, "rgba(10,5,3,.92)"); c.fillStyle = tb; c.fillRect(0, 0, 1600, 900);
       const key = M.ph + M.i + M.round; if (key !== was) { was = key; shown = M.ph === "shuffle" ? Math.max(0, M.t - (M.i || 0) * M.e) : 0; } else shown += dt;
-      const u = M.swap ? Math.min(1, shown / M.e) : 0, z = u * u * (3 - 2 * u), y0 = 600, sz = M.n > 6 ? 1.05 : 1.25;
-      const pos = i => { if (!M.swap || !M.swap.includes(i)) return [X(i, M.n), y0, 1]; const j = M.swap[0] === i ? M.swap[1] : M.swap[0], up = M.swap[0] === i ? 1 : -1; return [X(i, M.n) + (X(j, M.n) - X(i, M.n)) * z, y0 + Math.sin(z * Math.PI) * 70 * up, 1 + Math.sin(z * Math.PI) * .12 * up]; };
-      const open = M.ph === "show" && shown > 1800, order = Array.from({ length: M.n }, (_, i) => i).sort((a, b) => pos(a)[1] - pos(b)[1]); order.forEach(i => { const p = pos(i); glass(c, p[0], p[1], sz * p[2], open && M.res.bad[i], false); if (M.ph !== "shuffle") W.text(c, i + 1, p[0], 745, 46, "#efb94f"); });
-      if (M.pick) for (let g = 0; g < M.n; g++) { const l = M.pick.map((p, s) => p === g ? s : -1).filter(s => s >= 0); l.forEach((s, i) => { const x = X(g, M.n) + ((i % 3) - (Math.min(l.length, 3) - 1) / 2) * 62, y = 440 - Math.floor(i / 3) * 70 + Math.sin(performance.now() / 500 + s) * 5; W.face(c, who[s], x, y, 34, open ? M.res.dead[s] ? "#8fe04a" : "#fff3dc" : undefined); if (open && M.res.dead[s]) W.text(c, "✗", x, y, 62, "#a6f060"); }); }
-      const T = { poison: "Poison a glass on your phone", shuffle: "Keep your eye on it", pick: "Choose a glass. You can keep changing", show: open ? M.res.dead.some(Boolean) ? "Bottoms up" : "Nobody drank the bad ones" : "Drink up" }[M.ph]; W.text(c, T, 800, 160, 62); W.text(c, `Round ${M.round + 1} of ${M.rounds}`, 800, 225, 32, "#c9b48d");
-      if (M.left) W.text(c, Math.ceil(M.left / 1000), 800, 300, 74, M.left < 5000 ? "#ff6b55" : "#efb94f");
-      who.forEach((p, s) => { const x = 800 + (s - (who.length - 1) / 2) * Math.min(190, 1500 / who.length); W.text(c, p.name, x, 822, 28, "#fff3dc", "center", undefined, 170); W.text(c, M.ready ? M.ready[s] ? "ready" : "…" : `${M.pts[s]}` + (open && M.res.won[s] ? `  (+${M.res.won[s]})` : ""), x, 860, 32, "#efb94f"); });
+      const u = M.swap ? Math.min(1, shown / M.e) : 0, z = u * u * (3 - 2 * u), y0 = 655, sz = M.n > 6 ? 250 : 300;
+      const pos = i => { if (!M.swap || !M.swap.includes(i)) return [X(i, M.n), y0, 1]; const j = M.swap[0] === i ? M.swap[1] : M.swap[0], up = M.swap[0] === i ? 1 : -1; return [X(i, M.n) + (X(j, M.n) - X(i, M.n)) * z, y0 + Math.sin(z * Math.PI) * 42 * up, 1 + Math.sin(z * Math.PI) * .12 * up]; };
+      const open = M.ph === "show" && shown > 1800, turn = Math.min(1, Math.max(0, (shown - 1800) / 700)), order = Array.from({ length: M.n }, (_, i) => i).sort((a, b) => pos(a)[1] - pos(b)[1]); order.forEach(i => { const p = pos(i); glass(c, p[0], p[1], sz * p[2], open && M.res.bad[i] ? turn : 0); if (M.ph !== "shuffle") W.text(c, i + 1, p[0], 712, 52, "#efb94f"); });
+      if (M.pick) for (let g = 0; g < M.n; g++) { const l = M.pick.map((p, s) => p === g ? s : -1).filter(s => s >= 0); l.forEach((s, i) => { const x = X(g, M.n) + ((i % 3) - (Math.min(l.length, 3) - 1) / 2) * 60, y = 655 - sz - 34 - Math.floor(i / 3) * 70 + Math.sin(performance.now() / 500 + s) * 5; W.face(c, who[s], x, y, 34, open ? M.res.dead[s] ? "#8fe04a" : "#fff3dc" : undefined); if (open && M.res.dead[s]) W.text(c, "✗", x, y, 62, "#a6f060"); }); }
+      const T = { poison: "Poison a glass on your phone", shuffle: "Keep your eye on it", pick: "Choose a glass. You can keep changing", show: open ? M.res.dead.some(Boolean) ? "Bottoms up" : "Nobody drank the bad ones" : "Drink up" }[M.ph]; W.text(c, T, 800, 74, 62); W.text(c, `Round ${M.round + 1} of ${M.rounds}`, 800, 130, 32, "#c9b48d");
+      if (M.left) W.text(c, Math.ceil(M.left / 1000), 1490, 90, 90, M.left < 5000 ? "#ff6b55" : "#efb94f");
+      who.forEach((p, s) => { const x = 800 + (s - (who.length - 1) / 2) * Math.min(190, 1500 / who.length); W.text(c, p.name, x, 812, 30, "#fff3dc", "center", undefined, 170); W.text(c, M.ready ? M.ready[s] ? "ready" : "…" : `${M.pts[s]}` + (open && M.res.won[s] ? `  (+${M.res.won[s]})` : ""), x, 854, 34, "#efb94f"); });
     };
   },
   phone(el, x) {

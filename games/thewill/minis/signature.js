@@ -21,7 +21,7 @@ const gap = (a, b) => Math.hypot((a[0] - b[0]) * WIDE, a[1] - b[1]);
 function even(p, step) { const o = [p[0]]; let left = step; for (let i = 1; i < p.length; i++) { let a = p[i - 1]; const b = p[i]; let d = gap(a, b); while (d >= left && d > 0) { const u = left / d; a = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; o.push(a); d = gap(a, b); left = step; } left -= d; } return o; }
 // The real thing: a big M, some scrawl, and a flourish. The same everywhere from the seed.
 function real(seed, round) {
-  const r = W.random(seed + round * 101), n = 2 + round, l = [[.05, .68], [.08, .3], [.11, .16 + r() * .08], [.14, .5], [.165, .62], [.2, .3], [.225, .16 + r() * .1], [.25, .5], [.28, .64]]; let last = -1, x = .28; const bits = []; for (let i = 0; i < n; i++) { let b; do b = Math.floor(r() * BITS.length); while (b === last); last = b; bits.push(BITS[b]); }
+  const r = W.random(seed + round * 101), n = 3 + (round > 1 ? 1 : 0), l = [[.05, .68], [.08, .3], [.11, .16 + r() * .08], [.14, .5], [.165, .62], [.2, .3], [.225, .16 + r() * .1], [.25, .5], [.28, .64]]; let last = -1, x = .28; const bits = []; for (let i = 0; i < n; i++) { let b; do b = Math.floor(r() * BITS.length); while (b === last); last = b; bits.push(BITS[b]); }
   const wide = bits.reduce((a, b) => a + b[0], 0), room = Math.min(.6, wide * .24); bits.forEach(([w, p]) => { const q = w / wide * room, k = .9 + r() * .2; p.forEach(([a, b]) => l.push([x + a * q, .58 + (b - .58) * k])); x += q; }); l.push([Math.min(.97, x + .06), .5 + r() * .1]);
   const o = [smooth(l, .03)]; if (round) o.push(smooth(ENDS[Math.floor(r() * ENDS.length)](r).map(([a, b]) => [.05 + a * (x + .02), b]), .03)); if (round > 1) { const a = .4 + r() * .4; o.push(smooth([[a, .06], [a + .015, .09], [a + .02, .13]], .03)); } return o;
 }
@@ -36,7 +36,7 @@ function mark(seed, round, ink) {
   const near = (p, l) => p.reduce((u, q) => { let m = 9; for (const z of l) { const d = gap(q, z); if (d < m) m = d; } return u + Math.min(.4, m); }, 0) / p.length, d = near(t, g) * .55 + near(g, t) * .45, ratio = len(raw) * s / len(T), extra = Math.max(0, Math.abs(Math.log(ratio || .01)) - .2) * 30;
   return Math.max(0, Math.min(100, 111 - d * 540 - Math.min(.25, follow(few(t), few(g)), .03 + follow(few(big(T)), few(big(raw).map(put)))) * 440 - extra));
 }
-function fresh(M, k) { M.ph = "look"; M.t = 0; M.ink = Array.from({ length: k.n }, () => []); M.fin = Array(k.n).fill(0); M.got = M.out = null; M.plan = Array.from({ length: k.n }, () => [READY + 5000 + k.rnd() * 9000, .006 + k.rnd() * k.rnd() * .055, k.rnd() * 9]); }
+function fresh(M, k) { M.ph = "look"; M.t = 0; M.ink = Array.from({ length: k.n }, () => []); M.fin = Array(k.n).fill(0); M.got = M.out = null; M.plan = Array.from({ length: k.n }, () => [READY + 5000 + k.rnd() * 9000, .018 + k.rnd() * .05, k.rnd() * 9]); }
 W.add({
   id: "signature", name: "The Signature", kind: "hand", ms: ROUNDS * (READY + LOOK + SLACK + WRITE + SHOW) + 4000,
   how: ["Mortimer’s signature shows on your phone for three seconds.", "Then it’s gone, and you forge it from memory."],
@@ -63,7 +63,7 @@ W.add({
     // A scrap of the parchment in the painting, with something written on it.
     const paper = (c, x, y, w, h) => { const p = W.pic("m-desk"); c.fillStyle = "rgba(0,0,0,.45)"; c.fillRect(x + 6, y + 8, w, h); if (p) c.drawImage(p, 520, 110, 560, 560 * h / w > 690 ? 690 : 560 * h / w, x, y, w, h); else { c.fillStyle = "#dcc695"; c.fillRect(x, y, w, h); } };
     return function draw(c, M, dt) {
-      const key = M.ph + M.round, n = who.length; if (key !== was) { was = key; shown = M.t; } else shown += dt; on += dt; W.cover(c, "m-desk", 0, 0, 1600, 900); c.fillStyle = "rgba(10,5,3,.6)"; c.fillRect(0, 0, 1600, 900);
+      const key = M.ph + M.round, n = who.length; if (key !== was) { was = key; shown = M.t; } else shown += dt; on += dt; W.cover(c, "m-desk", 0, 0, 1600, 900); c.fillStyle = "rgba(10,5,3,.74)"; c.fillRect(0, 0, 1600, 900);
       if (M.ph !== "show") {
         W.text(c, M.ph === "look" ? "Look at your phone" : "Now forge it", 800, 92, 72); W.text(c, M.ph === "look" ? "You get three seconds." : `Signature ${M.round + 1} of ${M.rounds}`, 800, 160, 34, "#c9b48d"); if (M.left) W.text(c, Math.ceil(M.left / 1000), 1480, 100, 76, M.left < 6000 ? "#ff6b55" : "#efb94f");
         const cols = n > 4 ? Math.ceil(n / 2) : n, rows = Math.ceil(n / cols), gw = Math.min(400, 1540 / cols), gh = 670 / rows, pen = W.pic("m-pen");
@@ -74,7 +74,7 @@ W.add({
     };
   },
   phone(el, x) {
-    el.innerHTML = `<div class="sg"><style>#twMini .sg canvas{width:100%;aspect-ratio:${WIDE};max-height:58vh;touch-action:none;background:linear-gradient(#efe0bb,#d3bb87);border-radius:5px;box-shadow:0 6px 22px #000}#twMini .sg .r2{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:4px}#twMini .sg button{font-size:27px;min-height:64px;touch-action:manipulation}#twMini .sg .ok{background:#a8131b;border-color:#e0563f}#twMini .sg button:disabled{opacity:.35}</style><p class="hd"></p><canvas></canvas><p class="sub"></p><div class="r2"><button type="button" class="no">Rub out</button><button type="button" class="ok">Finished</button></div></div>`;
+    el.innerHTML = `<div class="sg"><style>#twMini .sg canvas{width:100%;aspect-ratio:${WIDE};max-height:58vh;margin-top:auto;touch-action:none;background:linear-gradient(#efe0bb,#d3bb87);border-radius:5px;box-shadow:0 6px 22px #000}#twMini .sg .r2{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin:4px 0 auto}#twMini .sg button{font-size:27px;min-height:64px;touch-action:manipulation}#twMini .sg .ok{background:#a8131b;border-color:#e0563f}#twMini .sg button:disabled{opacity:.35}</style><p class="hd"></p><canvas></canvas><p class="sub"></p><div class="r2"><button type="button" class="no">Rub out</button><button type="button" class="ok">Finished</button></div></div>`;
     const cv = el.querySelector("canvas"), c = cv.getContext("2d"), hd = el.querySelector(".hd"), sub = el.querySelector(".sub"), row = el.querySelector(".r2"), no = el.querySelector(".no"), ok = el.querySelector(".ok"); let M0 = null, key = "", ink = [], now = null, fin = 0, seed = 0, t0 = 0, alive = true, sentAt = 0, timer = 0, open = "";
     const size = () => { const r = Math.min(2, devicePixelRatio || 1), b = cv.getBoundingClientRect(); cv.width = Math.round(b.width * r); cv.height = Math.round(b.height * r); paint(); }, count = () => ink.reduce((a, l) => a + l.length, 0), send = f => { sentAt = Date.now(); x.send({ r: M0.round, y: pack(ink), f: f ? 1 : 0 }); };
     const spot = e => { const b = cv.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)), Math.max(0, Math.min(1, (e.clientY - b.top) / b.height))]; }, can = () => M0 && M0.ph === "write" && !fin;

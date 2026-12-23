@@ -8,7 +8,7 @@ const pace = held => 3 + 5.5 * Math.min(1, held / 2600), next = (M, k) => { M.nx
 const fear = k => 500 + k.rnd() * 2300;
 W.add({
   id: "floorboards", name: "Floorboards", kind: "nerve", ms: LIMIT + 12000,
-  how: ["Hold to creep to the far door. The longer you hold, the faster you go.", "Let go the moment the lightning strikes, or he’ll have you."],
+  how: ["Hold to creep to the far door. Longer holds go faster.", "Let go the moment the lightning strikes, or he’ll have you."],
   begin(k) { const M = { n: k.n, t: 0, ph: "creep", at: 0, pos: Array(k.n).fill(0), down: Array(k.n).fill(0), held: Array(k.n).fill(0), stun: Array(k.n).fill(0), home: Array(k.n).fill(0), best: Array(k.n).fill(0), late: [], got: [], id: 0, low: 0, r: 0, plan: Array.from({ length: k.n }, () => [700 + k.rnd() * 1200, .5 + k.rnd() * .5]) }; next(M, k); return M; },
   tick(M, ms, k) {
     M.t += ms; if (M.ph === "end") { if (M.t - M.at > 4500) { M.done = 1; k.changed(); } return; }
@@ -41,13 +41,15 @@ W.add({
   tv(who) {
     const x = who.map(() => 0), step = who.map((_, i) => i * 400); let all = 0, lit = -1, id = 0;
     return function draw(c, M, dt) {
-      const n = who.length; all += dt; if (M.ph === "flash") { if (id !== M.id) { id = M.id; lit = 0; } else lit += dt; } else { lit = -1; id = M.id; }
+      const n = who.length, row = s => 645 + (n > 1 ? s / (n - 1) : .5) * 225, far = s => 90 + (n > 1 ? 1 - s / (n - 1) : .5) * 170 + x[s] * 12.5; all += dt; if (M.ph === "flash") { if (id !== M.id) { id = M.id; lit = 0; } else lit += dt; } else { lit = -1; id = M.id; }
       const on = lit >= LAG; W.cover(c, on ? "m-wake-lit" : "m-wake", 0, 0, 1600, 900); if (!on) { c.fillStyle = `rgba(4,5,10,${M.r ? .3 + Math.random() * .3 : .22})`; c.fillRect(0, 0, 1600, 900); }
       who.forEach((p, s) => {
-        const u = n > 1 ? s / (n - 1) : .5, y = 640 + u * 225, sc = .5 + u * .2, q = W.pic("c-" + p.char); x[s] += (M.pos[s] - x[s]) * Math.min(1, dt / (M.got && M.got[s] ? 260 : 170)); const X = 110 + x[s] * 13.6, go = M.down[s] && M.ph === "creep" && !M.home[s]; if (go) step[s] += dt;
+        const u = n > 1 ? s / (n - 1) : .5, y = row(s), sc = .5 + u * .2, q = W.pic("c-" + p.char); x[s] += (M.pos[s] - x[s]) * Math.min(1, dt / (M.got && M.got[s] ? 260 : 170)); const X = far(s), go = M.down[s] && M.ph === "creep" && !M.home[s]; if (go) step[s] += dt;
         c.fillStyle = "rgba(0,0,0,.45)"; c.beginPath(); c.ellipse(X, y, 80 * sc, 13 * sc, 0, 0, 7); c.fill(); const bob = Math.sin(step[s] / 190), hit = M.got && M.got[s];
-        if (q) { const w = q.naturalWidth * sc, h = q.naturalHeight * sc; c.save(); c.translate(X + (hit ? Math.sin(all / 18) * 5 : 0), y); c.rotate(hit ? -.22 : bob * .035); c.drawImage(q, -w / 2, -h - Math.max(0, bob) * 7, w, h); c.restore(); }
-        const Y = y - 432 * sc - (p.char === "hester" || p.char === "dolores" ? -30 : 0); c.font = '28px "EB Garamond","IM Fell English",Georgia,serif'; const w = Math.min(190, c.measureText(p.name).width) + 22, L = Math.max(w / 2 + 6, Math.min(1594 - w / 2, X)); c.fillStyle = hit ? "#a8131b" : "rgba(13,8,6,.8)"; c.fillRect(L - w / 2, Y - 18, w, 36); W.text(c, p.name, L, Y + 1, 28, M.home[s] ? "#efb94f" : "#fff3dc", "center", undefined, 190); if (M.home[s]) { c.fillStyle = "#efb94f"; c.beginPath(); c.arc(L, Y - 42, 21, 0, 7); c.fill(); W.text(c, M.place[s], L, Y - 41, 30, "#2a1a10"); }
+        if (q) { const w = q.naturalWidth * sc, h = q.naturalHeight * sc; c.save(); if (p.dead) c.globalAlpha = .6; c.translate(X + (hit ? Math.sin(all / 18) * 5 : 0), y); c.rotate(hit ? -.22 : bob * .035); c.drawImage(q, -w / 2, -h - Math.max(0, bob) * 7, w, h); c.restore(); }
+      });
+      who.forEach((p, s) => { // names at their feet, over everybody, where the rows are furthest apart
+        const y = row(s), X = far(s), hit = M.got && M.got[s], home = M.home[s]; c.font = '25px "EB Garamond","IM Fell English",Georgia,serif'; const w = Math.min(170, c.measureText(p.name).width) + 18 + (home ? 30 : 0), L = Math.max(w / 2 + 6, Math.min(1594 - w / 2, X)); c.fillStyle = hit ? "#a8131b" : home ? "#efb94f" : "rgba(13,8,6,.82)"; c.fillRect(L - w / 2, y - 1, w, 28); W.text(c, (home ? `${M.place[s]}. ` : "") + p.name, L, y + 14, 25, home ? "#2a1a10" : "#fff3dc", "center", undefined, w - 10);
       });
       if (on && lit < LAG + 420) { c.fillStyle = `rgba(225,236,255,${.92 * (1 - (lit - LAG) / 420)})`; c.fillRect(0, 0, 1600, 900); }
       const T = M.ph === "end" ? M.place.includes(1) ? `${who[M.place.indexOf(1)].name} was first across` : "Nobody made it" : on ? M.got ? M.got.some(Boolean) ? "Got you" : "He goes back to sleep" : "Don’t move" : M.t < 6000 ? "Hold to creep. Freeze when it flashes" : "Quietly…"; c.fillStyle = "rgba(13,8,6,.55)"; c.fillRect(0, 0, 1600, 96); W.text(c, T, 800, 50, 58, on && M.got && M.got.some(Boolean) ? "#ff6b55" : "#fff3dc", "center", undefined, 1200); if (M.left) W.text(c, Math.ceil(M.left / 1000), 1520, 50, 54, M.left < 9000 ? "#ff6b55" : "#efb94f");
