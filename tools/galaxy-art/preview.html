@@ -1,0 +1,80 @@
+<!doctype html><meta charset="utf-8"><title>Galaxy map preview</title>
+<style>@font-face{font-family:Chango;src:url(Chango.ttf)}@font-face{font-family:Baloo;src:url(baloo.ttf);font-weight:400 800}body{margin:0;background:#111}</style><canvas id="c"></canvas>
+<script>
+/* Puts the Galaxy pictures together as the board would: a still sky, still worlds, and every floating thing its own bobbing picture.
+ * shots.js serves this from the folder galaxy.py and gchars.py wrote to, and calls draw(kind, time). */
+const cv=document.getElementById("c"),c=cv.getContext("2d"),INK="#1b1a4b",GOLD="#ffc021",P={}; let L,N;
+const NAMES="sky.jpg blackhole worm gate ticketplanet market twin_a twin_b pad ship p_ring p_band p_green p_pink p_lemon rock w-candy w-ice w-lava w-jungle sp-rocket sp-wheel sp-token sp-bin sp-stall sp-tent sp-showdown sp-helter ticket token".split(" ");
+const CH="alien spaceman robot moon star cow rocket blob".split(" "), WHO={alien:"Zog",spaceman:"Major Wobble",robot:"Bolts",moon:"Brie",star:"Twinkle",cow:"Moona",rocket:"Whoosh",blob:"Gloop"};
+const pic=n=>new Promise(r=>{const i=new Image;i.onload=()=>{P[n.split(".")[0]]=i;r()};i.onerror=()=>{console.log("missing",n);r()};i.src=n.includes(".")?n:n+(/^(sp-(token|bin|stall|tent|showdown|helter)|ticket|token)$/.test(n)?".webp":".png")});
+async function load(){L=await(await fetch("layout.json")).json();N=L.nodes;await Promise.all([...NAMES,...CH.flatMap(k=>[`c-${k}-idle`,`c-${k}-happy`])].map(pic));await Promise.all([document.fonts.load("40px Chango"),document.fonts.load("800 40px Baloo")]);return Object.keys(P).length}
+let cam,W,H; const X=x=>(x-cam.x)*cam.z+W/2,Y=y=>(y-cam.y)*cam.z+H/2,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=v=>{v=cl(v);return v*v*(3-2*v)},mixc=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,z:a.z*Math.pow(b.z/a.z,k)});
+function spr(n,x,y,w,o={}){const i=P[n];if(!i)return;const h=w*i.height/i.width;c.save();c.translate(X(x),Y(y));if(o.r)c.rotate(o.r);if(o.a!=null)c.globalAlpha=o.a;c.scale(cam.z*(o.fx?-1:1),cam.z);c.drawImage(i,-w*(o.ax??.5),-h*(o.ay??.5),w,h);c.restore()}
+function glow(x,y,r,col,a=1,sy=1){c.save();c.translate(X(x),Y(y));c.scale(cam.z,cam.z*sy);c.globalCompositeOperation="screen";c.globalAlpha=a;const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,col);g.addColorStop(.45,col+"88");g.addColorStop(1,col+"00");c.fillStyle=g;c.fillRect(-r,-r,2*r,2*r);c.restore()}
+function shade(x,y,w,a=.3){c.fillStyle=`rgba(40,10,80,${a})`;c.beginPath();c.ellipse(X(x),Y(y),w*cam.z,w*.42*cam.z,0,0,7);c.fill()}
+function txt(s,x,y,size,o={}){c.font=`${o.f==="b"?"800":"400"} ${size}px ${o.f==="b"?"Baloo":"Chango"}`;c.textAlign=o.al||"center";c.textBaseline="middle";c.lineJoin="round";if(o.sw!==0){c.lineWidth=o.sw||size*.26;c.strokeStyle=o.st||INK;c.strokeText(s,x,y+(o.d??size*.05));c.strokeText(s,x,y)}c.fillStyle=o.col||"#fff";c.fillText(s,x,y)}
+function pill(x,y,w,h,o={}){c.fillStyle=o.sh||INK;c.beginPath();c.roundRect(x,y+h*.09,w,h,o.r??h/2);c.fill();c.beginPath();c.roundRect(x,y,w,h,o.r??h/2);c.fillStyle=o.bg||"#fff6e0";c.fill();c.lineWidth=o.lw||h*.08;c.strokeStyle=o.st||INK;c.stroke()}
+function label(s,x,y,size,o={}){c.font=`800 ${size}px Baloo`;const w=c.measureText(s).width+size*1.2;pill(x-w/2,y-size*.78,w,size*1.56,{lw:size*.12,...o});txt(s,x,y+size*.08,size,{f:"b",sw:0,col:o.col||INK})}
+const bob=(t,p,k,T=3.2)=>Math.sin(t*2*Math.PI/T+p)*k, HALO={candy:"#ff5fb0",ice:"#4bc8ff",lava:"#ff7a2a",jungle:"#3fe08a"}, TINT={candy:"#ffb3dc",ice:"#a9ecff",lava:"#ffb27a",jungle:"#a6ffcf"};
+function padAt([a,b,k]){const n=N[k],w=L.worlds[a].at,d=Math.hypot(n.x-w[0],(n.y-w[1])*1.4),o=OFF[k]||[(n.x-w[0])/d*150,(n.y-w[1])/d*150];return{x:n.x+o[0],y:n.y+o[1]}}
+const OFF={candy9:[-150,140],jungle5:[70,-150],ice5:[165,135],lava13:[-115,-115]};
+function arc(p){const a=padAt(p),b=N[p[3]],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,side=p[0]==="candy"||p[0]==="jungle"?-1:1,up=(p[0]==="candy"&&p[1]==="jungle")||(p[0]==="ice"&&p[1]==="lava"),h=Math.abs(b.x-a.x)>Math.abs(b.y-a.y)&&!up?-95:0,s=h||!up?0:side*60;return{a,b,m:{x:mx+s*(h?0:1),y:my+h*1.3}}}
+const on=(q,u)=>({x:(1-u)**2*q.a.x+2*u*(1-u)*q.m.x+u*u*q.b.x,y:(1-u)**2*q.a.y+2*u*(1-u)*q.m.y+u*u*q.b.y});
+const DECO=[["p_ring",1300,150,190,.3],["p_green",70,790,130,1.4],["p_lemon",2560,765,190,2.2],["p_pink",1290,1395,160,3.1],["p_band",2520,95,120,4],["twin_b",60,95,90,5],["rock",1180,1240,54,.8],["rock",1455,1250,40,2],["rock",1135,300,46,3],["rock",1470,420,56,4.2],["rock",280,850,44,5],["rock",2380,745,48,1],["p_band",-60,1330,150,2],["p_pink",2690,1290,130,1]];
+function chevron(x,y,a,s,col){c.save();c.translate(X(x),Y(y));c.rotate(a);s*=cam.z;c.beginPath();c.moveTo(-s*.55,-s);c.lineTo(s*.75,0);c.lineTo(-s*.55,s);c.lineTo(-s*.1,0);c.closePath();c.lineJoin="round";c.lineWidth=s*1.15;c.strokeStyle="#fff6e0";c.stroke();c.lineWidth=s*.55;c.strokeStyle=INK;c.stroke();c.fillStyle=col;c.fill();c.restore()} // a cream edge so they show against the sky; otherwise as in board-route.js
+const WAYS=["#e2342d","#2f8df5"]; // stay, blast off: the fork colours on the phone and in board-route.js
+function hero(k,x,y,pose="idle",h=150,o={}){if(!o.air)shade(x,y,34);spr(`c-${k}-${pose}`,x,y-(o.up||0),h,{ay:.925,r:o.r})}
+/* the whole board. o: booths (two spaces), people [[who, space, pose]], trail (spaces), fly {k, i, u} */
+function board(t,o={}){const s=P.sky;c.drawImage(s,X(-260),Y(-150),3120*cam.z,1830*cam.z);
+  const [gx,gy]=L.galaxy;glow(gx,gy,330,"#ffb0e8",.35,.6);c.save();c.translate(X(gx),Y(gy));c.scale(cam.z,cam.z*.62);c.rotate(t*.5236);c.drawImage(P.blackhole,-270,-270,540,540);c.restore();
+  for(const[n,x,y,w,p]of DECO)spr(n,x,y+bob(t,p,9,n==="rock"?2:4),w,{r:n==="rock"?Math.sin(t*Math.PI/2+p)*.25:bob(t,p+1,.03,4)});
+  for(const w in L.worlds){const[x,y]=L.worlds[w].at;glow(x,y+60,760,HALO[w],.5,.72);spr("w-"+w,x-580,y-440,1160,{ax:0,ay:0})}
+  if(o.routes!==0)for(const p of L.pads){const q=arc(p);for(let i=0;i<22;i++){const u=(i+(t*1.5)%1)/22,e=on(q,u);c.globalAlpha=.9*Math.min(1,u*6,(1-u)*5);c.fillStyle=TINT[p[1]];c.beginPath();c.arc(X(e.x),Y(e.y),6.5*cam.z,0,7);c.fill()}c.globalAlpha=1}
+  for(const k in N){const n=N[k];spr("sp-"+n.type,n.x,n.y,84)}
+  (o.trail||[]).forEach(([x,y,a,col],i)=>chevron(x,y,a,15*(1+.3*Math.max(0,Math.cos((t*1.4-i*.16)*6.283))),col||GOLD));
+  const st=[],B=o.booths||["ice13","jungle3"];
+  B.forEach((k,i)=>{const n=N[k],y=n.y-34+bob(t,i*2,8);st.push([n.y+2,()=>{c.save();c.globalCompositeOperation="screen";const g=c.createLinearGradient(0,Y(n.y),0,Y(n.y-430));g.addColorStop(0,"rgba(255,214,90,.75)");g.addColorStop(1,"rgba(255,214,90,0)");c.fillStyle=g;c.beginPath();c.moveTo(X(n.x-48),Y(n.y));c.lineTo(X(n.x-105),Y(n.y-430));c.lineTo(X(n.x+105),Y(n.y-430));c.lineTo(X(n.x+48),Y(n.y));c.fill();c.restore();glow(n.x,n.y-90,190,"#ffd75a",.55+.1*Math.sin(t*3));shade(n.x,n.y+6,58);spr("ticketplanet",n.x,y,188,{ay:1})}])});
+  for(const p of L.pads){const a=padAt(p),y=a.y+bob(t,a.x,5),fly=o.fly&&L.pads[o.fly.i]===p&&o.fly.u>=0;st.push([a.y+30,()=>{spr("pad",a.x,y,112);if(!fly){spr("ship",a.x,y+4,64,{ay:1})}}])}
+  const C=L.worlds.candy.at,I=L.worlds.ice.at,V=L.worlds.lava.at;
+  st.push([C[1]+20,()=>{shade(C[0],C[1]+40,46);spr("market",C[0],C[1]-20+bob(t,1,8),112)}]);
+  for(const[x,y,k]of[[C[0]+200,C[1]+20,1],[V[0]+170,V[1]+70,-1]])st.push([y,()=>{const yy=y-28+bob(t,k,6);shade(x,y+48,50);glow(x,yy,120,"#4be8ff",.6);c.save();c.translate(X(x),Y(yy));c.rotate(k*t*Math.PI*.5);const r=57*cam.z;c.drawImage(P.worm,-r,-r,2*r,2*r);c.restore();spr("gate",x,yy,142)}]);
+  {const a=t*Math.PI/3,x=I[0]+40,y=I[1]+5;for(const[n,q]of[["twin_a",a],["twin_b",a+Math.PI]])st.push([I[1]+20+Math.sin(q)*30,()=>{const px=x+Math.cos(q)*92,py=y+Math.sin(q)*30+bob(t,q>4?2:0,4);shade(px,I[1]+50+Math.sin(q)*30,26,.2);spr(n,px,py,66+8*Math.sin(q))}])}
+  const seat={};for(const[k,id,pose,up]of o.people||[]){const n=N[id],i=seat[id]=(seat[id]??-1)+1;st.push([n.y+20+i,()=>hero(k,n.x+i*46,n.y+i*7,pose||"idle",o.size||150,{up:up||0})])}
+  st.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());
+  if(o.fly&&o.fly.u>=0&&o.fly.u<1){const q=arc(L.pads[o.fly.i]),u=o.fly.u,e=on(q,u),f=on(q,Math.min(1,u+.02)),b=on(q,u-.02),r=Math.atan2(f.y-b.y,f.x-b.x)+Math.PI/2;
+    for(let i=22;i>0;i--){const g=on(q,Math.max(-.12,u-.10-i*.013)),j=(i*7+Math.floor(t*20)*3)%5-2;c.globalAlpha=(1-i/23)*.85;c.fillStyle=i<6?"#fff3b0":i<12?"#ffb52e":"#ff5fb0";c.beginPath();c.arc(X(g.x+j*2),Y(g.y+j*2.5),(20-i*.55)*cam.z,0,7);c.fill()}c.globalAlpha=1
+    spr("ship",e.x,e.y,104,{r:r*.85});c.save();c.translate(X(e.x),Y(e.y));c.rotate(r*.85);const h=84*cam.z;c.drawImage(P[`c-${o.fly.k}-happy`],-h/2,-h*.86,h,h);c.restore()}}
+const wide=()=>({x:1300,y:752,z:W/3000});
+function size(w,h){cv.width=W=w;cv.height=H=h;c.imageSmoothingQuality="high"}
+const CROWD=[["alien","candy3"],["cow","ice4"],["robot","lava12"],["blob","jungle13"],["moon","candy10"],["spaceman","jungle6"]];
+function names(){const s=W/2990;for(const w in L.worlds){const[x,y]=L.worlds[w].at;txt(L.worlds[w].name,X(x),Y(y+(w==="candy"?318:w==="lava"?312:308)),56*s*1.05,{})}}
+const draw={
+  map(t){size(3200,1800);cam=wide();board(t,{people:CROWD});names();const s=27*W/2990*1.1,B=N.ice13,J=N.jungle3;
+    for(const[q,x,y]of[["Ticket planet",B.x,B.y+34],["Ticket planet",J.x,J.y+34],["Black hole: eats your tokens",1300,955],["Market moon",640,455],["Wormhole",840,482],["Wormhole",2135,1285],["Swap planets",2000,462],["Crashed UFO: surprises",665,1290]])label(q,X(x),Y(y),s,q==="Ticket planet"?{bg:GOLD}:{});
+    label("Rocket to the next world",X(1300),Y(330),s)},
+  fork(t){size(2560,1440);cam={x:1290,y:312,z:W/1400};const pi=L.pads.findIndex(p=>p[2]==="candy3"),q=arc(L.pads[pi]),tr=[];for(let u=.17;u<.93;u+=.125){const a=on(q,u),b=on(q,u+.02);tr.push([a.x,a.y,Math.atan2(b.y-a.y,b.x-a.x),WAYS[1]])}
+    for(const[a,b]of[["ice11","ice12"],["ice12","ice13"]])for(const u of[.5]){const A=N[a],B=N[b];tr.push([A.x+(B.x-A.x)*u,A.y+(B.y-A.y)*u,Math.atan2(B.y-A.y,B.x-A.x),WAYS[1]])}
+    for(let i=4;i<9;i++){const A=N["candy"+i],B=N["candy"+(i+1)];tr.push([(A.x+B.x)/2,(A.y+B.y)/2,Math.atan2(B.y-A.y,B.x-A.x),WAYS[0]])}
+    board(t,{routes:0,trail:tr,people:[["alien","candy3"],["moon","candy10"],["cow","ice9"]],size:165});
+    const n=N.candy3,m=N.candy4,k=1+.04*Math.sin(t*6);c.strokeStyle=GOLD;c.lineWidth=12;c.beginPath();c.ellipse(X(n.x),Y(n.y),92*k,38*k,0,0,7);c.stroke();
+    {const x=X(n.x+(m.x-n.x)*.60),y=Y(n.y+(m.y-n.y)*.60);c.save();c.translate(x,y);c.rotate(Math.atan2(m.y-n.y,m.x-n.x));const s=52;c.beginPath();[[-s,-.45*s],[.1*s,-.45*s],[.1*s,-s],[1.2*s,0],[.1*s,s],[.1*s,.45*s],[-s,.45*s]].forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.lineJoin="round";c.lineWidth=20;c.strokeStyle=INK;c.stroke();c.fillStyle=WAYS[0];c.fill();c.restore()}
+    const sign=(x,y,b,col,best)=>{const fs=best?66:54,h=fs*1.75,iw=best?h*1.25:0;c.font=`400 ${fs}px Chango`;const w=c.measureText(b).width+fs*1.3+iw,l=x-w/2,T=y-h/2;c.fillStyle=INK;c.beginPath();c.roundRect(l-9,T-9,w+18,h+26,h*.45);c.fill();c.fillStyle=best?"#fff6e0":"#fff";c.beginPath();c.roundRect(l,T,w,h,h*.4);c.fill();c.lineWidth=11;c.strokeStyle=col;c.stroke();if(best){const i=P.ticketplanet,ih=h*1.5;c.drawImage(i,l+iw*.55-i.width*ih/i.height/2,T+h-ih-3,i.width*ih/i.height,ih)}txt(b,l+fs*.65+iw,y+4,fs,{sw:0,col:INK,al:"left"})};
+    sign(X(1235),Y(48),`Blast off: ${o3} steps`,WAYS[1],1);sign(X(m.x+95),Y(m.y+92),`Stay: ${s3} steps`,WAYS[0]);
+    pill(40,34,430,104,{lw:9});txt("Round 3 of 10",255,90,42,{sw:0,col:INK});txt("Which way?",W/2-40,92,88,{});
+    // the little map
+    const mw=520,mh=325,mx=40,my=172;pill(mx,my,mw,mh,{r:34,lw:9,bg:"#2b1470"});c.save();c.beginPath();c.roundRect(mx,my,mw,mh,34);c.clip();const z=mw/2700;c.drawImage(P.sky,mx-150*z*.5,my,3000*z,1760*z);const mp=(x,y)=>[mx+(x+50)*z,my+(y+20)*z];
+    for(const w in L.worlds){c.beginPath();L.worlds[w].line.forEach((p,i)=>{const q=mp(...p);i?c.lineTo(...q):c.moveTo(...q)});c.closePath();c.lineJoin="round";c.fillStyle=HALO[w];c.globalAlpha=.6;c.fill();c.globalAlpha=1;c.lineWidth=17;c.strokeStyle="#fff6e0";c.stroke()}
+    for(const b of["ice13","jungle3"]){const q=mp(N[b].x,N[b].y);c.fillStyle=GOLD;c.strokeStyle=INK;c.lineWidth=5;c.beginPath();for(let i=0;i<10;i++){const r=i%2?13:28,a=i*Math.PI/5-Math.PI/2;c.lineTo(q[0]+r*Math.cos(a),q[1]+r*Math.sin(a))}c.closePath();c.stroke();c.fill()}
+    for(const[w,id]of PL){const q=mp(N[id].x,N[id].y);c.fillStyle="#fff";c.strokeStyle=w==="alien"?GOLD:INK;c.lineWidth=w==="alien"?7:4;c.beginPath();c.arc(q[0],q[1],25,0,7);c.fill();c.stroke();c.drawImage(P[`c-${w}-idle`],q[0]-31,q[1]-34,62,62)}c.restore();c.beginPath();c.roundRect(mx,my,mw,mh,34);c.lineWidth=9;c.strokeStyle=INK;c.stroke();
+    // the players' cards
+    PL.forEach(([w,id,nm,tk,co],i)=>{const cw=440,x=W/2-(cw+26)*2.5+13+i*(cw+26),y=H-(i?168:192);pill(x,y,cw,146,{r:32,lw:9,bg:i?"#fff6e0":GOLD});c.drawImage(P[`c-${w}-idle`],x+8,y-6,150,150);txt(nm,x+160,y+42,44,{f:"b",sw:0,col:INK,al:"left"});c.drawImage(P.ticket,x+158,y+76,62,62*P.ticket.height/P.ticket.width);txt(tk,x+246,y+100,42,{sw:0,col:INK});if(P.token)c.drawImage(P.token,x+288,y+72,52,52);txt(co,x+378,y+100,42,{sw:0,col:INK})})},
+  chars(){size(2560,1560);cam={x:1280,y:780,z:1};c.drawImage(P.sky,-60,0,2680,1572);const pl=["twin_a","p_band","p_green","p_pink","p_ring","twin_b","p_lemon","p_band"],po=["idle","happy","idle","happy","idle","idle","happy","idle"];
+    CH.forEach((k,i)=>{const x=340+(i%4)*627,y=510+Math.floor(i/4)*770,n=pl[i],w=n==="p_ring"?400:n==="p_lemon"?350:262;glow(x,y-190,420,"#ffffff",.22);c.save();const im=P[n],h=w*im.height/im.width;spr(n,x,y-22+(n==="p_ring"?122:n==="p_lemon"?118:131),w);c.restore();shade(x,y+4,84,.35);c.drawImage(P[`c-${k}-${po[i]}`],x-270,y-540*.925,540,540);txt(WHO[k],x,y+110,58)})},
+  clip(t){size(1600,900);const w=wide(),i=L.pads.findIndex(p=>p[2]==="candy3"),q=arc(L.pads[i]),near={x:N.candy3.x+130,y:N.candy3.y+60,z:W/900},u=t<5?-1:cl((t-5)/2.6),e=ease(u),pos=u<0?null:on(q,cl(e)),fol=pos?{x:pos.x,y:pos.y+50,z:W/1000}:near,land={x:N.ice11.x+60,y:N.ice11.y-25,z:W/900};
+    cam=t<3?w:t<4.4?mixc(w,near,ease((t-3)/1.4)):t<5?near:t<7.6?mixc(mixc(near,fol,ease((t-5)/.7)),land,ease((t-6.9)/.7)):t<8.8?land:mixc(land,w,ease((t-8.8)/1.6));
+    const hop=t>4.5&&t<5?1:0,pe=CROWD.filter(p=>p[0]!=="alien");if(t<5)pe.push(["alien","candy3",t>4.3?"happy":"idle",hop*60*Math.sin((t-4.5)*2*Math.PI)]);if(t>=7.6)pe.push(["alien","ice11",t<9.4?"happy":"idle",t<8.6?Math.abs(Math.sin((t-7.6)*2*Math.PI))*40:0]);
+    board(t,{people:pe,fly:{k:"alien",i,u:t<7.6?(u<0?-1:e):-1}});if(t<3||t>10.2)c.save(),c.globalAlpha=t<3?cl((3-t)*3):cl((t-10.2)*3),names(),c.restore()}};
+let o3=0,s3=0;const PL=[["alien","candy3","Sheila",1,17],["cow","ice9","Barry",0,9],["moon","candy10","Maureen",2,4],["robot","lava12","Kev",1,12],["blob","jungle13","Trev",0,21]];
+function steps(a,B){let q=[a],d={[a]:0};for(const k of q){if(B.includes(k))return d[k];for(const m of N[k].next)if(!(m in d)){d[m]=d[k]+1;q.push(m)}}}
+window.go=(k,t)=>{o3=1+steps("ice11",["ice13","jungle3"]);s3=1+steps("candy4",["ice13","jungle3"]);draw[k](t)};
+</script>
