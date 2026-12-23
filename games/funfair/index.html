@@ -51,10 +51,10 @@ button:disabled{opacity:.5;cursor:default}
 #joinUrl{font-weight:800;font-size:1.05rem;overflow-wrap:anywhere;line-height:1.1}
 #roomCode{font:400 3.2rem/1 var(--head);letter-spacing:.14em;margin-right:-.14em;color:var(--red);cursor:default}
 .dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:#bbb}.dot.on{background:var(--green)}.dot.wait{background:var(--gold)}
-.cast .in{flex:1;display:flex;flex-direction:column;gap:.7rem;padding:.8rem 1.1rem 1rem}
+.cast .in{flex:1;min-height:0;display:flex;flex-direction:column;gap:.7rem;padding:.8rem 1.1rem 1rem}
 #players{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:.7rem;min-height:0}
 .seat{position:relative;border:.2rem solid var(--ink);border-radius:1.2rem;background:var(--c,#fff);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;--w:6.7rem;min-height:0}
-.seat .im{margin-bottom:-.5rem;margin-top:auto}
+.seat{container-type:size}.seat b{flex:none}.seat .im{--w:6.7rem;--w:min(6.7rem,calc(100cqh - 2.1rem));margin-bottom:-.5rem;margin-top:auto}
 .seat b{width:100%;background:var(--cream);border-top:.2rem solid var(--ink);text-align:center;font-size:1.3rem;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .4rem;z-index:1}
 .seat.none{background:rgba(29,42,107,.07);border-style:dashed;justify-content:center;gap:.45rem;box-shadow:none;width:auto;font-size:1.15rem;padding:.3rem}.seat.none span{opacity:.65}.seat.none em{font-style:normal;background:var(--blue);color:#fff;border:.15rem solid var(--ink);border-radius:1.2rem;padding:.35rem 1rem}
 .seat.off{filter:grayscale(.8);opacity:.7}
