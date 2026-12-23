@@ -1,0 +1,22 @@
+// node demos.js <ids|all> [seconds] : makes the recordings the TV shows beside how to play (games/funfair/demo.js). MAP=galaxy for the games only the Galaxy has.
+// A pretend person (drivers.js) plays the start of each game a few times over and the best go is kept: every touch, and which frame it came before.
+// Each is then played back from the file and must come out exactly the same. "node demos.js check" only does that, for the ones already made.
+// Make a game's again if how it plays changes. SHOTS=dir saves a picture of each from half-way and the end.
+const mk = require('./shot.js'), fs = require('fs'), path = require('path'), DIR = path.join(__dirname, '../../games/funfair/demos/'), SH = process.env.SHOTS; if (SH) fs.mkdirSync(SH, { recursive: true });
+(async () => { const only = process.argv[2] === 'check', secs = +process.argv[3] || 11, { p, errs, close } = await mk({ width: 390, height: 638 }); await p.evaluate(fs.readFileSync(__dirname + '/drivers.js', 'utf8'));
+  await p.evaluate(() => { const run = Fair.run, c = document.getElementById('cv').getContext('2d');
+    window.__make = async (id, seed, from, to) => { let t = null, L0 = null;
+      Fair.run = (cv, d, o) => { const E = [], L = L0 = run(cv, d, o), st = L.step, V = L.live, R = v => Math.round(v * 10) / 10; let n = 0; t = { h: L.g.H, top: L.g.top, seed: o.seed, n: o.players.length, from, to, e: E };
+        L.step = dt => { if (n >= to || L.phase === 'gone') { t.to = Math.min(to, n); throw 'enough'; } n++; st(dt); };
+        const w = (k, f) => { const q = V[k]; if (q) V[k] = function (...a) { if (this === V && !V.__in) { V.__in = 1; try { E.push([n, ...f(a)]); return q.apply(this, a); } finally { V.__in = 0; } } return q.apply(this, a); }; }, pt = k => a => { const z = a[0] || (a[0] = { x: 0, y: 0, t: 0 }); z.x = R(z.x); z.y = R(z.y); z.t = Math.round((z.t || 0) * 1000) / 1000; return [k, z.x, z.y, Math.round(z.t * 1000)]; };
+        const s0 = V.step; if (s0) V.step = function (dt) { V.__in = 1; try { return s0.call(this, dt); } finally { V.__in = 0; } }; w('down', pt('d')); w('move', pt('m')); w('up', pt('u')); if (V.hold) w('hold', a => [a[1] ? 't' : 'r', a[0], 0, 0]); else w('tap', a => ['t', a[0], 0, 0]); return L; };
+      try { await autoplay(id, .9, seed, []); } catch (e) { if (e !== 'enough') throw e; } finally { Fair.run = run; delete c.fillRect; delete c.moveTo; delete c.lineTo; } const g = L0.g, out = { t, score: g.score }; L0.stop(); return out; };
+    window.__play = async (id, t, chars) => { const d = Fair.byId[id], cv = document.createElement('canvas'); cv.width = 390; cv.height = t.h; const crew = (chars || ['duck', 'floss', 'rat', 'whippy', 'teddy', 'coconut']).slice(0, t.n).map((k, i) => ({ name: Fair.CHARS[k].name, char: k, bot: i })); await Fair.ready(d, crew);
+      const L = run(cv, d, { players: crew, seat: 0, seed: t.seed, music: false, replay: { h: t.h, top: t.top }, onDone() {} }); let e = 0, i = 0; const pics = []; for (; i < t.to; i++) { while (e < t.e.length && t.e[e][0] <= i) L.act(...t.e[e++].slice(1)); L.step(1 / 60); if (i % 2) L.draw(); if (i === Math.floor((t.from + t.to) / 2) || i === t.to - 1) { L.draw(); pics.push(cv.toDataURL('image/jpeg', .75)); } } return { score: L.g.score, phase: L.phase, pics }; }; });
+  const ids = only || process.argv[2] === 'all' ? await p.evaluate(() => Fair.games.filter(d => !d.off && Fair.inTheme(d)).map(d => d.id)) : process.argv[2].split(','); let bad = 0;
+  for (const id of ids) { const f = DIR + id + '.json'; try {
+    let best = only ? { t: JSON.parse(fs.readFileSync(f)) } : null; if (!only) for (let s = 1; s <= 4; s++) { const r = await p.evaluate(a => __make(...a), [id, s, 126, 126 + secs * 60]); if (!best || r.score > best.score) best = r; }
+    const r = await p.evaluate(a => __play(...a), [id, best.t]), want = only ? best.t.score : Math.round(best.score), ok = Math.round(r.score) === want; if (!ok) bad++;
+    if (!only && ok) fs.writeFileSync(f, JSON.stringify(Object.assign(best.t, { score: want }))); if (SH) r.pics.forEach((q, i) => fs.writeFileSync(`${SH}/${id}-${i}.jpg`, Buffer.from(q.split(',')[1], 'base64')));
+    console.log(ok ? 'OK   ' : 'WRONG', id.padEnd(11), 'score', want, 'again', Math.round(r.score), r.phase, 'touches', best.t.e.length, fs.existsSync(f) ? (fs.statSync(f).size / 1000).toFixed(1) + ' kB' : ''); } catch (e) { bad++; console.log('ERR  ', id, String(e).slice(0, 200)); } }
+  console.log([...new Set(errs)].join('\n') || 'no errors'); await close(); process.exitCode = bad ? 1 : 0; })();

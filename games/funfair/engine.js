@@ -145,7 +145,7 @@ window.Fair = (function () {
   // replay: { h, top } plays one back instead: no fingers, no sound, and nothing moves until act() and step() are called. wide: a group game across the TV.
   const DIGIT = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
   function run(canvas, def, opts) {
-    const c = canvas.getContext("2d"), replay = opts.replay, wide = replay && opts.wide, { fx, voice, note, buzz } = replay ? HUSH : LOUD, taping = !!opts.tape;
+    const c = canvas.getContext("2d"), replay = opts.replay, wide = replay && opts.wide, { fx, voice, note, buzz } = replay ? HUSH : LOUD, taping = !!opts.tape, pace = opts.pace || 1; // pace: under 1 for an easier game, where everything happens more slowly
     let frames = "", events = [], frameN = 0, took = 0, inbox = [], says = [], saysWas = "", asking = null, first = null, turn = 0; const log = (...e) => { if (taping) events.push([frameN, ...e]); };
     let H = 700, k = 1, raf = 0, last = 0, phase = "count", clock = 0, dead = false, uid = 0;
     const seed0 = Math.floor(opts.seed == null ? Math.random() * 1e9 : opts.seed), dice = rng(seed0); let botDice = null, round = 0; const rnd = () => (botDice || dice)(), looks = Math.random; // looks: sparkles, which needn't match between phones
@@ -273,7 +273,7 @@ window.Fair = (function () {
       if (replay) { if (first == null) { first = H = replay.h; g.top = replay.top; } k = canvas.width / W; return; }
       // No more dots than a phone has: a tablet's big screen would otherwise be twice the drawing, and cheap ones can't keep up.
       const b = canvas.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2.5, 975 / b.width) * sharp; if (!b.width || !b.height) return;
-      canvas.width = Math.round(b.width * d); canvas.height = Math.round(b.height * d); k = canvas.width / W; H = Math.round(canvas.height / k * 100) / 100; g.top = Math.round((opts.safeTop || 0) * W / b.width) + 62; if (first) log("z", H, g.top); else first = { h: H, top: g.top }; if (live.size) live.size();
+      canvas.width = Math.round(b.width * d); canvas.height = Math.round(b.height * d); k = canvas.width / W; H = Math.round(canvas.height / k * 100) / 100; g.top = Math.round((opts.safeTop || 0) * W / b.width) + 62; if (first) log("z", H, g.top); else first = Object.assign({ h: H, top: g.top }, pace !== 1 && { p: pace }); if (live.size) live.size();
     }
     let sharp = 1, slow = 0, resultSent = false;
     function end() {
@@ -326,7 +326,7 @@ window.Fair = (function () {
     // Small steps, but as many as it takes: on a slow tablet the game must still run at the same speed as on everyone else's phone.
     let owed = 0; // whole thousandths of a second, so a tape can say exactly how long each step was
     function frame(now) {
-      if (dead) return; const gone = Math.max(0, (now - last) / 1000 || 0); last = now; owed = Math.min(400, owed + gone * 1000);
+      if (dead) return; const gone = Math.max(0, (now - last) / 1000 || 0); last = now; owed = Math.min(400, owed + gone * 1000 * pace);
       while (owed >= 1 && !dead) { const ms = Math.min(50, Math.floor(owed)); owed -= ms; step(ms / 1000); }
       if (dead) return; draw(); raf = requestAnimationFrame(frame);
       // Still struggling after a second or so: draw it a bit less sharply.

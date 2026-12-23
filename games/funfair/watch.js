@@ -6,7 +6,7 @@
  * coming in best, and moves to another phone's if that one drops out.
  *
  * A piece of tape: { r: which run (a phone that reloads starts another), n: number of its first frame, f: a digit per frame, e: [frame, what, ...],
- *   end: 1 on the last } and on the first also { h, top: the phone's shape, i: its seat, c: [[name, character], ...] from that seat on }.
+ *   end: 1 on the last } and on the first also { h, top: the phone's shape, p: its pace if it's an easier, slower game, i: its seat, c: [[name, character], ...] from that seat on }.
  * A second TV is sent the same pieces, and everything so far when it joins. */
 window.FairWatch = function () {
   "use strict";
@@ -21,7 +21,7 @@ window.FairWatch = function () {
     if (!q || typeof q !== "object" || no !== mg.m) return; if (m !== mg.m) start(mg); if (!def || !def.tv) return;
     let t = tapes[id]; if (!t || t.r !== q.r) {
       if (q.n !== 0 || !num(q.h, 300, 1400) || !num(q.top, 0, 300) || !num(q.i, 0, 9) || !Array.isArray(q.c) || !q.c.length || q.c.length > 9 || q.c.some(x => !Fair.CHARS[x && x[1]])) return;
-      t = tapes[id] = { r: q.r, h: q.h, top: q.top, i: q.i, c: q.c.map(x => [String(x[0]).slice(0, 20), x[1]]), f: "", e: [], total: 0, at: 0, end: 0 }; drop(id);
+      t = tapes[id] = { r: q.r, h: q.h, top: q.top, p: num(q.p, .5, 1) ? q.p : 1, i: q.i, c: q.c.map(x => [String(x[0]).slice(0, 20), x[1]]), f: "", e: [], total: 0, at: 0, end: 0 }; drop(id);
     }
     if (typeof q.f === "string" && Array.isArray(q.e)) {
       if (q.n > t.f.length || q.n + q.f.length > MAX) t.torn = 1; // a piece never came: nothing after it can be trusted
@@ -31,7 +31,7 @@ window.FairWatch = function () {
     if (q.end) t.end = 1; t.at = performance.now(); if (pass) queue.push([id, no, q]);
   }
   // Another TV has just joined: it needs the lot, from the start.
-  function again() { queue = Object.entries(tapes).filter(([, t]) => !t.torn).map(([id, t]) => [id, m, { r: t.r, n: 0, h: t.h, top: t.top, i: t.i, c: t.c, f: t.f, e: t.e.slice(), end: t.end }]); }
+  function again() { queue = Object.entries(tapes).filter(([, t]) => !t.torn).map(([id, t]) => [id, m, { r: t.r, n: 0, h: t.h, top: t.top, p: t.p, i: t.i, c: t.c, f: t.f, e: t.e.slice(), end: t.end }]); }
 
   /* ---------- playing it back ---------- */
   function drop(id) { const v = views[id]; if (v) { if (v.run) v.run.stop(); if (v.el.parentNode) v.el.parentNode.classList.remove("on"); v.el.remove(); } delete views[id]; if (main === id) main = null; }
@@ -54,7 +54,7 @@ window.FairWatch = function () {
     const t = v.t, b = behind(v); if (!v.going) { if (b < LAG && !t.end) return; v.going = true; v.owed = 0; }
     if (v.i >= t.f.length) { if (!t.end) { v.going = false; waits++; } return; } // ran dry: that phone's link is uneven
     if (b > 3000) { let n = 2500; while (behind(v) > LAG && n-- && v.i < t.f.length) frameOf(v); return; } // a long way back, after a dropout: skip to now
-    v.owed += dt * (b > LAG + 700 ? 1.2 : b < LAG - 500 && !t.end ? .92 : 1);
+    v.owed += dt * t.p * (b > LAG + 700 ? 1.2 : b < LAG - 500 && !t.end ? .92 : 1);
     while (v.i < t.f.length && v.owed >= (ms[t.f[v.i]] || 0) * .5) { v.owed -= ms[t.f[v.i]] || 0; frameOf(v); }
   }
   // Whose tape a group game is shown from: stay with the same one unless it has gone quiet and somebody else's hasn't.

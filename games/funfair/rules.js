@@ -9,8 +9,8 @@
 const MAX = 6, PRICE = 15, START = 8, CASH = 20; // CASH: spare tokens that make a ticket at the very end
 const LENGTHS = { short: { n: 5, name: "Quick go", mins: 15 }, standard: { n: 8, name: "Afternoon out", mins: 25 }, long: { n: 12, name: "All day pass", mins: 40 } };
 // How long each phase lasts, in ms, unless something ends it sooner.
-const T = { intro: 16000, order: 5200, round: 2600, turn: 30000, target: 20000, pickn: 20000, item: 3400, dice: 1700, step: 430, fork: 16000, ticket: 5200, fly: 3000, booth: 3400, slip: 2800, land: 2000, slide: 5200, wheel: 6800, stall: 24000, bought: 2300,
-  tent: 2600, event: 4300, versus: 20000, duel: 5200, mgpick: 5200, mghow: 30000, vote: 15000, mg: 90000, mgres: 7500, duelres: 6000, award: 5600, cash: 7000, end: 3000 };
+const T = { intro: 16000, order: 5200, round: 2600, turn: 30000, target: 20000, pickn: 20000, item: 3400, dice: 1700, step: 430, fork: 16000, ticket: 5200, fly: 3000, booth: 3400, slip: 2800, land: 2000, slide: 5200, wheel: 6800, stall: 24000, passing: 15000, bought: 2300,
+  tent: 2600, event: 4300, versus: 20000, duel: 5200, mgpick: 5200, mghow: 30000, vote: 15000, mg: 90000, mgres: 7500, duelres: 6000, award: 5600, cash: 7000, laughs: 5500, laugh: 1900, end: 3000 }; // laugh: a bit longer for each person
 // What a stall can sell. use: "roll" (before the dice), "target" (pick somebody), "trap" (left behind you), "keep" (works by itself).
 const ITEMS = {
   sauce: { name: "Raspberry Rocket", pic: "sauce", price: 4, use: "roll", what: "Roll two dice this turn." },
@@ -32,6 +32,28 @@ const AWARDS = [
   { id: "wins", name: "Champion of the Stalls", why: "won the most mini-games", unit: "win" }, { id: "earned", name: "Token Tycoon", why: "collected the most tokens", unit: "token" }, { id: "steps", name: "Happiest Feet", why: "walked the furthest", unit: "step" },
   { id: "bins", name: "Down in the Dumps", why: "landed on the most litter bins", unit: "bin" }, { id: "used", name: "Bag of Tricks", why: "used the most items", unit: "item" }, { id: "tents", name: "Curious Customer", why: "went in the most surprise tents", unit: "tent" },
 ];
+// An easier game for little ones (p.easy): games played on your own phone run slower and score a bit extra, and there's a couple of tokens more for the ones played together.
+const EASY = { pace: .8, more: 1.25, tokens: 2 };
+// What the person who came last in a mini-game might get, to help them catch up.
+const GIFTS = ["banana", "duck", "sauce", "mallet", "drum"];
+// Funny awards at the very end: one each, just for fun. v: how much of it somebody did (the most wins, if it's at least min).
+const times = n => n === 1 ? "once" : n === 2 ? "twice" : `${n} times`, avg = p => (p.st.pips || 0) / Math.max(1, p.st.rolls || 0);
+const LAUGHS = [
+  { name: "Mind Your Step", v: p => p.st.slips, min: 1, why: n => `slipped over ${times(n)}` },
+  { name: "Everyone's Favourite Target", v: p => p.st.hits, min: 2, why: n => `got picked on ${times(n)}` },
+  { name: "Proper Little Troublemaker", v: p => p.st.mean, min: 2, why: n => `picked on somebody ${times(n)}` },
+  { name: "Brave Face", v: p => p.st.lasts, min: 2, why: n => `came last ${times(n)} and kept smiling` },
+  { name: "Butterfingers", v: p => p.st.lost, min: 12, why: n => `lost ${n} tokens along the way` },
+  { name: "Shopaholic", v: p => p.st.spent, min: 7, why: n => `spent ${n} tokens on bits and bobs` },
+  { name: "Saving It for Later", v: p => p.items.length, min: 2, why: n => `still has ${n} items in their pocket` },
+  { name: "Mystic Mog", v: p => p.st.guesses, min: 2, why: n => `guessed ${n} showdown winners` },
+  { name: "Not to Be Messed With", v: p => p.st.duels, min: 1, why: n => n === 1 ? "won a showdown" : `won ${n} showdowns` },
+  { name: "Picked the Wrong Fight", v: p => p.st.beaten, min: 1, why: n => n === 1 ? "lost a showdown" : `lost ${n} showdowns` },
+  { name: "Tiny Steps", v: p => p.st.rolls > 3 ? 10 - avg(p) : 0, min: 5, why: (n, p) => `rolled ${avg(p).toFixed(1)} on average` },
+  { name: "Big Roller", v: p => p.st.rolls > 3 ? avg(p) : 0, min: 6, why: n => `rolled ${n.toFixed(1)} on average` },
+  { name: "No Rush, Love", v: p => p.st.goes > 3 ? p.st.waits / p.st.goes / 1000 : 0, min: 7, why: n => `took ${Math.round(n)} seconds to roll the dice` },
+  { name: "Quick on the Draw", v: p => p.st.goes > 3 ? 30 - p.st.waits / p.st.goes / 1000 : 0, min: 26.5, why: n => `rolled the dice in ${(30 - n).toFixed(1)} seconds` },
+], KIND = [["Life and Soul", "was a joy to have around"], ["Good Egg", "played fair all day long"], ["Best Dressed", "looked brilliant from start to finish"], ["Ray of Sunshine", "never stopped smiling"], ["Top Banana", "is simply lovely"], ["Dark Horse", "kept everybody guessing"]];
 const isBot = id => String(id).startsWith("bot-");
 
 // Steps along the arrows from one space to another, and the way there.
@@ -58,8 +80,9 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
 
   function enter(phase, d = {}, ms) { S.k++; S.phase = phase; S.d = d; S.total = S.rem = ms || T[phase]; S.wait = 1200 + rnd() * 1500; say("phase", { phase }); }
   // Tokens in and out. A Lucky Duck keeps the bad things off.
-  function gain(p, n, why) { n = Math.max(-p.tokens, n); p.tokens += n; if (n > 0) p.st.earned += n; if (n) say("tokens", { id: p.id, n, why }); return n; }
+  function gain(p, n, why) { n = Math.max(-p.tokens, n); p.tokens += n; if (n > 0) p.st.earned += n; else count(p, "lost", -n); if (n) say("tokens", { id: p.id, n, why }); return n; }
   function shield(p) { const i = p.items.indexOf("duck"); if (i < 0) return false; p.items.splice(i, 1); say("shield", { id: p.id }); return true; }
+  const count = (p, k, n = 1) => { p.st[k] = (p.st[k] || 0) + n; }; // for the awards. A game saved by an older version may not have them all
   const place = (p, at) => { p.prev = p.at; p.at = at; };
 
   // The first two booths: not on the doorstep, and not next to each other.
@@ -68,7 +91,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   /* ---------- starting ---------- */
   G.newPlayer = (id, name, char, col) => ({ id, name, char, col, on: true, tokens: START, tickets: 0, items: [], at: map.start, prev: null, dice: 0, slow: 0, half: 0, st: { wins: 0, earned: 0, steps: 0, bins: 0, used: 0, tents: 0 } });
   G.start = len => {
-    const L = LENGTHS[len] || LENGTHS.standard; S.players = S.players.map(p => Object.assign(G.newPlayer(p.id, p.name, p.char, p.col), { on: p.on }));
+    const L = LENGTHS[len] || LENGTHS.standard; S.players = S.players.map(p => Object.assign(G.newPlayer(p.id, p.name, p.char, p.col), { on: p.on, easy: p.easy }));
     Object.assign(S, { screen: "game", len, round: 0, rounds: L.n, turn: 0, order: shuffle(S.players.map(p => p.id)), booths: opening(), traps: {}, played: [], mg: null, awards: [], winners: [], k: 0, paused: false });
     enter("intro");
   };
@@ -78,7 +101,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   G.leave = id => {
     const i = S.order.indexOf(id), was = S.order[S.turn] === id; S.players = S.players.filter(p => p.id !== id); if (i < 0) return; S.order.splice(i, 1); if (i < S.turn) S.turn--;
     if (S.players.length < 2) return finish();
-    const g = S.mg, before = ["mgpick", "mghow"].includes(S.phase), mini = !(g && g.duel) && (before || ["mg", "mgres", "cash", "award"].includes(S.phase)), carryOn = () => { if (S.turn >= S.order.length) miniTime(); else turn(); };
+    const g = S.mg, before = ["mgpick", "mghow"].includes(S.phase), mini = !(g && g.duel) && (before || ["mg", "mgres", "cash", "award", "laughs"].includes(S.phase)), carryOn = () => { if (S.turn >= S.order.length) miniTime(); else turn(); };
     if (g && g.duel) { if (![g.duel.a, g.duel.b].includes(id)) return void delete g.duel.backs[id]; S.mg = null; if (!was) S.turn++; return carryOn(); } // half of a showdown has gone, so there isn't one
     // Once a mini-game is going, the phones have already dealt out the seats, so a seat stays put and is played by the TV.
     if (g && S.phase !== "mg") g.who = g.who.filter(q => q !== id); if (g && before && !fits(def(), g.who.length)) return miniTime();
@@ -91,6 +114,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   function turn() { const p = cur(); enter("turn", { dice: 1 + (p.dice ? 1 : 0) }); say("turn", { id: p.id }); }
   function roll(p, nums) {
     const d = S.d; let list = nums; if (!list) { list = [ri(1, p.slow ? 3 : 10)]; for (let i = 1; i < (d.dice || 1); i++) list.push(ri(1, 6)); }
+    if (S.phase === "turn") { count(p, "rolls"); count(p, "pips", list[0]); if (!auto(p) && !d.used) { count(p, "goes"); count(p, "waits", S.total - S.rem); } }
     p.slow = 0; if (d.dice > 1) p.dice = 0; const n = list.reduce((a, b) => a + b, 0); enter("dice", { dice: list, n }); say("rolled", { id: p.id, dice: list, n });
   }
   function useItem(p, i) {
@@ -105,7 +129,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
     say("item", { id: p.id, item: k }); return true;
   }
   function hit(p, v) { // a mallet or a hook lands on somebody
-    const k = S.d.item, dice = S.d.dice, safe = shield(v); let n = 0; const a = p.at, b = v.at; if (!safe) { if (k === "mallet") v.slow = 1; else if (k === "cups") { place(p, b); place(v, a); } else { n = -gain(v, -6, "hook"); gain(p, n, "hook"); } }
+    const k = S.d.item, dice = S.d.dice, safe = shield(v); count(p, "mean"); count(v, "hits"); let n = 0; const a = p.at, b = v.at; if (!safe) { if (k === "mallet") v.slow = 1; else if (k === "cups") { place(p, b); place(v, a); } else { n = -gain(v, -6, "hook"); gain(p, n, "hook"); } }
     enter("item", { item: k, by: p.id, on: v.id, safe, n, a, b, then: "turn", dice }, k === "cups" ? 3900 : 0); say("hit", { item: k, by: p.id, on: v.id, safe });
   }
   function walk(n) { S.go = n; advance(); }
@@ -117,10 +141,21 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   }
   function arrive() {
     const p = cur(), t = S.traps[p.at];
-    if (t && t !== p.id) { delete S.traps[p.at]; const safe = shield(p); say("slip", { id: p.id, safe }); if (!safe) { S.go = 0; gain(p, -5, "banana"); return enter("slip", { by: t }); } }
+    if (t && t !== p.id) { delete S.traps[p.at]; const safe = shield(p); say("slip", { id: p.id, safe }); if (!safe) { S.go = 0; count(p, "slips"); gain(p, -5, "banana"); return enter("slip", { by: t }); } }
     if (S.booths.includes(p.at)) { if (buyTicket(p)) return; }
+    if (S.go > 0 && N[p.at].type === "stall" && passing(p)) return;
     advance();
   }
+  // Stalls sell to anybody going past, if they've a pocket free and can afford something. A bot makes its mind up on the move, so nobody waits for it.
+  const wares = () => shuffle(Object.keys(ITEMS)).slice(0, 3).sort((a, b) => ITEMS[a].price - ITEMS[b].price);
+  function passing(p) {
+    const goods = wares(); if (p.items.length >= 3 || p.tokens < ITEMS[goods[0]].price) return false;
+    if (auto(p)) { const k = isBot(p.id) && rnd() < .5 && fancy(p, goods); if (k) buy(p, k, 1); return !!k; }
+    enter("stall", { goods, pass: 1, left: S.go }, T.passing); say("passing", { id: p.id }); return true;
+  }
+  // What a pretend player would buy: never with the money for a ticket when a booth is near.
+  const fancy = (p, goods) => pick(goods.filter(k => ITEMS[k].price <= p.tokens - (ahead(p.at) < 12 && p.tokens >= PRICE ? PRICE : 0)));
+  const leaveStall = () => S.d.pass ? advance() : nextTurn();
   const priceFor = p => p.half ? Math.ceil(PRICE / 2) : PRICE; G.priceFor = priceFor;
   function buyTicket(p) {
     const cost = priceFor(p); if (p.tokens < cost) { say("short", { id: p.id, need: cost - p.tokens }); return false; }
@@ -133,7 +168,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
     else if (type === "bin") { p.st.bins++; if (shield(p)) enter("land", { type, safe: true, n: 0 }); else enter("land", { type, n: gain(p, -3 * dbl(), "bin") }); }
     else if (type === "helter") { const from = p.at, to = s.to; enter("slide", { from, to }); place(p, to); }
     else if (type === "wheel") { const o = others(p), v = o.length ? pick(o) : null; if (!v) return nextTurn(); enter("wheel", { with: v.id, a: p.at, b: v.at }); }
-    else if (type === "stall") { const goods = shuffle(Object.keys(ITEMS)).slice(0, 3).sort((a, b) => ITEMS[a].price - ITEMS[b].price); enter("stall", { goods }); }
+    else if (type === "stall") enter("stall", { goods: wares() });
     else if (type === "tent") { p.st.tents++; enter("tent"); }
     else if (type === "showdown") { const o = others(p); if (!o.length) return nextTurn(); if (o.length === 1) return duel(p, o[0]); enter("versus", {}); }
     else nextTurn();
@@ -178,7 +213,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   function pickForThem() { const m = S.mg; undecided().forEach(p => { m.duel.backs[p.id] = pick(m.who); (m.duel.luck = m.duel.luck || {})[p.id] = 1; }); }
   // A phone playing a mini-game reports in about once a second. If it goes quiet (locked, or lost its signal) nobody waits for it.
   const awake = id => S.mg.beat[id] == null || S.clock - S.mg.beat[id] < 7000;
-  function startMini() { S.mg.m = S.k + 1; S.mg.beat = Object.fromEntries(needed().map(id => [id, S.clock + 4000])); S.mg.pts = null; const d = def(); enter("mg", {}, ((d.secs > 0 ? d.secs : d.most || 80) + 22) * 1000); }
+  function startMini() { S.mg.m = S.k + 1; S.mg.beat = Object.fromEntries(needed().map(id => [id, S.clock + 4000])); S.mg.pts = null; const d = def(); enter("mg", {}, ((d.secs > 0 ? d.secs : d.most || 80) * (!d.group && needed().some(id => by(id).easy) ? 1 / EASY.pace : 1) + 22) * 1000); }
   function shareTab() {
     const m = S.mg, t = m.tabs; if (!t) return; for (const r of Object.keys(t).map(Number)) { if (m.tab && m.tab.r >= r) continue; const got = t[r], need = needed().filter(awake); if (!need.length || need.some(id => got[id] === undefined)) continue;
       const first = Object.keys(got.guess)[0], guess = got.guess[first] || {}; m.tab = { r, all: m.who.map((id, s) => got[id] !== undefined ? got[id] : guess[s] === undefined ? null : guess[s]) }; say("share", {}); return true; }
@@ -191,19 +226,23 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   function checkMini(force) {
     const m = S.mg; if (S.phase !== "mg") return; const need = needed(), left = need.filter(id => m.done[id] == null && awake(id)); if (left.length && !force) return;
     const res = {}, group = def().group && m.all; m.who.forEach((id, s) => { const p = by(id); if (!p) return; res[id] = group ? m.all[s] || 0 : m.done[id] != null ? m.done[id] : auto(p) && isBot(id) ? botScore(id) : m.live[id] || 0; });
+    const boost = def().group ? [] : m.who.filter(id => res[id] > 0 && by(id).easy); boost.forEach(id => { const v = Math.ceil(res[id] * EASY.more); res[id] = /^%/.test(def().unit) ? Math.max(res[id], Math.min(100, v)) : v; });
     const ids = m.who.filter(id => res[id] != null), at = Object.fromEntries(ids.map(id => [id, 1 + ids.filter(q => res[q] > res[id]).length]));
     if (m.duel) {
       const [a, b] = [by(m.duel.a), by(m.duel.b)]; if (!a || !b) { S.mg = null; return nextTurn(); } const w = res[a.id] === res[b.id] ? null : res[a.id] > res[b.id] ? a : b, l = w === a ? b : a; let n = 0;
-      if (w) { n = -gain(l, -8, "duel"); gain(w, Math.max(5, n), "duel"); w.st.wins++; } else { gain(a, 3, "duel"); gain(b, 3, "duel"); }
-      const right = Object.keys(m.duel.backs).filter(id => w && m.duel.backs[id] === w.id && by(id)); right.forEach(id => gain(by(id), 3, "back")); enter("duelres", { res, win: w ? w.id : null, n, right }); return say("duelres", { win: w && w.id });
+      if (w) { n = -gain(l, -8, "duel"); gain(w, Math.max(5, n), "duel"); w.st.wins++; count(w, "duels"); count(l, "beaten"); } else { gain(a, 3, "duel"); gain(b, 3, "duel"); }
+      const right = Object.keys(m.duel.backs).filter(id => w && m.duel.backs[id] === w.id && by(id)); right.forEach(id => { gain(by(id), 3, "back"); if (!(m.duel.luck || {})[id]) count(by(id), "guesses"); }); enter("duelres", { res, win: w ? w.id : null, n, right, boost }); return say("duelres", { win: w && w.id });
     }
     // Nobody's phone finished a group game: call it off, and give everyone a little something.
     if (def().group && !m.all && ids.some(id => !auto(by(id)))) { const won = {}; ids.forEach(id => { won[id] = gain(by(id), 3, "mini"); }); enter("mgres", { res, at, won, off: 1 }); return say("mgres", { win: [] }); }
     // coop: everybody won together, or nobody did. It's nobody's own win, so it doesn't count towards the awards or a bonus dice.
     if (def().coop) { const team = ids.every(id => res[id] > 0) ? 1 : 0, won = {}; ids.forEach(id => { won[id] = gain(by(id), team ? TEAM : 2, "mini"); }); enter("mgres", { res, at, won, team }); return say("mgres", { win: team ? ids : [], team }); }
     // Scoring nothing never wins more than 3, however many others drew with you.
-    const pr = PRIZES[Math.max(2, Math.min(6, ids.length))], won = {}; ids.forEach(id => { const p = by(id), k = at[id]; won[id] = gain(p, res[id] > 0 ? pr[k - 1] || 2 : Math.min(3, pr[k - 1] || 2), "mini"); if (k === 1) { p.st.wins++; if (ids.some(q => at[q] > 1)) p.dice = 1; } });
-    enter("mgres", { res, at, won }); say("mgres", { win: ids.filter(id => at[id] === 1) });
+    const pr = PRIZES[Math.max(2, Math.min(6, ids.length))], won = {}; ids.forEach(id => { const p = by(id), k = at[id]; won[id] = gain(p, res[id] > 0 ? pr[k - 1] || 2 : Math.min(3, pr[k - 1] || 2), "mini"); if (k === 1) { p.st.wins++; if (ids.some(q => at[q] > 1)) p.dice = 1; } if (def().group && p.easy) won[id] += gain(p, EASY.tokens, "mini"); });
+    // Whoever came last gets a little something to use. If that's a few of them, it goes to the one who is furthest behind. There'd be no turn left to use it on after the last one.
+    const worst = Math.max(...ids.map(id => at[id])), tail = worst > 1 ? ids.filter(id => at[id] === worst) : [], l = rich(), v = tail.map(by).sort((a, b) => l.indexOf(b) - l.indexOf(a))[0]; tail.forEach(id => count(by(id), "lasts")); let gift;
+    if (v && S.round < S.rounds && v.items.length < 3) { const k = pick(GIFTS); v.items.push(k); gift = { id: v.id, item: k }; }
+    enter("mgres", { res, at, won, boost, gift }); say("mgres", { win: ids.filter(id => at[id] === 1) });
   }
 
   /* ---------- the end ---------- */
@@ -212,9 +251,16 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   const clear = a => { const v = S.players.map(p => p.st[a.id]), hi = Math.max(...v), n = v.filter(x => x === hi).length; return hi > 0 && n < 3 && n < v.length; };
   function awards() {
     const ok = shuffle(AWARDS.slice(1)).filter(clear).slice(0, 1); if (clear(AWARDS[0])) ok.unshift(AWARDS[0]);
-    S.awards = ok.map(a => { const hi = Math.max(...S.players.map(p => p.st[a.id])); return { id: a.id, who: S.players.filter(p => p.st[a.id] === hi).map(p => p.id), n: hi }; }); if (!S.awards.length) return finish(); giveAward(0);
+    S.awards = ok.map(a => { const hi = Math.max(...S.players.map(p => p.st[a.id])); return { id: a.id, who: S.players.filter(p => p.st[a.id] === hi).map(p => p.id), n: hi }; }); if (!S.awards.length) return laughs(); giveAward(0);
   }
-  function giveAward(i) { const a = S.awards[i]; if (!a) return finish(); enter("award", { i }); a.who.forEach(id => { const p = by(id); if (p) p.tickets++; }); say("award", { i }); }
+  function giveAward(i) { const a = S.awards[i]; if (!a) return laughs(); enter("award", { i }); a.who.forEach(id => { const p = by(id); if (p) p.tickets++; }); say("award", { i }); }
+  // Whoever has the fewest to choose from goes first, so that as many as possible get one they've earned.
+  function laughs() {
+    const can = {}, got = {}, used = new Set(); S.players.forEach(p => { can[p.id] = []; });
+    LAUGHS.forEach((a, i) => { const v = S.players.map(p => +a.v(p) || 0), hi = Math.max(...v); if (hi >= a.min && v.filter(x => x === hi).length === 1) can[S.players[v.indexOf(hi)].id].push([i, hi]); });
+    const spare = shuffle(KIND); shuffle(S.players).sort((a, b) => can[a.id].length - can[b.id].length).forEach(p => { const c = pick(can[p.id].filter(([i]) => !used.has(i))); if (c) { used.add(c[0]); got[p.id] = [LAUGHS[c[0]].name, LAUGHS[c[0]].why(c[1], p)]; } else got[p.id] = spare.pop() || KIND[0]; });
+    enter("laughs", { l: rich().reverse().map(p => [p.id, ...got[p.id]]) }, T.laughs + T.laugh * S.players.length); say("laughs", { n: S.players.length });
+  }
   function finish() { const l = rich(); S.winners = l.filter(p => l[0] && p.tickets === l[0].tickets && p.tokens === l[0].tokens).map(p => p.id); S.screen = "final"; S.mg = null; enter("end"); say("final", {}); }
   G.finish = finish;
 
@@ -231,7 +277,8 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
       case "step": return arrive();
       case "ticket": return moveBooth(p.at);
       case "booth": return d.tent ? nextTurn() : advance();
-      case "slip": case "land": case "slide": case "bought": return nextTurn();
+      case "bought": return leaveStall();
+      case "slip": case "land": case "slide": return nextTurn();
       case "wheel": { const v = by(d.with); if (v) { const a = p.at; place(p, v.at); place(v, a); say("swap", { a: p.id, b: v.id }); } return nextTurn(); }
       case "tent": return openTent();
       case "event": if (d.run) return walk(d.run); if (d.booth) { moveBooth(near(p.at)); S.d.tent = 1; return; } return nextTurn();
@@ -243,6 +290,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
       case "mgres": S.mg = null; return nextRound();
       case "cash": return awards();
       case "award": return giveAward(d.i + 1);
+      case "laughs": return finish();
     }
   }
   // Choices made for a pretend player, or for someone who has run out of time.
@@ -255,10 +303,10 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
     if (S.phase === "target") { const l = others(p).sort((a, b) => S.d.item === "hook" ? b.tokens - a.tokens : S.d.item === "cups" ? far(a.at) - far(b.at) : b.tickets - a.tickets || b.tokens - a.tokens); return l.length ? hit(p, d.item === "cups" || rnd() < .7 ? l[0] : pick(l)) : enter("turn", { dice: d.dice, used: 1 }); }
     if (S.phase === "pickn") { const near = ahead(p.at), n = near <= 10 ? near : ri(6, 10); return roll(p, [n]); }
     if (S.phase === "fork") { const w = d.ways.slice().sort((a, b) => a.d - b.d); S.way = p.tokens >= priceFor(p) || rnd() < .6 ? w[0].id : pick(w).id; return advance(); }
-    if (S.phase === "stall") { const can = d.goods.filter(k => ITEMS[k].price <= p.tokens - (ahead(p.at) < 12 && p.tokens >= PRICE ? PRICE : 0)); return isBot(p.id) && can.length && p.items.length < 3 && rnd() < .8 ? buy(p, pick(can)) : nextTurn(); }
+    if (S.phase === "stall") { const k = isBot(p.id) && p.items.length < 3 && rnd() < .8 && fancy(p, d.goods); return k ? buy(p, k, d.pass) : leaveStall(); }
     if (S.phase === "versus") return duel(p, pick(others(p)));
   }
-  function buy(p, k) { const it = ITEMS[k]; p.tokens -= it.price; p.items.push(k); enter("bought", { item: k }); say("bought", { id: p.id, item: k }); }
+  function buy(p, k, pass) { const it = ITEMS[k]; p.tokens -= it.price; count(p, "spent", it.price); p.items.push(k); enter("bought", { item: k, pass }); say("bought", { id: p.id, item: k }); }
 
   G.tick = ms => {
     if (!S || S.paused || S.screen !== "game") return false; const k = S.k; S.clock = (S.clock || 0) + ms; S.rem -= ms;
@@ -287,7 +335,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
     } else if (S.phase === "target" && a === "to") { const v = by(m.id2); if (v && v !== p) { hit(p, v); return true; } }
     else if (S.phase === "pickn" && a === "n" && Number.isInteger(m.n) && m.n >= 1 && m.n <= 10) { roll(p, [m.n]); return true; }
     else if (S.phase === "fork" && a === "fork" && d.ways.some(w => w.id === m.to)) { S.way = m.to; advance(); return true; }
-    else if (S.phase === "stall" && a === "buy") { if (m.i < 0) { nextTurn(); return true; } const k = d.goods[m.i]; if (k && p.items.length < 3 && p.tokens >= ITEMS[k].price) { buy(p, k); return true; } }
+    else if (S.phase === "stall" && a === "buy") { if (m.i < 0) { leaveStall(); return true; } const k = d.goods[m.i]; if (k && p.items.length < 3 && p.tokens >= ITEMS[k].price) { buy(p, k, d.pass); return true; } }
     else if (S.phase === "versus" && a === "to") { const v = by(m.id2); if (v && v !== p) { duel(p, v); return true; } }
     return false;
   };
@@ -295,6 +343,6 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   G.skipMini = () => { const g = S.mg; if (!g || !["mgpick", "duel", "mghow", "mg"].includes(S.phase)) return; const d = choose(!!g.duel); setMini(d, g.who, g.duel && Object.assign(g.duel, { backs: {}, luck: {} })); enter("mghow", g.duel ? { duel: 1 } : {}, g.duel ? T.vote : 0); };
   G.next = next; return G;
 }
-const api = { create, ITEMS, SPACES, LENGTHS, AWARDS, PRICE, START, CASH, MAX, T, isBot, paths };
+const api = { create, EASY, ITEMS, SPACES, LENGTHS, AWARDS, PRICE, START, CASH, MAX, T, isBot, paths };
 if (typeof module !== "undefined" && module.exports) module.exports = api; else root.FairRules = api;
 })(typeof window !== "undefined" ? window : globalThis);
