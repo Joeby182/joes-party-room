@@ -38,7 +38,7 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
 .ff p.hint{font-size:16px;line-height:1.15}.ff p.hint.now{animation:ffHint .9s;background:#ffc42e;border-radius:12px}@keyframes ffHint{0%,60%{transform:none}10%,30%,50%{transform:translateX(-7px)}20%,40%{transform:translateX(7px)}}
 .ff .cap{border-top:3px dashed rgba(29,42,107,.35);padding-top:9px;display:grid;gap:8px}.ff .cap .r{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ff .bots{display:grid;grid-template-columns:62px 1fr 62px;align-items:center;text-align:center;font-weight:800;font-size:20px;color:#1d2a6b}.ff .cap .bots button{font:400 28px/1 Chango,system-ui;min-height:48px;padding:0}.ff .cap .r3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.ff .cap button{min-height:50px;font-size:17px;border-width:3px}.ff .cap button.go{font-size:23px;min-height:62px}.ff .cap button[aria-pressed=true]{background:#ffc42e}.ff .cap small{font-weight:700;display:block;font-size:13px}
 .ff .rows{display:grid;gap:6px}.ff .rows div{display:flex;align-items:center;gap:10px;background:#fff6e0;border:3px solid #1d2a6b;border-radius:14px;padding:2px 12px;font-weight:800;font-size:18px}.ff .rows span{flex:1;text-align:left}.ff .rows .mine{background:#ffc42e}.ff .rows img{height:22px}.ff .rows img.f{height:38px}
-#ffPlay{position:fixed;inset:0;z-index:60;background:#1d2a6b;touch-action:none;display:grid;justify-content:center;align-content:center;-webkit-user-select:none;user-select:none}#ffPlay canvas{display:block;touch-action:none}
+#ffPlay{position:fixed;inset:0;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);z-index:60;background:#1d2a6b;touch-action:none;display:grid;justify-content:center;align-content:safe center;-webkit-user-select:none;user-select:none}#ffPlay canvas{display:block;touch-action:none}
 @media (max-width:350px){.ff .cap .r3 button{font-size:14.5px;padding:6px 2px}}
 @media (max-height:640px){.ff .me{width:min(46vw,22vh)}.ff .items div.it small{font-size:13.5px}body.fair .wrap{padding:8px 12px 10px;gap:7px}.ff{gap:8px}.ff .hd{font-size:25px}.ff .hd.xl{font-size:34px}.ff p{font-size:17px}.ff button.go{min-height:58px;font-size:23px}.ff .dice{min-height:120px}.ff .items button{min-height:50px}.ff .dice.lo{min-height:84px}.ff .lo:not(.two2) button.die{width:min(44vw,25vh);font-size:min(24vw,13vh)}.ff .items button small{font-size:13px}.ff .items button{padding-top:3px;padding-bottom:3px}.ff .nums button{min-height:54px}.ff .who2 button{min-height:54px;font-size:20px}.ff .who2 img.f{width:46px;height:46px}.ff .chars{gap:6px}.ff .chars img{width:74%;margin:0 auto}.ff .cap button{min-height:46px}.ff .cap button.go{min-height:52px}}
 `;
@@ -87,7 +87,7 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
   }
   async function start(S, g, i) {
     const d = Fair.byId[g.id], l = crew(S, g, i), me = play = { m: g.m, over: false }, n = l.length, send = ctx.send; if (!d) return;
-    const el = document.createElement("div"); el.id = "ffPlay"; el.innerHTML = "<canvas></canvas>"; document.body.appendChild(el); me.el = el; el.addEventListener("pointerdown", () => Fair.unlock()); size(); await Fair.ready(d, l); if (play !== me) return;
+    const el = document.createElement("div"); el.id = "ffPlay"; el.innerHTML = "<canvas></canvas>"; document.body.appendChild(el); me.el = el; el.addEventListener("pointerdown", () => Fair.unlock()); if (document.activeElement) document.activeElement.blur(); if (window.ResizeObserver) new ResizeObserver(size).observe(el); size(); await Fair.ready(d, l); if (play !== me) return;
     let said, saidAt = 0; const beat = () => { if (!me.over && ctx) send({ t: "live", m: g.m, v: me.run ? me.run.g ? me.run.g.score : 0 : 0 }); }; me.beat = setInterval(beat, 1000);
     const net = { table(r, v, bots, cb) { wantTab = { r, v, bots, cb }; send({ t: "tab", m: g.m, r, v, b: bots }); if (ctx) mini(ctx.S, ctx.S.players.find(x => x.id === ctx.me.id)); }, share(v) { const j = JSON.stringify(v), t = Date.now(); if (j === said || t - saidAt < 250) return; said = j; saidAt = t; send({ t: "live", m: g.m, v: me.run && me.run.g ? me.run.g.score : 0, s: v }); }, heard: s => { const q = ctx && ctx.S.mg; return q && q.says ? q.says[s] : null; } };
     me.run = Fair.run(el.firstChild, d, { players: l, seed: g.seed, seat: i, music: false, net: d.group ? net : undefined, safeTop: 0, onDone(r) {
@@ -96,8 +96,14 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
     } });
   }
   function end(again) { const p = play; if (!p) return; clearInterval(p.beat); wantTab = null; if (p.run) p.run.stop(); if (p.el) { p.el.remove(); deaf = Date.now() + 1000; } play = null; key = ""; }
-  function size() { const el = $("ffPlay"); if (!el) return; const w = innerWidth, h = innerHeight, cw = Math.min(w, h * .66), c = el.firstChild; c.style.width = cw + "px"; c.style.height = Math.min(h, cw * 2.3) + "px"; }
-  addEventListener("resize", size);
+  // Fit the part of the screen you can really see. The box is pinned to that, so it is measured rather than trusting innerHeight, which
+  // on Android tablets can include what's behind the browser's bars. Its padding keeps clear of the tablet's own buttons.
+  function size() {
+    const el = $("ffPlay"); if (!el) return; const q = getComputedStyle(el), v = visualViewport, room = (a, b, c) => Math.min(a, b || a, v && v.scale === 1 ? c : a);
+    const w = room(el.clientWidth, innerWidth, v && v.width) - parseFloat(q.paddingLeft) - parseFloat(q.paddingRight), h = room(el.clientHeight, innerHeight, v && v.height) - parseFloat(q.paddingTop) - parseFloat(q.paddingBottom), cw = Math.min(w, h * .66), c = el.firstChild;
+    const W = cw + "px", H = Math.min(h, cw * 2.3) + "px"; if (c.style.width === W && c.style.height === H) return; c.style.width = W; c.style.height = H; if (play && play.run && play.run.size) play.run.size();
+  }
+  addEventListener("resize", size); if (window.visualViewport) visualViewport.addEventListener("resize", size);
 
   /* ---------- the screens ---------- */
   const arrow = '<svg viewBox="0 0 100 100"><path d="M10 34h42V10l40 40-40 40V66H10z" fill="#fff" stroke="#1d2a6b" stroke-width="7" stroke-linejoin="round"/></svg>';
