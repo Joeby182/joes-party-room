@@ -6,7 +6,7 @@ const W = WillGames, COLS = 6, ROWS = 8, ALL = COLS * ROWS, LIMIT = 32000, SHOW 
 const far = (a, b) => Math.hypot(a % COLS - b % COLS, Math.floor(a / COLS) - Math.floor(b / COLS));
 // How brightly the lantern burns: 6 is him, 0 is nowhere near.
 const heat = (a, b) => { const d = far(a, b); return d === 0 ? 6 : d < 1.5 ? 5 : d < 2.5 ? 4 : d < 3.7 ? 3 : d < 5 ? 2 : d < 6.6 ? 1 : 0; };
-const COLOURS = { vivienne: "#e9dcc0", gideon: "#9a6b3f", hester: "#cfa8ff", rupert: "#e2475a", cassius: "#ffe27a", ivy: "#7fb6f0", dolores: "#35c9b4", tommy: "#ff9c4a" };
+const COLOURS = { vivienne: "#e9dcc0", gideon: "#c98f55", hester: "#cfa8ff", rupert: "#e2475a", cassius: "#ffe27a", ivy: "#7fb6f0", dolores: "#35c9b4", tommy: "#ff9c4a" };
 function fresh(M, k) { let g; do g = k.ri(0, ALL - 1); while (M.was != null && far(g, M.was) < 3); M.was = M.him = g; M.ph = "dig"; M.t = 0; M.wrong = k.shuffle(Array.from({ length: ALL }, (_, i) => i).filter(i => far(i, g) > 1.5)).slice(0, 5); M.h = Array.from({ length: k.n }, () => []); M.dig = Array(k.n).fill(null); M.at = Array(k.n).fill(0); M.free = Array(k.n).fill(0); M.think = Array.from({ length: k.n }, () => 800 + k.rnd() * 1500); M.skill = Array.from({ length: k.n }, () => .3 + k.rnd() * .6); M.end = 0; M.won = null; }
 W.add({
   id: "bury", name: "Bury Him Again", kind: "nerve", ms: ROUNDS * (LIMIT + SHOW) + 5000,

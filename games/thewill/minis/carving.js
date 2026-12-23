@@ -44,6 +44,7 @@ W.add({
   pub: M => ({ ph: M.ph, t: M.t, cut: M.cut, cuts: CUTS, j: M.order[M.cut], want: M.want, left: M.ph === "cut" ? Math.max(0, TIME - M.t) : 0, at: M.p.map(p => p.filter(v => v != null).length), fin: M.fin.map(f => f ? 1 : 0), pts: M.pts.map(Math.round), res: M.res, p: M.res ? M.p.map(p => p.map(v => Math.round(v * 1000) / 1000)) : null }),
   priv: (M, s) => ({ p: M.ph === "cut" ? M.p[s].map(v => v == null ? null : Math.round(v * 1000) / 1000) : null }),
   tv(who) {
+    JOINTS.forEach(j => W.pic(j.pic)); W.pic("m-knife");
     let shown = 0, was = ""; const seen = who.map(() => 0), saw = who.map(() => 0);
     return function draw(c, M, dt) {
       const key = M.ph + M.cut, J = JOINTS[M.j]; if (key !== was) { was = key; shown = M.t; } else shown += dt; W.cover(c, "m-carvery", 0, 0, 1600, 900); c.fillStyle = M.ph === "show" ? "rgba(10,5,3,.62)" : "rgba(10,5,3,.28)"; c.fillRect(0, 0, 1600, 900);
@@ -64,7 +65,7 @@ W.add({
     };
   },
   phone(el, x) {
-    el.innerHTML = '<div class="cv"><style>#twMini .cv canvas{flex:1;width:100%;min-height:0;touch-action:none}#twMini .cv .sub{min-height:1.3em}</style><p class="hd"></p><canvas></canvas><p class="sub"></p></div>'; const cv = el.querySelector("canvas"), c = cv.getContext("2d"), hd = el.querySelector(".hd"), sub = el.querySelector(".sub");
+    el.innerHTML = '<div class="cv"><style>#twMini .cv canvas{flex:1;width:100%;min-height:0;touch-action:none}#twMini .cv .sub{min-height:1.3em}</style><p class="hd"></p><canvas></canvas><p class="sub"></p></div>'; const cv = el.querySelector("canvas"), c = cv.getContext("2d"), hd = el.querySelector(".hd"), sub = el.querySelector(".sub"); JOINTS.forEach(j => W.pic(j.pic)); W.pic("m-knife"); // fetched before the first cut, so no joint turns up late
     let M0 = null, cut = -1, p = [], out = [], deep = 0, at = .3, grab = null, py = 0, fin = 0, alive = true, sentAt = 0, moved = 0, dir = 0;
     const size = () => { const r = Math.min(2, devicePixelRatio || 1), b = cv.getBoundingClientRect(); cv.width = Math.round(b.width * r); cv.height = Math.round(b.height * r); }, J = () => JOINTS[M0.j], box = () => { const w = cv.width * .94, h = Math.min(w / J().r, cv.height * .62), ww = h * J().r; return [(cv.width - ww) / 2, cv.height * .53 - h / 2, ww, h]; };
     const spot = e => { const b = cv.getBoundingClientRect(), q = box(); return [((e.clientX - b.left) / b.width * cv.width - q[0]) / q[2], ((e.clientY - b.top) / b.height * cv.height - q[1]) / q[3]]; };
