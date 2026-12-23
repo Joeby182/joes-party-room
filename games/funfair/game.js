@@ -238,8 +238,8 @@ let painted = 0; // when the board was last drawn
 function frame(now) {
   requestAnimationFrame(frame); const dt = tick(now), s = S(), cv = $("cv"), covered = s.screen === "game" && ["mg", "mgres", "duelres"].includes(s.phase); FairSpeed.tick(dt, s.screen === "lobby" ? "Start page" : covered ? "Mini-games" : "Board"); FairDemo.frame(now, s.screen === "game" && ["mgpick", "duel", "mghow"].includes(s.phase) && G.def(), s, draw); W.frame(now, s.screen === "game" && s.phase === "mg" && s.mg, s.paused);
   if (cv.hidden !== covered) cv.hidden = covered; if (covered) { painted = now; return B.clear(); } // a mini-game covers the whole board, so the TV needn't paint it underneath
-  if (s.screen === "lobby" && now - painted < 25) return; const gap = Math.min(s.screen === "lobby" ? 100 : 60, now - painted); painted = now; // only drifting by behind the start page: 30 pictures a second is plenty
-  B.frame(s, s.rem, s.paused ? 0 : gap / 1000);
+  const calm = s.screen === "lobby" || FairDemo.on; if (calm && now - painted < 25) return; const gap = Math.min(calm ? 100 : 60, now - painted); painted = now; // only drifting by behind the start page or a how-to-play demo: 30 pictures a second is plenty
+  B.frame(s, s.rem, s.paused ? 0 : gap / 1000, calm);
 }
 setInterval(() => { if (document.hidden && performance.now() - lastT > 200) tick(performance.now()); }, 250);
 
