@@ -13,7 +13,7 @@ body.will .wrap{padding:10px 16px 14px;gap:9px}body.will .who{font-size:19px}bod
 .tw button.go{background:#a8131b;border-color:#e0563f;color:#fff3dc;font:400 25px/1.1 "EB Garamond","IM Fell English",Georgia,serif;min-height:66px}.tw button.sel,.tw button[aria-pressed=true]{background:#efb94f;color:#2a1a10;border-color:#fff3dc}
 .tw .port{align-self:center;width:min(58vw,30vh);aspect-ratio:4/5;border-radius:8px;background:#120c09 50% 20%/cover;box-shadow:0 0 30px #000}.tw .port.sm{width:min(34vw,19vh)}.tw .port.dead{filter:grayscale(1) sepia(1) hue-rotate(165deg) saturate(1.6)}
 .tw .paper{background:linear-gradient(#f4e7c9,#dcc695);color:#2a1a10;border-radius:6px;padding:14px 16px;box-shadow:0 6px 22px rgba(0,0,0,.6);display:grid;gap:8px;text-align:center}.tw .paper .q{font:italic 400 24px/1.2 "EB Garamond","IM Fell English",Georgia,serif;color:#7a0d12}
-.tw .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tw .grid button{min-height:58px;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.tw .grid small{font-weight:500;font-size:14.5px;opacity:.85}.tw .grid .z{border-color:#efb94f;box-shadow:inset 0 0 14px rgba(239,185,79,.3)}.tw .grid .z.sel{box-shadow:none}.tw .grid .z small{color:#efb94f;font-weight:700;opacity:1}.tw .grid .z.sel small{color:#5a1208}
+.tw .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tw .grid.three{grid-template-columns:repeat(3,1fr)}.tw .grid button{min-height:58px;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.tw .grid small{font-weight:500;font-size:14.5px;opacity:.85}.tw .grid .z{border-color:#efb94f;box-shadow:inset 0 0 14px rgba(239,185,79,.3)}.tw .grid .z.sel{box-shadow:none}.tw .grid .z small{color:#efb94f;font-weight:700;opacity:1}.tw .grid .z.sel small{color:#5a1208}
 .tw .list{display:grid;gap:8px}.tw .list button{display:flex;align-items:center;gap:11px;text-align:left;min-height:56px;padding:4px 12px 4px 6px;font-size:20px}.tw .list i,.tw .f{width:46px;height:46px;border-radius:50%;background:#120c09 center/cover;flex:none}.tw .list span{flex:1;overflow:hidden;text-overflow:ellipsis}.tw .list small{display:block;font-weight:500;font-size:14.5px;opacity:.85;line-height:1.15}
 .tw .list.two{grid-template-columns:1fr 1fr}.tw .list.two button{font-size:17px;gap:8px}
 .tw .big3{display:grid;gap:10px}.tw .big3 button{min-height:min(15vh,104px);font:400 29px/1 "EB Garamond","IM Fell English",Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.tw .big3 small{font:500 16px/1.15 "Alegreya Sans"}
@@ -41,10 +41,13 @@ body.will .wrap{padding:10px 16px 14px;gap:9px}body.will .who{font-size:19px}bod
     return loading = FILES.reduce((p, f) => p.then(() => one(f)), Promise.resolve()).then(() => { WillGames.base = BASE; ready = true; if (ctx) render(ctx); }).catch(() => { loading = null; setTimeout(() => ctx && load(), 2500); });
   }
   let ready = false;
+  let hereAt = 0;
   function render(c) {
     ctx = c; document.body.className = "will"; load(); if (!bound) { bound = true; document.addEventListener("click", click); }
     if (!ready) { $("game").innerHTML = '<div class="tw"><div class="sp"></div><p class="hd">Lighting the candles…</p><div class="sp"></div></div>'; key = ""; return; }
     const { S, me } = c, p = S.players.find(x => x.id === me.id), card = S.cards && S.cards[me.id];
+    // The relay can report an old, dead link as lost just after this phone has come back on a new one. If the TV thinks we've gone, say we haven't.
+    if (p && !p.on && Date.now() - hereAt > 1500) { hereAt = Date.now(); c.send({ t: "join", name: me.name }); }
     // Hand the TV the key to lock this phone's secrets with, until they start arriving.
     if (p && (!card || tvKey !== (S.tvKey || {}).x) && Date.now() - lastKeySend > 2000) { lastKeySend = Date.now(); tvKey = (S.tvKey || {}).x; WillSecret.keys(KEY).then(k => ctx && ctx.send({ t: "key", pub: k.pub })).catch(() => {}); }
     if (card && card !== opened && S.tvKey) { const now = card; WillSecret.open(KEY, S.tvKey, card).then(x => { if (!ctx) return; opened = now; X = x; draw(); }).catch(() => { if (Date.now() - lastKeySend > 2000) tvKey = null; }); if (S.screen === "game" && (!X || X.k !== S.k)) return; } // wait the few thousandths of a second it takes, so nothing out of date flashes up
@@ -103,7 +106,7 @@ body.will .wrap{padding:10px 16px 14px;gap:9px}body.will .who{font-size:19px}bod
       case "hour": case "die": return wait("Watch the TV");
       case "where": {
         const go = me.go || [], z = r => S.now[r], order = go.slice().sort((a, b) => !!z(b) - !!z(a)), now = L.pick !== undefined ? L.pick : me.to; const label = { cash: q => gbp(q.n), seal: () => "Wax seal", clue: () => "Clue", heir: () => "Heirloom" };
-        return `${clk}<p class="hd">Where to?</p>${fresh()}<div class="grid">${order.map(r => btn("act", `${R().ROOMS[r].short || R().ROOMS[r].name}<small>${z(r) ? label[z(r).kind](z(r)) : r === p.at ? "stay here" : S.soon.includes(r) ? "prize next hour" : "dark"}</small>`, r, (z(r) ? "z " : "") + (now === r ? "sel" : ""))).join("")}</div><div class="sp"></div>${now ? '<p class="soft">You can change your mind until everybody’s ready.</p>' : ""}${pocket("where")}`;
+        return `${clk}<p class="hd">Where to?</p>${fresh()}<div class="grid${order.length > 8 ? " three" : ""}">${order.map(r => btn("act", `${R().ROOMS[r].short || R().ROOMS[r].name}<small>${z(r) ? label[z(r).kind](z(r)) : r === p.at ? "stay here" : S.soon.includes(r) ? "prize next hour" : "dark"}</small>`, r, (z(r) ? "z " : "") + (now === r ? "sel" : ""))).join("")}</div><div class="sp"></div>${now ? '<p class="soft">You can change your mind until everybody’s ready.</p>' : ""}${pocket("where")}`;
       }
       case "move": return wait("Off you creep", "Watch the TV.");
       case "talk": case "inquest": case "accuse": {
