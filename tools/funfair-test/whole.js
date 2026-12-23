@@ -1,7 +1,7 @@
 // node whole.js <people> [pretend] [short|standard|long] [chaos] : a whole game between the real TV page and real phone pages.
 // Needs an MQTT broker on ws://localhost:9001 (BROKER=...). Phones tap whatever is on their screen. With "chaos" they also
 // reload, leave, come back and join part-way. Prints every phase that got stuck, anything cut off, errors and the result.
-// GAMES=hide,tug asks for those mini-games first. SPEED=2 runs the clocks faster, PHONE=320x568 TV=1194x760 set the sizes, SHOTS=dir saves a picture of each new kind of screen.
+// MAP=galaxy plays that map. GAMES=hide,tug asks for those mini-games first. SPEED=2 runs the clocks faster, PHONE=320x568 TV=1194x760 set the sizes, SHOTS=dir saves a picture of each new kind of screen.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '../..');
 const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', json: 'application/json', mp3: 'audio/mpeg', png: 'image/png', jpg: 'image/jpeg' };
 const people = +process.argv[2], bots = +(process.argv[3] || 0), len = process.argv[4] || 'short', chaos = process.argv.includes('chaos'), speed = +(process.env.SPEED || 2), size = s => { const [width, height] = s.split('x').map(Number); return { width, height }; };
@@ -20,6 +20,7 @@ const POKE = `(() => { let L = null; const seen = {}; window.__cut = {}; const i
   for (let i = 0; i < people; i++) { await add(i); await tv.waitForTimeout(500); }
   const state = () => tv.evaluate(() => JSON.parse(localStorage.getItem('funfair.v1') || 'null')); for (let i = 0; i < bots; i++) { await tv.click("#players [data-bot]"); await tv.waitForTimeout(150); }
   await tv.waitForFunction(n => document.querySelectorAll('#players .seat:not(.none)').length >= n, people + bots, { timeout: 30000 }).catch(() => errs.add('not everyone got in'));
+  if (process.env.MAP) { await tv.click(`#maps [data-map="${process.env.MAP}"]`); await tv.waitForTimeout(500); }
   await tv.evaluate(l => document.querySelector(`[data-len="${l}"]`).click(), len); await tv.waitForTimeout(300); await tv.click('#startBtn');
   let last = -1, since = Date.now(), games = [], t0 = Date.now(), shot = {}, next = Date.now() + 20000, slow = {}, lastS = null; const note = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(0).padStart(4) + 's', ...a);
   while (Date.now() - t0 < (+process.env.MAX || 540) * 1000) {

@@ -82,7 +82,9 @@ window.Fair = (function () {
   const SPARE = { tap: [520, .06], tick: [900, .05], pop: [700, .09, 200], coin: [980, .18, 1480], right: [660, .25, 990], wrong: [220, .3, 120], whoosh: [300, .18, 700], thud: [120, .16, 60], boing: [180, .3, 520] };
   function fx(name, o) { if (snd && snd.fx(name, o)) return; const s = SPARE[name]; if (s) note(s[0] * ((o && o.rate) || 1), s[1], { to: s[2], vol: .1 }); }
   // The characters never speak: each has its own noises. kind: yay, aww, go
-  const voice = (char, kind, o) => fx(`ch-${char}-${kind}`, o);
+  // The space cast borrow the fair's noises, higher or lower, until they have their own.
+  const BORROW = { alien: ["balloon", 1.3], spaceman: ["coconut", 1.12], robot: ["toffee", .78], moon: ["whippy", .84], star: ["rat", 1.22], cow: ["teddy", .74], rocket: ["floss", 1.28], blob: ["duck", .68] };
+  const voice = (char, kind, o) => { const b = BORROW[char]; fx(`ch-${b ? b[0] : char}-${kind}`, b ? Object.assign({ rate: b[1] }, o) : o); };
   const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
   function setSound(on) { soundOn = on; try { localStorage.setItem("pr.fair.sound", on ? "on" : "off"); } catch (e) {} if (snd) snd.refresh(); }
 

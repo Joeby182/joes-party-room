@@ -26,20 +26,21 @@ button[aria-pressed=true]{background:#ffc42e}#go{background:#e2342d;color:#fff;f
 <body>
 <div id="tvBox"><iframe id="tv" title="The TV" allow="autoplay"></iframe></div><iframe id="ph" title="Your phone" allow="autoplay; screen-wake-lock"></iframe>
 <div id="start"><h1 data-title="full"></h1><p>The TV goes at the top and your phone goes underneath. Pretend players make up the numbers.</p>
-<p>How many pretend players?</p><div class="r" id="n"></div><p>How long?</p><div class="r3" id="l"><button data-v="short">Quick go</button><button data-v="standard">Afternoon out</button><button data-v="long">All day pass</button></div>
+<p>How many pretend players?</p><div class="r" id="n"></div><p>Which map?</p><div class="r" id="m" style="grid-template-columns:1fr 1fr"><button data-v="funfair">Funfair</button><button data-v="galaxy">Galaxy</button></div><p>How long?</p><div class="r3" id="l"><button data-v="short">Quick go</button><button data-v="standard">Afternoon out</button><button data-v="long">All day pass</button></div>
 <button id="go">Let's play</button><p id="msg"></p><a href="try.html">Just the mini-games</a></div>
 <script>
 {
-  const $ = id => document.getElementById(id); let n = 3, len = "short";
+  const $ = id => document.getElementById(id); let n = 3, len = "short", map = new URLSearchParams(location.search).get("map") === "galaxy" ? "galaxy" : "funfair";
   $("n").innerHTML = [1, 2, 3, 4, 5].map(i => `<button data-v="${i}">${i}</button>`).join("");
-  const paint = () => { document.querySelectorAll("#n button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === n)); document.querySelectorAll("#l button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === len)); }; paint();
+  const paint = () => { document.querySelectorAll("#n button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === n)); document.querySelectorAll("#l button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === len)); document.querySelectorAll("#m button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === map)); }; paint();
   $("n").onclick = e => { const b = e.target.closest("button"); if (b) { n = +b.dataset.v; paint(); } }; $("l").onclick = e => { const b = e.target.closest("button"); if (b) { len = b.dataset.v; paint(); } };
+  $("m").onclick = e => { const b = e.target.closest("button"); if (b) { map = b.dataset.v; paint(); } };
   const fit = () => { const w = $("tvBox").clientWidth; $("tv").style.transform = `scale(${w / 960})`; }; addEventListener("resize", fit); fit();
   const extra = new URLSearchParams(location.search).get("broker"), q = extra ? "&broker=" + encodeURIComponent(extra) : "", until = (f, ms = 25000) => new Promise((ok, no) => { const t0 = Date.now(), i = setInterval(() => { let v; try { v = f(); } catch (e) {} if (v) { clearInterval(i); ok(v); } else if (Date.now() - t0 > ms) { clearInterval(i); no(); } }, 150); });
   $("go").onclick = async () => {
-    $("go").disabled = true; $("msg").textContent = "Setting up the fair…";
+    $("go").disabled = true; $("msg").textContent = "Getting everything ready…";
     try {
-      $("tv").src = `index.html?solo=${n}&len=${len}${q}`; const F = await until(() => $("tv").contentWindow.__fair), T = $("tv").contentWindow; const code = await until(() => T.document.getElementById("netTxt").textContent === "Live" && T.document.getElementById("roomCode").textContent);
+      $("tv").src = `index.html?solo=${n}&len=${len}&map=${map}${q}`; const F = await until(() => $("tv").contentWindow.__fair), T = $("tv").contentWindow; const code = await until(() => T.document.getElementById("netTxt").textContent === "Live" && T.document.getElementById("roomCode").textContent);
       $("ph").src = `../../play/?r=${code}${q}`; const P = await until(() => { const d = $("ph").contentDocument; return d && d.getElementById("joinBtn") && $("ph").contentWindow.Funfair && d; });
       if (!P.getElementById("nameIn").value) P.getElementById("nameIn").value = "You"; P.getElementById("joinBtn").click(); await until(() => F.S.players.some(p => p.on && !String(p.id).startsWith("bot-"))); F.solo(n); ["pointerup", "touchend"].forEach(e => P.addEventListener(e, () => T.Fair.unlock())); // the TV's sound wakes with a tap on the phone
       $("start").remove();

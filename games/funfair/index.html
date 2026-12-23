@@ -52,8 +52,8 @@ button:disabled{opacity:.5;cursor:default}
 #roomCode{font:400 3.2rem/1 var(--head);letter-spacing:.14em;margin-right:-.14em;color:var(--red);cursor:default}
 .dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:#bbb}.dot.on{background:var(--green)}.dot.wait{background:var(--gold)}
 .cast .in{flex:1;display:flex;flex-direction:column;gap:.7rem;padding:.8rem 1.1rem 1rem}
-#players{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:.7rem;min-height:0}
-.seat{position:relative;border:.2rem solid var(--ink);border-radius:1.2rem;background:var(--c,#fff);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;--w:8.4rem;min-height:0}
+#players{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:.7rem;min-height:0}
+.seat{position:relative;border:.2rem solid var(--ink);border-radius:1.2rem;background:var(--c,#fff);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;--w:6.7rem;min-height:0}
 .seat .im{margin-bottom:-.5rem;margin-top:auto}
 .seat b{width:100%;background:var(--cream);border-top:.2rem solid var(--ink);text-align:center;font-size:1.3rem;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .4rem;z-index:1}
 .seat.none{background:rgba(29,42,107,.07);border-style:dashed;justify-content:center;gap:.45rem;box-shadow:none;width:auto;font-size:1.15rem;padding:.3rem}.seat.none span{opacity:.65}.seat.none em{font-style:normal;background:var(--blue);color:#fff;border:.15rem solid var(--ink);border-radius:1.2rem;padding:.35rem 1rem}
@@ -62,7 +62,9 @@ button:disabled{opacity:.5;cursor:default}
 .seat .cp{position:absolute;top:.4rem;left:.5rem;background:var(--gold);border:.15rem solid var(--ink);border-radius:1rem;padding:0 .6rem;font-size:.95rem;z-index:2}
 #lens{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
 #lens button{flex-direction:column;gap:.1rem;font-size:1.2rem}#lens button small{font-weight:700;font-size:.95rem;opacity:.8}
-#lens button[aria-pressed=true]{background:var(--gold)}
+#lens button[aria-pressed=true],#maps button[aria-pressed=true]{background:var(--gold)}
+#maps{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}#maps button{position:relative;justify-content:flex-start;gap:.8rem;padding:.25rem .8rem .25rem .3rem;min-height:3.6rem;text-align:left;font:400 1.35rem/1 var(--head)}
+#maps i{width:6.6rem;height:3.1rem;flex:none;border:.16rem solid var(--ink);border-radius:.7rem;background:center/cover}#maps small{display:block;font:700 .95rem/1.15 "Baloo 2",system-ui;opacity:.85;margin-top:.15rem}
 .startrow{display:flex;align-items:center;gap:1rem}#startNote{flex:1;font-size:1.15rem;line-height:1.15}
 .links{grid-column:1/-1;display:flex;gap:.8rem;justify-content:center}.links>*{min-height:2.5rem;padding:.35rem 1rem;font-size:1.05rem}
 
@@ -161,6 +163,12 @@ body.follow :is(#newRoomBtn,#tvBtn,#startBtn,#hPause,#hNext,#mSkip,#mEnd,#mQuit,
   .seat button,[data-bot]),body:not(.follow) .fo{display:none!important}
 body.follow #lens{pointer-events:none}body.follow #startNote{text-align:center}
 body.solo .corner,body.solo .links,body.solo #fsBtn{display:none!important}
+/* the Galaxy: the same page, after dark */
+body.space{--red:#e0338f;background:#2b1470}
+body.space .awn{background:repeating-linear-gradient(90deg,#6a3df0 0 2.4rem,#ff6fb8 2.4rem 4.8rem)}
+body.space #wipe{background:repeating-conic-gradient(from 0deg at 50% 50%,#4a22b8 0 15deg,#ff6fb8 15deg 30deg)}
+body.space #panel.dim{background:rgba(30,10,80,.5)}body.space .reel{background:#e9dcff}
+body.space .links .btn,body.space .links button{background:#fff}
 </style>
 </head>
 <body>
@@ -168,11 +176,11 @@ body.solo .corner,body.solo .links,body.solo #fsBtn{display:none!important}
 <section class="screen on" id="lobby"><div class="wrap">
   <h1 id="logo" data-title="logo"></h1>
   <div class="card join"><div class="awn"></div><div class="in">
-    <div class="hd">Join the fair</div><div class="qr" id="qr" aria-label="QR code to join on a phone"></div>
+    <div class="hd" id="joinHd">Join the fair</div><div class="qr" id="qr" aria-label="QR code to join on a phone"></div>
     <small>or go to</small><div id="joinUrl">…</div><small>and type the code</small><div id="roomCode">····</div>
     <small><span class="dot wait" id="netDot"></span> <span id="netTxt">Connecting…</span></small></div></div>
   <div class="card cast"><div class="awn"></div><div class="in">
-    <div id="players"></div><div id="lens" role="group" aria-label="How long a game"></div>
+    <div id="maps" role="group" aria-label="Which map"></div><div id="players"></div><div id="lens" role="group" aria-label="How long a game"></div>
     <div class="startrow"><button type="button" class="go" id="startBtn" data-tvfirst disabled>Open the gates</button><div id="startNote"></div></div></div></div>
   <div class="links"><a class="btn" href="../../">← All games</a><button type="button" id="newRoomBtn">New room code</button><button type="button" id="lSound">Sound: on</button><button type="button" id="tvBtn" class="quiet">Second TV</button></div>
 </div></section>
@@ -215,8 +223,11 @@ body.solo .corner,body.solo .links,body.solo #fsBtn{display:none!important}
 <script src="minis/3-rides.js"></script>
 <script src="minis/4-big-top.js"></script>
 <script src="minis/5-late-arrivals.js"></script>
+<script src="minis/7-space.js"></script>
 <script src="board-map.js"></script>
+<script src="board-map-galaxy.js"></script>
 <script src="rules.js"></script>
+<script src="themes.js"></script>
 <script src="board-life.js"></script>
 <script src="board-route.js"></script>
 <script src="board.js"></script>
