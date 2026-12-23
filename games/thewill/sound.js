@@ -47,7 +47,7 @@ async function next() {
 const loud = () => { if (ac && bus) { ramp(bus.bed.gain, 1, .8); ramp(bus.fx.gain, .9, .4); } };
 function hush() { queue.length = 0; clearTimeout(timer); if (!now) return; const m = now; now = null; clearTimeout(m.t); if (m.g) { ramp(m.g.gain, 0, .1); try { m.s.stop(ac.currentTime + .15); } catch (_) {} } quiet(m.j); loud(); }
 let gone = 0;
-function bubble(j) { const e = document.getElementById("line"); if (!e || !j.t) return; clearTimeout(gone); const p = V && V.players.find(x => x.char === j.who), dead = p && p.dead; e.innerHTML = `<i style="background-image:url(art/${dead ? "fg" : "f"}-${j.who}.webp)"></i><span></span>`; e.lastChild.textContent = j.t; e.className = "on" + (dead ? " dead" : ""); }
+function bubble(j) { const e = document.getElementById("line"); if (!e || !j.t) return; clearTimeout(gone); const p = V && V.players.find(x => x.char === j.who), dead = p && p.dead; e.innerHTML = `<i style="background-image:url(art/${dead ? "fg" : "f"}-${j.who}.webp)"></i><span></span>`; e.lastChild.textContent = j.t; e.className = "on" + (dead ? " dead" : "") + (document.querySelector("#panel.on .sheet") ? " up" : ""); }
 function quiet(j) { if (!j.t) return; clearTimeout(gone); gone = setTimeout(() => { const e = document.getElementById("line"); if (e) e.className = ""; }, 500); }
 
 /* ---------- the night ---------- */

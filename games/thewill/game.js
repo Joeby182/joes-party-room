@@ -150,7 +150,7 @@ function caption() {
   } return "";
 }
 const nearBody = n => n ? `near a body ${n === 1 ? "once" : n === 2 ? "twice" : n + " times"}` : "never near a body";
-const folk = (l, f = () => ["", ""]) => `<div class="folk n${l.length}">${l.map((id, i) => { const [cls, txt] = f(id, i); return `<div class="fk ${P(id).dead ? "dead" : ""} ${cls}" style="animation-delay:${i * .15}s"><span class="pic" style="${portOf(id)}"></span><b>${nm(id)}</b><span>${txt}</span></div>`; }).join("")}</div>`;
+const folk = (l, f = () => ["", ""]) => `<div class="folk n${l.length}">${l.map((id, i) => { const [cls, txt] = f(id, i); return `<div class="fk ${P(id).dead ? "dead" : ""} ${cls}" style="animation-delay:${i * .15}s"><span class="pic" style="${portOf(id)}"></span><b${l.length > 5 && P(id).name.length > 9 ? ` style="font-size:${(11 / P(id).name.length).toFixed(2)}rem"` : ""}>${nm(id)}</b><span>${txt}</span></div>`; }).join("")}</div>`;
 const ledger = p => `<div class="lines"><span class="pic" style="${port("ledger")}"></span><p>${p}</p></div>`;
 function panel() {
   const d = V.d, all = V.players.map(p => p.id);
