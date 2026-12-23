@@ -162,8 +162,8 @@ return function (canvas, map) {
       else if (what === "ticket") { const q = spots[d.id]; if (q) burst(q.x, q.y - 90, [GOLD, "#fff", RED, "#2f8df5"], 60, 340); shake = 10; }
       else if (what === "hit") shake = 12; else if (what === "slip") shake = 8;
     },
-    frame(S, left, dt) {
-      t += dt; if (dt) pace(dt, S.screen === "lobby" ? .045 : .0345); for (const p of S.players) if (!had[p.char]) { had[p.char] = 1; POSES.forEach(q => pic(`c-${p.char}-${q}`)); }
+    frame(S, left, dt, calm) { // calm: painted 30 times a second on purpose, so that is not a sign of a slow TV
+      t += dt; if (dt) pace(dt, calm ? .045 : .0345); for (const p of S.players) if (!had[p.char]) { had[p.char] = 1; POSES.forEach(q => pic(`c-${p.char}-${q}`)); }
       crew.tick(dt); crew.begin(); const { f, d, cur } = place(S, left, dt), want = fence(look(S, f, d, cur)); if (!cam) cam = want; const g = 1 - Math.pow(S.phase === "step" ? .02 : .05, dt); cam = fence({ x: lerp(cam.x, want.x, g), y: lerp(cam.y, want.y, g), z: Math.exp(lerp(Math.log(cam.z), Math.log(want.z), g)) });
       if (Math.hypot(cam.x - want.x, cam.y - want.y) * cam.z * dpr < .3 && Math.abs(cam.z / want.z - 1) * Math.max(W, H) * dpr < .6) cam = want; // near enough: come to rest, so the ground can be kept
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; if (shake > .2) { c.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= Math.pow(.02, dt); }
