@@ -7,6 +7,7 @@ window.FairBoard = (function () {
 const INK = "#1d2a6b", CREAM = "#fff6e0", GOLD = "#ffc42e", RED = "#e2342d", GREEN = "#3fae49";
 const RIM = { rocket: "#10b9b0", token: "#2f8df5", bin: "#e2342d", helter: "#ff8a1f", wheel: "#8e4be0", stall: "#3fae49", tent: "#ff5fa8", showdown: "#ffc42e" }, FACE = { token: "token", bin: "can_red", helter: "helter", wheel: "bigwheel", stall: "stall", tent: "mystery", showdown: "mallet", rocket: "token" };
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, io = t => { t = clamp(t); return t * t * (3 - 2 * t); }, back = t => { t = clamp(t) - 1; return 1 + t * t * (2.7 * t + 1.7); };
+let level = 0; // how soft the picture is, whichever map is showing: 0 is sharp
 return function (canvas, map) {
   const c = canvas.getContext("2d"), PH = map.ph || map.h, N = map.nodes, R = FairRules, crew = Fair.actors(c, () => null), pic = Fair.pic, HIGH = 96;
   const trail = FairTrail(map), view = { X: x => X(x), Y: y => Y(y), img: pic, tall: () => HIGH * 1.17 * cam.z * bigger(), get z() { return cam.z; }, get cam() { return cam; }, get W() { return W; }, get H() { return H; } }; // board-route.js: the way to the ticket booths
@@ -16,20 +17,20 @@ return function (canvas, map) {
   Object.entries(N).forEach(([id, n]) => { n.id = id; });
   const ART = ["token", "ticket", BOOTH, TENT, ...Object.values(R.ITEMS).map(i => i.pic), ...(life ? life.art.concat(Object.values(N).map(n => disc(n.type))) : ["board", ...Object.keys(RIM).filter(k => k !== "rocket").map(disc), ...Object.values(FACE)])];
 
-  // A TV that can't manage 30 pictures a second gets a slightly softer one rather than a jerky one. It is judged on two seconds at a time.
-  // If even the softest is no quicker, the drawing wasn't the trouble, so the sharp one comes back.
-  const SHARP = [2, 1.5, 1.15, .85]; let level = 0, sum = 0, count = -30, first = null;
+  // A TV that can't manage 30 pictures a second gets a slightly softer one rather than a jerky one. It is judged on two seconds at a time,
+  // and stays there: a TV stick that is short of puff only gets slower if the sharp one comes back.
+  const SHARP = [2, 1.5, 1.15, .85]; let sum = 0, count = -30;
   function relevel(l) { level = l; size(); count = -20; sum = 0; }
-  function pace(dt) {
-    if (document.hidden || t < 4 || first === false || ++count <= 0) return; sum += dt; if (count < 60) return; const gap = sum / count; count = sum = 0;
-    if (gap < .0345) { first = null; return; } if (!first) first = { gap, level };
-    let l = level + 1; while (l < SHARP.length && SHARP[l] >= (window.devicePixelRatio || 1)) l++;
-    if (l < SHARP.length) return relevel(l); const back = gap > first.gap * .9 && first.level !== level ? first.level : -1; first = false; if (back >= 0) relevel(back);
+  function pace(dt, fair = .0345) { // fair: the longest gap between pictures that will do, in seconds
+    if (document.hidden || t < 4 || ++count <= 0) return; sum += dt; if (count < 60) return; const gap = sum / count; count = sum = 0;
+    if (gap < fair) return; let l = level + 1; while (l < SHARP.length && SHARP[l] >= (window.devicePixelRatio || 1)) l++;
+    if (l < SHARP.length) relevel(l);
   }
-  // Pictures the board uses are unpacked once and kept. Left to itself the browser throws big ones away and unpacks them again mid-game, which shows as a jerk.
-  function steady(p) { if (!p || !p.ok || p.steady || !window.createImageBitmap) return; p.steady = true; createImageBitmap(p.im).then(b => { p.im = b; }).catch(() => {}); }
-  const POSES = ["idle", "blink", "walk", "bw", "cheer", "happy", "sad", "fly", "go"], had = {};
-  const fetchAll = names => names.forEach(n => { const p = pic(n); p.done.then(() => steady(p)); });
+  // Pictures are left for the browser to unpack and throw away as it sees fit. Keeping them all unpacked here (ImageBitmap, or painted on canvases) was
+  // tried: it took about 170 MB more, and a TV stick with 1 GB crawled. So only what is on the screen is drawn, and only the map in use keeps its pictures.
+  const POSES = ["idle", "blink", "walk", "bw", "cheer", "happy", "sad", "fly", "go"], had = {}, OWN = life ? life.art : ["board"];
+  function stock() { [...new Set(ART), ...(life ? [] : ["balloon_blue", "balloon_yellow", "balloon_pink"])].forEach(n => pic(n)); if (!life && window.FairLife) FairLife.load(); }
+  function letGo() { Fair.drop(OWN); if (!life && window.FairLife) FairLife.drop(); }
   function size() { if (!live) return; const b = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, SHARP[level]); W = Math.max(1, b.width); H = Math.max(1, b.height); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
   addEventListener("resize", size); size();
 
@@ -118,7 +119,7 @@ return function (canvas, map) {
   function spr(name, x, y, w, o = {}) { const p = pic(name); if (!p.ok) return false; const h = w * p.im.height / p.im.width; c.save(); c.translate(X(x), Y(y)); if (o.r) c.rotate(o.r); c.scale((o.fx ? -1 : 1) * cam.z * (o.sx || 1), cam.z * (o.sy || 1)); if (o.a != null) c.globalAlpha = clamp(o.a); c.drawImage(p.im, -w * (o.ax == null ? .5 : o.ax), -h * (o.ay == null ? .5 : o.ay), w, h); c.restore(); return true; }
   // Outlined words are slow to draw, so each is painted once and then used like a picture. fs: the size wanted, in screen pixels. make(q, size) paints it; box(size) says how big it is.
   const signs = new Map(); let fonts = 0; if (document.fonts) document.fonts.addEventListener("loadingdone", () => { fonts++; signs.clear(); });
-  canvas.addEventListener("contextrestored", () => signs.clear());
+  canvas.addEventListener("contextrestored", () => { signs.clear(); trail.forget(); if (life) life.forget(); clouds(); });
   function sign(id, fs, x, y, box, make) {
     const s = Math.max(16, Math.pow(2, Math.ceil(Math.log2(fs * dpr) * 2) / 2)), key = id + "|" + s; let g = signs.get(key);
     if (!g) { g = document.createElement("canvas"); const [w, h] = box(s); g.width = Math.ceil(w); g.height = Math.ceil(h); const q = g.getContext("2d"); q.translate(g.width / 2, g.height / 2); q.textAlign = "center"; q.textBaseline = "middle"; make(q, s); if (signs.size > 90) signs.delete(signs.keys().next().value); signs.set(key, g); }
@@ -145,7 +146,7 @@ return function (canvas, map) {
   }
 
   const api = {
-    clear() { floats = []; bits = []; }, on(v) { live = v; if (v) { size(); cam = null; } }, get wide() { return least(); }, inset(top, bottom) { pad = { top, bottom }; }, cut() { cam = null; }, size,
+    clear() { floats = []; bits = []; }, on(v) { if (v === live) return; live = v; if (v) { size(); cam = null; stock(); } else { letGo(); signs.clear(); } }, get wide() { return least(); }, get soft() { return level > 0; }, inset(top, bottom) { pad = { top, bottom }; }, cut() { cam = null; }, size,
     say(what, d) { // little reactions, on top of what the phases already show
       if (what === "tokens") { const q = spots[d.id]; if (q) floats.push({ id: d.id, s: (d.n > 0 ? "+" : "\u2212") + Math.abs(d.n), col: d.n > 0 ? "#fff" : "#ffb0a8", t: 0, k: Math.min(3, floats.filter(f => f.id === d.id && f.t < .5).length) }); if (q && d.n > 0) burst(q.x, q.y - 60, [GOLD, "#fff"], Math.min(20, 6 + d.n)); }
       else if (what === "shield") { const q = spots[d.id]; if (q) floats.push({ id: d.id, s: R.ITEMS.duck.name + "!", col: GOLD, t: 0, k: 1 }); }
@@ -154,12 +155,12 @@ return function (canvas, map) {
       else if (what === "hit") shake = 12; else if (what === "slip") shake = 8;
     },
     frame(S, left, dt) {
-      t += dt; if (dt) pace(dt); for (const p of S.players) if (!had[p.char]) { had[p.char] = 1; fetchAll(POSES.map(q => `c-${p.char}-${q}`)); }
+      t += dt; if (dt) pace(dt, S.screen === "lobby" ? .045 : .0345); for (const p of S.players) if (!had[p.char]) { had[p.char] = 1; POSES.forEach(q => pic(`c-${p.char}-${q}`)); }
       crew.tick(dt); crew.begin(); const { f, d, cur } = place(S, left, dt), want = fence(look(S, f, d, cur)); if (!cam) cam = want; const g = 1 - Math.pow(S.phase === "step" ? .02 : .05, dt); cam = fence({ x: lerp(cam.x, want.x, g), y: lerp(cam.y, want.y, g), z: Math.exp(lerp(Math.log(cam.z), Math.log(want.z), g)) });
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; if (shake > .2) { c.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= Math.pow(.02, dt); }
-      if (life) life.spin = S.phase === "wheel" && f > .4 && f < .8 ? 4 : 1; else if (window.FairLife) FairLife.spin = S.phase === "wheel" && f > .4 && f < .8 ? 8 : 1;
+      if (life) life.spin = S.phase === "wheel" && f > .4 && f < .8 ? 4 : 1; else if (window.FairLife) FairLife.plain = level > 0, FairLife.spin = S.phase === "wheel" && f > .4 && f < .8 ? 8 : 1;
       if (life) { view.t = t; view.busy = S.phase === "fork"; view.least = least(); life.back(view); } else { const b = pic("board"); if (b.ok) c.drawImage(b.im, X(0), Y(0), map.w * cam.z, PH * cam.z); else { c.fillStyle = "#6cc250"; c.fillRect(0, 0, W, H); paths(); }
-      if (b.ok && window.FairLife) { c.save(); c.translate(X(0), Y(0)); c.scale(cam.z, cam.z); FairLife.draw(c, t); c.restore(); } } // board-life.js: rides that turn, ducks that swim
+      if (b.ok && window.FairLife) { c.save(); c.translate(X(0), Y(0)); c.scale(cam.z, cam.z); FairLife.draw(c, t, (x, y, w, h) => X(x + w) > 0 && X(x) < W && Y(y + h) > 0 && Y(y) < H); c.restore(); } } // board-life.js: rides that turn, ducks that swim
       Object.values(N).forEach(space);
       if (S.screen === "game") Object.keys(S.traps).forEach(id => { const n = N[id]; spr(R.ITEMS.banana.pic, n.x + 16, n.y - 6, life ? 60 : 44, { r: Math.sin(t * 2) * .06 }); });
       trail.draw(c, view, S, cur, t);
@@ -186,8 +187,9 @@ return function (canvas, map) {
     },
   };
   // A bit of weather: cloud shadows crossing the grass, and now and then somebody lets go of a balloon.
-  const shade = document.createElement("canvas"), loose = []; shade.width = 188; shade.height = 64; { const q = shade.getContext("2d"), g = q.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, "rgba(16,40,70,.2)"); g.addColorStop(.6, "rgba(16,40,70,.13)"); g.addColorStop(1, "rgba(16,40,70,0)"); q.fillStyle = g; // one cloud: three puffs, a quarter of life size
+  const shade = document.createElement("canvas"), loose = []; function clouds() { shade.width = 188; shade.height = 64; const q = shade.getContext("2d"), g = q.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, "rgba(16,40,70,.2)"); g.addColorStop(.6, "rgba(16,40,70,.13)"); g.addColorStop(1, "rgba(16,40,70,0)"); q.fillStyle = g; // one cloud: three puffs, a quarter of life size
     [[0, 0, 420], [190, 40, 360], [-170, 50, 330]].forEach(([x, y, w]) => { q.setTransform(w / 512, 0, 0, w / 1024, (x - w / 2 + 335) / 4, (y - w / 4 + 105) / 4); q.fillRect(0, 0, 128, 128); }); }
+  clouds();
   let nextLoose = 6;
   function sky() {
     for (let i = 0; i < 3; i++) { const x = ((t * (9 + i * 3) + i * 960) % 2900) - 400, y = 220 + i * 390; c.drawImage(shade, X(x - 335), Y(y - 105), 752 * cam.z, 256 * cam.z); }
@@ -222,7 +224,7 @@ return function (canvas, map) {
     sign("tag " + p.name, s, x, y + s * .675, f => [(wd + .4) * f, 1.75 * f], (q, f) => { const w = wd * f, h = f * 1.35, e = f * .14; q.fillStyle = INK; q.beginPath(); q.roundRect(-w / 2 - e, -h / 2 - e, w + e * 2, h + e * 2, f); q.fill(); q.fillStyle = CREAM; q.beginPath(); q.roundRect(-w / 2, -h / 2, w, h, f); q.fill(); q.fillStyle = INK; q.font = BODY.replace("SIZE", f + "px"); q.fillText(p.name, 0, f * .075); });
   }
   function burst(x, y, cols, n, v = 200) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = v * (.4 + Math.random() * .8); bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, r: 3 + Math.random() * 4, col: cols[i % cols.length], t: 0, life: .7 + Math.random() * .6 }); } }
-  fetchAll([...new Set(ART), ...(life ? [] : ["balloon_blue", "balloon_yellow", "balloon_pink"])]); if (life) Object.assign(view, { c, spr, words, spot: p => spots[p.id], sees: (x, y, r) => X(x + r) > 0 && X(x - r) < W && Y(y + r) > 0 && Y(y - r) < H }); else if (window.FairLife) FairLife.load(steady);
+  stock(); if (life) Object.assign(view, { c, spr, words, spot: p => spots[p.id], sees: (x, y, r) => X(x + r) > 0 && X(x - r) < W && Y(y + r) > 0 && Y(y - r) < H });
   return api;
 };
 })();

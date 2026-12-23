@@ -17,3 +17,5 @@
 - `node relay.js [port]`: a small relay on this machine for the tests that need one (`npm i aedes ws`).
 - `drivers.js` holds the pretend person for each game. It reads what is drawn on screen, so a big layout change can break it. `CREW=3` to 6 changes how many are playing.
 Playwright must be available to `require`.
+- `memory.js [funfair|galaxy] [lobby|board]`: how much memory the TV page takes with the picture painted the way a real graphics chip does it. A Fire TV Stick has 1 GB for everything, so run it before and after adding big pictures or keeping anything unpacked. On 23 Dec: the fair about 670 MB, the Galaxy about 510 to 620 MB (most of that is this machine's browser itself; compare, don't read as the stick's).
+- On a real TV, the start page and the menu have **Speed check** (games/funfair/speed.js): pictures a second for each part of the game, on screen to photograph.

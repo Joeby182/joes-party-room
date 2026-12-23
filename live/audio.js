@@ -156,7 +156,7 @@
       if (amb && (amb.name !== name || !on())) { const a = amb; amb = null; ramp(a.g.gain, a.c, 0, .8); try { a.s.stop(a.c.currentTime + 1); } catch (_) {} }
       const def = name && M && M.fx[name], c = def && ready();
       if (!c || amb) return;
-      const b = await buffer(c, def.files[0], true);
+      const b = await buffer(c, def.files[0], false);
       if (!b || amb || wantAmb !== name || !ready()) return;
       const s = c.createBufferSource(), g = c.createGain();
       s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(out(c).amb); s.start();
@@ -172,7 +172,7 @@
       if (L.g) return ramp(L.g.gain, L.c, level(), .8);
       const c = ready();
       if (!c || !vol || L.busy) return;
-      L.busy = true; const b = await buffer(c, def.files[0], true); L.busy = false;
+      L.busy = true; const b = await buffer(c, def.files[0], false); L.busy = false;
       if (!b) return;
       const s = c.createBufferSource(), g = c.createGain();
       s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(out(c).amb); s.start();
@@ -212,10 +212,12 @@
       const next = async () => { while (lines.length) await load(lines.shift()); };
       next(); next(); next();
     });
-    // Effects are decoded as soon as the browser allows sound, so the first one is on time.
+    // Effects are decoded as soon as the browser allows sound, so the first one is on time. Tunes and other long loops aren't: each is
+    // several MB once decoded, which a TV stick can't spare for ones that aren't playing. ambience() and layer() decode those when wanted.
+    const LONG = 150e3;
     function warm() {
       const c = ready(); if (!c || !M) return;
-      effects().forEach(f => buffer(c, f, true));
+      effects().forEach(f => load(f).then(b => { if (b && b.byteLength < LONG) buffer(c, f, true); }));
       if (wantAmb && !amb) ambience(wantAmb);
       relayer();
     }

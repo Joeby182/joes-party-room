@@ -23,11 +23,20 @@ const make = map => {
     if (S.phase !== "fork") return []; const w = S.d.ways.map((o, i) => ({ l: route(cur.at, S.booths, o.id), col: WAYS[i % 2], i, id: o.id })), min = Math.min(...w.map(q => q.l ? q.l.length : 999));
     w.forEach(q => { q.best = !!q.l && q.l.length === min; }); return w.sort((a, b) => (b.l ? b.l.length : 999) - (a.l ? a.l.length : 999));
   }
-  function chevron(c, x, y, ang, s, col) { c.save(); c.translate(x, y); c.rotate(ang); c.beginPath(); c.moveTo(-s * .55, -s); c.lineTo(s * .75, 0); c.lineTo(-s * .55, s); c.lineTo(-s * .1, 0); c.closePath(); c.lineJoin = "round"; if (map.edge) { c.lineWidth = s * 1.05; c.strokeStyle = map.edge; c.stroke(); } c.lineWidth = s * .55; c.strokeStyle = INK; c.stroke(); c.fillStyle = col; c.fill(); c.restore(); }
+  // Arrows are outlines, which are slow to draw, so each colour is painted once (at a size near the one wanted) and then used like a picture.
+  let heads = {};
+  function chevron(c, x, y, ang, s, col) {
+    const want = s * c.getTransform().a, n = want > 60 ? 100 : want > 36 ? 60 : want > 20 ? 36 : 20, id = col + n; let k = heads[id]; // n: half the arrow's height, in dots
+    if (!k) {
+      k = heads[id] = document.createElement("canvas"); k.width = k.height = n * 4; const q = k.getContext("2d"); q.translate(n * 2, n * 2); q.beginPath(); q.moveTo(-n * .55, -n); q.lineTo(n * .75, 0); q.lineTo(-n * .55, n); q.lineTo(-n * .1, 0); q.closePath(); q.lineJoin = "round";
+      if (map.edge) { q.lineWidth = n * 1.05; q.strokeStyle = map.edge; q.stroke(); } q.lineWidth = n * .55; q.strokeStyle = INK; q.stroke(); q.fillStyle = col; q.fill();
+    }
+    c.save(); c.translate(x, y); c.rotate(ang); c.drawImage(k, -s * 2, -s * 2, s * 4, s * 4); c.restore();
+  }
   // Points for arrows between two spaces: one halfway along, or several along the curve if you fly (map.hop, see board-map-galaxy.js).
   const marks = (p, q, h = map.hop && map.hop(p, q)) => h ? [.14, .26, .38, .5, .62, .74, .86].map(u => [h.at(u).x, h.at(u).y, h.ang(u)]) : [[(N[p].x + N[q].x) / 2, (N[p].y + N[q].y) / 2, Math.atan2(N[q].y - N[p].y, N[q].x - N[p].x)]];
   return {
-    route,
+    route, forget() { heads = {}; }, // forget: the graphics chip lost its pictures
     // At a fork: the box round the player, both ways and the nearest booth, in map units.
     box(S, cur) { const w = trails(S, cur), l = w.filter(q => q.best && q.l).flatMap(q => q.l).concat(w.map(q => q.id), cur.at).map(id => N[id]).concat(...w.map(q => map.hop && map.hop(cur.at, q.id)).filter(Boolean).map(h => [h.at(0), h.at(.5)])), x = l.map(n => n.x), y = l.map(n => n.y); return { x0: Math.min(...x) - 90, x1: Math.max(...x) + 90, y0: Math.min(...y) - 230, y1: Math.max(...y) + 60 }; },
     draw(c, v, S, cur, t) {
