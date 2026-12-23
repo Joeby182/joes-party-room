@@ -130,7 +130,7 @@ window.Fair = (function () {
     let timers = [], bits = [], floats = [], hits = [], shakeN = 0, flash = 0, flashCol = "#fff", pressed = null, own = null, scoreBump = 0, urgent = -1;
 
     const g = {
-      W, get H() { return H; }, c, def, t: 0, score: 0, scores: null, players: opts.players, me: opts.players[0], practice: !!opts.practice, watch: null, tv: !!replay, peers: () => opts.peers ? opts.peers() : [], // tv, peers: for a solo game whose answer would show on the TV before everyone has played it (see the jar)
+      W, get H() { return H; }, c, def, t: 0, score: 0, scores: null, players: opts.players, me: opts.players[0], practice: !!opts.practice, watch: null, tv: !!replay, peers: () => opts.peers ? opts.peers() : [], early: (go, before) => !!replay && g.peers().some(o => { const [q, p] = o.state(); return q < go || q === go && before.includes(p); }), // early: on the TV, is anyone still to answer this go? For a solo game whose answer would otherwise show too soon. It asks each player's state(), [go, phase] (see the jar)
       INK, CREAM, RED, GOLD, GREEN, BLUE, PINK, PURPLE, clamp, lerp, ease,
       rnd, ri: (a, b) => a + Math.floor(rnd() * (b - a + 1)), rf: (a, b) => a + rnd() * (b - a), pick: a => a[Math.floor(rnd() * a.length)],
       shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },

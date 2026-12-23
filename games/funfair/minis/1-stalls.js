@@ -229,7 +229,7 @@
           }
         },
         draw(c) {
-          const by = Math.min(g.by(590), g.H - 222), others = g.peers().map(o => o.state()), early = g.tv && others.some(([q, p]) => q < j || ph !== "look" && q === j && (p === "look" || p === "guess")), // on the TV nobody's answer shows until everyone has locked in
+          const by = Math.min(g.by(590), g.H - 222), early = g.early(j, ph === "look" ? [] : ["look", "guess"]), // on the TV nobody's answer shows until everyone has locked in
             hid = ph === "guess" || early, tell = (ph === "tell" || ph === "end") && !early; g.shadow(195, by, 118, .3);
           c.fillStyle = "rgba(255,255,255,.82)"; g.rr(100, by - 256, 190, 254, 24); c.fill(); // a pale back to the jar, so the colours stand out
           g.spr("jar", 195, by + 8, 0, { h: 318, ay: 1 });

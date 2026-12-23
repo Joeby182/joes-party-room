@@ -12,7 +12,7 @@
       function deal() { n = r < 2 ? 3 : r < 4 ? 4 : 5; cups = Array.from({ length: n }, (_, i) => ({ s: i, x: X(i), z: 0 })); duck = g.ri(0, n - 1); ph = "show"; t = 0; pick = -1; mi = 0; moves = []; const m = 4 + r * 2; let last = ""; for (let i = 0; i < m; i++) { const mv = []; const used = []; const k = r >= 3 && n >= 4 && g.rnd() < .45 ? 2 : 1; for (let j = 0; j < k; j++) { let a, b, tries = 0; do { a = g.ri(0, n - 1); b = g.ri(0, n - 1); } while ((a === b || used.includes(a) || used.includes(b) || (k === 1 && [a, b].sort().join() === last)) && ++tries < 60); if (a !== b && !used.includes(a) && !used.includes(b)) { mv.push([a, b]); used.push(a, b); last = [a, b].sort().join(); } } if (mv.length) moves.push(mv); } g.fx("ff-squeak"); }
       const DUR = () => [.55, .46, .41, .36, .32, .29][r];
       return {
-        start: deal,
+        state: () => [r, ph], start: deal,
         step(dt) {
           t += dt; if (ph === "show" && t > 1.7) { ph = "mix"; t = 0; g.fx("ff-cup"); }
           else if (ph === "mix") { const d = DUR(), q = clamp(t / d), mv = moves[mi]; for (const [a, b] of mv) { const ca = cups.find(c => c.s === a), cb = cups.find(c => c.s === b), e = g.ease.io(q); ca.x = lerp(X(a), X(b), e); cb.x = lerp(X(b), X(a), e); ca.z = Math.sin(q * 3.1416); cb.z = -Math.sin(q * 3.1416); } if (q >= 1) { for (const [a, b] of mv) { const ca = cups.find(c => c.s === a), cb = cups.find(c => c.s === b); ca.s = b; cb.s = a; ca.z = cb.z = 0; } mi++; t = 0; if (mi >= moves.length) { ph = "pick"; g.fx("tick"); } else g.fx("ff-cup", { vol: .5, rate: .9 + Math.random() * .3 }); } }
@@ -20,13 +20,13 @@
         },
         down(p) { if (ph !== "pick") return; let k = -1, bd = CW() * .62; cups.forEach((q, i) => { const d = Math.abs(q.x - p.x); if (d < bd && Math.abs(p.y - by() + 60) < 120) { bd = d; k = i; } }); if (k >= 0) choose(k); },
         draw(c) {
-          const w = CW(), y = by(); [...cups.keys()].sort((a, b) => cups[a].z - cups[b].z).forEach(i => {
-            const q = cups[i], lift = ph === "show" ? (i === duck ? Math.sin(clamp(t / 1.5) * 3.1416) * 110 : 0) : ph === "tell" ? (i === pick ? g.ease.out(t * 4) * 110 : i === duck && t > .6 ? g.ease.out((t - .6) * 4) * 110 : 0) : 0, yy = y + q.z * 26, s = w * (1 + q.z * .1); g.shadow(q.x, yy, s * .5, .3); if (i === duck && lift > 3) g.spr("bob_yellow", q.x, yy + 2, w * .74, { ay: 1 }); g.spr("cup_red", q.x, yy + 4 - lift, s, { ay: 1, r: lift ? -.12 * lift / 110 : Math.cos(t * 9) * .02 * Math.abs(q.z) });
+          const w = CW(), y = by(), early = g.early(r, ["show", "mix", "pick"]); [...cups.keys()].sort((a, b) => cups[a].z - cups[b].z).forEach(i => {
+            const q = cups[i], lift = ph === "show" ? (i === duck ? Math.sin(clamp(t / 1.5) * 3.1416) * 110 : 0) : ph === "tell" && !early ? (i === pick ? g.ease.out(t * 4) * 110 : i === duck && t > .6 ? g.ease.out((t - .6) * 4) * 110 : 0) : 0, yy = y + q.z * 26, s = w * (1 + q.z * .1); g.shadow(q.x, yy, s * .5, .3); if (i === duck && lift > 3) g.spr("bob_yellow", q.x, yy + 2, w * .74, { ay: 1 }); g.spr("cup_red", q.x, yy + 4 - lift, s, { ay: 1, r: lift ? -.12 * lift / 110 : Math.cos(t * 9) * .02 * Math.abs(q.z) });
           });
-          g.card(50, g.by(690) - 24, 290, 48, { col: ph === "pick" ? g.GOLD : g.CREAM }); g.words(ph === "show" ? "Watch the duck…" : ph === "mix" ? "Round and round…" : ph === "pick" ? "Where's the duck?" : ph === "tell" ? (pick === duck ? "Found it!" : "Not that one!") : "", 195, g.by(690) - 14, 280, 23, { w: 800 }); g.text(`Go ${r + 1} of ${ROUNDS}`, 70, g.top + 14, 18);
+          g.card(50, g.by(690) - 24, 290, 48, { col: ph === "pick" ? g.GOLD : g.CREAM }); g.words(ph === "show" ? "Watch the duck…" : ph === "mix" ? "Round and round…" : ph === "pick" ? "Where's the duck?" : ph === "tell" ? early ? "Picked one! Is it right?" : (pick === duck ? "Found it!" : "Not that one!") : "", 195, g.by(690) - 14, 280, 23, { w: 800 }); g.text(`Go ${r + 1} of ${ROUNDS}`, 70, g.top + 14, 18);
         },
       };
-      function choose(k) { pick = k; ph = "tell"; t = 0; g.clock(null); g.fx("whoosh"); g.after(.25, () => { if (k === duck) { const v = 15 + r * 5; g.add(v, cups[k].x, by() - 150, r > 3 ? g.GOLD : "#fff"); g.fx("right"); g.fx("ch-duck-yay"); g.burst(cups[k].x, by() - 40, [g.GOLD, "#fff"], 16); if (r > 3) g.voice(g.me.char, "yay"); } else { g.fx("wrong"); g.voice(g.me.char, "aww"); } }); }
+      function choose(k) { pick = k; ph = "tell"; t = 0; g.clock(null); g.fx("whoosh"); g.after(.25, () => { if (k === duck) { const v = 15 + r * 5; g.add(v, g.tv ? 195 : cups[k].x, by() - 150, r > 3 ? g.GOLD : "#fff"); g.fx("right"); g.fx("ch-duck-yay"); if (!g.tv) g.burst(cups[k].x, by() - 40, [g.GOLD, "#fff"], 16); if (r > 3) g.voice(g.me.char, "yay"); } else { g.fx("wrong"); g.voice(g.me.char, "aww"); } }); }
     },
   });
 
