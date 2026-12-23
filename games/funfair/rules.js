@@ -77,9 +77,12 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   };
   G.leave = id => {
     const i = S.order.indexOf(id), was = S.order[S.turn] === id; S.players = S.players.filter(p => p.id !== id); if (i < 0) return; S.order.splice(i, 1); if (i < S.turn) S.turn--;
-    if (S.mg) S.mg.who = S.mg.who.filter(q => q !== id);
-    if (S.players.length < 2) return finish(); const mini = ["mgpick", "mghow", "mg", "mgres", "cash", "award"].includes(S.phase);
-    if (was && !mini) { if (S.turn >= S.order.length) miniTime(); else enter("turn"); }
+    if (S.players.length < 2) return finish();
+    const g = S.mg, before = ["mgpick", "mghow"].includes(S.phase), mini = !(g && g.duel) && (before || ["mg", "mgres", "cash", "award"].includes(S.phase)), carryOn = () => { if (S.turn >= S.order.length) miniTime(); else turn(); };
+    if (g && g.duel) { if (![g.duel.a, g.duel.b].includes(id)) return void delete g.duel.backs[id]; S.mg = null; if (!was) S.turn++; return carryOn(); } // half of a showdown has gone, so there isn't one
+    // Once a mini-game is going, the phones have already dealt out the seats, so a seat stays put and is played by the TV.
+    if (g && S.phase !== "mg") g.who = g.who.filter(q => q !== id); if (g && before && !fits(def(), g.who.length)) return miniTime();
+    if (was && !mini) carryOn();
   };
 
   /* ---------- turns ---------- */
@@ -91,7 +94,8 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
     p.slow = 0; if (d.dice > 1) p.dice = 0; const n = list.reduce((a, b) => a + b, 0); enter("dice", { dice: list, n }); say("rolled", { id: p.id, dice: list, n });
   }
   function useItem(p, i) {
-    const k = p.items[i], it = ITEMS[k]; if (!it || it.use === "keep") return false; p.items.splice(i, 1); p.st.used++; const dice = S.d.dice || 1;
+    const k = p.items[i], it = ITEMS[k]; if (!it || it.use === "keep" || (k === "sauce" && S.d.dice > 1)) return false; // two dice is the most you can roll
+    p.items.splice(i, 1); p.st.used++; const dice = S.d.dice || 1;
     if (k === "sauce") { enter("item", { item: k, by: p.id, then: "turn", dice: 2 }, 2000); }
     else if (k === "flake") enter("pickn", {});
     else if (k === "balloon") { const to = near(p.at); S.go = 0; enter("item", { item: k, by: p.id, from: p.at, to, then: "booth" }, 3600); place(p, to); }
@@ -181,12 +185,15 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   }
   // How a pretend player gets on in a solo game: somewhere between the game's worst and best pretend scores.
   function botScore(id) { const [lo, hi] = def().bot || [0, 10]; return Math.round(lo + (hi - lo) * Math.min(1, Math.max(0, S.mg.skill[id] * .8 + rnd() * .2))); }
+  // Stopping part-way (the menu, or every phone gone) throws away what the phones were in the middle of. So that go starts again from the top, for everybody
+  // who hadn't finished. Group games are all in it together, so they get a new deal too.
+  G.redo = () => { const g = S.mg; if (S.phase !== "mg" || !g) return; if (def().group || !Object.keys(g.done).length) { g.seed = ri(1, 1e9); g.done = {}; } Object.assign(g, { live: {}, all: null, tab: null, tabs: null, says: {} }); startMini(); };
   function checkMini(force) {
     const m = S.mg; if (S.phase !== "mg") return; const need = needed(), left = need.filter(id => m.done[id] == null && awake(id)); if (left.length && !force) return;
     const res = {}, group = def().group && m.all; m.who.forEach((id, s) => { const p = by(id); if (!p) return; res[id] = group ? m.all[s] || 0 : m.done[id] != null ? m.done[id] : auto(p) && isBot(id) ? botScore(id) : m.live[id] || 0; });
     const ids = m.who.filter(id => res[id] != null), at = Object.fromEntries(ids.map(id => [id, 1 + ids.filter(q => res[q] > res[id]).length]));
     if (m.duel) {
-      const [a, b] = [by(m.duel.a), by(m.duel.b)]; if (!a || !b) return nextTurn(); const w = res[a.id] === res[b.id] ? null : res[a.id] > res[b.id] ? a : b, l = w === a ? b : a; let n = 0;
+      const [a, b] = [by(m.duel.a), by(m.duel.b)]; if (!a || !b) { S.mg = null; return nextTurn(); } const w = res[a.id] === res[b.id] ? null : res[a.id] > res[b.id] ? a : b, l = w === a ? b : a; let n = 0;
       if (w) { n = -gain(l, -8, "duel"); gain(w, Math.max(5, n), "duel"); w.st.wins++; } else { gain(a, 3, "duel"); gain(b, 3, "duel"); }
       const right = Object.keys(m.duel.backs).filter(id => w && m.duel.backs[id] === w.id && by(id)); right.forEach(id => gain(by(id), 3, "back")); enter("duelres", { res, win: w ? w.id : null, n, right }); return say("duelres", { win: w && w.id });
     }
@@ -285,7 +292,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
     return false;
   };
   // The TV menu can throw a mini-game away: a different one takes its place.
-  G.skipMini = () => { const g = S.mg; if (!g || ["mgres", "duelres"].includes(S.phase)) return; const d = choose(!!g.duel); setMini(d, g.who, g.duel && Object.assign(g.duel, { backs: {}, luck: {} })); enter("mghow", g.duel ? { duel: 1 } : {}, g.duel ? T.vote : 0); };
+  G.skipMini = () => { const g = S.mg; if (!g || !["mgpick", "duel", "mghow", "mg"].includes(S.phase)) return; const d = choose(!!g.duel); setMini(d, g.who, g.duel && Object.assign(g.duel, { backs: {}, luck: {} })); enter("mghow", g.duel ? { duel: 1 } : {}, g.duel ? T.vote : 0); };
   G.next = next; return G;
 }
 const api = { create, ITEMS, SPACES, LENGTHS, AWARDS, PRICE, START, CASH, MAX, T, isBot, paths };

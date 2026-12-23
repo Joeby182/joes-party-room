@@ -90,7 +90,7 @@
       const box = () => { if (g.watch) { const k = Math.min(1.12, (g.watch.r - g.watch.l - 30) / 960, 480 / 480); return { x: 195 - 480 * k, y: 108, k }; } return { x: 9, y: g.top + 62, k: 372 / 960 }; }, spot = (x, y) => { const b = box(); return { x: b.x + x * b.k, y: b.y + y * b.k }; };
       const PAD = () => { const b = box(), top = b.y + 500 * b.k + 14, bot = g.H - 96; return { x: 195, y: (top + bot) / 2, r: Math.min(150, (bot - top) / 2 - 6) }; };
       function space(c) {
-        const b = box(), H = co(), T = ph === "fly" ? Math.max(0, S.time) : 0; c.save(); if (!g.watch) { g.card(b.x - 3, b.y - 3, 378, 500 * b.k + 6, { col: "#2b1b6b", r: 16 }); g.rr(b.x, b.y, 372, 500 * b.k, 13); c.clip(); } c.translate(b.x, b.y); c.scale(b.k, b.k);
+        const b = box(), H = co(), T = ph === "fly" ? Math.max(0, S.time) : 0; c.save(); if (g.watch) { c.fillStyle = "rgba(24,12,78,.78)"; g.rr(g.watch.l + 14, b.y - 6, g.watch.r - g.watch.l - 28, 500 * b.k + 4, 34); c.fill(); } /* so that the planets in the sky behind don't look like part of the course */ if (!g.watch) { g.card(b.x - 3, b.y - 3, 378, 500 * b.k + 6, { col: "#2b1b6b", r: 16 }); g.rr(b.x, b.y, 372, 500 * b.k, 13); c.clip(); } c.translate(b.x, b.y); c.scale(b.k, b.k);
         for (const p of H.p) { // rings creeping inwards show how far each one pulls
           let [x, y] = p; const moon = p[5]; if (moon) { c.strokeStyle = "rgba(255,255,255,.25)"; c.lineWidth = 3; c.setLineDash([6, 12]); c.beginPath(); c.arc(x, y, moon, 0, 7); c.stroke(); c.setLineDash([]); let w = 0; const mine = tr.find(q => q && T >= q.at && T < q.end) || null; w = ph === "fly" && mine ? (T - mine.at) * p[6] : 0; x += Math.cos(w) * moon; y += Math.sin(w) * moon; }
           const far = p[2] + Math.sqrt(p[3]) * 27; if (!moon) for (let i = 0; i < 3; i++) { const q = 1 - (g.t * .28 + i / 3) % 1; c.strokeStyle = `rgba(${p[4] === "hole" ? "214,150,255" : "190,225,255"},${.4 * Math.sin(q * 3.14)})`; c.lineWidth = 3.5; c.beginPath(); c.arc(x, y, lerp(p[2], far, q), 0, 7); c.stroke(); }
@@ -222,7 +222,7 @@ c.restore();
     id: "catwalk", only: "space", tv: true, name: "Alien Catwalk", skill: "dressing up", icon: "xz-hd_zog", bg: "xship", secs: 0, most: 150, unit: "points", group: true, fits: [2, 6], music: "ff-silly", noScore: true,
     how: ["Dress your alien for the occasion on the TV.", "Then watch them all strut, and vote for the best."], art: [...PARTS.flatMap(([k, l]) => l.map(p => "xz-" + k + p[0])), "xz-veilback", "xz-runway", "xz-judge", "token", "mystery"],
     make(g) {
-      const n = g.players.length, TWO = n === 2, S = showing(g), theme = g.pick(THEMES), wants = theme[1].split(" "), BUILD = 40, STRUT = 4.6, me = PARTS.map(() => g.ri(0, 7)), look = v => { v = clamp(Math.floor(v) || 0, 0, 4095); return [v >> 9, v >> 6 & 7, v >> 3 & 7, v & 7]; }, pack = p => p[0] * 512 + p[1] * 64 + p[2] * 8 + p[3];
+      const n = g.players.length, TWO = n === 2, S = showing(g), theme = g.pick(THEMES), wants = theme[1].split(" "), BUILD = 40, STRUT = 4.6, me = PARTS.map(() => (g.ri(0, 7) + g.seatOf(0) * 3) % 8) /* everybody starts with a different alien */, look = v => { v = clamp(Math.floor(v) || 0, 0, 4095); return [v >> 9, v >> 6 & 7, v >> 3 & 7, v & 7]; }, pack = p => p[0] * 512 + p[1] * 64 + p[2] * 8 + p[3];
       let ph = "theme", t = 0, all = [], order = [], votes = null, shown = [], mine = -1, marks = null, bump = [0, 0, 0, 0], long = 0; const suits = p => p.reduce((a, k, j) => a + (PARTS[j][1][k][1].split(" ").some(q => wants.includes(q)) ? 1 : 0), 0);
       // One alien, standing with its feet at x, y. u: how big one unit is. An alien is about 4.6 units tall. walk: where it is in its stride.
       function alien(x, y, u, p, o = {}) {
@@ -245,7 +245,7 @@ c.restore();
         step(dt) {
           t += dt; bump = bump.map(v => Math.max(0, v - dt * 6)); if (["theme", "strut", "count"].includes(ph)) S.step(dt);
           if (ph === "theme") { if (S.over(2.6)) { ph = "build"; t = 0; } } else if (ph === "build") { g.clock(BUILD - t, BUILD); if (t > BUILD) ready(); }
-          else if (ph === "strut" && S.over(long)) { if (TWO) judge(); else { ph = "vote"; t = 0; } } else if (ph === "vote") { g.clock(18 - t, 18); if (t > 18) vote(order.find(i => i)); }
+          else if (ph === "strut" && S.over(long)) { if (TWO) judge(); else { ph = "vote"; t = 0; } } else if (ph === "vote") { g.clock(18 - t, 18); if (t > 18) { const l = order.filter(i => i); vote(l[Math.floor(Math.random() * l.length)]); } } // too slow: a vote for anyone, so that nobody always gets it
           else if (ph === "count" && S.over(long + 4)) { ph = "end"; g.scores = votes.slice(); g.score = votes[0]; g.finish(); }
         },
         watch(c) {

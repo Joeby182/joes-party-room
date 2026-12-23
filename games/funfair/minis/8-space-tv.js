@@ -239,7 +239,7 @@
           K.bar(won >= 0 ? said() : !go ? "Stop!" : back ? "It saw you! Back to the start" : m === "sleep" ? T < naps[0].s ? "Get ready…" : "It's snoring. Creep!" : "FREEZE! Let go!", go && m !== "sleep");
           if (won >= 0) return; const y = g.H - 246; g.card(24, y, 342, 30, { r: 15, lw: 3 }); c.fillStyle = g.GREEN; g.rr(29, y + 5, Math.max(20, 332 * me.x), 20, 10); c.fill(); g.text(me.got ? "You're there!" : `${Math.round(me.x * 100)}% of the way`, 195, y + 15, 17, { body: 1 }); g.button("go", 20, g.H - 200, 350, 176, holding && go ? "Creeping…" : "Hold to creep", { col: g.GREEN, off: !go, size: 38, sub: "Let go to freeze", subSize: 22 });
         },
-        watch(c) { scene(c, g.t); const m = mood(g.t); K.text(won >= 0 ? said() : ph !== "go" ? "Stop!" : m === "sleep" ? g.t < naps[0].s ? "Shh! It's asleep…" : "Creep…" : m === "half" ? "FREEZE!" : "Nobody move…", 76, won >= 0 ? g.GOLD : m === "sleep" ? "#fff" : "#ffb0a8", m === "half" ? 64 : 50); },
+        watch(c) { scene(c, g.t); const m = mood(g.t); K.text(won >= 0 ? said() : ph !== "go" ? "Stop!" : m === "sleep" ? g.t < naps[0].s ? "Shh! It's asleep…" : "Creep…" : m === "half" ? "FREEZE!" : "Nobody move…", won >= 0 ? 76 : 98, won >= 0 ? g.GOLD : m === "sleep" ? "#fff" : "#ffb0a8", m === "half" ? 64 : 50); },
       };
     },
   });

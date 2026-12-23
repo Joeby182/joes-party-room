@@ -13,7 +13,7 @@
 
   /* ---------- 35. Pass the Pump: one giant balloon, everybody takes a turn, whoever pops it is out ---------- */
   Fair.add({
-    id: "passpump", most: 230, name: "Pass the Pump", skill: "nerve", icon: "giant_1", bg: "bigtop", secs: 0, unit: "balloons", group: true, duel: true, tv: true, fits: [2, 6], music: "ff-tense", noScore: true, poses: ["fly", "go"],
+    id: "passpump", most: 230, name: "Pass the Pump", skill: "nerve", icon: "giant_1", bg: "bigtop", secs: 0, unit: "beaten", group: true, duel: true, tv: true, fits: [2, 6], music: "ff-tense", noScore: true, poses: ["fly", "go"],
     how: ["One giant balloon, and you all take turns. Give it 1, 2 or 3 pumps.", "Whoever pops it is out. Last one standing wins!"], art: ["giant_0", "giant_1", "giant_2", "egg_0", "egg_1", "egg_2", "pump", "pumphandle"],
     make(g) {
       const n = g.players.length, TWO = n === 2, PUMP = .42, SECS = 5, SLOW = 2.5, BUDGET = 44, L = look(), name = i => g.players[i].name;
@@ -84,7 +84,7 @@
         draw(c) { // on a phone: the balloon, whose go it is, and three big buttons when it's yours
           if (g.watch) return this.watch(c); const p = P(), go = ph === "pick" && !cur() && !told, front = { x: 40, y: p.y, h: p.h }; thing(c);
           if (V.won < 0 && V.alive.includes(V.cur) && V.bang < 0) g.who(g.players[V.cur].char, scared() ? "sad" : g.t - V.pump < .5 ? "go" : "idle", front.x, front.y, front.h, { key: "front" }); flying(c, front);
-          if (V.won >= 0) g.who(g.players[V.won].char, "happy", 270, p.y, p.h * 1.7, { key: "front" }); if (V.bang > 0 && g.t - V.bang < 1.7) g.text(L.bang, 215, p.y - 200, 70 * g.ease.back((g.t - V.bang) * 5) + .1, { col: g.RED, stroke: "#fff" });
+          if (V.won >= 0) g.who(g.players[V.won].char, "happy", 270, p.y, p.h * 1.7, { key: "front" }); if (V.bang > 0 && g.t - V.bang < 1.7) g.text(L.bang, L.bang.length > 4 ? 195 : 215, p.y - 200, 70 * g.ease.back((g.t - V.bang) * 5) + .1, { max: 340, col: g.RED, stroke: "#fff" });
           const gone = !TWO && out.includes(0) && V.out.includes(0), s = go ? "Your go! How many pumps?" : V.msg || (V.cur ? gone ? `You're out. ${name(V.cur)}'s go` : `${name(V.cur)}'s go. Eyes on the TV!` : "Here goes…"); g.card(12, g.top + 4, 366, 48, { r: 22, col: go ? g.GOLD : g.CREAM }); let z = 23; c.font = '800 23px "Baloo 2",system-ui,sans-serif'; z = Math.min(23, 23 * 340 / c.measureText(s).width); g.words(s, 195, g.top + 28, 600, z, { w: 800, mid: 1 });
           if (go) [1, 2, 3].forEach(k => g.button(String(k), 14 + (k - 1) * 123, g.H - 170, 116, 88, String(k), { col: [g.GREEN, "#ff8a1c", g.RED][k - 1], size: 44, sub: k > 1 ? "pumps" : "pump", subSize: 20 }));
           const w = 366 / n; g.card(12, g.H - 66, 366, 56, { r: 20 }); g.players.forEach((q, i) => { const x = 12 + w * (i + .5), dead = V.out.includes(i); if (i === V.cur && V.won < 0 && !dead) { c.fillStyle = g.GOLD; g.rr(x - w / 2 + 5, g.H - 61, w - 10, 46, 15); c.fill(); } g.spr(`c-${q.char}-${dead ? "sad" : "idle"}`, x - (TWO ? 24 : 0), g.H - 37, 0, { h: 50, a: dead ? .35 : 1, key: "row" + i }); if (TWO) g.words(`${V.wins[i]} of 2`, x + 34, g.H - 38, 90, 20, { w: 800, mid: 1 }); else if (dead) g.text("✗", x, g.H - 38, 30, { col: g.RED, stroke: "#fff" }); });

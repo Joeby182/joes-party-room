@@ -307,7 +307,7 @@ window.Fair = (function () {
       hud();
       if (phase === "count") { const q = clock / .7, n = 3 - Math.floor(q), f = q % 1; if (n > 0) { if (!wide) veil("rgba(20,24,70,.3)"); g.text(n, W / 2, H * .42, 150 * (.6 + .4 * ease.back(f * 3)), { col: [, GREEN, GOLD, RED][n] }); } }
       if (phase === "play" && g.t < .7 && def.secs !== -1) { c.globalAlpha = clamp((.7 - g.t) * 4); g.text("Go!", W / 2, H * .42, 110 * ease.back(g.t * 5) + .1, { col: GOLD }); c.globalAlpha = 1; }
-      if (phase === "over" || phase === "gone") { if (!wide) veil(`rgba(20,24,70,${clamp(clock * 2) * .45})`); g.text(def.secs && g.t >= def.secs ? "Time's up!" : "All done!", W / 2, H * .42, 56 * ease.back(clock * 3) + .1, { col: GOLD, max: W - 30 }); }
+      if ((phase === "over" || phase === "gone") && !(wide && def.noScore)) { /* on the TV those games say who won, right where this would go */ if (!wide) veil(`rgba(20,24,70,${clamp(clock * 2) * .45})`); g.text(def.secs && g.t >= def.secs ? "Time's up!" : "All done!", W / 2, H * .42, 56 * ease.back(clock * 3) + .1, { col: GOLD, max: W - 30 }); }
     }
     function hud() {
       const top = g.top - 52;
