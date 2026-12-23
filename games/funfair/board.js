@@ -136,10 +136,10 @@ return function (canvas, map) {
   }
   function paths() { c.lineCap = "round"; [[58, "rgba(20,24,70,.25)", 5], [52, "#f7e3b0", 0]].forEach(([w, col, dy]) => { c.strokeStyle = col; c.lineWidth = w * cam.z; c.beginPath(); Object.values(N).forEach(n => n.next.forEach(q => { c.moveTo(X(n.x), Y(n.y + dy)); c.lineTo(X(N[q].x), Y(N[q].y + dy)); })); c.stroke(); }); }
   // The ground is the biggest thing to paint, and most of the time the camera is still. So then it is painted once, at the size it shows, and that copy is used until the camera moves.
-  const plate = document.createElement("canvas"), pq = plate.getContext("2d"); let at = "", still = 0;
+  const plate = document.createElement("canvas"), pq = plate.getContext("2d"); let at = "", still = 0, kept = false;
   function ground() {
-    const key = [cam.x, cam.y, cam.z, W, H, dpr, map.h, pad.top, pad.bottom, ...OWN.map(n => pic(n).ok ? 1 : 0)].join(); if (key !== at) { at = key; still = 0; } else if (still < 9) still++;
-    if (still < 4 || shake > .2) return soil(); if (still === 4) { still = 5; if (plate.width !== canvas.width || plate.height !== canvas.height) { plate.width = canvas.width; plate.height = canvas.height; } const was = c; c = view.c = pq; c.setTransform(dpr, 0, 0, dpr, 0, 0); soil(); c = view.c = was; }
+    const key = [cam.x, cam.y, cam.z, W, H, dpr, map.h, pad.top, pad.bottom, ...OWN.map(n => pic(n).ok ? 1 : 0)].join(); if (key !== at) { at = key; still = 0; kept = false; } else if (still < 4) still++;
+    if (still < 4 || shake > .2) return soil(); if (!kept) { kept = true; if (plate.width !== canvas.width || plate.height !== canvas.height) { plate.width = canvas.width; plate.height = canvas.height; } const was = c; c = view.c = pq; c.setTransform(dpr, 0, 0, dpr, 0, 0); soil(); c = view.c = was; }
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(plate, 0, 0); c.restore();
   }
   function soil() { if (life) return life.ground(view); const b = pic("board"); if (b.ok) c.drawImage(b.im, X(0), Y(0), map.w * cam.z, PH * cam.z); else { c.fillStyle = "#6cc250"; c.fillRect(0, 0, W, H); paths(); } }
@@ -154,7 +154,7 @@ return function (canvas, map) {
   }
 
   const api = {
-    clear() { floats = []; bits = []; }, on(v) { if (v === live) return; live = v; if (v) { size(); cam = null; stock(); } else { letGo(); signs.clear(); plate.width = plate.height = 0; } }, get wide() { return least(); }, get soft() { return level > 0; }, inset(top, bottom) { pad = { top, bottom }; }, cut() { cam = null; }, size,
+    clear() { floats = []; bits = []; }, on(v) { if (v === live) return; live = v; if (v) { size(); cam = null; stock(); } else { letGo(); signs.clear(); at = ""; plate.width = plate.height = 0; } }, get wide() { return least(); }, get soft() { return level > 0; }, inset(top, bottom) { pad = { top, bottom }; }, cut() { cam = null; }, size,
     say(what, d) { // little reactions, on top of what the phases already show
       if (what === "tokens") { const q = spots[d.id]; if (q) floats.push({ id: d.id, s: (d.n > 0 ? "+" : "\u2212") + Math.abs(d.n), col: d.n > 0 ? "#fff" : "#ffb0a8", t: 0, k: Math.min(3, floats.filter(f => f.id === d.id && f.t < .5).length) }); if (q && d.n > 0) burst(q.x, q.y - 60, [GOLD, "#fff"], Math.min(20, 6 + d.n)); }
       else if (what === "shield") { const q = spots[d.id]; if (q) floats.push({ id: d.id, s: R.ITEMS.duck.name + "!", col: GOLD, t: 0, k: 1 }); }
