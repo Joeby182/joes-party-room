@@ -555,3 +555,12 @@ The host of More or Less: a quick, sassy Northern woman with a twinkle in her ey
 | `sp-air` | 1 | gentle dreamy outer space ambience, soft shimmering hum with occasional distant twinkles and friendly bleeps, ambience loop, no melody, no voices (loops) |
 | `sp-jaunt` | 1 | silly bouncy space cartoon music, wobbly synth, plucky marimba and squelchy bass, playful video game mini game music loop, no vocals (loops) |
 | `sp-dash` | 1 | fast energetic cosmic chase, arpeggiated synths, driving disco drums and zippy theremin, frantic fun video game mini game music loop, no vocals (loops) |
+| `xt-snore` | 2 | one big sleepy cartoon monster snore, deep rumbling breath in then a whistling breath out, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-stir` | 2 | big cartoon monster half waking up, confused sleepy grunt and snuffle, hmmm?, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-roar` | 2 | big grumpy cartoon monster woken up, short comedic roar, friendly not scary, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-pull` | 2 | cartoon tooth being pulled, rubbery straining squeak ending in a loud cork pop, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-ow` | 2 | giant silly cartoon alien yelping ow with his mouth wide open, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-chomp` | 1 | giant cartoon jaws snapping shut, one huge crunchy chomp, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-crack` | 2 | big rock cracking and splitting, sharp crumbly crack, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-quake` | 1 | cartoon moonquake, deep wobbling rumble with small rocks rattling, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-bonk` | 3 | two toy flying saucers bumping, bouncy hollow metal bonk, loud close-up recording, cartoon video game sound effect, no music |

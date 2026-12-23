@@ -188,7 +188,7 @@ def backdrop(n,q):
         for p,cx,cy,w in BITS.get(n,[]): t=Image.open(f'{sky}/{p}.png').convert('RGBA'); t=t.resize((int(w*q),int(w*q*t.height/t.width)),Image.LANCZOS); im.paste(t,(int(cx*q-t.width/2),int(cy*q-t.height/2)),t)
     if n not in('space','sky'): t=Image.open(f'{props.OUT}/raw-{n}.png').convert('RGBA'); im.paste(t,(0,0),t); os.remove(f'{props.OUT}/raw-{n}.png')
     im.save(f'{props.OUT}/bg-x{n}.png'); print('ok bg-x'+n)
-if __name__=='__main__':
+def main(pre='x-'):
     q=float(os.environ.get('Q','1')); a=sys.argv[1:]
     if a and a[0]=='bg': [backdrop(n,q) for n in(a[1:] or SC)]; sys.exit()
     k,n=(int(x) for x in os.environ.get('PART','0/1').split('/')); names=[x for x in D if any(x==p or(p.endswith('*') and x.startswith(p[:-1])) for p in a)] if a else list(D)
@@ -201,5 +201,6 @@ if __name__=='__main__':
                     if o is not c: bpy.data.objects.remove(o,do_unlink=True)
                 import lib; lib._sph.clear(); f()
             else: f(); w,h=fit(el,az)
-            lights(); m=max(w,h); render('x-'+x.rstrip('_'),max(8,int(px*q*w/m)+4),max(8,int(px*q*h/m)+4))
+            lights(); m=max(w,h); render(pre+x.rstrip('_'),max(8,int(px*q*w/m)+4),max(8,int(px*q*h/m)+4))
         except Exception as e: import traceback; print('ERR',x,traceback.format_exc()[-500:])
+if __name__=='__main__': main()
