@@ -44,18 +44,26 @@
     id: "asteroids", only: "space", tv: true, name: "Asteroid Dodge", skill: "dodging", icon: "x-rock1", bg: "xsky", secs: 35, unit: "points", duel: true, bot: [150, 400], music: "ff-chase",
     how: ["Slide your finger to steer.", "Grab the stars and dodge the rocks. It gets faster!"], art: ["x-rock1", "x-rock2", "x-star", "x-saucer_red"],
     make(g) {
-      const things = []; let x = 195, tx = 195, grab = null, seen = 0, next = 0, hurt = 0, safe = 0, row = 0, lane = 195, streak = 0, lean = 0; const Y = () => g.H - 132, speed = () => 230 + 330 * clamp(g.t / 32);
+      const things = []; let x = 195, tx = 195, grab = null, seen = 0, hurt = 0, safe = 0, row = 0, streak = 0, lean = 0; const Y = () => g.H - 132, speed = () => 230 + 330 * clamp(g.t / 32);
+      // There is always a way through. lane is the path down the middle of the gap, a point for each row of rocks (at: how far along), never sideways faster than
+      // a finger can follow. A rock only goes where it will be clear of that path when it gets to the saucer, sliding or not. The stars show the way.
+      const lane = [{ at: 80, x: 195 }], FOLLOW = 210, ROOM = 20;
+      function plan() { const l = lane[lane.length - 1], gap = lerp(175, 150, clamp(g.t / 30)), far = Math.min(130, FOLLOW * gap / speed()); lane.push({ at: l.at + gap, x: clamp(l.x + g.rf(-far, far), 60, 330) }); }
+      function path(at) { let i = lane.findIndex(l => l.at >= at); if (i < 0) i = lane.length - 1; const b = lane[i], a = lane[i - 1] || b; return lerp(a.x, b.x, clamp((at - a.at) / (b.at - a.at || 1))); }
+      const clear = (x, at, s) => { for (let d = -130; d <= 130; d += 10) if (Math.hypot(path(at + d) - x, d * 1.15) < s * .43 + 27 + ROOM) return false; return true; };
+      const until = far => { let s = 0; for (let t = g.t; far > 0; t += .05, s += .05) far -= (230 + 330 * clamp(t / 32)) * .05; return s; }; // seconds to come that far
       function spawn() {
-        row++; const hard = clamp(g.t / 28); lane = clamp(lane + g.rf(-130, 130), 60, 330); // there is always a way through: the lane, and the stars show it
-        for (let i = 0; i < 3 && (i < 1 || g.t > i * 11 - 6); i++) { let q, tries = 0; const s = g.rf(62, 92 + 24 * hard); do q = g.rf(20, 370); while (Math.abs(q - lane) < s / 2 + 50 && ++tries < 20); if (tries < 20) things.push({ rock: g.pick(["x-rock1", "x-rock2"]), x: q, y: -80 - g.rf(0, 90), s, r: g.rf(0, 6), w: g.rf(-1.6, 1.6), vx: g.t > 10 ? g.rf(-26, 26) : 0, k: g.rf(.9, 1.15) }); }
-        if (row % 2) for (let i = 0; i < 3; i++) things.push({ x: lane, y: -40 - i * 46, s: 42, r: 0, w: 0, vx: 0, k: 1, i: row + i });
+        row++; const hard = clamp(g.t / 28), at = lane[row].at; while (lane.length < row + 4) plan();
+        for (let i = 0; i < 3 && (i < 1 || g.t > i * 11 - 6); i++) { let q, y, tries = 0; const s = g.rf(62, 92 + 24 * hard); do { q = g.rf(20, 370); y = g.rf(0, 90); } while (!clear(q, at + y, s) && ++tries < 30); if (tries >= 30) continue; const vx = g.t > 10 ? g.rf(-26, 26) : 0; things.push({ rock: g.pick(["x-rock1", "x-rock2"]), x: q - vx * until(Y() + 66 + y), y: seen - at - y, s, r: g.rf(0, 6), w: g.rf(-1.6, 1.6), vx }); }
+        if (row % 2) for (let i = 0; i < 3; i++) things.push({ x: path(at + i * 46), y: seen - at - i * 46, s: 42, r: 0, w: 0, vx: 0, i: row + i });
       }
+      plan(); plan();
       return {
         down(p) { grab = { x: p.x, t: tx }; }, move(p) { if (grab) tx = clamp(grab.t + (p.x - grab.x) * 1.35, 40, 350); }, up() { grab = null; },
         step(dt) {
-          const v = speed(); seen += dt * v; next -= dt * v; if (next <= 0) { next = lerp(175, 150, clamp(g.t / 30)); spawn(); } hurt = Math.max(0, hurt - dt); safe = Math.max(0, safe - dt);
+          const v = speed(); seen += dt * v; while (lane[row + 1].at <= seen + 80) spawn(); hurt = Math.max(0, hurt - dt); safe = Math.max(0, safe - dt);
           const was = x; if (!hurt) x = lerp(x, tx, 1 - Math.pow(.0000004, dt)); else tx = x; lean = lerp(lean, clamp((x - was) / Math.max(dt, .001) / 1100, -.35, .35), 1 - Math.pow(.001, dt)); const y = Y() - 14;
-          for (const q of things) { q.y += v * q.k * dt; q.x += q.vx * dt; q.r += q.w * dt; const d = Math.hypot(q.x - x, (q.y - y) * 1.15); if (q.y > g.H + 80) { q.gone = 1; if (!q.rock) streak = 0; continue; }
+          for (const q of things) { q.y += v * dt; q.x += q.vx * dt; q.r += q.w * dt; const d = Math.hypot(q.x - x, (q.y - y) * 1.15); if (q.y > g.H + 80) { q.gone = 1; if (!q.rock) streak = 0; continue; }
             if (!q.rock) { if (d < 52) { q.gone = 1; streak++; g.add(5, q.x, q.y - 26, g.GOLD); g.fx("coin", { rate: .9 + Math.min(10, streak) * .05 }); g.burst(q.x, q.y, [g.GOLD, "#fff"], 7, { v: 150 }); } }
             else if (!safe && d < q.s * .43 + 27) { q.gone = 1; hurt = .75; safe = 2; streak = 0; g.add(-10, x, y - 60); g.fx("ff-crash"); g.voice(g.me.char, "aww"); g.shake(16); g.buzz([60, 30, 60]); g.burst(q.x, q.y, ["#c2793f", "#8f6fc8", "#fff"], 26, { v: 320, r: 7 }); } }
           for (let i = things.length - 1; i >= 0; i--) if (things[i].gone) things.splice(i, 1);
