@@ -28,7 +28,7 @@ const api = {
   pic(name) { let p = pics[name]; if (!p) { p = pics[name] = new Image(); p.decoding = "async"; p.src = api.base + "art/" + name + ".webp"; } return p.complete && p.naturalWidth ? p : null; },
   // Fills a box with a picture, cutting off whatever doesn't fit.
   cover(c, name, x, y, w, h, up = .5) { const p = api.pic(name); if (!p) { c.fillStyle = "#140d09"; c.fillRect(x, y, w, h); return; } const s = Math.max(w / p.naturalWidth, h / p.naturalHeight), sw = w / s, sh = h / s; c.drawImage(p, (p.naturalWidth - sw) / 2, (p.naturalHeight - sh) * up, sw, sh, x, y, w, h); },
-  text(c, t, x, y, size, col = "#fff3dc", align = "center", font = '"IM Fell English",Georgia,serif', max) { c.font = `${size}px ${font}`; c.textAlign = align; c.textBaseline = "middle"; c.fillStyle = col; c.fillText(t, x, y, max); },
+  text(c, t, x, y, size, col = "#fff3dc", align = "center", font = '"EB Garamond","IM Fell English",Georgia,serif', max) { c.font = `${size}px ${font}`; c.textAlign = align; c.textBaseline = "middle"; c.fillStyle = col; c.fillText(t, x, y, max); },
   // A face with a name under it, for showing whose is whose.
   face(c, p, x, y, r, col) { c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = "#120c09"; c.fill(); c.clip(); const q = api.pic("f-" + p.char); if (q) c.drawImage(q, x - r, y - r, r * 2, r * 2); c.restore(); c.beginPath(); c.arc(x, y, r, 0, 7); c.lineWidth = r * .1; c.strokeStyle = col || (p.dead ? "#a9cbd8" : "#efb94f"); c.stroke(); },
   panel(c, x, y, w, h, fill = "rgba(20,12,8,.86)", line = "#6d4d2a") { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, 10) : c.rect(x, y, w, h); c.fillStyle = fill; c.fill(); if (line) { c.lineWidth = 2; c.strokeStyle = line; c.stroke(); } },

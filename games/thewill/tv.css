@@ -1,6 +1,6 @@
 /* The Will on the TV. Sizes are in rem, and 1rem is a fraction of the screen, so it looks the same on a 4:3 iPad,
    a widescreen TV and a Fire Stick's small viewport. */
-:root{--night:#0d0806;--wood:#22150d;--paper:#ead9b4;--ink:#2a1a10;--gold:#efb94f;--blood:#a8131b;--soft:#c9b48d;--ice:#a9cbd8;--head:"IM Fell English",Georgia,serif;--sc:"IM Fell English SC","IM Fell English",Georgia,serif;color-scheme:dark;font-size:min(1.5625vw,2.6vh)}
+:root{--night:#0d0806;--wood:#22150d;--paper:#ead9b4;--ink:#2a1a10;--gold:#efb94f;--blood:#a8131b;--soft:#c9b48d;--ice:#a9cbd8;--head:"EB Garamond","IM Fell English",Georgia,serif;--sc:"EB Garamond","IM Fell English SC","IM Fell English",Georgia,serif;color-scheme:dark;font-size:min(1.5625vw,2.6vh)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--night);color:var(--paper);font:500 1.2rem/1.3 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -82,7 +82,7 @@ button:focus-visible,a:focus-visible{outline:.25rem solid var(--gold);outline-of
 .big{font:400 7rem/1 var(--head);color:var(--gold);text-align:center;text-shadow:0 .3rem 2rem #000,0 0 3rem rgba(239,185,79,.4);animation:fade .8s}.big small{display:block;font-size:2rem;color:var(--paper);margin-top:1rem}
 .folk{display:flex;gap:.9rem;justify-content:center;flex-wrap:wrap}.fk{width:9.4rem;text-align:center;position:relative;animation:in .5s backwards}.fk .pic{width:100%;height:11.4rem;border-radius:.3rem;box-shadow:0 .4rem 1.2rem #000}.fk b{display:block;font:400 1.5rem/1.1 var(--head);margin-top:.35rem;color:#fff3dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fk span{display:block;font-size:1.2rem;line-height:1.15;color:var(--soft)}
 .sheet .fk b{color:var(--ink)}.sheet .fk span{color:#6b4c2c}
-.folk.n7 .fk,.folk.n8 .fk{width:6.7rem}.folk.n7 .pic,.folk.n8 .pic{height:8.2rem}.folk.n7 .fk b,.folk.n8 .fk b{font-size:1.2rem}
+.folk.n6 .fk{width:8.6rem}.folk.n6 .pic{height:10.4rem}.folk.n7 .fk,.folk.n8 .fk{width:6.7rem}.folk.n7 .pic,.folk.n8 .pic{height:8.2rem}.folk.n7 .fk b,.folk.n8 .fk b{font-size:1.2rem}
 .fk.kill .pic{box-shadow:0 0 0 .3rem var(--blood),0 0 3rem var(--blood)}
 .title{font:400 2.8rem/1.1 var(--head);color:#fff3dc;text-align:center;margin-bottom:1rem;text-shadow:0 .1rem .6rem #000}.under{font-size:1.5rem;text-align:center;margin-top:1rem;color:var(--paper);text-shadow:0 .1rem .4rem #000}
 .scene{position:absolute;inset:0;background:#000 center/cover;animation:fade .5s}.scene:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 25%,rgba(0,0,0,.82) 88%),linear-gradient(transparent 45%,rgba(0,0,0,.85))}
@@ -102,7 +102,7 @@ table.wl{border-spacing:0 .35rem;font-size:1.45rem;line-height:1.15;margin-top:.
 #candle{position:absolute;right:2.2rem;bottom:7rem;width:3rem;height:15rem;z-index:4;pointer-events:none}#candle .c{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p)*12rem + 1rem);background:linear-gradient(90deg,#b99a63,#f5e8c4 35%,#cdb27a);border-radius:.4rem .4rem .15rem .15rem;transition:height .3s linear}#candle .c:before{content:"";position:absolute;left:50%;top:-2.4rem;width:1.1rem;height:2.3rem;margin-left:-.55rem;border-radius:50% 50% 45% 45%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 75%,#fff7d0,#ffc042 55%,rgba(255,110,20,.4) 90%);box-shadow:0 0 2.2rem .7rem rgba(255,180,70,.55);animation:flick 1.7s infinite}#candle b{position:absolute;left:-1rem;right:-1rem;bottom:.4rem;text-align:center;font:400 1.6rem/1 var(--head);color:var(--ink)}
 
 #black{position:absolute;inset:0;background:#000;z-index:8;display:none;place-content:center;text-align:center;font:400 2.4rem/1.3 var(--head);color:#6d6458}#black.on{display:grid;animation:fade .25s}
-#stage{position:absolute;inset:0;z-index:4;display:none;background:#0d0806 center/cover}#stage.on{display:block}#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#stage{position:absolute;inset:0;z-index:5;display:none;background:#0d0806 center/cover}#stage.on{display:block}#stage canvas{position:absolute;inset:0;width:100%;height:100%}
 
 .ov{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(5,3,2,.78);padding:1rem}.ov.on{display:grid}
 .box{background:#22150d;border:.12rem solid #8a6335;border-radius:.5rem;padding:1.6rem 2.2rem;text-align:center;max-width:42rem;max-height:96vh;overflow:auto;display:grid;gap:1rem;justify-items:center}.box.wide{max-width:56rem;width:100%}.box h2{font-size:2.8rem;color:var(--gold)}.box p{font-size:1.4rem}
@@ -114,3 +114,6 @@ body.follow #hPause,body.follow #hNext,body.follow .seat .x,body.follow #newRoom
 /* the end */
 #fin{position:absolute;inset:1.2rem 2rem 5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem}#fin h2{font-size:4.6rem;color:var(--gold);text-shadow:0 .2rem 1.4rem #000}#fin .top{display:flex;gap:2rem;align-items:center}#fin .top .pic{width:15rem;height:18.5rem;border-radius:.3rem;box-shadow:0 0 3rem #000}
 #fin table{border-spacing:0 .3rem;font-size:1.4rem;background:rgba(20,12,8,.86);border:.1rem solid #6d4d2a;border-radius:.4rem;padding:.6rem 1rem}#fin td{padding:.12rem .7rem}#fin td:last-child{text-align:right;color:var(--gold);font:400 1.6rem/1.1 var(--head)}#fin td b{font:400 1.6rem/1.1 var(--head)}
+
+/* a mini-game has the whole screen: only the buttons stay */
+#game.mini #cards,#game.mini #when,#game.mini .corner,#game.mini #cap,#game.mini #house{display:none}

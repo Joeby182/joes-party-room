@@ -252,7 +252,7 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
   function mini() { const d = def(), gone = S.total - S.rem; if (gone < 3000) return false; const dt = Math.min(250, gone - (S.mg.at || 3000)); S.mg.at = gone; const v = S.mg.v; d.tick(S.mg.M, dt, kit()); if (d.over(S.mg.M)) { over(); return true; } return S.mg.v !== v; }
   function over() {
     const d = def(), sc = d.scores(S.mg.M, kit()), who = S.mg.who, at = sc.map(v => 1 + sc.filter(w => w > v).length), win = {}, worst = Math.max(...at);
-    who.forEach((id, i) => { const p = by(id); if (!p) return; let seals = 0, cash = 0; if (at[i] === 1) { seals = 2; p.st.wins++; } else if (at[i] === 2) { seals = 1; p.st.seconds++; } else if (at[i] === worst) { cash = PITY; gain(p, cash, "gift"); p.st.lasts++; } p.seals += seals; win[id] = { at: at[i], seals, cash, sc: d.score ? d.score(S.mg.M, i) : undefined }; });
+    who.forEach((id, i) => { const p = by(id); if (!p) return; let seals = 0, cash = 0; if (at[i] === 1) { seals = 2; p.st.wins++; } else if (at[i] === 2) { seals = 1; p.st.seconds++; } else if (at[i] === worst) { cash = PITY; gain(p, cash, "gift"); p.st.lasts++; } p.seals += seals; win[id] = { at: at[i], seals, pity: cash, sc: d.score ? d.score(S.mg.M, i) : undefined }; });
     const end = d.show ? d.show(S.mg.M) : null; S.mg.M = null; enter("mgres", { id: d.id, win, end }); say("mgres", { win });
   }
 
