@@ -23,7 +23,7 @@
       // How frightened the balloon looks. Partly the truth and partly just its size, so it's a warning and not a promise.
       const fear = () => size ? clamp(.55 * size / limit + .45 * size / most + jit, 0, 1) : 0;
       /* --- what is on show. The TV plays things back about a second late, so the phones hold their pictures and noises back to match --- */
-      const LAG = 1, show = f => !g.watch && g.real ? g.after(LAG, f) : f();
+      const LAG = Fair.BEHIND || 1, show = f => !g.watch && g.real ? g.after(LAG, f) : f();
       const V = { alive: [], cur: 0, size: 0, fear: 0, face: 0, big: 0, turn: -9, pump: -9, born: -9, bang: -9, flew: -1, msg: "", won: -1, out: [], x: {}, creak: 0, glide: .14, drawn: 0, secs: SECS, wins: Array(n).fill(0) };
 
       // The first go can never pop it. The more people still in, the bigger it can get, but the whole game has only so many pumps in it.

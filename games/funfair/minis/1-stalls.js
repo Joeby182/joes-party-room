@@ -5,7 +5,7 @@
 
   /* ---------- 1. Test Your Strength: stop the needle in the gold, three times, getting quicker ---------- */
   Fair.add({
-    id: "strength", name: "Test Your Strength", skill: "timing", icon: "bell", bg: "sky", secs: 0, unit: "points", duel: true, bot: [130, 285], music: "ff-jolly", poses: ["go", "back"],
+    id: "strength", tv: true, name: "Test Your Strength", skill: "timing", icon: "bell", bg: "sky", secs: 0, unit: "points", duel: true, bot: [130, 285], music: "ff-jolly", poses: ["go", "back"],
     how: ["Tap to swing the hammer.", "Stop it on the green to ring the bell. You get three swings."], art: ["striker", "mallet", "puck", "bell"],
     make(g) {
       const SW = [{ v: .62, z: .055 }, { v: .92, z: .048 }, { v: 1.3, z: .042 }]; let n = 0, ph = "aim", t = 0, spot = .7, pos = 0, got = 0, dir = 0, best = 0, base = 0, ring = 0, from = 0;
@@ -86,7 +86,7 @@
 
   /* ---------- 3. Splat the Rat: they rattle, then drop. Mind the cats ---------- */
   Fair.add({
-    id: "rats", name: "Splat the Rat", skill: "reactions", icon: "ratfall", bg: "stallbg", secs: 30, unit: "points", bot: [110, 330], music: "ff-silly",
+    id: "rats", tv: true, name: "Splat the Rat", skill: "reactions", icon: "ratfall", bg: "stallbg", secs: 30, unit: "points", bot: [110, 330], music: "ff-silly",
     how: ["Tap a pipe as the rat drops out of it.", "Don't splat the cats!"], art: ["pipe", "ratfall", "ratsplat", "catfall", "mallet"],
     make(g) {
       const X = [54, 148, 242, 336], pipes = X.map(() => ({ rattle: 0 })), falls = [], swings = [], stuck = [0, 0, 0, 0]; let next = .3, chain = 0;
@@ -122,7 +122,7 @@
 
   /* ---------- 4. Coconut Shy: flick to throw ---------- */
   Fair.add({
-    id: "coconuts", name: "Coconut Shy", skill: "aim", icon: "coco_nut", bg: "fair", secs: 40, unit: "points", duel: true, bot: [60, 230], music: "ff-jolly",
+    id: "coconuts", tv: true, name: "Coconut Shy", skill: "aim", icon: "coco_nut", bg: "fair", secs: 40, unit: "points", duel: true, bot: [60, 230], music: "ff-jolly",
     how: ["Flick up to throw a ball.", "Flick harder to throw further. The far ones score more."], art: ["coco_nut", "coco_gold", "coco_post", "coco_half", "woodball"],
     make(g) {
       // A small 3D world: x across, y up, z away. Things shrink by 1/z.
