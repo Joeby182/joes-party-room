@@ -1,0 +1,30 @@
+// node bots.js [picture folder] : adding and removing bots on the opening screen, from the TV, the remote and the captain's phone, and people taking their places.
+// Needs the site on http://localhost:8123 (SITE=...) and an MQTT broker on ws://localhost:9001 (BROKER=...).
+const { chromium } = require("playwright"), SITE = process.env.SITE || "http://localhost:8123", BR = "broker=" + encodeURIComponent(process.env.BROKER || "ws://localhost:9001"), OUT = process.argv[2];
+(async () => {
+  const b = await chromium.launch(), errs = []; let bad = 0;
+  const ok = (what, yes, more) => { if (!yes) bad++; console.log(yes ? "ok  " : "BAD ", what, yes ? "" : JSON.stringify(more)); }, watch = (p, n) => p.on("pageerror", e => errs.push(n + ": " + e.message)), pic = (p, n) => OUT && p.screenshot({ path: `${OUT}/${n}.png` });
+  const tv = await (await b.newContext({ viewport: { width: 1194, height: 760 } })).newPage(); watch(tv, "TV"); await tv.goto(`${SITE}/games/funfair/index.html?${BR}`); await tv.waitForFunction(() => /\w{4}/.test(document.getElementById("roomCode").textContent)); await tv.waitForTimeout(1500);
+  const code = (await tv.textContent("#roomCode")).trim(), S = () => tv.evaluate(() => ({ screen: __fair.S.screen, cap: __fair.S.captain, off: startBtn.disabled, note: startNote.textContent, l: __fair.S.players.map(p => ({ id: p.id, name: p.name, char: p.char, on: p.on, bot: p.id.startsWith("bot-") })) })), n = s => s.l.filter(p => p.bot).length, wait = ms => tv.waitForTimeout(ms);
+  const phone = async (name, width = 390, height = 664, ask) => { const p = await (await b.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true })).newPage(); watch(p, name); await p.goto(`${SITE}/play/?r=${code}&${BR}`); await p.fill("#nameIn", name); await p.click("#joinBtn"); if (!ask) await p.waitForSelector(".ff .chars"); await wait(700); return p; };
+  const fits = (p, what) => p.evaluate(() => { const e = document.scrollingElement; return [e.scrollHeight - innerHeight, e.scrollWidth - innerWidth]; }).then(r => ok(what + " fits", r[0] <= 1 && r[1] <= 1, r));
+  let s;
+  await pic(tv, "1-empty"); for (let i = 0; i < 2; i++) { await tv.click("#players [data-bot]"); await wait(200); } s = await S(); ok("two bots, nobody real: can't start", n(s) === 2 && s.off && !s.cap, s);
+  const a = await phone("Ann", 320, 568); s = await S(); ok("first person is captain and can start", s.cap === s.l.find(p => p.name === "Ann").id && !s.off, s); await pic(a, "2-captain-320"); await fits(a, "captain's phone 320x568");
+  await a.click("[data-cap=bot]"); await wait(500); ok("captain adds a bot", n(await S()) === 3); await a.click("[data-cap=unbot]"); await wait(500); ok("captain takes one out", n(await S()) === 2);
+  const taken = (await S()).l.find(p => p.bot).char; await a.click(`[data-char=${taken}]`); await wait(500); s = await S(); ok("a person can have a bot's character", s.l.find(p => p.name === "Ann").char === taken && new Set(s.l.map(p => p.char)).size === s.l.length, s);
+  const c = await phone("Bob"); await fits(c, "second phone 390x664"); ok("only the captain has the bot buttons", !(await c.$("[data-cap=bot]")));
+  await tv.click("#players [data-kick^=bot-]"); await wait(300); ok("the × takes a bot out", n(await S()) === 1);
+  // The remote: arrows and OK only.
+  await tv.evaluate(() => TVNav.focus(document.querySelector("#players [data-bot]"))); for (let i = 0; i < 3; i++) { await tv.keyboard.press("Enter"); await wait(300); if (!i) await tv.keyboard.press("ArrowRight"); }
+  s = await S(); const at = await tv.evaluate(() => document.activeElement.id || document.activeElement.dataset.bot || document.activeElement.tagName); ok("remote fills the seats and is never lost", n(s) >= 3 && /startBtn|^1$/.test(at), [n(s), at]);
+  while ((s = await S()).l.length < 6) { await tv.click("#players [data-bot]"); await wait(200); } await wait(500); await pic(tv, "3-full"); await pic(a, "4-captain-full");
+  for (const [w, h] of [[1280, 720], [1024, 768], [1024, 700], [1366, 950]]) { await tv.setViewportSize({ width: w, height: h }); await wait(300); await pic(tv, "3-full-" + w); ok(`TV ${w}x${h} shows the start button`, await tv.evaluate(() => { const r = startBtn.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.bottom - 2) === startBtn; })); } await tv.setViewportSize({ width: 1194, height: 760 });
+  const d = await phone("Cat"); s = await S(); ok("a person takes a bot's place when it's full", s.l.length === 6 && n(s) === 3 && s.l.some(p => p.name === "Cat"), s); await wait(500); await pic(tv, "5-room");
+  await tv.reload(); await wait(4000); s = await S(); ok("a refresh keeps bots and people", s.l.length === 6 && n(s) === 3 && s.l.every(p => p.on), s);
+  await a.click("[data-cap=start]"); await wait(2500); s = await S(); ok("captain starts it", s.screen === "game", s);
+  const e = await phone("Dee", 320, 568, true); await wait(800); await pic(e, "6-late-320"); await fits(e, "late phone 320x568"); ok("late phone is offered the three bots", (await e.$$("[data-iam]")).length === 3); await e.click("[data-iam]"); await wait(1000); s = await S(); ok("late person takes a bot over", s.l.length === 6 && n(s) === 2 && s.l.some(p => p.name === "Dee" && !p.bot), s); await pic(tv, "7-game");
+  await tv.evaluate(() => { __fair.command("end"); __fair.command("new"); }); await wait(800); s = await S(); ok("back in the lobby with everyone", s.screen === "lobby" && s.l.length === 6 && n(s) === 2 && !s.l.find(p => p.id === s.cap).bot, s);
+  for (const p of [a, c, d, e]) await p.context().close(); await tv.evaluate(() => __fair.S.players.filter(p => !p.id.startsWith("bot-")).forEach(p => __fair.join({ t: "bye", id: p.id }))); s = await S(); ok("bots alone: no captain, can't start", n(s) === 2 && s.l.length === 2 && !s.cap && s.off, s);
+  console.log(errs.length ? errs.join("\n") : "no errors"); await b.close(); process.exit(bad || errs.length ? 1 : 0);
+})().catch(e => { console.log("FAILED", e); process.exit(1); });

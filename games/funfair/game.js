@@ -17,7 +17,7 @@ function save() { if (PR.params.get("solo")) return; S().at = Date.now(); store(
 // What the phones need, and no more: they get this every time something changes.
 function publish() {
   if (!room) return; const s = S(), g = s.mg, c = s.screen === "game" ? G.cur() : null;
-  room.send({ game: "funfair", gid: s.gid, ts: Date.now(), screen: s.screen, len: s.len, captain: s.captain, kicked: s.kicked, full: s.players.length >= MAXP, paused: s.paused, phase: s.phase, k: s.k, d: s.d, rem: Math.max(0, Math.round(s.rem)), total: s.total, round: s.round, rounds: s.rounds, turn: c ? c.id : null, far: c && map.nodes[c.at] ? G.far(c.at) : 0, price: c ? G.priceFor(c) : 15,
+  room.send({ game: "funfair", gid: s.gid, ts: Date.now(), screen: s.screen, len: s.len, captain: s.captain, kicked: s.kicked, full: s.players.length >= MAXP && !(s.screen === "lobby" && s.players.some(p => R.isBot(p.id))), paused: s.paused, phase: s.phase, k: s.k, d: s.d, rem: Math.max(0, Math.round(s.rem)), total: s.total, round: s.round, rounds: s.rounds, turn: c ? c.id : null, far: c && map.nodes[c.at] ? G.far(c.at) : 0, price: c ? G.priceFor(c) : 15,
     players: s.players.map(p => ({ id: p.id, name: p.name, char: p.char, on: p.on, tokens: p.tokens, tickets: p.tickets, items: p.items, slow: p.slow, dice: p.dice, half: p.half })),
     mg: g && { m: g.m, id: g.id, seed: g.seed, who: g.who, duel: g.duel, ready: g.ready, done: Object.keys(g.done), tab: g.tab, says: G.def().live ? g.says : undefined }, winners: s.winners, awards: s.awards });
 }
@@ -27,10 +27,16 @@ const sync = () => { save(); draw(); publish(); };
 const byId = id => S().players.find(p => p.id === id), cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 14) || "Player";
 function uniqueName(n, id) { let name = n, k = 2; while (S().players.some(p => p.id !== id && p.name.toLowerCase() === name.toLowerCase())) name = n.slice(0, 11) + " " + k++; return name; }
 // The captain is the first to have joined whose phone is on, so they get it back after a dropout.
-function fixCaptain() { const s = S(), real = s.players.filter(p => !R.isBot(p.id)), c = real.find(p => p.on) || byId(s.captain) || s.players[0]; s.captain = c ? c.id : null; }
+function fixCaptain() { const s = S(), real = s.players.filter(p => !R.isBot(p.id)), c = real.find(p => p.on) || real.find(p => p.id === s.captain) || real[0]; s.captain = c ? c.id : null; }
 const freeChar = () => { const l = CH.filter(c => !S().players.some(p => p.char === c)); return l[Math.floor(Math.random() * l.length)] || CH[0]; };
+// Bots are ordinary players that rules.js plays for: added from an empty seat on the TV or by the captain, to make up the numbers.
+// They give way to people. In the lobby a new phone gets a bot's place, or the character it was using; once a game is on, somebody new can take a bot over.
+const BOTS = ["Barry", "Sheila", "Trevor", "Maureen", "Kev", "Doris", "Nigel", "Brenda"], lastBot = () => S().players.filter(p => R.isBot(p.id)).pop(), anyone = () => S().players.some(p => !R.isBot(p.id));
+function addBot() { const s = S(), l = BOTS.filter(n => !s.players.some(p => p.name === n + " Bot")); if (s.screen !== "lobby" || s.players.length >= MAXP) return; addPlayer({ id: "bot-" + Math.random().toString(36).slice(2, 9), name: l[Math.floor(Math.random() * l.length)] + " Bot" }); fixCaptain(); sync(); }
+function dropBot() { const s = S(), b = lastBot(); if (s.screen !== "lobby" || !b) return; s.players = s.players.filter(p => p !== b); fx("pop"); sync(); }
 function addPlayer(m) {
-  const s = S(); if (s.players.length >= MAXP) return; const ch = CH.includes(m.char) && !s.players.some(p => p.char === m.char) ? m.char : freeChar(), p = G.newPlayer(m.id, uniqueName(cleanName(m.name), m.id), ch, Fair.CHARS[ch].col);
+  const s = S(); if (s.players.length >= MAXP && s.screen === "lobby" && lastBot() && !R.isBot(m.id)) { const b = lastBot(); s.players = s.players.filter(p => p !== b); toast(`${b.name} has made room for ${cleanName(m.name)}`); }
+  if (s.players.length >= MAXP) return; const ch = CH.includes(m.char) && !s.players.some(p => p.char === m.char) ? m.char : freeChar(), p = G.newPlayer(m.id, uniqueName(cleanName(m.name), m.id), ch, Fair.CHARS[ch].col);
   if (s.screen === "game") { G.join(p); toast(`${p.name} has joined the fair`); } else s.players.push(p); fx("join"); setTimeout(() => voice(ch, "yay"), 250);
 }
 let soonT = 0; // live team games: pass on what the phones said, twice a second at most
@@ -40,8 +46,8 @@ function onPhone(m) {
   if (m.t === "live" || m.t === "act" || m.t === "tab" || m.t === "done") { const k = s.k; if (m.t === "live") { if (G.act(m.id, m) && !soonT) soonT = setTimeout(() => { soonT = 0; publish(); }, 400); return; } if (G.act(m.id, m) && s.k === k) sync(); else if (S().k !== k) sync(); return; }
   if (m.t === "join") { if (p) { if (s.screen === "lobby") p.name = uniqueName(cleanName(m.name), p.id); } else if (s.screen !== "game" || !s.players.some(x => !x.on)) addPlayer(m); } // mid-game it may be somebody coming back on another phone, so their phone asks first
   else if (m.t === "new") { if (!p) addPlayer(m); }
-  else if (m.t === "claim") { const c = byId(m.pid); if (!c || c.on || p) return publish(); c.on = true; G.S = JSON.parse(JSON.stringify(s).split(JSON.stringify(c.id)).join(JSON.stringify(m.id))); toast(`${c.name} is back`); }
-  else if (m.t === "char") { if (!p || s.screen !== "lobby" || !CH.includes(m.c) || s.players.some(q => q.char === m.c)) return publish(); p.char = m.c; p.col = Fair.CHARS[m.c].col; fx("pop"); voice(m.c, "yay"); }
+  else if (m.t === "claim") { const c = byId(m.pid), bot = c && R.isBot(c.id), was = c && c.name; if (!c || (c.on && !bot) || p) return publish(); if (bot) c.name = uniqueName(cleanName(m.name), c.id); c.on = true; G.S = JSON.parse(JSON.stringify(s).split(JSON.stringify(c.id)).join(JSON.stringify(m.id))); toast(bot ? `${c.name} has taken over from ${was}` : `${c.name} is back`); }
+  else if (m.t === "char") { if (!p || s.screen !== "lobby" || !CH.includes(m.c)) return publish(); const q = s.players.find(x => x.char === m.c); if (q && !R.isBot(q.id)) return publish(); if (q) { q.char = p.char; q.col = p.col; } p.char = m.c; p.col = Fair.CHARS[m.c].col; fx("pop"); voice(m.c, "yay"); }
   else if (m.t === "bye") { if (!p) return; if (s.screen === "lobby") s.players = s.players.filter(x => x !== p); else p.on = false; }
   else if (m.t === "drop") { if (!p) return; p.on = false; }
   else if (m.t === "cap") { fixCaptain(); if (m.id === S().captain) command(m.a, m); return; }
@@ -52,13 +58,13 @@ function onPhone(m) {
 // Buttons on the captain's phone and on the TV both come through here.
 function command(a, m = {}) {
   const s = S();
-  if (s.screen === "lobby") { if (a === "len" && R.LENGTHS[m.len]) { s.len = prefs.len = m.len; store(PREF, prefs); fx("tap"); sync(); } else if (a === "start") startGame(); }
+  if (s.screen === "lobby") { if (a === "len" && R.LENGTHS[m.len]) { s.len = prefs.len = m.len; store(PREF, prefs); fx("tap"); sync(); } else if (a === "start") startGame(); else if (a === "bot") addBot(); else if (a === "unbot") dropBot(); }
   else if (s.screen === "game") { if (a === "pause") setPaused("user"); else if (a === "resume") setPaused(false); else if (a === "next") { if (s.paused) setPaused(false); if (s.phase !== "mg" || s.total - s.rem > 4000) { G.next(); sync(); } } else if (a === "end") { G.finish(); sync(); } }
   else { if (a === "again") startGame(); else if (a === "new") toLobby(); }
 }
 function setPaused(v) { const s = S(); if (s.screen !== "game" || s.paused === v) return; s.paused = v; if (v) band(); else { lastT = performance.now(); band(); } sync(); if (!document.querySelector("#menuOv.on,#qrOv.on")) TVNav.autofocus(v ? $("pauseOv") : $("host")); }
-function kick(id) { const s = S(); s.kicked = s.kicked.concat(id).slice(-40); if (s.screen === "game") G.leave(id); else s.players = s.players.filter(p => p.id !== id); fixCaptain(); if (S().screen !== "lobby" && !S().players.length) return toLobby(); sync(); }
-function startGame() { const s = S(); if (s.players.length < 2) return; wipe(() => { G.start(s.len); lastK = -1; B.cut(); keepAwake(); sync(); TVNav.autofocus($("host")); }); }
+function kick(id) { const s = S(); s.kicked = s.kicked.concat(id).slice(-40); if (s.screen === "game") G.leave(id); else s.players = s.players.filter(p => p.id !== id); fixCaptain(); if (S().screen !== "lobby" && !anyone()) return toLobby(); sync(); }
+function startGame() { const s = S(); if (s.players.length < 2 || !anyone()) return; wipe(() => { G.start(s.len); lastK = -1; B.cut(); keepAwake(); sync(); TVNav.autofocus($("host")); }); }
 function toLobby() { wipe(() => { G.S = lobby(S()); fixCaptain(); lastK = -1; B.cut(); sync(); TVNav.autofocus($("lobby")); }); }
 // A big top opens and closes between one place and another.
 let wiping = 0; function wipe(then) { if (calm) return then(); if (wiping) return; wiping = 1; const w = $("wipe"); w.classList.add("go"); fx("whoosh"); setTimeout(then, 440); setTimeout(() => { w.classList.remove("go"); wiping = 0; }, 920); }
@@ -113,9 +119,9 @@ function drawJoin() { if (!room) return; room.qr($("qr")); room.qr($("cqr")); $(
 
 function drawLobby() {
   const s = S(), seats = Array.from({ length: MAXP }, (_, i) => s.players[i]);
-  set($("players"), seats.map(p => p ? `<div class="seat${p.on ? "" : " off"}" style="--c:${p.col}">${p.id === s.captain ? '<span class="cp">Captain</span>' : ""}<button type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button>${chr(p.char, "happy")}<b>${esc(p.name)}</b></div>` : '<div class="seat none">Free place</div>').join(""));
+  set($("players"), seats.map(p => p ? `<div class="seat${p.on ? "" : " off"}" style="--c:${p.col}">${p.id === s.captain ? '<span class="cp">Captain</span>' : ""}<button type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button>${chr(p.char, "happy")}<b>${esc(p.name)}</b></div>` : '<button type="button" class="seat none" data-bot="1"><span>Free place</span><em>+ Add a bot</em></button>').join(""));
   set($("lens"), Object.entries(R.LENGTHS).map(([k, l]) => `<button type="button" data-len="${k}" aria-pressed="${s.len === k}">${l.name}<small>${l.n} rounds, about ${l.mins} minutes</small></button>`).join(""));
-  const n = s.players.length; $("startBtn").disabled = n < 2; $("startNote").textContent = n < 2 ? (n ? "One more player and we're off." : "2 to 6 players. First to join is the captain.") : "The captain can start from their phone too.";
+  const n = s.players.length; $("startBtn").disabled = n < 2 || !anyone(); $("startNote").textContent = !anyone() ? "2 to 6 players. First to join is the captain." : n < 2 ? "One more player, or add a bot, and we're off." : "The captain can start from their phone too.";
 }
 function drawCards() {
   const s = S(), c = G.cur(), mini = ["mgpick", "mghow", "mg", "mgres", "order", "round", "cash", "award"].includes(s.phase); if (s.phase === "intro") return set($("cards"), "");
@@ -200,7 +206,10 @@ setInterval(() => { if (document.hidden && performance.now() - lastT > 200) tick
 /* ================= TV buttons ================= */
 const openOv = id => { $(id).classList.add("on"); draw(); TVNav.autofocus($(id)); }, closeOv = id => { $(id).classList.remove("on"); draw(); if (S().screen === "game") TVNav.autofocus($("host")); };
 $("lens").onclick = e => { const b = e.target.closest("[data-len]"); if (b) command("len", { len: b.dataset.len }); };
-$("players").onclick = e => { const b = e.target.closest("[data-kick]"); if (b) kick(b.dataset.kick); };
+$("players").onclick = e => {
+  const b = e.target.closest("button"), keys = !e.detail; if (!b) return; if (b.dataset.kick) kick(b.dataset.kick); else addBot();
+  if (keys && !document.contains(b)) TVNav.focus(document.querySelector("#players [data-bot]") || $("startBtn")); // pressed with keys or the remote: that seat has been redrawn, so the highlight needs somewhere to be
+};
 $("startBtn").onclick = () => startGame(); $("newRoomBtn").onclick = () => { const s = S(); s.players = []; s.captain = null; s.kicked = []; room.newRoom(); drawJoin(); sync(); };
 $("hPause").onclick = () => command(S().paused ? "resume" : "pause"); $("hNext").onclick = () => command("next"); $("pGo").onclick = () => command("resume");
 let menuPaused = false;
@@ -228,7 +237,7 @@ if (demo) { for (let i = 0; i < demo; i++) onPhone({ t: "join", id: "bot-" + i, 
 else { room = PR.host({ key: PR.params.get("solo") ? "funfair-solo" : "funfair", onMessage: onPhone, peek: S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } }); drawJoin(); TVNav.autofocus(); }
 requestAnimationFrame(frame);
 // solo.html: the TV and a phone together on one phone, with pretend players.
-const soloPage = +PR.params.get("solo") || 0; if (soloPage) { if (window.PRBots) PRBots.detach("funfair-solo"); document.body.classList.add("solo"); if (R.LENGTHS[PR.params.get("len")]) S().len = PR.params.get("len"); if (S().screen !== "lobby" || S().players.length) { G.S = lobby(); S().len = PR.params.get("len") || "short"; draw(); } }
+const soloPage = +PR.params.get("solo") || 0; if (soloPage) { document.body.classList.add("solo"); if (R.LENGTHS[PR.params.get("len")]) S().len = PR.params.get("len"); if (S().screen !== "lobby" || S().players.length) { G.S = lobby(); S().len = PR.params.get("len") || "short"; draw(); } }
 function solo(n) { ["Barry", "Sheila", "Trev", "Maureen", "Kev"].slice(0, n).forEach((name, i) => addPlayer({ id: "bot-" + i, name })); fixCaptain(); sync(); }
 window.__fair = { solo, join: onPhone, sync: draw, get S() { return S(); }, get G() { return G; }, command, B }; // for tests
 }
