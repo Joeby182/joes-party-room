@@ -5,7 +5,7 @@
 
   /* ---------- 17. Find the Duck: follow the cup ---------- */
   Fair.add({
-    id: "cups", name: "Find the Duck", skill: "watching", icon: "cup_red", bg: "stallbg", secs: 0, unit: "points", bot: [40, 140], music: "ff-silly",
+    id: "cups", tv: true, name: "Find the Duck", skill: "watching", icon: "cup_red", bg: "stallbg", secs: 0, unit: "points", bot: [40, 140], music: "ff-silly",
     how: ["Watch which cup the duck goes under.", "Keep your eye on it while they shuffle. Six goes, getting quicker."], art: ["cup_red", "bob_yellow"],
     make(g) {
       let r = 0, n = 3, cups = [], duck = 0, ph = "", t = 0, moves = [], mi = 0, pick = -1; const ROUNDS = 6, by = () => g.by(618), X = i => 195 + (i - (n - 1) / 2) * (n < 4 ? 118 : n < 5 ? 92 : 75), CW = () => n < 4 ? 104 : n < 5 ? 86 : 70;
@@ -32,7 +32,7 @@
 
   /* ---------- 18. Teddy Grabber: across, back, drop ---------- */
   Fair.add({
-    id: "grabber", name: "Teddy Grabber", skill: "timing", icon: "claw_open", bg: "cab", secs: 0, unit: "points", duel: true, bot: [25, 110], music: "ff-silly",
+    id: "grabber", tv: true, name: "Teddy Grabber", skill: "timing", icon: "claw_open", bg: "cab", secs: 0, unit: "points", duel: true, bot: [25, 110], music: "ff-silly",
     how: ["Hold to move the claw across. Let go to stop.", "Hold again to move it back, then it drops. Five goes."], art: ["claw_open", "claw_shut", "pz_teddy", "pl_alien", "pl_uni", "pl_penguin", "bob_yellow", "pz_crown"],
     make(g) {
       const KIND = [["bob_yellow", 10, .8], ["pl_alien", 15, .95], ["pl_penguin", 15, .95], ["pl_uni", 20, 1], ["pz_teddy", 25, 1.15], ["pz_crown", 40, .8]]; let toys = [], cx = .06, cz = .1, ph = "x", t = 0, hold = false, go = 5, got = null, dropY = 0, slip = 0, waited = 0;
@@ -175,7 +175,7 @@
 
   /* ---------- 21. Buzz Wire ---------- */
   Fair.add({
-    id: "wire", name: "Buzz Wire", skill: "steady", icon: "loop", bg: "table", secs: 50, unit: "points", bot: [150, 390], music: "ff-tense",
+    id: "wire", tv: true, name: "Buzz Wire", skill: "steady", icon: "loop", bg: "table", secs: 50, unit: "points", bot: [150, 390], music: "ff-tense",
     how: ["Drag the ring along the wire to the bell.", "Touch the wire and it's bzzzt, back to the last marker. Three wires."], art: ["loop", "bell"],
     make(g) {
       let lv = 0, path = [], at = 0, rx = 0, ry = 0, grab = null, buzzT = 0, saved = 0, tr = 0; const TOL = [27, 23, 19], MARKS = 5;
@@ -208,7 +208,7 @@
 
   /* ---------- 22. Penny Pusher ---------- */
   Fair.add({
-    id: "pennies", name: "Penny Pusher", skill: "nerve", icon: "disc_copper", bg: null, secs: 45, unit: "points", bot: [18, 62], music: "ff-jolly",
+    id: "pennies", tv: true, name: "Penny Pusher", skill: "nerve", icon: "disc_copper", bg: null, secs: 45, unit: "points", bot: [18, 62], music: "ff-jolly",
     how: ["Tap to drop a coin. Pick your spot and your moment.", "Coins that fall off the front are yours. Silver is 3, gold is 10."], art: ["disc_copper", "disc_silver", "disc_gold", "token"],
     make(g) {
       const R = 17, VAL = { copper: 1, silver: 3, gold: 10 }; let D = [], left = 22, load = 0, aim = 195, fall = []; const L = 26, Rr = 364, ROWS = 7, LONG = 150 + ROWS * 31 + 6, top = () => g.top + 70 + Math.max(0, (g.H - 128 - g.top - 70 - LONG) * .45), front = () => Math.min(g.H - 128, top() + LONG), push = () => top() + 98 + Math.sin(g.t * 1.9 - 1.57) * 38;
@@ -241,7 +241,7 @@
   /* ---------- 23. Change Please: count out the change ---------- */
   const RIDES = [["Waltzer", "waltz_red"], ["Helter-skelter", "helter"], ["Dodgems", "dodgem_blue"], ["Carousel", "carousel"], ["Candyfloss", "puff_pink"], ["Hook a Duck", "bob_yellow"], ["Ice cream", "cone"], ["Coconuts", "coco_nut"]], CASTC = Object.keys(Fair.CHARS), money = p => p >= 100 ? "£" + (p / 100).toFixed(2) : p + "p";
   Fair.add({
-    id: "change", name: "Change, Please!", skill: "sums", icon: "coin_100", bg: "kiosk", secs: 50, unit: "points", bot: [40, 160], music: "ff-chase",
+    id: "change", tv: true, name: "Change, Please!", skill: "sums", icon: "coin_100", bg: "kiosk", secs: 50, unit: "points", bot: [40, 160], music: "ff-chase",
     how: ["They've paid too much. Tap coins to give the right change.", "Tap a coin in the tray to take it back."], art: ["coin_200", "coin_100", "coin_50", "coin_20", "coin_10", "coin_5", ...new Set(RIDES.map(r => r[1])), ...CASTC.flatMap(k => ["idle", "happy", "sad", "blink", "walk", "cheer"].map(p => `c-${k}-${p}`))],
     make(g) {
       const C = [200, 100, 50, 20, 10, 5], TY = () => Math.min(g.by(560), g.H - 296); let n = 0, ride = RIDES[0], price = 0, paid = 0, tray = [], who = "duck", ph = "in", t = 0, over = 0; const sum = () => tray.reduce((a, b) => a + b, 0), due = () => paid - price;
@@ -262,7 +262,7 @@
 
   /* ---------- 24. Plate Spinner ---------- */
   Fair.add({
-    id: "plates", name: "Plate Spinner", skill: "juggling", icon: "plate", bg: "bigtop", secs: 38, unit: "points", bot: [80, 170], music: "ff-chase",
+    id: "plates", tv: true, name: "Plate Spinner", skill: "juggling", icon: "plate", bg: "bigtop", secs: 38, unit: "points", bot: [80, 170], music: "ff-chase",
     how: ["Keep the plates spinning. Tap one when it wobbles.", "More plates keep coming!"], art: ["plate", "smash"],
     make(g) {
       const P = [[195, 0], [80, 1], [310, 1], [137, 2], [253, 2], [52, 3], [338, 3]], plates = P.map((p, i) => ({ x: p[0], i, e: i < 3 ? 1 : 0, on: i < 3, a: 0, gone: 0, w: g.rf(0, 6), pop: 0 })), H = () => g.H - 64, Y = p => lerp(g.top + 70, g.H * .62, P[p.i][1] / 3); let acc = 0, down = 0;

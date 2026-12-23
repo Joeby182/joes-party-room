@@ -25,6 +25,7 @@
  * phone picture. A group game is shown once, right across the screen: g.watch is then { l, r }, the edges you can draw to (a phone's 0 to 390
  * is in the middle), and watch(c), if there is one, is drawn instead of draw(c). On a phone g.watch is null. So, for both to match:
  * nothing that g.watch, the drawing or Math.random decides may change the game itself; and on the TV use names, never "You", and keep secrets.
+ * If only g.table matters to the TV and not what fingers do (drawing), tv: "answers" leaves the touches out.
  * The TV runs about Fair.BEHIND seconds behind the phones.
  * A finished game reports { score, scores, places }: the board turns places into tokens and the bonus dice. */
 window.Fair = (function () {
@@ -123,13 +124,13 @@ window.Fair = (function () {
   const DIGIT = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
   function run(canvas, def, opts) {
     const c = canvas.getContext("2d"), replay = opts.replay, wide = replay && opts.wide, { fx, voice, note, buzz } = replay ? HUSH : LOUD, taping = !!opts.tape;
-    let frames = "", events = [], frameN = 0, took = 0, inbox = [], says = [], saysWas = "", asking = null, first = null; const log = (...e) => { if (taping) events.push([frameN, ...e]); };
+    let frames = "", events = [], frameN = 0, took = 0, inbox = [], says = [], saysWas = "", asking = null, first = null, turn = 0; const log = (...e) => { if (taping) events.push([frameN, ...e]); };
     let H = 700, k = 1, raf = 0, last = 0, phase = "count", clock = 0, dead = false, uid = 0;
     const seed0 = Math.floor(opts.seed == null ? Math.random() * 1e9 : opts.seed), dice = rng(seed0); let botDice = null, round = 0; const rnd = () => (botDice || dice)(), looks = Math.random; // looks: sparkles, which needn't match between phones
     let timers = [], bits = [], floats = [], hits = [], shakeN = 0, flash = 0, flashCol = "#fff", pressed = null, own = null, scoreBump = 0, urgent = -1;
 
     const g = {
-      W, get H() { return H; }, c, def, t: 0, score: 0, scores: null, players: opts.players, me: opts.players[0], practice: !!opts.practice, watch: null,
+      W, get H() { return H; }, c, def, t: 0, score: 0, scores: null, players: opts.players, me: opts.players[0], practice: !!opts.practice, watch: null, tv: !!replay, peers: () => opts.peers ? opts.peers() : [], // tv, peers: for a solo game whose answer would show on the TV before everyone has played it (see the jar)
       INK, CREAM, RED, GOLD, GREEN, BLUE, PINK, PURPLE, clamp, lerp, ease,
       rnd, ri: (a, b) => a + Math.floor(rnd() * (b - a + 1)), rf: (a, b) => a + rnd() * (b - a), pick: a => a[Math.floor(rnd() * a.length)],
       shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
@@ -216,6 +217,8 @@ window.Fair = (function () {
         if (o.sub) g.text(o.sub, x + w / 2, y + d + h * .77, o.subSize || 16, { body: 1, max: w - 16, line: 4, drop: 0 });
         if (!o.off) hits.push({ id, x, y, w, h: h + 8 });
       },
+      // Everybody's score in a row across the TV, in the order they sit. hi: whose is picked out.
+      tally(pts, y, hi) { const n = g.players.length, q = Math.min(150, (edge(1) - edge(0) - 40) / n); g.players.map((_, s) => g.fromSeat(s)).forEach((i, s) => { const x = W / 2 + (s - (n - 1) / 2) * q; g.card(x - q / 2 + 5, y, q - 10, 58, { r: 20, col: i === hi ? GOLD : CREAM }); g.spr(`c-${g.players[i].char}-idle`, x - 34, y + 29, 0, { h: 62, key: "tally" + s }); g.text(pts[i], x + 32, y + 31, 32, { max: q / 2 - 12 }); }); },
       hit(id, x, y, w, h) { hits.push({ id, x, y, w, h }); },
       // A little name flag with the player's face, for games where everyone is on screen.
       flag(p, x, y, o = {}) { if (wide && !o.big) { c.save(); c.translate(x, y); c.scale(1.5, 1.5); g.flag(p, 0, 0, Object.assign({}, o, { w: (o.w || 84) / 1.5, big: 1 })); c.restore(); return; } const w = o.w || 84; g.card(x - w / 2, y, w, 26, { col: p === g.me && !wide ? GOLD : CREAM, r: 13, lw: 3 }); const s = o.label || (p === g.me && !wide ? "You" : p.name); c.font = '800 17px "Baloo 2",system-ui,sans-serif'; const q = c.measureText(s).width; g.words(s, x, y + 1.5 + (q > w - 12 ? 1.5 : 0), 400, q > w - 12 ? Math.max(11, 17 * (w - 12) / q) : 17, { w: 800 }); },
@@ -252,7 +255,7 @@ window.Fair = (function () {
     }
     function step(dt) {
       if (!replay) {
-        while (inbox.length) { const [got, take] = inbox.shift(); log("T", got); take(got); }
+        while (inbox.length) { const [got, take] = inbox.shift(); if (JSON.stringify(got).length > 1500) log("T", null, turn++); else { log("T", got); turn++; } take(got); } // the TV has a copy of long ones (drawings)
         if (def.live && opts.net && opts.net.heard) { const l = g.players.map((_, s) => { const v = opts.net.heard(s); return v == null ? null : v; }), j = JSON.stringify(l); if (j !== saysWas) { saysWas = j; says = l; log("S", l); } }
         if (taping) { frames += DIGIT[Math.round(dt * 1000)]; frameN++; }
       }
@@ -307,12 +310,12 @@ window.Fair = (function () {
         case "d": if (live.down) live.down({ x: a, y: b, t: t / 1000 }); break;
         case "m": if (live.move) live.move({ x: a, y: b, t: t / 1000 }); break;
         case "u": if (live.up) live.up({ x: a, y: b, t: t / 1000 }); break;
-        case "T": { const f = asking; asking = null; if (f) f(a); break; }
+        case "T": { const f = asking; asking = null; if (f) f(a === null ? opts.answers(b) : a); break; }
         case "S": says = a; break;
         case "z": if (!wide) { H = a; g.top = b; if (live.size) live.size(); } break;
       }
     }
-    const touch = (what, p) => { const e = [what, p.x, p.y, Math.round(p.t * 1000)]; log(...e); act(...e); };
+    const touch = (what, p) => { const e = [what, p.x, p.y, Math.round(p.t * 1000)]; if (def.tv !== "answers") log(...e); act(...e); };
     const down = e => {
       e.preventDefault(); unlock(); if (phase !== "play") return; const p = at(e); try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       for (let i = hits.length - 1; i >= 0; i--) if (inside(hits[i], p)) { const id = hits[i].id; buzz(12); log("t", id, p.x, p.y); act("t", id, p.x, p.y); pressed = { id, p: p.id }; return; }

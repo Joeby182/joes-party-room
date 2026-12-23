@@ -10,7 +10,7 @@
   const PRIZES = [["pz_banana", "a banana skin", -4], ["pz_boot", "a smelly boot", 0], ["pz_sock", "one sock", 1], ["pz_fish", "a goldfish", 5], ["pz_telly", "an old telly", 7], ["pz_teddy", "a giant teddy", 9], ["pz_cup", "a gold cup", 12], ["pz_crown", "a crown", 16],
     ["pigeon", "a cross pigeon", -3], ["pie", "a cold pie", 2], ["apple_red", "a toffee apple", 3], ["pl_alien", "a squeaky alien", 4], ["jar", "a jar of sweets", 6], ["pl_penguin", "a toy penguin", 6], ["pl_uni", "a fluffy unicorn", 8], ["bob_gold", "a golden duck", 13]];
   Fair.add({
-    id: "auction", most: 110, name: "Prize Auction", skill: "bluffing", icon: "mystery", bg: "stallbg", secs: 0, unit: "pounds", group: true, fits: [2, 6], music: "ff-tense", noScore: true,
+    id: "auction", tv: true, most: 110, name: "Prize Auction", skill: "bluffing", icon: "mystery", bg: "stallbg", secs: 0, unit: "pounds", group: true, fits: [2, 6], music: "ff-tense", noScore: true,
     how: ["You start with £20. Whoever has the most money at the end wins!", "Highest bid buys the box, then sells what's inside. Pay less than it's worth and you make money."], art: ["mystery", ...PRIZES.map(p => p[0])],
     make(g) {
       const n = g.players.length, money = Array(n).fill(20), CAP = 20, quid = v => (v < 0 ? "\u2212£" : "£") + Math.abs(v), lots = g.shuffle(PRIZES.slice()).slice(0, 4), ROUNDS = 4; if (!lots.some(p => p[2] >= 9)) lots[g.ri(0, 3)] = g.pick(PRIZES.filter(p => p[2] >= 9));
@@ -24,6 +24,14 @@
           t += dt; if (ph === "bid") { g.clock(16 - t, 16); if (t > 16) send(); }
           else if (ph === "show" && t > 2.0 && win < 0) { const hi = Math.max(...bids), tie = bids.map((b, i) => b === hi ? i : -1).filter(i => i >= 0); win = hi > 0 ? anyOf(g, tie) : -2; if (win >= 0) { money[win] -= hi; } g.fx("ff-gavel"); g.shake(6); ph = "open"; t = 0; }
           else if (ph === "open") { if (t > .7 && !this.done) { this.done = 1; const p = lots[r], v = p[2]; if (win >= 0) { sold = v - bids[win]; money[win] = Math.max(0, money[win] + v); } g.burst(195, g.by(420), v >= 9 ? [g.GOLD, "#fff"] : ["#b9a", "#fff"], v >= 9 ? 40 : 14, { v: 320 }); g.fx(v >= 9 ? "cheer" : v > 1 ? "right" : "trombone"); if (win === 0) g.voice(g.me.char, v > 1 ? "yay" : "aww"); else if (win > 0) g.voice(g.players[win].char, v > 1 ? "yay" : "aww"); } if (t > 4.4) { this.done = 0; if (++r >= ROUNDS) { r = ROUNDS - 1; ph = "end"; g.scores = money.slice(); g.score = money[0]; g.finish(); } else lot(); } }
+        },
+        watch(c) {
+          const { l, r: R } = g.watch, real = lots[r], open = (ph === "open" && t > .7) || ph === "end", by = 420, w = Math.min(230, (R - l) / n), h = Math.min(210, w * 1.1);
+          g.shadow(195, by, 120, .3); if (open) { c.save(); c.translate(195, by - 90); c.rotate(g.t * .4); c.fillStyle = "rgba(255,236,150,.5)"; if (real[2] >= 5) for (let i = 0; i < 10; i++) { c.rotate(.6283); c.beginPath(); c.moveTo(0, 0); c.lineTo(-26, -230); c.lineTo(26, -230); c.fill(); } c.restore(); g.spr(real[0], 195, by, 0, { h: 200 * g.ease.back((t - .7) * 3), ay: 1 }); g.text(quid(real[2]), 350, by - 110, 64, { col: real[2] > 1 ? g.GOLD : "#ffb0a8" }); }
+          else g.spr("mystery", 195, by + 4, 210, { ay: 1, r: Math.sin(g.t * 3) * .02 + (ph === "show" || ph === "open" ? Math.sin(g.t * 40) * .03 : 0) });
+          const won = win >= 0 && g.players[win].name; g.text(ph === "bid" || ph === "wait" ? "What's in the box? Everybody's bidding!" : ph === "show" ? "The bids are\u2026" : win === -2 ? "Nobody wanted it!" : open && won ? `${won} won ${real[1]}!` : won ? `${won} wins the box for £${bids[win]}` : "The bids are\u2026", 195, 92, 38, { max: R - l - 60 });
+          g.text(open && won ? `Paid £${bids[win]}, and it's worth ${quid(real[2])}: ${sold > 0 ? `£${sold} up!` : sold ? `£${-sold} down` : "all square"}` : `Box ${r + 1} of ${ROUNDS}`, 195, 138, 24, { max: R - l - 60, col: open && won && sold > 0 ? "#c9ffc4" : "#fff" });
+          g.players.map((_, s) => g.fromSeat(s)).forEach((i, s) => { const p = g.players[i], x = 195 + (s - (n - 1) / 2) * w, y = 612, up = bids && (ph !== "show" || t > .3 + s * .25); g.who(p.char, win === i && open ? (real[2] > 1 ? "happy" : "sad") : "idle", x, y, h, { key: "a" + s }); g.flag(p, x, y + 6, { w: w - 24 }); g.text(`£${money[i]}`, x, y + 68, 32, { max: w - 10 }); if (up) { g.card(x - 44, y - h - 52, 88, 56, { col: win === i ? g.GOLD : g.CREAM, r: 18 }); g.words("£" + bids[i], x, y - h - 24, 80, 34, { w: 800, mid: 1 }); } });
         },
         draw(c) {
           const real = lots[r], open = (ph === "open" && t > .7) || ph === "end", by = g.by(560), cy = g.top + 6;
@@ -46,7 +54,7 @@
   /* ---------- 10. Dodgem Duos: think the same as your partner ---------- */
   const SIGNS = ["bob_yellow", "coco_nut", "apple_red", "cone", "balloon_blue", "pie", "ghost", "tent_red", "pz_crown", "pigeon", "tea_pink", "bell", "pl_alien", "carousel"];
   Fair.add({
-    id: "dodgems", most: 120, name: "Dodgem Duos", skill: "teamwork", icon: "dodgem_red", bg: "dodge", secs: 0, unit: "points", group: true, fits: [3, 6], team: true, music: "ff-silly", noScore: true,
+    id: "dodgems", tv: true, most: 120, name: "Dodgem Duos", skill: "teamwork", icon: "dodgem_red", bg: "dodge", secs: 0, unit: "points", group: true, fits: [3, 6], team: true, music: "ff-silly", noScore: true,
     how: ["You and your partner pick a picture. No talking!", "Match each other and you ram the other cars."], art: ["dodgem_red", "dodgem_blue", "dodgem_green", ...SIGNS],
     make(g) {
       // Pairs are drawn for the whole room by seat. An odd one out gets a pretend partner. Car 0 is always yours on your own phone.
@@ -67,6 +75,17 @@
             hits = picks.map(q => q[0] === q[1]); const missed = hits.filter(h => !h).length; hits.forEach((h, k) => { if (h) { past[k].push(opts[picks[k][0]]); pts[k] += 1 + 2 * missed; } });
             const some = missed < M; g.fx(some ? "ff-crash" : "ff-skid"); if (some) { g.shake(16); g.buzz(90); g.burst(195, g.by(500), [g.GOLD, "#fff"], 26, { v: 300 }); } g.voice(g.me.char, hits[mineAt] ? "yay" : "aww"); ph = "bump"; t = 0;
           } else if (ph === "bump" && t > 2.2) { if (++r >= ROUNDS) { r = ROUNDS - 1; ph = "end"; g.scores = g.players.map((_, i) => pts[pairs.findIndex(z => z.includes(g.seatOf(i)))]); g.score = pts[mineAt]; g.finish(); } else deal(); }
+        },
+        watch(c) {
+          const { l, r: R } = g.watch, gap = Math.min(440, (R - l) / M), K = Math.min(2, gap / 170), y = 560, X = k => 195 + (k - (M - 1) / 2) * gap, names = k => pairs[k].map(who).map(p => p.name).join(" & "), COL = ["red", "blue", "green"], some = hits.some(Boolean);
+          pairs.forEach((q, k) => {
+            const hit = hits[k], sd = Math.sign(195 - X(k)); let dx = 0, dy = 0, rot = 0, up = 0; if (ph === "bump") { if (hit) { const z = Math.sin(Math.min(1, t * 5) * 3.14); dx = sd * z * 90; dy = sd ? 0 : z * 40; } else if (some) { dx = -sd * g.ease.out(t * 2) * 40; rot = -(sd || 1) * Math.sin(Math.min(1, t * 1.6) * 3.14) * .5; up = Math.sin(Math.min(1, t * 1.8) * 3.14) * 100; } else rot = t < 1 ? t * 6.283 * (sd || 1) : 0; } else dx = Math.sin(g.t * 5 + k) * 4;
+            const x = X(k) + dx, Y = y - up + dy; g.shadow(x, y + dy + 40 * K, 76 * K, .35); q.map(who).forEach((p, m) => g.who(p.char, ph === "bump" ? (hit ? "happy" : "sad") : "idle", x + (m ? 26 : -26) * K, Y + 24 * K, 92 * K, { shadow: 0, r: rot, ride: 1, key: "d" + k + m })); g.spr("dodgem_" + COL[k], x, Y + 8 * K, 142 * K, { fx: k === 0, r: rot, ay: .66 });
+            const w = Math.min(330, gap - 16); g.card(X(k) - w / 2, 128, w, 60, { r: 20, col: ["#ffd9d5", "#d5e7ff", "#dcf5d6"][k] }); g.text(names(k), X(k) - 28, 159, 24, { max: w - 90 }); g.text(pts[k], X(k) + w / 2 - 34, 160, 38, { col: g.GOLD });
+            if (picks && ph !== "pick") picks[k].forEach((o, m) => { if (ph === "show" && t < .15 + (k * 2 + m) * (1.1 / (M * 2))) return; const s = 104, px = X(k) + (m ? 1 : -1) * (s / 2 + 5); g.card(px - s / 2, 206, s, s, { col: ph === "bump" && hit ? "#d4f7cf" : g.CREAM }); g.spr(opts[o], px, 206 + s / 2, 0, { h: s * .76 }); });
+          });
+          if (ph === "pick" || ph === "wait") opts.forEach((o, i) => { const s = 104, x = 195 + (i - (opts.length - 1) / 2) * (s + 14); g.card(x - s / 2, 206, s, s); const [iw, ih] = g.size(o), q = Math.min((s - 20) / iw, (s - 20) / ih); g.spr(o, x, 206 + s / 2, iw * q); });
+          const won = pairs.map((_, k) => k).filter(k => hits[k]); g.text(ph === "pick" || ph === "wait" ? "Will the partners think alike?" : ph !== "bump" && ph !== "end" ? "They picked\u2026" : won.length === M ? "Everyone matched!" : won.length ? won.map(names).join(", ") + (won.length > 1 ? " matched!" : " rammed the rest!") : "Nobody matched!", 195, 88, 36, { max: R - l - 60, col: ph === "bump" && won.length ? g.GOLD : "#fff" }); g.text(`Go ${r + 1} of ${ROUNDS}`, 195, 674, 22);
         },
         draw(c) {
           const y = Math.min(g.by(520), g.H - 250), K = M > 2 ? .74 : 1, X = M > 2 ? [68, 195, 322] : [98, 292], COL = ["red", "blue", "green"], TINT = ["#ffd9d5", "#d5e7ff", "#dcf5d6"];
@@ -89,7 +108,7 @@
 
   /* ---------- 11. Tin Can Alley: remember the order ---------- */
   Fair.add({
-    id: "cans", name: "Tin Can Alley", skill: "memory", icon: "can_red", bg: "stallbg", secs: 60, unit: "cans", bot: [12, 42], music: null,
+    id: "cans", tv: true, name: "Tin Can Alley", skill: "memory", icon: "can_red", bg: "stallbg", secs: 60, unit: "cans", bot: [12, 42], music: null,
     how: ["Watch which cans light up.", "Then knock them down in the same order. Three mistakes and you're out."], art: ["can_red", "can_blue", "can_green", "can_yellow", "can_pink", "can_purple", "woodball"],
     make(g) {
       const COL = ["red", "blue", "green", "yellow", "pink", "purple"], NOTE = [262, 330, 392, 523, 659, 784], P = [[0, 0], [-1, 1], [1, 1], [-2, 2], [0, 2], [2, 2]]; let seq = [], ph = "wait", t = 0, i = 0, len = 3, lives = 3, down = {}, lit = -1, balls = [];
@@ -162,7 +181,7 @@
 
   /* ---------- 13. Balloon Pump: how big dare you go? ---------- */
   Fair.add({
-    id: "balloons", name: "Balloon Pump", skill: "nerve", icon: "balloon_red", bg: "fair", secs: 45, unit: "points", duel: true, bot: [90, 260], music: "ff-tense",
+    id: "balloons", tv: true, name: "Balloon Pump", skill: "nerve", icon: "balloon_red", bg: "fair", secs: 45, unit: "points", duel: true, bot: [90, 260], music: "ff-tense",
     how: ["Hold to pump. Let go to stop.", "Tie it off to keep the points. If it pops, you get nothing. Five balloons."], art: ["balloon_red", "balloon_blue", "balloon_yellow", "balloon_green", "balloon_purple", "pump", "pumphandle"],
     make(g) {
       const COL = g.shuffle(["red", "blue", "yellow", "green", "purple"]); let n = 0, size = 0, burst = 0, hold = false, ph = "go", t = 0, wob = 0, stroke = 0, kept = []; const LIMIT = Array.from({ length: 5 }, () => Math.round(30 + 75 * Math.pow(g.rnd(), .8)));
@@ -196,7 +215,7 @@
     const T = cy - fh + 6, Z = (c, s, p) => line(c, s, p); ({ pirate() { Z(k, 7, [[cx - 82, T + 14], [cx - 40, T - 34], [cx, T - 46], [cx + 40, T - 34], [cx + 82, T + 14], [cx - 82, T + 14]]); Z(k, 5, arc(cx - ex, ey, er + 5, er + 5, 0, 6.4)); Z(k, 9, arc(cx - ex, ey, er - 2, er - 2, 0, 6.4)); Z(k, 5, [[cx - fw, ey - 26], [cx + fw * .8, ey - 40]]); }, crown() { Z(INKS[4], 7, [[cx - 54, T + 10], [cx - 58, T - 42], [cx - 26, T - 14], [cx, T - 52], [cx + 26, T - 14], [cx + 58, T - 42], [cx + 54, T + 10], [cx - 54, T + 10]]); }, clown() { [-1, 1].forEach(s => { for (let i = 0; i < 3; i++) Z(hc, 6, arc(cx + s * (fw + 10 + i * 3), cy - 44 + i * 24, 17, 15, 0, 6.4)); }); Z(INKS[1], 14, arc(cx, cy + 8, 9, 9, 0, 6.4)); }, bun() { Z(k, 5, arc(cx, T - 14, 24, 21, 0, 6.4)); for (let i = 0; i < 5; i++) Z(k, 4, arc(cx - 40 + i * 20, T + 12, 12, 12, 3.14, 6.28)); }, chef() { Z(k, 5, [[cx - 40, T + 8], [cx - 42, T - 26], ...arc(cx - 34, T - 44, 24, 20, 2, 5), ...arc(cx, T - 58, 26, 22, 3.6, 5.8), ...arc(cx + 34, T - 44, 24, 20, 4.4, 7.3), [cx + 40, T + 8], [cx - 40, T + 8]]); }, wizard() { Z(hc, 6, [[cx - 70, T + 14], [cx + 12, T - 92], [cx + 70, T + 14], [cx - 70, T + 14]]); Z(INKS[4], 5, [[cx - 8, T - 26], [cx + 8, T - 8]]); Z(k, 4, [[cx - 40, cy + 58], [cx, cy + 118], [cx + 40, cy + 58]]); }, cowboy() { Z("#1d2a6b", 7, [[cx - 92, T + 4], [cx - 50, T + 16], [cx + 50, T + 16], [cx + 92, T + 4]]); Z(INKS[4], 6, [[cx - 42, T + 12], [cx - 36, T - 38], [cx, T - 28], [cx + 36, T - 38], [cx + 42, T + 12]]); }, tuft() { for (let i = 0; i < 9; i++) Z(k, 4, [[cx - 40 + i * 10, T + 8], [cx - 50 + i * 12 + w(20), T - 24 + w(22)]]); }, bobby() { Z(INKS[0], 8, [[cx - 56, T + 14], ...arc(cx, T + 6, 46, 58, 3.3, 6.1), [cx + 56, T + 14], [cx - 56, T + 14]]); Z(INKS[4], 6, arc(cx, T - 14, 10, 10, 0, 6.4)); }, mohawk() { for (let i = 0; i < 8; i++) Z(hc, 7, [[cx - 24 + i * 7, T + 6], [cx - 28 + i * 8, T - 52 + w(12)]]); }, bald() { Z(k, 6, arc(cx - 18, cy + 26, 18, 9, 3.4, 6.2)); Z(k, 6, arc(cx + 18, cy + 26, 18, 9, 3.2, 6)); }, bobble() { Z(INKS[1], 6, arc(cx, T + 12, 58, 48, 3.14, 6.28)); Z(INKS[1], 7, [[cx - 60, T + 12], [cx + 60, T + 12]]); Z(INKS[2], 7, arc(cx, T - 46, 12, 12, 0, 6.4)); }, slick() { Z(k, 8, [[cx - fw, cy - 26], [cx - 30, T + 4], [cx, T + 24], [cx + 30, T + 4], [cx + fw, cy - 26]]); [-1, 1].forEach(s => Z(k, 4, [[cx + s * 14, my - 4], [cx + s * 10, my + 14], [cx + s * 5, my - 4]])); } }[hat] || (() => {}))(); return S;
   }
   Fair.add({
-    id: "caricature", most: 140, name: "Caricature Corner", skill: "drawing", icon: "pole", menuIcon: "c-toffee-go", bg: "table", secs: 0, unit: "votes", group: true, fits: [3, 6], music: "ff-waltz", noScore: true,
+    id: "caricature", tv: "answers", most: 140, name: "Caricature Corner", skill: "drawing", icon: "pole", menuIcon: "c-toffee-go", bg: "table", secs: 0, unit: "votes", group: true, fits: [3, 6], music: "ff-waltz", noScore: true,
     how: ["Draw what it says before time runs out.", "Then everyone votes for their favourite."], art: [],
     make(g) {
       const face = g.pick(FACES), INKS = ["#1d2a6b", "#e2342d", "#2f8df5", "#3fae49", "#ffb300", "#ff8fc7"]; let ph = "draw", t = 0, S = [], cur = null, ink = 0, fat = 0, all = [], order = [], votes = null, mine = -1; const DRAW = 40;
@@ -212,6 +231,12 @@
         move(p) { if (!cur) return; const q = paper(), o = [(clamp(p.x, q.x, q.x + q.w) - q.x - (q.w - 300 * q.k) / 2) / q.k, (clamp(p.y, q.y, q.y + q.h) - q.y) / q.k], l = cur.pts[cur.pts.length - 1]; if (Math.hypot(o[0] - l[0], o[1] - l[1]) > 1.5) cur.pts.push(o); }, up() { cur = null; },
         tap(id) { if (id === "done") done(); else if (id === "undo") { S.pop(); g.fx("tap"); } else if (id === "fat") { fat = !fat; g.fx("tap"); } else if (id[0] === "i") { ink = +id[1]; g.fx("tap"); } else if (id[0] === "v" && ph === "vote") vote(+id[1]); },
         step(dt) { t += dt; if (ph === "draw") { g.clock(DRAW - t, DRAW); if (t > DRAW) done(); } else if (ph === "vote") { g.clock(20 - t, 20); if (t > 20) vote(g.pick(order.filter(i => i))); } },
+        watch(c) {
+          const { l, r } = g.watch, W = r - l, seats = g.players.map((_, s) => g.fromSeat(s)); g.text(ph === "draw" || ph === "wait" ? face[0] : ph === "vote" ? `${face[0]}: which is best?` : ph === "win" ? "The winner!" : "Counting the votes\u2026", 195, 92, 36, { max: W - 60, col: g.GOLD });
+          if (ph === "draw" || ph === "wait") { const w = Math.min(230, W / n), h = Math.min(220, w * 1.05); seats.forEach((i, s) => { const x = 195 + (s - (n - 1) / 2) * w, y = 560, a = w * .4; // backs of the easels: no telling who drew what
+              g.who(g.players[i].char, "idle", x, y, h, { key: "e" + s }); c.strokeStyle = "#8a5228"; c.lineWidth = 9; c.lineCap = "round"; [[-a * .5, -a], [a * .5, a]].forEach(([p, q]) => { c.beginPath(); c.moveTo(x + p, y - 60); c.lineTo(x + q, y + 44); c.stroke(); }); const wag = Math.sin(g.t * 7 + s * 2) * 2; g.card(x - a + wag * .4, y - 92, a * 2, 108, { r: 8, col: "#d9a666", edge: "#8a5228", lw: 6 }); g.text("?", x, y - 36, 54); g.flag(g.players[i], x, y + 52, { w: w - 24 }); }); g.text("Eyes on your own drawing!", 195, 170, 26); return; }
+          const cols = n > 4 ? 3 : n, rows = Math.ceil(n / cols), H = (g.H - 130) / rows - 14, k = Math.min((H - 8) / 330, (W / cols - 26) / 300), w = 300 * k + 12, h = 330 * k + 8; order.forEach((i, q) => { const row = Math.floor(q / cols), inRow = Math.min(cols, n - row * cols), x = 195 + (q % cols - (inRow - 1) / 2) * (w + 14) - w / 2, y = 126 + row * (h + 14), best = votes && ph === "win" && votes[i] === Math.max(...votes); g.card(x, y, w, h, { col: best ? "#fff0b0" : "#fffef8", edge: best ? g.GOLD : g.INK, lw: best ? 9 : 4 }); c.save(); g.rr(x, y, w, h, 18); c.clip(); ink2(c, all[i], x + 6, y + 4, k); c.restore(); if (ph === "win") g.flag(g.players[i], x + w / 2, y + h - 48, { w: Math.min(180, w - 16) }); if (votes) for (let v = 0; v < votes[i]; v++) g.spr("token", x + 32 + v * 36, y + 32, 46); });
+        },
         draw(c) {
           g.card(12, g.top + 4, 366, 50, { r: 20, col: g.GOLD }); g.words(ph === "draw" || ph === "wait" ? face[0] : ph === "vote" ? "Tap your favourite (not your own)" : ph === "win" ? "The winner!" : "Counting the votes…", 195, g.top + 15, 356, face[0].length > 30 ? 20 : 22, { w: 800 });
           if (ph === "draw" || ph === "wait") { const q = paper(); g.card(q.x - 4, q.y - 2, q.w + 8, q.h + 6, { r: 8, col: "#fffef8" }); c.save(); g.rr(q.x, q.y, q.w, q.h, 6); c.clip(); ink2(c, S, q.x + (q.w - 300 * q.k) / 2, q.y, q.k); c.restore(); if (!S.length && ph === "draw") g.words("Draw here", 195, q.y + q.h / 2 - 14, 200, 24, { col: "#b9b6a8" }); const y = q.y + q.h + 22; INKS.forEach((k, i) => { const x = 42 + i * 61; c.fillStyle = g.INK; c.beginPath(); c.arc(x, y + 22, i === ink ? 26 : 21, 0, 7); c.fill(); c.fillStyle = k; c.beginPath(); c.arc(x, y + 22, i === ink ? 20 : 17, 0, 7); c.fill(); if (i === ink) { c.strokeStyle = "#fff"; c.lineWidth = 3; c.stroke(); } g.hit("i" + i, x - 28, y - 4, 56, 52); }); g.button("undo", 14, y + 58, 108, 44, "Undo", { col: g.BLUE, size: 19 }); g.button("fat", 134, y + 58, 108, 44, fat ? "Thin pen" : "Thick pen", { col: g.PURPLE, size: 19 }); g.button("done", 254, y + 58, 122, 44, "Done", { col: g.GREEN, size: 21, off: ph !== "draw" }); }
@@ -223,7 +248,7 @@
 
   /* ---------- 15. Helter-Skelter Dash: dodge on the way down ---------- */
   Fair.add({
-    id: "helter", name: "Helter-Skelter Dash", skill: "dodging", icon: "helter", bg: "sky", secs: 35, unit: "points", duel: true, bot: [60, 180], music: "ff-chase", poses: ["back"],
+    id: "helter", tv: true, name: "Helter-Skelter Dash", skill: "dodging", icon: "helter", bg: "sky", secs: 35, unit: "points", duel: true, bot: [60, 180], music: "ff-chase", poses: ["back"],
     how: ["Swipe left or right to steer your mat.", "Grab the tokens. Mind the buckets and pigeons!"], art: ["mat_", "bucket", "haybale", "pigeon", "token", "helter"],
     make(g) {
       let lane = 1, x = 1, v = 9, dist = 0, things = [], nextAt = 14, hurt = 0, sw = null, coins = 0, tilt = 0, far = 0; const FAR = 46;
@@ -252,7 +277,7 @@
   /* ---------- 16. Ice Cream Rush: build the order in the right order ---------- */
   const ICE = ["vanilla", "strawb", "choc", "mint"], CAST = Object.keys(Fair.CHARS).filter(k => k !== "whippy");
   Fair.add({
-    id: "icecream", name: "Ice Cream Rush", skill: "speed", icon: "scoop_strawb", bg: "kiosk", secs: 45, unit: "points", bot: [80, 240], music: "ff-chase",
+    id: "icecream", tv: true, name: "Ice Cream Rush", skill: "speed", icon: "scoop_strawb", bg: "kiosk", secs: 45, unit: "points", bot: [80, 240], music: "ff-chase",
     how: ["Copy the order from the bottom up.", "Soon you'll only get a quick look. Tap the bubble to see it again."], art: ["cone", "flake", "sauce", ...ICE.map(k => "scoop_" + k), ...CAST.flatMap(k => ["idle", "happy", "sad", "blink", "walk", "cheer"].map(p => `c-${k}-${p}`))],
     make(g) {
       let who = g.pick(CAST), order = [], made = [], n = 0, t = 0, ph = "in", peek = 0, spoil = 0;

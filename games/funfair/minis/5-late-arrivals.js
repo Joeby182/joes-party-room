@@ -7,7 +7,7 @@
 
   /* ---------- 31. Quick Duck: tap when the golden one pops up, and not before ---------- */
   Fair.add({
-    id: "quickduck", most: 110, name: "Quick Duck", skill: "reactions", icon: "bob_gold", bg: "stallbg", secs: 0, unit: "points", group: true, duel: true, fits: [2, 6], music: "ff-tense", noScore: true,
+    id: "quickduck", tv: true, most: 110, name: "Quick Duck", skill: "reactions", icon: "bob_gold", bg: "stallbg", secs: 0, unit: "points", group: true, duel: true, fits: [2, 6], music: "ff-tense", noScore: true,
     how: ["Tap the moment the golden duck pops up. It's the one with the crown!", "Fastest scores most. Tap for anything else and you lose a point."], art: ["bob_gold", "bob_yellow", "bob_pink", "pigeon", "pl_alien", "coco_nut", "pz_boot"],
     make(g) {
       const n = g.players.length, pts = Array(n).fill(0), ROUNDS = 7, FAKE = ["bob_yellow", "bob_pink", "pigeon", "pl_alien", "coco_nut", "pz_boot"]; let r = 0, ph = "", t = 0, line = [], at = 0, mine = null, all = null, got = [], up = 0;
@@ -25,6 +25,13 @@
           else if (ph === "up") { const gold = line[at].s === "bob_gold"; if (!gold && t > .75) { ph = "wait"; t = 0; } else if (gold && t > .12 && mine != null && mine < 0) tell(); else if (gold && t > 2.5) { send(3000); tell(); } }
           else if (ph === "tell" && t > 3) { if (++r >= ROUNDS) { r = ROUNDS - 1; ph = "end"; g.scores = pts.slice(); g.score = pts[0]; g.finish(); } else deal(); }
         },
+        watch(c) {
+          const { l, r: R } = g.watch, hole = 400, cur = at >= 0 ? line[at] : null, told = all && (ph === "tell" || ph === "end"), w = Math.min(220, (R - l) / n), h = Math.min(180, w * .95); c.save(); c.beginPath(); c.rect(-60, 60, 510, hole - 58); c.clip();
+          if (cur && up > .02) { const gold = cur.s === "bob_gold", [pw, ph2] = g.size(cur.s), s = Math.min(290 / pw, 250 / ph2); if (gold) { c.save(); c.translate(195, hole - 130 * up); c.rotate(g.t * .6); c.fillStyle = `rgba(255,236,150,${.55 * up})`; for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(-28, -300); c.lineTo(28, -300); c.fill(); } c.restore(); } g.spr(cur.s, 195, hole + 12 + (1 - up) * ph2 * s, pw * s, { ay: 1, r: Math.sin(g.t * 9) * .04 }); }
+          c.restore(); c.fillStyle = "#8a5228"; g.rr(-30, hole - 4, 450, 34, 10); c.fill(); c.fillStyle = "#c98a4b"; g.rr(-30, hole - 10, 450, 18, 9); c.fill();
+          const best = told ? got.indexOf(Math.max(...got)) : -1; g.text(told ? (got[best] > 0 ? `${g.players[best].name} was quickest!` : "Nobody got it!") : cur && cur.s === "bob_gold" && up > .5 ? "Quack! Tap it!" : "Wait for the golden duck\u2026", 195, 88, 36, { max: R - l - 60, col: told && got[best] > 0 ? g.GOLD : "#fff" });
+          g.players.map((_, s) => g.fromSeat(s)).forEach((i, s) => { const x = 195 + (s - (n - 1) / 2) * w, y = 618; g.who(g.players[i].char, told ? (got[i] > 0 ? "happy" : got[i] < 0 || all[i] >= 3000 ? "sad" : "idle") : "idle", x, y, h, { key: "q" + s }); g.flag(g.players[i], x, y + 8, { w: w - 24 }); g.card(x + h * .34, y - 52, 60, 48, { col: g.GOLD, r: 16 }); g.words(pts[i], x + h * .34 + 30, y - 27, 60, 32, { w: 800, mid: 1 }); if (told) g.text(all[i] < 0 ? "Too soon!" : all[i] >= 3000 ? "Missed it" : (all[i] / 1000).toFixed(2) + " s", x, y - h - 8, 28, { max: w - 8, col: got[i] > 0 ? g.GOLD : got[i] < 0 ? "#ffb0a8" : "#fff" }); }); g.text(`Go ${r + 1} of ${ROUNDS}`, 195, 130, 22);
+        },
         draw(c) {
           const y = g.by(560), hole = y - 6, cur = at >= 0 ? line[at] : null; c.save(); g.rr(40, 0, 310, hole + 2, 0); c.clip();
           if (cur && up > .02) { const gold = cur.s === "bob_gold", [w, h] = g.size(cur.s), s = Math.min(200 / w, 190 / h); if (gold) { c.save(); c.translate(195, hole - 100 * up); c.rotate(g.t * .6); c.fillStyle = `rgba(255,236,150,${.55 * up})`; for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(-20, -210); c.lineTo(20, -210); c.fill(); } c.restore(); } g.spr(cur.s, 195, hole + 12 + (1 - up) * h * s, w * s, { ay: 1, r: Math.sin(g.t * 9) * .04 }); }
@@ -40,7 +47,7 @@
 
   /* ---------- 32. Up, Up and Away: stay in the balloon, or jump while you can ---------- */
   Fair.add({
-    id: "flight", most: 170, name: "Up, Up and Away", skill: "nerve", icon: "ha_balloon", bg: "sky", secs: 0, unit: "points", group: true, fits: [2, 6], music: "ff-waltz", noScore: true, poses: ["fly", "happy", "sad"],
+    id: "flight", tv: true, most: 170, name: "Up, Up and Away", skill: "nerve", icon: "ha_balloon", bg: "sky", secs: 0, unit: "points", group: true, fits: [2, 6], music: "ff-waltz", noScore: true, poses: ["fly", "happy", "sad"],
     how: ["You're all in one balloon. The higher you jump from, the more you score.", "But it could pop at any moment, and then you get nothing!"], art: ["ha_balloon", "ha_basket", "cloud", "puff_blue"],
     make(g) {
       const n = g.players.length, pts = Array(n).fill(0), WORTH = [2, 3, 5, 7, 10, 14, 19, 25], RISK = [0, .09, .15, .21, .28, .35, .43, 1], FLIGHTS = 3; let f = 0, k = 0, ph = "", t = 0, inIt = [], pop = 9, high = 0, out = [], mine = -1, burstAt = null, best = Array(n).fill(0);
@@ -60,6 +67,17 @@
           else if (ph === "jump" && t > (out.length && out[out.length - 1].t < 1 ? 1.1 : .5)) { if (!inIt.length) { ph = "land"; t = 0; g.fx("cheer"); } else { k++; ph = "rise"; t = 0; } }
           else if (ph === "bang" && t > 2.2) { ph = "land"; t = 0; }
           else if (ph === "land" && t > 2.6) { if (++f >= FLIGHTS) { f = FLIGHTS - 1; ph = "end"; g.scores = pts.slice(); g.score = pts[0]; g.finish(); } else takeOff(); }
+        },
+        watch(c) {
+          // The same trip, with the whole sky to do it in.
+          const { l, r } = g.watch, W = r - l, lift = high * 420, tall = W * 2, top = g.H + 260 - tall + lift; c.fillStyle = "#1c3f9c"; c.fillRect(l, 0, W, g.H); if (top > 0) { const q = c.createLinearGradient(0, top - 1900, 0, top + 2); q.addColorStop(0, "#1c3f9c"); q.addColorStop(1, "#1696ea"); c.fillStyle = q; c.fillRect(l, 0, W, top + 2); } if (top < g.H) g.spr("bg-sky", 195, top, W, { ay: 0 });
+          clouds.forEach((q, i) => { const y = ((q.y + lift * q.s) % 1530 + 1530) % 1530 - 200; if (lift > 120 && y > -160 && y < g.H + 80) g.spr("cloud", l + (q.x + 15) / 420 * W + Math.sin(g.t * .3 + q.y) * 14, y, 200 * q.s, { a: .9 * clamp((lift - 120) / 150) }); });
+          const scared = clamp((k - 2) / 5) * (ph === "pick" || ph === "wait" || ph === "rise" ? 1 : 0), sway = Math.sin(g.t * 1.3) * 14, x = 195 + sway + Math.sin(g.t * 38) * 4 * scared, by = 500 + Math.sin(g.t * 1.9) * 6, gone = ph === "bang" || (ph === "land" && burstAt != null), drop = ph === "bang" ? t * t * 420 : ph === "land" && burstAt != null ? 1500 : 0, away = ph === "land" && burstAt == null ? t * t * 200 : 0;
+          if (!gone) g.spr("ha_balloon", x, by - 34 - away, 0, { h: 350, ay: 1, r: sway * .003, sx: 1 + scared * Math.sin(g.t * 11) * .025 });
+          if (ph !== "land" || burstAt == null) { const L = inIt.slice().sort((a, b) => g.seatOf(a) - g.seatOf(b)); g.inside("ha_basket", x, by + 76 + drop - away, 226, { cy: .15, rx: .41, ry: .085 }, () => L.forEach((i, m) => g.spr(`c-${g.players[i].char}-${gone || scared > .5 ? "sad" : "idle"}`, (m - (L.length - 1) / 2) * Math.min(54, 128 / Math.max(1, L.length - 1)), 42 + (m % 2 ? 0 : 6), 0, { h: 114, ay: 1, r: gone ? Math.sin(t * 9 + m) * .3 : 0, key: "b" + i, ride: 1 })), { r: gone ? t * .8 : sway * .003 }); }
+          for (const o of out) { if (o.t < 0 || o.t > 3) continue; const q = o.t, p = g.players[o.i], side = o.x === 195 ? (o.i % 2 ? 1 : -1) * 40 : o.x - 195, yy = by - 10 - Math.sin(clamp(q * 2.4) * 3.14) * 50 + q * 120, xx = 195 + side + side * q * 1.6 + Math.sin(q * 3 + o.x) * 16; if (q > .3) { const s = 1.35 * g.ease.back(clamp((q - .3) * 4)); c.save(); c.translate(xx, yy - 126); c.scale(s, s); c.fillStyle = (Fair.CHARS[p.char] || {}).col || g.RED; c.strokeStyle = g.INK; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 42, Math.PI, 0); for (let i = 0; i < 4; i++) c.quadraticCurveTo(31.5 - i * 21, -13, 21 - i * 21, 0); c.closePath(); c.fill(); c.stroke(); c.lineWidth = 2; c.beginPath(); [-42, -21, 0, 21, 42].forEach(a => { c.moveTo(a, 0); c.lineTo(0, 44); }); c.stroke(); c.restore(); } g.spr(`c-${p.char}-${q < .3 ? "fly" : "happy"}`, xx, yy, 0, { h: 104, ay: 1, r: Math.sin(q * 4) * .1, key: "o" + o.i }); if (q < 1.8) g.text("+" + o.got, xx + 56, yy - 80, 42, { col: g.GOLD }); }
+          if (gone && ph === "bang") g.text("POP!", 195, 300, 110 * g.ease.back(t * 5) + .1, { col: g.RED, stroke: "#fff" });
+          g.text(ph === "bang" ? (inIt.length ? "They held on too long!" : "POP!") : ph === "land" ? (burstAt == null ? "Everybody got out!" : "Down they go!") : `${WORTH[k]} points if you jump up here`, 195, 92, 36, { max: W - 60 }); g.text(`Flight ${f + 1} of ${FLIGHTS}`, 195, 138, 22); g.tally(pts, 630);
         },
         draw(c) {
           // the fair drops away below; above it the sky goes on up, getting deeper
@@ -83,7 +101,7 @@
   /* ---------- 33. Hoopla: throw a ring over a prize as it comes round ---------- */
   const HOOP = [["pz_crown", 40, 15, 46], ["pz_cup", 25, 19, 62], ["bob_gold", 25, 19, 46], ["pl_uni", 15, 24, 62], ["pz_teddy", 10, 28, 72], ["pl_penguin", 10, 27, 64], ["bob_blue", 15, 22, 44], ["pl_alien", 10, 27, 60]];
   Fair.add({
-    id: "hoopla", name: "Hoopla", skill: "aim", icon: "pz_cup", bg: "stallbg", secs: 45, unit: "points", duel: true, bot: [90, 320], music: "ff-jolly",
+    id: "hoopla", tv: true, name: "Hoopla", skill: "aim", icon: "pz_cup", bg: "stallbg", secs: 45, unit: "points", duel: true, bot: [90, 320], music: "ff-jolly",
     how: ["Drag up from the ring to aim, then let go to throw.", "Land it over a prize as it comes round. Small prizes score more."], poses: ["go", "happy", "sad"], art: HOOP.map(q => q[0]),
     make(g) {
       let a = 0, sp = .42, want = .42, turnAt = 9, drag = null, rings = [], stock = HOOP.map((q, i) => ({ q, i, gone: 0, pop: 1 })), ready = 0, colour = 0; const COLS = [g.RED, g.BLUE, g.GREEN, g.PINK, g.PURPLE], from = () => ({ x: 195, y: g.H - 74 }), mid = () => ({ x: 195, y: g.by(410), rx: 146, ry: 74 });
@@ -113,7 +131,7 @@
 
   /* ---------- 34. Full House: count them in, count them out ---------- */
   Fair.add({
-    id: "fullhouse", most: 110, name: "Full House", skill: "counting", icon: "tent_blue", bg: "fair", secs: 0, unit: "points", bot: [32, 92], music: "ff-sneak", poses: ["walk"],
+    id: "fullhouse", tv: true, most: 110, name: "Full House", skill: "counting", icon: "tent_blue", bg: "fair", secs: 0, unit: "points", bot: [32, 92], music: "ff-sneak", poses: ["walk"],
     how: ["Watch who goes in the tent, and who comes out.", "Then say how many are still inside. It gets quicker!"], art: ["tent_blue"],
     make(g) {
       const CH = Object.keys(Fair.CHARS), ROUNDS = 5; let r = 0, ph = "", t = 0, plan = [], walk = [], inside = 0, mine = -1, on = 0; const DOOR = () => ({ x: 195, y: g.by(560) });

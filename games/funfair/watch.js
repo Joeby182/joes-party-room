@@ -11,10 +11,10 @@
 window.FairWatch = function () {
   "use strict";
   const LAG = 750, LOST = 3500, MAX = 20000, ms = Object.fromEntries([...Fair.DIGIT].map((d, i) => [d, i])), num = (v, a, b) => Number.isFinite(v) && v >= a && v <= b;
-  let m = null, def = null, seed = 0, tapes = {}, views = {}, main = null, queue = [], last = 0, tick = 0, slow = 0, every = 1, sharp = 1;
+  let m = null, def = null, seed = 0, tapes = {}, views = {}, main = null, queue = [], tabs = {}, last = 0, tick = 0, slow = 0, every = 1, sharp = 1;
 
   function start(mg) { stop(); m = mg.m; def = Fair.byId[mg.id]; seed = mg.seed; }
-  function stop() { Object.values(views).forEach(v => v.run && v.run.stop()); m = def = main = null; tapes = {}; views = {}; queue = []; tick = 0; }
+  function stop() { Object.values(views).forEach(v => v.run && v.run.stop()); m = def = main = null; tapes = {}; views = {}; queue = []; tabs = {}; tick = 0; }
 
   /* ---------- tape coming in ---------- */
   function feed(id, no, mg, q, pass) {
@@ -44,7 +44,7 @@ window.FairWatch = function () {
     if (v.el.parentNode !== spot) { spot.prepend(v.el); v.w = 0; } const w = spot.clientWidth, h = spot.clientHeight, key = w + "x" + h + "x" + sharp; if (!w || !h) return false; if (v.key === key && v.w) return true; v.key = key; v.w = w;
     let cw = w, ch = h; if (!def.group) { const a = 390 / v.t.h; cw = Math.min(w, h * a); ch = cw / a; const up = Math.min(1.08, Math.max(w / cw, h / ch)); cw *= up; ch *= up; v.el.style.width = cw + "px"; v.el.style.height = ch + "px"; }
     const d = Math.min(devicePixelRatio || 1, 2, 1920 / innerWidth) * sharp; v.el.width = Math.round(cw * d); v.el.height = Math.round(ch * d);
-    if (!v.run) { const t = v.t; v.run = Fair.run(v.el, def, { players: v.crew, seat: t.i, seed, music: false, replay: { h: t.h, top: t.top }, wide: !!def.group, net: def.group ? {} : undefined, onDone() {} }); } else v.run.size();
+    if (!v.run) { const t = v.t; v.run = Fair.run(v.el, def, { players: v.crew, seat: t.i, seed, music: false, replay: { h: t.h, top: t.top }, wide: !!def.group, net: def.group ? {} : undefined, answers(r) { if (!tabs[r]) throw new Error("answers missing"); return tabs[r]; }, peers: () => Object.values(views).filter(o => o !== v && o.run && !o.t.end && performance.now() - o.t.at < LOST).map(o => o.run.live), onDone() {} }); } else v.run.size();
     spot.classList.add("on"); return true;
   }
   const behind = v => v.t.total - v.played;
@@ -62,7 +62,7 @@ window.FairWatch = function () {
     const best = (live.length ? live : ok).sort((a, b) => tapes[b].total - tapes[a].total)[0] || null; if (best !== main) { if (main) drop(main); main = best; } return main;
   }
   function frame(now, mg, paused) {
-    const dt = Math.min(250, Math.max(0, now - last)); last = now; if (!mg) { if (m != null) stop(); return; } if (m !== mg.m) start(mg); if (paused || !def || !def.tv) return;
+    const dt = Math.min(250, Math.max(0, now - last)); last = now; if (!mg) { if (m != null) stop(); return; } if (m !== mg.m) start(mg); if (mg.tab && !tabs[mg.tab.r]) tabs[mg.tab.r] = mg.tab.all; if (paused || !def || !def.tv) return;
     tick++; const ids = def.group ? [choose(now)].filter(Boolean) : Object.keys(tapes).filter(id => !tapes[id].torn), many = ids.length; let k = 0;
     for (const id of Object.keys(views)) if (tapes[id].torn) drop(id);
     for (const id of ids) {
