@@ -5,14 +5,14 @@
 
   /* ---------- 17. Find the Duck: follow the cup ---------- */
   Fair.add({
-    id: "cups", name: "Find the Duck", skill: "watching", icon: "cup_red", bg: "stallbg", secs: 0, unit: "points", bot: [40, 140], music: "ff-silly",
+    id: "cups", tv: true, name: "Find the Duck", skill: "watching", icon: "cup_red", bg: "stallbg", secs: 0, unit: "points", bot: [40, 140], music: "ff-silly",
     how: ["Watch which cup the duck goes under.", "Keep your eye on it while they shuffle. Six goes, getting quicker."], art: ["cup_red", "bob_yellow"],
     make(g) {
       let r = 0, n = 3, cups = [], duck = 0, ph = "", t = 0, moves = [], mi = 0, pick = -1; const ROUNDS = 6, by = () => g.by(618), X = i => 195 + (i - (n - 1) / 2) * (n < 4 ? 118 : n < 5 ? 92 : 75), CW = () => n < 4 ? 104 : n < 5 ? 86 : 70;
       function deal() { n = r < 2 ? 3 : r < 4 ? 4 : 5; cups = Array.from({ length: n }, (_, i) => ({ s: i, x: X(i), z: 0 })); duck = g.ri(0, n - 1); ph = "show"; t = 0; pick = -1; mi = 0; moves = []; const m = 4 + r * 2; let last = ""; for (let i = 0; i < m; i++) { const mv = []; const used = []; const k = r >= 3 && n >= 4 && g.rnd() < .45 ? 2 : 1; for (let j = 0; j < k; j++) { let a, b, tries = 0; do { a = g.ri(0, n - 1); b = g.ri(0, n - 1); } while ((a === b || used.includes(a) || used.includes(b) || (k === 1 && [a, b].sort().join() === last)) && ++tries < 60); if (a !== b && !used.includes(a) && !used.includes(b)) { mv.push([a, b]); used.push(a, b); last = [a, b].sort().join(); } } if (mv.length) moves.push(mv); } g.fx("ff-squeak"); }
       const DUR = () => [.55, .46, .41, .36, .32, .29][r];
       return {
-        start: deal,
+        state: () => [r, ph], start: deal,
         step(dt) {
           t += dt; if (ph === "show" && t > 1.7) { ph = "mix"; t = 0; g.fx("ff-cup"); }
           else if (ph === "mix") { const d = DUR(), q = clamp(t / d), mv = moves[mi]; for (const [a, b] of mv) { const ca = cups.find(c => c.s === a), cb = cups.find(c => c.s === b), e = g.ease.io(q); ca.x = lerp(X(a), X(b), e); cb.x = lerp(X(b), X(a), e); ca.z = Math.sin(q * 3.1416); cb.z = -Math.sin(q * 3.1416); } if (q >= 1) { for (const [a, b] of mv) { const ca = cups.find(c => c.s === a), cb = cups.find(c => c.s === b); ca.s = b; cb.s = a; ca.z = cb.z = 0; } mi++; t = 0; if (mi >= moves.length) { ph = "pick"; g.fx("tick"); } else g.fx("ff-cup", { vol: .5, rate: .9 + Math.random() * .3 }); } }
@@ -20,19 +20,19 @@
         },
         down(p) { if (ph !== "pick") return; let k = -1, bd = CW() * .62; cups.forEach((q, i) => { const d = Math.abs(q.x - p.x); if (d < bd && Math.abs(p.y - by() + 60) < 120) { bd = d; k = i; } }); if (k >= 0) choose(k); },
         draw(c) {
-          const w = CW(), y = by(); [...cups.keys()].sort((a, b) => cups[a].z - cups[b].z).forEach(i => {
-            const q = cups[i], lift = ph === "show" ? (i === duck ? Math.sin(clamp(t / 1.5) * 3.1416) * 110 : 0) : ph === "tell" ? (i === pick ? g.ease.out(t * 4) * 110 : i === duck && t > .6 ? g.ease.out((t - .6) * 4) * 110 : 0) : 0, yy = y + q.z * 26, s = w * (1 + q.z * .1); g.shadow(q.x, yy, s * .5, .3); if (i === duck && lift > 3) g.spr("bob_yellow", q.x, yy + 2, w * .74, { ay: 1 }); g.spr("cup_red", q.x, yy + 4 - lift, s, { ay: 1, r: lift ? -.12 * lift / 110 : Math.cos(t * 9) * .02 * Math.abs(q.z) });
+          const w = CW(), y = by(), early = g.early(r, ["show", "mix", "pick"]); [...cups.keys()].sort((a, b) => cups[a].z - cups[b].z).forEach(i => {
+            const q = cups[i], lift = ph === "show" ? (i === duck ? Math.sin(clamp(t / 1.5) * 3.1416) * 110 : 0) : ph === "tell" && !early ? (i === pick ? g.ease.out(t * 4) * 110 : i === duck && t > .6 ? g.ease.out((t - .6) * 4) * 110 : 0) : 0, yy = y + q.z * 26, s = w * (1 + q.z * .1); g.shadow(q.x, yy, s * .5, .3); if (i === duck && lift > 3) g.spr("bob_yellow", q.x, yy + 2, w * .74, { ay: 1 }); g.spr("cup_red", q.x, yy + 4 - lift, s, { ay: 1, r: lift ? -.12 * lift / 110 : Math.cos(t * 9) * .02 * Math.abs(q.z) });
           });
-          g.card(50, g.by(690) - 24, 290, 48, { col: ph === "pick" ? g.GOLD : g.CREAM }); g.words(ph === "show" ? "Watch the duck…" : ph === "mix" ? "Round and round…" : ph === "pick" ? "Where's the duck?" : ph === "tell" ? (pick === duck ? "Found it!" : "Not that one!") : "", 195, g.by(690) - 14, 280, 23, { w: 800 }); g.text(`Go ${r + 1} of ${ROUNDS}`, 70, g.top + 14, 18);
+          g.card(50, g.by(690) - 24, 290, 48, { col: ph === "pick" ? g.GOLD : g.CREAM }); g.words(ph === "show" ? "Watch the duck…" : ph === "mix" ? "Round and round…" : ph === "pick" ? "Where's the duck?" : ph === "tell" ? early ? "Picked one! Is it right?" : (pick === duck ? "Found it!" : "Not that one!") : "", 195, g.by(690) - 14, 280, 23, { w: 800 }); g.text(`Go ${r + 1} of ${ROUNDS}`, 70, g.top + 14, 18);
         },
       };
-      function choose(k) { pick = k; ph = "tell"; t = 0; g.clock(null); g.fx("whoosh"); g.after(.25, () => { if (k === duck) { const v = 15 + r * 5; g.add(v, cups[k].x, by() - 150, r > 3 ? g.GOLD : "#fff"); g.fx("right"); g.fx("ch-duck-yay"); g.burst(cups[k].x, by() - 40, [g.GOLD, "#fff"], 16); if (r > 3) g.voice(g.me.char, "yay"); } else { g.fx("wrong"); g.voice(g.me.char, "aww"); } }); }
+      function choose(k) { pick = k; ph = "tell"; t = 0; g.clock(null); g.fx("whoosh"); g.after(.25, () => { if (k === duck) { const v = 15 + r * 5; g.add(v, g.tv ? 195 : cups[k].x, by() - 150, r > 3 ? g.GOLD : "#fff"); g.fx("right"); g.fx("ch-duck-yay"); if (!g.tv) g.burst(cups[k].x, by() - 40, [g.GOLD, "#fff"], 16); if (r > 3) g.voice(g.me.char, "yay"); } else { g.fx("wrong"); g.voice(g.me.char, "aww"); } }); }
     },
   });
 
   /* ---------- 18. Teddy Grabber: across, back, drop ---------- */
   Fair.add({
-    id: "grabber", name: "Teddy Grabber", skill: "timing", icon: "claw_open", bg: "cab", secs: 0, unit: "points", duel: true, bot: [25, 110], music: "ff-silly",
+    id: "grabber", tv: true, name: "Teddy Grabber", skill: "timing", icon: "claw_open", bg: "cab", secs: 0, unit: "points", duel: true, bot: [25, 110], music: "ff-silly",
     how: ["Hold to move the claw across. Let go to stop.", "Hold again to move it back, then it drops. Five goes."], art: ["claw_open", "claw_shut", "pz_teddy", "pl_alien", "pl_uni", "pl_penguin", "bob_yellow", "pz_crown"],
     make(g) {
       const KIND = [["bob_yellow", 10, .8], ["pl_alien", 15, .95], ["pl_penguin", 15, .95], ["pl_uni", 20, 1], ["pz_teddy", 25, 1.15], ["pz_crown", 40, .8]]; let toys = [], cx = .06, cz = .1, ph = "x", t = 0, hold = false, go = 5, got = null, dropY = 0, slip = 0, waited = 0;
@@ -66,7 +66,7 @@
 
   /* ---------- 19. Human Cannonball: angle, then power ---------- */
   Fair.add({
-    id: "cannon", name: "Human Cannonball", skill: "aim", icon: "barrel", bg: "sky", secs: 0, unit: "points", duel: true, bot: [90, 330], music: "ff-march", poses: ["fly"],
+    id: "cannon", tv: true, name: "Human Cannonball", skill: "aim", icon: "barrel", bg: "sky", secs: 0, unit: "points", duel: true, bot: [90, 330], music: "ff-march", poses: ["fly"],
     how: ["Drag up and down to aim the cannon.", "Hold Fire to build power, then let go. Land in the pool! Four shots."], art: ["barrel", "carriage", "paddling", "tent_blue", "cone"],
     make(g) {
       // Distances are in metres, SC pixels each, measured from the cannon's axle. ALONG is how far down the barrel things sit, in pixels.
@@ -134,7 +134,7 @@
 
   /* ---------- 20. Tug of War: heave on the beat ---------- */
   Fair.add({
-    id: "tug", most: 50, name: "Tug of War", live: true, skill: "rhythm", icon: "c-rat-pull", bg: "fair", secs: 0, unit: "points", group: true, fits: [2, 6], team: true, music: "ff-march", poses: ["pull"],
+    id: "tug", tv: true, most: 50, name: "Tug of War", live: true, skill: "rhythm", icon: "c-rat-pull", bg: "fair", secs: 0, unit: "points", group: true, fits: [2, 6], team: true, music: "ff-march", poses: ["pull"],
     how: ["Tap left and right in turn, as the ball swings to each side.", "Steady rhythm beats mad tapping!"], art: ["woodball", "c-rat-pull"],
     make(g) {
       // Two teams, drawn for the whole room by seat; an odd one out gets a pretend helper. The rope follows how hard each side has pulled so far.
@@ -152,6 +152,14 @@
       return {
         tap(id) { press(id === "R" ? 1 : -1); }, down(p) { press(p.x > 195 ? 1 : -1); },
         step(dt) { lean = Math.max(0, lean - dt * 3.5); st = Math.max(0, st - dt); beat = Math.max(0, beat - dt * 5); if (over) return; const was = Math.floor((ph + Math.PI / 2) / Math.PI); ph += dt * rate() * Math.PI; if (Math.floor((ph + Math.PI / 2) / Math.PI) !== was) { beat = 1; g.note(was % 2 ? 98 : 131, .12, { type: "square", vol: .07 }); } g.clock(LEN - g.t, LEN); if (g.t - told > .5) { told = g.t; g.share(Math.round(good * 10) / 10); } rope += (lead(pulled) - rope) * Math.min(1, dt * 2.2); g.score = Math.round(50 + rope * 50); if (g.t >= LEN) count(); },
+        // On the TV: the whole rope, with everybody's name.
+        watch(c) {
+          const { l, r } = g.watch, y = 590, big = ours.length > 2, room = (r - l) / 2, gap = Math.min(ours.length > 1 ? 215 : 0, (room - 300) / Math.max(1, ours.length - 1)), h = Math.min(330, big ? gap * 1.7 : 330), o = -rope * Math.min(150, room - 165 - gap * (ours.length - 1) - 75), L = .1 + Math.max(0, Math.sin(ph * 2)) * .08, end = over && g.scores, team = T => T.filter(s => s >= 0).map(s => man(s).name), list = T => team(T).join(", ").replace(/, ([^,]*)$/, " and $1");
+          c.strokeStyle = "#fff"; c.lineWidth = 10; c.setLineDash([18, 14]); c.beginPath(); c.moveTo(195, y - 60); c.lineTo(195, y + 70); c.stroke(); c.setLineDash([]); c.lineCap = "round";
+          [[17, "#7a4e22"], [11, "#d9ab63"]].forEach(([w, col]) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(l - 20, y - 62); c.lineTo(r + 20, y - 62); c.stroke(); }); c.fillStyle = g.RED; c.strokeStyle = g.INK; c.lineWidth = 5; c.beginPath(); c.moveTo(195 + o - 26, y - 62); c.lineTo(195 + o + 26, y - 62); c.lineTo(195 + o, y + 8); c.closePath(); c.stroke(); c.fill();
+          [[ours, -1], [theirs, 1]].forEach(([T, d]) => T.map((s, i) => [s, 195 + d * 165 + d * i * gap + o]).reverse().forEach(([s, x]) => { const won = d < 0 ? rope > 0 : rope < 0; g.who(man(s).char, end ? (won ? "happy" : rope ? "sad" : "idle") : "pull", x, y + 48, h, { r: end ? 0 : d * L, fx: d < 0, key: "t" + s }); g.flag(man(s), x, y + 62, { w: Math.min(180, gap || 180) }); }));
+          const up = rope > 0 ? ours : theirs; g.text(end ? (rope ? `${list(up)} ${team(up).length > 1 ? "win" : "wins"}!` : "Dead level!") : g.t < 2 ? "Heave!" : Math.abs(rope) < .06 ? "Neck and neck!" : `${list(up)} ${team(up).length > 1 ? "are" : "is"} winning!`, 195, 100, 40, { max: r - l - 60, col: end && rope ? g.GOLD : "#fff" });
+        },
         draw(c) {
           const y = Math.min(g.by(590), g.H - 226), o = -rope * 105, L0 = ours.length; c.strokeStyle = "#fff"; c.lineWidth = 6; c.setLineDash([12, 10]); c.beginPath(); c.moveTo(195, y - 30); c.lineTo(195, y + 44); c.stroke(); c.setLineDash([]); g.shadow(195, y + 26, 190, .15);
           // you pull to the left, they pull to the right
@@ -167,7 +175,7 @@
 
   /* ---------- 21. Buzz Wire ---------- */
   Fair.add({
-    id: "wire", name: "Buzz Wire", skill: "steady", icon: "loop", bg: "table", secs: 50, unit: "points", bot: [150, 390], music: "ff-tense",
+    id: "wire", tv: true, name: "Buzz Wire", skill: "steady", icon: "loop", bg: "table", secs: 50, unit: "points", bot: [150, 390], music: "ff-tense",
     how: ["Drag the ring along the wire to the bell.", "Touch the wire and it's bzzzt, back to the last marker. Three wires."], art: ["loop", "bell"],
     make(g) {
       let lv = 0, path = [], at = 0, rx = 0, ry = 0, grab = null, buzzT = 0, saved = 0, tr = 0; const TOL = [27, 23, 19], MARKS = 5;
@@ -200,7 +208,7 @@
 
   /* ---------- 22. Penny Pusher ---------- */
   Fair.add({
-    id: "pennies", name: "Penny Pusher", skill: "nerve", icon: "disc_copper", bg: null, secs: 45, unit: "points", bot: [18, 62], music: "ff-jolly",
+    id: "pennies", tv: true, name: "Penny Pusher", skill: "nerve", icon: "disc_copper", bg: null, secs: 45, unit: "points", bot: [18, 62], music: "ff-jolly",
     how: ["Tap to drop a coin. Pick your spot and your moment.", "Coins that fall off the front are yours. Silver is 3, gold is 10."], art: ["disc_copper", "disc_silver", "disc_gold", "token"],
     make(g) {
       const R = 17, VAL = { copper: 1, silver: 3, gold: 10 }; let D = [], left = 22, load = 0, aim = 195, fall = []; const L = 26, Rr = 364, ROWS = 7, LONG = 150 + ROWS * 31 + 6, top = () => g.top + 70 + Math.max(0, (g.H - 128 - g.top - 70 - LONG) * .45), front = () => Math.min(g.H - 128, top() + LONG), push = () => top() + 98 + Math.sin(g.t * 1.9 - 1.57) * 38;
@@ -233,7 +241,7 @@
   /* ---------- 23. Change Please: count out the change ---------- */
   const RIDES = [["Waltzer", "waltz_red"], ["Helter-skelter", "helter"], ["Dodgems", "dodgem_blue"], ["Carousel", "carousel"], ["Candyfloss", "puff_pink"], ["Hook a Duck", "bob_yellow"], ["Ice cream", "cone"], ["Coconuts", "coco_nut"]], CASTC = Object.keys(Fair.CHARS), money = p => p >= 100 ? "£" + (p / 100).toFixed(2) : p + "p";
   Fair.add({
-    id: "change", name: "Change, Please!", skill: "sums", icon: "coin_100", bg: "kiosk", secs: 50, unit: "points", bot: [40, 160], music: "ff-chase",
+    id: "change", tv: true, name: "Change, Please!", skill: "sums", icon: "coin_100", bg: "kiosk", secs: 50, unit: "points", bot: [40, 160], music: "ff-chase",
     how: ["They've paid too much. Tap coins to give the right change.", "Tap a coin in the tray to take it back."], art: ["coin_200", "coin_100", "coin_50", "coin_20", "coin_10", "coin_5", ...new Set(RIDES.map(r => r[1])), ...CASTC.flatMap(k => ["idle", "happy", "sad", "blink", "walk", "cheer"].map(p => `c-${k}-${p}`))],
     make(g) {
       const C = [200, 100, 50, 20, 10, 5], TY = () => Math.min(g.by(560), g.H - 296); let n = 0, ride = RIDES[0], price = 0, paid = 0, tray = [], who = "duck", ph = "in", t = 0, over = 0; const sum = () => tray.reduce((a, b) => a + b, 0), due = () => paid - price;
@@ -254,7 +262,7 @@
 
   /* ---------- 24. Plate Spinner ---------- */
   Fair.add({
-    id: "plates", name: "Plate Spinner", skill: "juggling", icon: "plate", bg: "bigtop", secs: 38, unit: "points", bot: [80, 170], music: "ff-chase",
+    id: "plates", tv: true, name: "Plate Spinner", skill: "juggling", icon: "plate", bg: "bigtop", secs: 38, unit: "points", bot: [80, 170], music: "ff-chase",
     how: ["Keep the plates spinning. Tap one when it wobbles.", "More plates keep coming!"], art: ["plate", "smash"],
     make(g) {
       const P = [[195, 0], [80, 1], [310, 1], [137, 2], [253, 2], [52, 3], [338, 3]], plates = P.map((p, i) => ({ x: p[0], i, e: i < 3 ? 1 : 0, on: i < 3, a: 0, gone: 0, w: g.rf(0, 6), pop: 0 })), H = () => g.H - 64, Y = p => lerp(g.top + 70, g.H * .62, P[p.i][1] / 3); let acc = 0, down = 0;

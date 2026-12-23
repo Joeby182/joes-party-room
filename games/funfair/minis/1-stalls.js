@@ -5,7 +5,7 @@
 
   /* ---------- 1. Test Your Strength: stop the needle in the gold, three times, getting quicker ---------- */
   Fair.add({
-    id: "strength", name: "Test Your Strength", skill: "timing", icon: "bell", bg: "sky", secs: 0, unit: "points", duel: true, bot: [130, 285], music: "ff-jolly", poses: ["go", "back"],
+    id: "strength", tv: true, name: "Test Your Strength", skill: "timing", icon: "bell", bg: "sky", secs: 0, unit: "points", duel: true, bot: [130, 285], music: "ff-jolly", poses: ["go", "back"],
     how: ["Tap to swing the hammer.", "Stop it on the green to ring the bell. You get three swings."], art: ["striker", "mallet", "puck", "bell"],
     make(g) {
       const SW = [{ v: .62, z: .055 }, { v: .92, z: .048 }, { v: 1.3, z: .042 }]; let n = 0, ph = "aim", t = 0, spot = .7, pos = 0, got = 0, dir = 0, best = 0, base = 0, ring = 0, from = 0;
@@ -46,7 +46,7 @@
 
   /* ---------- 2. Hook a Duck: hold the swinging hook over a ring ---------- */
   Fair.add({
-    id: "ducks", name: "Hook a Duck", skill: "steady", icon: "bob_yellow", bg: "pond", secs: 35, unit: "points", duel: true, bot: [14, 60], music: "ff-jolly",
+    id: "ducks", tv: true, name: "Hook a Duck", skill: "steady", icon: "bob_yellow", bg: "pond", secs: 35, unit: "points", duel: true, bot: [14, 60], music: "ff-jolly",
     how: ["Slide your finger to move the hook.", "Hold it over a duck's ring to lift it out. Gold ducks are worth the most."], art: ["bob_yellow", "bob_pink", "bob_blue", "bob_green", "bob_gold", "hook"],
     make(g) {
       const ducks = [], PLAIN = () => ({ k: g.pick(KIND), n: g.pick([1, 2, 2, 3, 4, 5]), lane: g.rf(.25, .9), v: g.rf(.08, .13) * g.pick([-1, 1]) }), KIND = ["yellow", "pink", "blue", "green"]; let goldAt = 0, hx = 195, hy = 420, tx = 195, ty = 420, vx = 0, vy = 0, grab = null, on = null, held = 0, lift = null;
@@ -86,7 +86,7 @@
 
   /* ---------- 3. Splat the Rat: they rattle, then drop. Mind the cats ---------- */
   Fair.add({
-    id: "rats", name: "Splat the Rat", skill: "reactions", icon: "ratfall", bg: "stallbg", secs: 30, unit: "points", bot: [110, 330], music: "ff-silly",
+    id: "rats", tv: true, name: "Splat the Rat", skill: "reactions", icon: "ratfall", bg: "stallbg", secs: 30, unit: "points", bot: [110, 330], music: "ff-silly",
     how: ["Tap a pipe as the rat drops out of it.", "Don't splat the cats!"], art: ["pipe", "ratfall", "ratsplat", "catfall", "mallet"],
     make(g) {
       const X = [54, 148, 242, 336], pipes = X.map(() => ({ rattle: 0 })), falls = [], swings = [], stuck = [0, 0, 0, 0]; let next = .3, chain = 0;
@@ -122,7 +122,7 @@
 
   /* ---------- 4. Coconut Shy: flick to throw ---------- */
   Fair.add({
-    id: "coconuts", name: "Coconut Shy", skill: "aim", icon: "coco_nut", bg: "fair", secs: 40, unit: "points", duel: true, bot: [60, 230], music: "ff-jolly",
+    id: "coconuts", tv: true, name: "Coconut Shy", skill: "aim", icon: "coco_nut", bg: "fair", secs: 40, unit: "points", duel: true, bot: [60, 230], music: "ff-jolly",
     how: ["Flick up to throw a ball.", "Flick harder to throw further. The far ones score more."], art: ["coco_nut", "coco_gold", "coco_post", "coco_half", "woodball"],
     make(g) {
       // A small 3D world: x across, y up, z away. Things shrink by 1/z.
@@ -172,7 +172,7 @@
 
   /* ---------- 5. Candyfloss Spin: smooth circles at the right speed ---------- */
   Fair.add({
-    id: "floss", name: "Candyfloss Spin", skill: "steady", icon: "puff_pink", bg: "table", secs: 28, unit: "cm", bot: [55, 115], music: "ff-waltz",
+    id: "floss", tv: true, name: "Candyfloss Spin", skill: "steady", icon: "puff_pink", bg: "table", secs: 28, unit: "cm", bot: [55, 115], music: "ff-waltz",
     how: ["Draw round and round the drum.", "Keep the needle in the green. Too fast and it flies apart!"], art: ["drum", "puff_pink", "puff_blue", "stick"],
     make(g) {
       let f = null, ang = 0, w = 0, size = 8, want = 6, bad = 0, wisps = [], stick = { x: 195, y: 400 }, spin = 0, warn = 0; const cy = () => Math.min(g.H * .6, g.H - 200), R = 168;
@@ -204,7 +204,7 @@
 
   /* ---------- 6. Sweets in the Jar: guess how many ---------- */
   Fair.add({
-    id: "jar", name: "Sweets in the Jar", skill: "judgement", icon: "jar", bg: "stallbg", secs: 0, unit: "points", duel: true, bot: [130, 270], music: "ff-jolly",
+    id: "jar", tv: true, name: "Sweets in the Jar", skill: "judgement", icon: "jar", bg: "stallbg", secs: 0, unit: "points", duel: true, bot: [130, 270], music: "ff-jolly",
     how: ["Count as many sweets as you can before the cover drops.", "Then say how many there were. Closest guess scores most."], art: ["jar", ...["red", "green", "yellow", "purple", "pink", "blue"].map(k => "gob_" + k)],
     make(g) {
       const KIND = ["red", "green", "yellow", "purple", "pink", "blue"], N = [g.ri(9, 15), g.ri(17, 25), g.ri(27, 33)], LOOK = [5.5, 6.5, 7.5], THINK = 15, D = 34, HALF = 76, LO = 5, HI = 45; let j = 0, ph = "", t = 0, items = [], guess = 20, shown = 0, drag = null, pts = 0;
@@ -216,7 +216,7 @@
       const slider = () => ({ y: g.H - 158, x: 30, w: 330 }), at = v => 30 + (v - LO) / (HI - LO) * 330;
       function lock() { if (ph !== "guess") return; ph = "tell"; t = 0; g.clock(null); g.fx("drumroll-short"); }
       return {
-        start: fill, down(p) { if (ph === "guess" && p.y > g.H - 200 && p.y < g.H - 108) { if (Math.abs(p.x - at(guess)) > 40) guess = clamp(Math.round(LO + (p.x - 30) / 330 * (HI - LO)), LO, HI); drag = { x: p.x, g: guess }; } }, move(p) { if (drag && ph === "guess") { const v = clamp(Math.round(drag.g + (p.x - drag.x) / 330 * (HI - LO)), LO, HI); if (v !== guess) { guess = v; g.fx("tick", { vol: .3 }); } } }, up() { drag = null; },
+        state: () => [j, ph], start: fill, down(p) { if (ph === "guess" && p.y > g.H - 200 && p.y < g.H - 108) { if (Math.abs(p.x - at(guess)) > 40) guess = clamp(Math.round(LO + (p.x - 30) / 330 * (HI - LO)), LO, HI); drag = { x: p.x, g: guess }; } }, move(p) { if (drag && ph === "guess") { const v = clamp(Math.round(drag.g + (p.x - drag.x) / 330 * (HI - LO)), LO, HI); if (v !== guess) { guess = v; g.fx("tick", { vol: .3 }); } } }, up() { drag = null; },
         tap(id) { if (ph !== "guess") return; if (id === "ok") lock(); else { guess = clamp(guess + (id === "more" ? 1 : -1), LO, HI); g.fx("tap"); } },
         step(dt) {
           t += dt;
@@ -229,14 +229,15 @@
           }
         },
         draw(c) {
-          const by = Math.min(g.by(590), g.H - 222), hid = ph === "guess", tell = ph === "tell" || ph === "end"; g.shadow(195, by, 118, .3);
+          const by = Math.min(g.by(590), g.H - 222), early = g.early(j, ph === "look" ? [] : ["look", "guess"]), // on the TV nobody's answer shows until everyone has locked in
+            hid = ph === "guess" || early, tell = (ph === "tell" || ph === "end") && !early; g.shadow(195, by, 118, .3);
           c.fillStyle = "rgba(255,255,255,.82)"; g.rr(100, by - 256, 190, 254, 24); c.fill(); // a pale back to the jar, so the colours stand out
           g.spr("jar", 195, by + 8, 0, { h: 318, ay: 1 });
           items.forEach((s, i) => { const f = ph === "look" ? clamp((t - s.d * .7) * 5) : 1, on = !tell || i < shown, pop = tell && i === shown - 1 && ph === "tell" ? 1.2 : 1; if (f > 0) g.spr("gob_" + s.k, 195 + s.x, by - 8 - D / 2 - s.y - (1 - f * f) * 190, (D + 1) * pop, { r: s.r, a: on ? 1 : .28 }); });
           g.spr("jar", 195, by + 8, 0, { h: 318, ay: 1, a: .22 }); // just a hint of glass in front: the shine used to hide the ones at the sides
           if (hid) { c.save(); g.rr(76, by - 262, 238, 262, 26); c.clip(); for (let i = 0; i < 9; i++) { c.fillStyle = i % 2 ? g.RED : g.CREAM; c.fillRect(76 + i * 26.5, by - 270, 27, 280); } c.restore(); g.text("?", 195, by - 128, 120); }
-          g.card(60, g.top + 6, 270, 44); g.words(ph === "look" ? `Jar ${j + 1} of 3: count them!` : ph === "guess" ? "How many sweets?" : `There were ${shown}`, 195, g.top + 15, 250, 22, { w: 800 });
-          if (hid || tell) {
+          g.card(60, g.top + 6, 270, 44); g.words(early ? (ph === "look" ? "Waiting for the others\u2026" : "Locked in!") : ph === "look" ? `Jar ${j + 1} of 3: count them!` : ph === "guess" ? "How many sweets?" : `There were ${shown}`, 195, g.top + 15, 250, 22, { w: 800 });
+          if (tell || hid && !g.tv) {
             const s = slider(), kx = at(guess); g.card(14, s.y - 62, 362, 122, { r: 24 }); g.words(tell ? "You said" : "Your guess", 118, s.y - 48, 140, 19); g.text(guess, 250, s.y - 32, 46, { col: g.GOLD });
             c.fillStyle = "#d9d3c0"; g.rr(s.x, s.y + 16, s.w, 14, 7); c.fill(); c.fillStyle = g.GREEN; g.rr(s.x, s.y + 16, Math.max(14, kx - s.x), 14, 7); c.fill();
             if (tell) { c.fillStyle = g.RED; g.rr(at(clamp(shown, LO, HI)) - 4, s.y + 4, 8, 38, 4); c.fill(); }
@@ -251,7 +252,7 @@
   /* ---------- 7. Hall of Mirrors: tap the reflection that's wrong ---------- */
   const EVERY = Fair.LOCALS, ALLPOSE = EVERY.flatMap(k => ["idle", "happy", "sad", "pole"].map(p => `c-${k}-${p}`));
   Fair.add({
-    id: "mirrors", name: "Hall of Mirrors", skill: "spotting", icon: "frame", bg: "ghostbg", secs: 40, unit: "points", duel: true, bot: [50, 150], music: "ff-tense",
+    id: "mirrors", tv: true, name: "Hall of Mirrors", skill: "spotting", icon: "frame", bg: "ghostbg", secs: 40, unit: "points", duel: true, bot: [50, 150], music: "ff-tense",
     how: ["One reflection is different.", "Tap it, quick!"], art: ["frame", ...ALLPOSE],
     make(g) {
       const LOP = ["toffee", "rat", "whippy", "teddy"]; let lv = 0, cells = [], cols = 2, odd = 0, t = 0, wait = 0, wrong = -1, lock = 0;
@@ -283,7 +284,7 @@
 
   /* ---------- 8. Waltzer: tap each car on the beat, one-two-three, faster and faster ---------- */
   Fair.add({
-    id: "waltzer", name: "Waltzer", skill: "rhythm", icon: "waltz_red", bg: "fair", secs: 0, unit: "points", bot: [200, 520], music: null, cast: true,
+    id: "waltzer", tv: true, name: "Waltzer", skill: "rhythm", icon: "waltz_red", bg: "fair", secs: 0, unit: "points", bot: [200, 520], music: null, cast: true,
     how: ["Tap to spin each car as it reaches the front.", "Keep to the beat. It gets faster!"], art: ["waltz_floor", "waltz_red", "waltz_blue", "waltz_green", "waltz_purple", ...EVERY.flatMap(k => [`c-${k}-idle`, `c-${k}-happy`, `c-${k}-blink`, `c-${k}-cheer`])],
     make(g) {
       // The tune: bars of three, each with the beats you tap. Times come from the tempo, so it can speed up.

@@ -172,6 +172,30 @@ def piesplat():
 # ---- balloons
 def bln(c): lathe(smoothprof([(0,-1.12),(.06,-1.1),(.3,-.85),(.82,-.2),(.95,.35),(.72,.88),(.3,1.08),(0,1.1)]),mat(c,.06,1,sss=.2),sub=1); lathe([(.05,-1.08),(.16,-1.28),(0,-1.24)],mat(c,.1,1))
 variants('balloon',COL,420,4)(bln)
+# ---- Pass the Pump: one giant balloon that gets more and more worried, and the space map's alien egg. Three pictures each, all the same outline, so one can fade into the next.
+def stare(z,r,gap,px,look=0): # wide open eyes with little pupils
+    for s in(-1,1): p,n=surf(s*gap,z); c=(p.x,p.y+.03,z); ball(c,(r,r*.6,r*1.2),WHT()); ball((c[0]-s*r*.12,c[1]-r*.52,z+look),(px,px*.5,px*1.15),mat(INK,.12,.9)); ball((c[0]-s*r*.12-px*.3,c[1]-r*.52-px*.42,z+look+px*.5),(px*.32,px*.15,px*.34),mat('#ffffff',.1,0,emit=1))
+def drop(x,z,s): p,n=surf(x,z); m=mat('#9fe3ff',.05,1); ball((p.x,p.y-.02,z),(s,s*.5,s),m,seg=24); lathe([(s*.93,0),(s*.5,s*1.0),(0,s*1.75)],m,(p.x,p.y-.02,z+s*.32),24)
+def gasp(z,w,h): k=Skin(0,z,w*1.4,h*1.5); e=lambda x:h*math.sqrt(max(0,1-(x/w)**2)); k.fill(-w,w,lambda x:z+e(x),lambda x:z-e(x),mat('#5e0d1c',.5,.1),.012,n=40); k.fill(-w*.7,w*.7,lambda x:z-e(x)+h*.55*math.sqrt(max(0,1-(x/w/.7)**2)),lambda x:z-e(x),mat('#ff6f7d',.4,.3),.018,.02); c=curve([(w*math.cos(a),k.at(w*math.cos(a),z+h*math.sin(a))-.016,z+h*math.sin(a)) for a in [i*math.pi/20 for i in range(40)]],.02,mat(INK,.35)); c.data.splines[0].use_cyclic_u=True
+def wavy(z,w): k=Skin(0,z,w*1.2,.15); k.line([(u*w,z+.035*math.sin(u*9)) for u in [i/20-1 for i in range(41)]],.028,mat(INK,.35),.01,.3)
+def giant(n):
+    c=['#ffc21f','#ff8a1c',R][n]; bln(c); z=.38
+    if n==0: eyes(0,z,.15,'idle',.25,brow=('#7a4a00',6,.028)); mouth(0,z-.3,.17,'happy',teeth=False); cheeks(.5,z-.2,'#ff9a3c',.09)
+    elif n==1: eyes(0,z,.16,'sad',.25,look=(0,.2),brow=('#7a3300',-20,.03)); wavy(z-.33,.17); drop(.6,z+.28,.055)
+    else: stare(z+.02,.2,.26,.06); [Skin(s*.27,z+.36,.3,.2).line([(s*(.27+u*.15),z+.36-u*.06) for u in [i/8-1 for i in range(17)]],.032,mat('#5e0d1c',.7,0),.014,.45) for s in(-1,1)]; gasp(z-.4,.13,.17); drop(.66,z+.22,.06); drop(-.68,z+.05,.05)
+for i in range(3): D[f'giant_{i}']=((lambda i=i:giant(i)),760,4,0,1)
+def egg(n):
+    m=mat(['#7ee06a','#8fe04a','#b7ea3a'][n],.22,.8,sss=.2); lathe(smoothprof([(0,-1.2),(.35,-1.14),(.72,-.8),(.88,-.3),(.84,.25),(.62,.75),(.3,1.06),(0,1.14)]),m,sub=1); z=.12; rnd=random.Random(4)
+    for x,q,r in((-.5,.62,.13),(.42,.78,.1),(.66,-.2,.12),(-.68,-.35,.14),(-.2,-.82,.13),(.34,-.72,.16),(.05,.9,.07),(-.72,.2,.07)): p,nn=surf(x,q); o=ball(p,(r,.025,r),mat(V,.25,.8)); o.rotation_euler=nn.to_track_quat('Y','Z').to_euler()
+    if n==0: eyes(0,z,.17,'blink',.27,skin=m); k=Skin(0,z-.3,.2,.15); k.line([(u*.1,z-.3-.04*(1-u*u)) for u in [i/8-1 for i in range(17)]],.026,mat(INK,.35),.008,.3)
+    elif n==1: eyes(0,z,.18,'idle',.27,look=(.3,.3),brow=('#2c6b22',-14,.03)); wavy(z-.34,.15)
+    else: stare(z+.02,.22,.28,.07); gasp(z-.42,.14,.16)
+    cr=mat('#fffbd0',.4,0,emit=2.2) if n==2 else mat('#2c5a22',.6,0)
+    for pts in ([[(-.36,.98),(-.24,.8),(-.32,.68),(-.16,.54)]] if n==1 else [[(-.44,.92),(-.26,.8),(-.34,.66),(-.14,.54),(-.2,.44)],[(.5,.86),(.36,.7),(.46,.56),(.3,.46)],[(-.5,-.5),(-.34,-.62),(-.4,-.76),(-.2,-.9)],[(.52,-.42),(.62,-.56),(.48,-.68)]] if n==2 else []):
+        k=Skin(sum(p[0] for p in pts)/len(pts),sum(p[1] for p in pts)/len(pts),.3,.35); q=[]
+        for a,b in zip(pts,pts[1:]): q+=[(a[0]+(b[0]-a[0])*t/6,a[1]+(b[1]-a[1])*t/6) for t in range(6)]
+        k.line(q+[pts[-1]],.024,cr,.006,.5)
+for i in range(3): D[f'egg_{i}']=((lambda i=i:egg(i)),760,4,0,1)
 @prop(360,14)
 def pump(): cyl((0,0,.9),.3,1.5,mat(R,.3,.6),bev=.05); box((0,0,.1),(1.3,.8,.16),mat(N,.4,.4),bev=.06); torus((0,0,1.64),.3,.06,gold()); tube([(.3,0,.35),(.8,-.1,.3),(1.1,-.1,.8),(.9,0,1.6)],.06,mat('#2e2a3c',.6))
 @prop(240,14)

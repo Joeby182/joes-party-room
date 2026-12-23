@@ -12,7 +12,7 @@
     if (!Object.keys(say).length && !Object.keys(fx).length && !cols) return rest;
     return Object.assign(rest, { make(g) {
       const W = g.words, T = g.text, X = g.fx, word = s => say[s] || s; g.words = (s, ...a) => W(word(s), ...a); g.text = (s, ...a) => T(word(s), ...a); g.fx = (n, o) => X(fx[n] || n, o);
-      const L = Fair.byId[id].plain.make(g); if (cols && L.draw) { const d = L.draw; L.draw = function (c) { repaint(c, cols, () => d.call(L, c)); }; } return L;
+      const L = Fair.byId[id].plain.make(g); if (cols) for (const k of ["draw", "watch"]) { const d = L[k]; if (d) L[k] = function (c) { repaint(c, cols, () => d.call(L, c)); }; } return L; // watch: the TV's wide picture
     } });
   }
   // While fn draws, some colours come out as others.
@@ -41,7 +41,7 @@
 
   /* ---------- S1. Asteroid Dodge: fly through the rocks ---------- */
   Fair.add({
-    id: "asteroids", only: "space", name: "Asteroid Dodge", skill: "dodging", icon: "x-rock1", bg: "xsky", secs: 35, unit: "points", duel: true, bot: [150, 400], music: "ff-chase",
+    id: "asteroids", only: "space", tv: true, name: "Asteroid Dodge", skill: "dodging", icon: "x-rock1", bg: "xsky", secs: 35, unit: "points", duel: true, bot: [150, 400], music: "ff-chase",
     how: ["Slide your finger to steer.", "Grab the stars and dodge the rocks. It gets faster!"], art: ["x-rock1", "x-rock2", "x-star", "x-saucer_red"],
     make(g) {
       const things = []; let x = 195, tx = 195, grab = null, seen = 0, next = 0, hurt = 0, safe = 0, row = 0, lane = 195, streak = 0, lean = 0; const Y = () => g.H - 132, speed = () => 230 + 330 * clamp(g.t / 32);
@@ -73,7 +73,7 @@
 
   /* ---------- S2. Moon Bounce: hop up the moons ---------- */
   Fair.add({
-    id: "moonbounce", only: "space", name: "Moon Bounce", skill: "jumping", icon: "x-plat_boing", bg: "xsky", secs: 38, unit: "metres", duel: true, bot: [45, 140], music: "ff-silly",
+    id: "moonbounce", only: "space", tv: true, name: "Moon Bounce", skill: "jumping", icon: "x-plat_boing", bg: "xsky", secs: 38, unit: "metres", duel: true, bot: [45, 140], music: "ff-silly",
     how: ["You bounce by yourself. Slide your finger to steer.", "Mushrooms fling you. Cracked moons fall apart!"], art: ["x-plat", "x-plat_weak", "x-plat_boing", "x-star"],
     make(g) {
       const GR = 760, JUMP = 640, plats = [], stars = []; let x = 195, y = 0, vy = JUMP, tx = 195, grab = null, cam = 0, top = 0, made = 0, best = 0, lost = 0, squash = 0, dir = 1, n = 0; // y goes up
@@ -103,7 +103,7 @@
 
   /* ---------- S3. Milk the Space Cow: left, right, left, right... and stop when she's had enough ---------- */
   Fair.add({
-    id: "spacecow", only: "space", name: "Milk the Space Cow", skill: "rhythm", icon: "x-cow_ok", bg: "xmoon", secs: 35, unit: "points", duel: true, bot: [90, 235], music: "ff-silly",
+    id: "spacecow", only: "space", tv: true, name: "Milk the Space Cow", skill: "rhythm", icon: "x-cow_ok", bg: "xmoon", secs: 35, unit: "points", duel: true, bot: [90, 235], music: "ff-silly",
     how: ["Tap left and right in turn to milk her.", "Hands off when she gets cross, or she'll kick the bucket!"], art: ["x-cow_ok", "x-cow_cross", "x-teat", "bucket"],
     make(g) {
       const FULL = 16; let bank = 0, fill = 0, last = 0, sq = [0, 0], mood = "ok", mt = 0, till = 3.5, kick = 0, jets = [], gap = 0, say = null, st = 0, full = 0, gone = 0; const tell = (s, col) => { say = [s, col]; st = .8; };
@@ -138,7 +138,7 @@
 
   /* ---------- S4. Planet Hop: run round, then leap to the next one ---------- */
   Fair.add({
-    id: "planethop", only: "space", name: "Planet Hop", skill: "timing", icon: "x-p_ring", bg: "xsky", secs: 40, unit: "points", duel: true, bot: [70, 290], music: "ff-jolly", poses: ["walk", "fly"],
+    id: "planethop", only: "space", tv: true, name: "Planet Hop", skill: "timing", icon: "x-p_ring", bg: "xsky", secs: 40, unit: "points", duel: true, bot: [70, 290], music: "ff-jolly", poses: ["walk", "fly"],
     how: ["You run round the planet. Tap to leap off!", "Follow the arrow and land on the next one up. Skip one for extra points."], art: ["x-p_green", "x-p_pink", "x-p_blue", "x-p_band", "x-moonball", "x-star"],
     make(g) {
       const KIND = ["x-p_green", "x-p_pink", "x-p_blue", "x-p_band"], P = [], stars = []; let on = 0, a = -1.57, dir = 1, fly = null, cam = 0, lost = 0, land = 0, hops = 0, away = 0; // y goes up, angle as on screen
@@ -177,7 +177,7 @@
   /* ---------- S5. Star Signs: tap the stars in the order they lit ---------- */
   const SIGNS = ["The Wonky Teapot", "The Lost Sock", "The Angry Goose", "The Half-Eaten Pasty", "Uncle Trevor", "The Burnt Sausage", "The Left Welly", "The Big Toe", "The Soggy Chip", "Nana's Handbag", "The Missing Remote", "The Bent Spoon"];
   Fair.add({
-    id: "starsigns", only: "space", name: "Star Signs", skill: "memory", icon: "x-star", bg: "xsky", secs: 0, most: 90, unit: "points", duel: true, bot: [90, 230], music: "ff-waltz",
+    id: "starsigns", only: "space", tv: true, name: "Star Signs", skill: "memory", icon: "x-star", bg: "xsky", secs: 0, most: 90, unit: "points", duel: true, bot: [90, 230], music: "ff-waltz",
     how: ["Watch the stars light up.", "Then tap them in the same order. Six goes, getting longer!"], art: ["x-star"],
     make(g) {
       const names = g.shuffle(SIGNS), ROUNDS = 6, NOTE = [262, 294, 330, 392, 440, 523, 587, 659, 784]; let S = [], seq = [], r = 0, len = 3, ph = "", t = 0, lit = -1, at = 0, bad = -1, glow = [], named = 0;
@@ -203,7 +203,7 @@
 
   /* ---------- S6. Slime Blaster: don't let it reach the bottom ---------- */
   Fair.add({
-    id: "slime", only: "space", name: "Slime Blaster", skill: "aim", icon: "x-slime_green", bg: "xmoon", secs: 40, unit: "points", duel: true, bot: [190, 470], music: "ff-chase", poses: ["back"],
+    id: "slime", only: "space", tv: true, name: "Slime Blaster", skill: "aim", icon: "x-slime_green", bg: "xmoon", secs: 40, unit: "points", duel: true, bot: [190, 470], music: "ff-chase", poses: ["back"],
     how: ["Slide your finger to aim. It fires by itself!", "Don't let the slime reach you. Pink ones split in two."], art: ["x-slime_green", "x-slime_pink", "x-slime_gold", "x-blaster"],
     make(g) {
       const L = [], shots = [], goo = []; let x = 195, tx = 195, grab = null, next = .2, load = 0, kick = 0, golds = 0, chain = 0, wet = 0; const line = () => g.H - 118, BIG = { green: 58, pink: 82, gold: 62 };

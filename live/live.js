@@ -134,7 +134,7 @@ window.PR = (function () {
       makeTvCode() { if (!tv) { tv = newTvCode(); store(key, { code, tv }); if (client && client.connected) client.subscribe(tvTopic(tv, 'ask'), { qos: 1 }); } return tv; },
       get watching() { return watching.size; },
       mirror(ev) {
-        if (!watching.size || !client || !client.connected) return;
+        if (!watching.size || !client || !client.connected) return false;
         client.publish(tvTopic(tv, 'out'), JSON.stringify(Object.assign({ ts: sessionTs, at: Date.now(), n: ++sentTv, room: code, b: brokerIdx, ev: ev || [] }, opts.mirror())), { qos: 1 });
       },
       qr(el) { if (el) el.innerHTML = qrSVG(api.link); },

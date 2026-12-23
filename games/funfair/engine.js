@@ -20,6 +20,13 @@
  * Characters move by themselves. Any picture called c-<character>-<pose> breathes, blinks, hops when happy, sags when
  * sad and pops when the pose changes; g.who() also walks when it slides along. Options: still (don't move: a puzzle or a
  * statue), ride (sitting in something, so never walk), phase (0..1, to drive a walk by hand). See "characters in motion".
+ * On the TV (tv: true): each phone keeps a tape of its game (how long every frame took, every touch, every answer from g.table) and
+ * the TV plays it back through the same make(g), so it sees exactly what happened. See watch.js. A solo game shows each player's
+ * phone picture. A group game is shown once, right across the screen: g.watch is then { l, r }, the edges you can draw to (a phone's 0 to 390
+ * is in the middle), and watch(c), if there is one, is drawn instead of draw(c). On a phone g.watch is null. So, for both to match:
+ * nothing that g.watch, the drawing or Math.random decides may change the game itself; and on the TV use names, never "You", and keep secrets.
+ * If only g.table matters to the TV and not what fingers do (drawing), tv: "answers" leaves the touches out.
+ * The TV runs about Fair.BEHIND seconds behind the phones.
  * A finished game reports { score, scores, places }: the board turns places into tokens and the bonus dice. */
 window.Fair = (function () {
   "use strict";
@@ -86,6 +93,7 @@ window.Fair = (function () {
   const BORROW = { alien: ["balloon", 1.3], spaceman: ["coconut", 1.12], robot: ["toffee", .78], moon: ["whippy", .84], star: ["rat", 1.22], cow: ["teddy", .74], rocket: ["floss", 1.28], blob: ["duck", .68] };
   const voice = (char, kind, o) => { const b = BORROW[char]; fx(`ch-${b ? b[0] : char}-${kind}`, b ? Object.assign({ rate: b[1] }, o) : o); };
   const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+  const LOUD = { fx, voice, note, buzz }, HUSH = { fx() {}, voice() {}, note() {}, buzz() {} };
   function setSound(on) { soundOn = on; try { localStorage.setItem("pr.fair.sound", on ? "on" : "off"); } catch (e) {} if (snd) snd.refresh(); }
 
   /* ---------- drawing the characters ---------- */
@@ -124,15 +132,18 @@ window.Fair = (function () {
   }
 
   /* ---------- running one mini-game ---------- */
-  // opts: { players, seed, onDone(result), onQuit }
+  // opts: { players, seed, onDone(result), onQuit }. tape: true keeps a recording, handed over bit by bit by take().
+  // replay: { h, top } plays one back instead: no fingers, no sound, and nothing moves until act() and step() are called. wide: a group game across the TV.
+  const DIGIT = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
   function run(canvas, def, opts) {
-    const c = canvas.getContext("2d");
+    const c = canvas.getContext("2d"), replay = opts.replay, wide = replay && opts.wide, { fx, voice, note, buzz } = replay ? HUSH : LOUD, taping = !!opts.tape;
+    let frames = "", events = [], frameN = 0, took = 0, inbox = [], says = [], saysWas = "", asking = null, first = null, turn = 0; const log = (...e) => { if (taping) events.push([frameN, ...e]); };
     let H = 700, k = 1, raf = 0, last = 0, phase = "count", clock = 0, dead = false, uid = 0;
     const seed0 = Math.floor(opts.seed == null ? Math.random() * 1e9 : opts.seed), dice = rng(seed0); let botDice = null, round = 0; const rnd = () => (botDice || dice)(), looks = Math.random; // looks: sparkles, which needn't match between phones
     let timers = [], bits = [], floats = [], hits = [], shakeN = 0, flash = 0, flashCol = "#fff", pressed = null, own = null, scoreBump = 0, urgent = -1;
 
     const g = {
-      W, get H() { return H; }, c, def, t: 0, score: 0, scores: null, players: opts.players, me: opts.players[0], practice: !!opts.practice,
+      W, get H() { return H; }, c, def, t: 0, score: 0, scores: null, players: opts.players, me: opts.players[0], practice: !!opts.practice, watch: null, tv: !!replay, peers: () => opts.peers ? opts.peers() : [], early: (go, before) => !!replay && g.peers().some(o => { const [q, p] = o.state(); return q < go || q === go && before.includes(p); }), // early: on the TV, is anyone still to answer this go? For a solo game whose answer would otherwise show too soon. It asks each player's state(), [go, phase] (see the jar)
       INK, CREAM, RED, GOLD, GREEN, BLUE, PINK, PURPLE, clamp, lerp, ease,
       rnd, ri: (a, b) => a + Math.floor(rnd() * (b - a + 1)), rf: (a, b) => a + rnd() * (b - a), pick: a => a[Math.floor(rnd() * a.length)],
       shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
@@ -142,12 +153,12 @@ window.Fair = (function () {
       // A game that keeps its own time shows it with g.clock(secondsLeft, outOf); g.clock(null) hides it.
       clock(left, total) { own = left == null ? null : { left: Math.max(0, left), total }; },
       add(n, x, y, col) { g.score = Math.max(0, g.score + n); scoreBump = 1; if (x != null) g.float((n > 0 ? "+" : "\u2212") + Math.abs(n), x, y, col || (n > 0 ? "#fff" : "#ffb0a8")); },
-      float(s, x, y, col = "#fff", size = 30) { c.font = `400 ${size}px Chango,system-ui,sans-serif`; const half = Math.min(W / 2, c.measureText(String(s)).width / 2 + 10); floats.push({ s: String(s), x: clamp(x, half, W - half), y, col, size, t: 0 }); },
+      float(s, x, y, col = "#fff", size = 30) { c.font = `400 ${size}px Chango,system-ui,sans-serif`; const half = Math.min(W / 2, c.measureText(String(s)).width / 2 + 10); floats.push({ s: String(s), x: clamp(x, edge(0) + half, edge(1) - half), y, col, size, t: 0 }); },
       burst(x, y, cols, n = 14, o = {}) {
         cols = [].concat(cols);
         for (let i = 0; i < n; i++) { const a = looks() * 6.283, v = (o.v || 220) * (.35 + looks() * .8); bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.up || 60), r: (o.r || 5) * (.6 + looks() * .8), col: cols[i % cols.length], t: 0, life: (o.life || .7) * (.7 + looks() * .6), sq: o.sq, a: looks() * 6, g: o.g == null ? 520 : o.g }); }
       },
-      confetti() { for (let i = 0; i < 90; i++) bits.push({ x: looks() * W, y: -20 - looks() * 240, vx: (looks() - .5) * 60, vy: 120 + looks() * 160, r: 5 + looks() * 4, col: [RED, GOLD, GREEN, BLUE, PINK, "#fff"][i % 6], t: 0, life: 3.4, sq: 1, a: looks() * 6, g: 40 }); },
+      confetti() { for (let i = 0; i < 90; i++) bits.push({ x: edge(0) + looks() * (edge(1) - edge(0)), y: -20 - looks() * 240, vx: (looks() - .5) * 60, vy: 120 + looks() * 160, r: 5 + looks() * 4, col: [RED, GOLD, GREEN, BLUE, PINK, "#fff"][i % 6], t: 0, life: 3.4, sq: 1, a: looks() * 6, g: 40 }); },
       shake(n = 8) { shakeN = Math.max(shakeN, n); }, flash(col = "#fff", a = .6) { flash = a; flashCol = col; },
       finish() { if (phase === "play") end(); },
       // One secret choice from everybody. botPick(player, i) answers for pretend players.
@@ -159,16 +170,18 @@ window.Fair = (function () {
         for (let s = 0; s < n; s++) { const i = g.fromSeat(s); botDice = rng(seed0 + r * 7919 + s * 104729 + 1); all[i] = i ? botPick(g.players[i], i) : mine; } botDice = null;
         if (!opts.net) return g.after(wait, () => then(all));
         const bots = {}; all.forEach((v, i) => { if (i) bots[g.seatOf(i)] = out(v); });
-        opts.net.table(r, out(mine), bots, got => { if (!dead && phase === "play") then(got.map((_, i) => back(got[g.seatOf(i)]))); });
+        const take = got => { if (!dead && phase === "play") then(got.map((_, i) => back(got[g.seatOf(i)]))); };
+        if (replay) asking = take; else opts.net.table(r, out(mine), bots, got => inbox.push([got, take])); // heard at the start of the next frame, so the tape has it in the right place
       },
       // Everyone's place round the room: seat 0 is the same person on every phone, while g.players always has you first.
       seatOf: i => (i + (opts.seat || 0)) % g.players.length, fromSeat: s => (s - (opts.seat || 0) + g.players.length) % g.players.length,
       // For live team games: tell the others a small number or list (sent about twice a second), and read what they last said (null if nothing yet).
-      share(v) { if (opts.net && opts.net.share) opts.net.share(v); }, heard: i => { const v = opts.net && opts.net.heard ? opts.net.heard(g.seatOf(i)) : null; return v == null ? null : v; }, get real() { return !!opts.net; },
+      share(v) { if (!replay && opts.net && opts.net.share) opts.net.share(v); }, heard: i => { const v = says[g.seatOf(i)]; return v == null ? null : v; }, get real() { return !!opts.net; },
 
       /* drawing */
       // The backdrop is 390 x 780. It covers the screen and sits at the bottom; g.by(y) says where a height in the picture ended up.
       bg(name = def.bg, anchor = def.anchor == null ? 1 : def.anchor) {
+        if (wide) { g.by = y => H - 780 + y; g.bs = 1; return; } // the TV page has the backdrop up already
         const p = pic(skinned(def, "bg-" + name)), s = Math.max(1, H / 780), oy = (H - 780 * s) * anchor; g.by = y => oy + y * s; g.bs = s;
         if (p.ok) c.drawImage(p.im, (W - W * s) / 2, oy, W * s, 780 * s); else { c.fillStyle = "#8fd3f2"; c.fillRect(0, 0, W, H); }
       },
@@ -209,6 +222,7 @@ window.Fair = (function () {
       card(x, y, w, h, o = {}) { const r = o.r == null ? 18 : o.r; c.fillStyle = "rgba(20,24,70,.28)"; g.rr(x, y + 5, w, h, r); c.fill(); c.fillStyle = o.col || CREAM; g.rr(x, y, w, h, r); c.fill(); c.lineWidth = o.lw || 4; c.strokeStyle = o.edge || INK; c.stroke(); },
       // A chunky push button. Pressing it calls tap(id). o: col, size, off, sub (small second line), pic
       button(id, x, y, w, h, label, o = {}) {
+        if (wide) return;
         const on = pressed && pressed.id === id, d = on ? 5 : 0, col = o.off ? "#a9aec4" : o.col || RED;
         c.fillStyle = INK; g.rr(x - 3, y - 3, w + 6, h + 13, 20); c.fill(); c.fillStyle = shade(col, -.32); g.rr(x, y + 6, w, h, 17); c.fill(); c.fillStyle = col; g.rr(x, y + d, w, h, 17); c.fill();
         c.fillStyle = "rgba(255,255,255,.28)"; g.rr(x + 7, y + d + 5, w - 14, Math.min(12, h * .22), 7); c.fill();
@@ -217,11 +231,13 @@ window.Fair = (function () {
         if (o.sub) g.text(o.sub, x + w / 2, y + d + h * .77, o.subSize || 16, { body: 1, max: w - 16, line: 4, drop: 0 });
         if (!o.off) hits.push({ id, x, y, w, h: h + 8 });
       },
+      // Everybody's score in a row across the TV, in the order they sit. hi: whose is picked out.
+      tally(pts, y, hi) { const n = g.players.length, q = Math.min(150, (edge(1) - edge(0) - 40) / n); g.players.map((_, s) => g.fromSeat(s)).forEach((i, s) => { const x = W / 2 + (s - (n - 1) / 2) * q; g.card(x - q / 2 + 5, y, q - 10, 58, { r: 20, col: i === hi ? GOLD : CREAM }); g.spr(`c-${g.players[i].char}-idle`, x - 34, y + 29, 0, { h: 62, key: "tally" + s }); g.text(pts[i], x + 32, y + 31, 32, { max: q / 2 - 12 }); }); },
       hit(id, x, y, w, h) { hits.push({ id, x, y, w, h }); },
       // A little name flag with the player's face, for games where everyone is on screen.
-      flag(p, x, y, o = {}) { const w = o.w || 84; g.card(x - w / 2, y, w, 26, { col: p === g.me ? GOLD : CREAM, r: 13, lw: 3 }); const s = o.label || (p === g.me ? "You" : p.name); c.font = '800 17px "Baloo 2",system-ui,sans-serif'; const q = c.measureText(s).width; g.words(s, x, y + 1.5 + (q > w - 12 ? 1.5 : 0), 400, q > w - 12 ? Math.max(11, 17 * (w - 12) / q) : 17, { w: 800 }); },
+      flag(p, x, y, o = {}) { if (wide && !o.big) { c.save(); c.translate(x, y); c.scale(1.5, 1.5); g.flag(p, 0, 0, Object.assign({}, o, { w: (o.w || 84) / 1.5, big: 1 })); c.restore(); return; } const w = o.w || 84; g.card(x - w / 2, y, w, 26, { col: p === g.me && !wide ? GOLD : CREAM, r: 13, lw: 3 }); const s = o.label || (p === g.me && !wide ? "You" : p.name); c.font = '800 17px "Baloo 2",system-ui,sans-serif'; const q = c.measureText(s).width; g.words(s, x, y + 1.5 + (q > w - 12 ? 1.5 : 0), 400, q > w - 12 ? Math.max(11, 17 * (w - 12) / q) : 17, { w: 800 }); },
     };
-    let live = {};
+    let live = {}; const edge = i => g.watch ? (i ? g.watch.r : g.watch.l) : i ? W : 0, veil = col => { c.fillStyle = col; c.fillRect(edge(0) - 20, -20, edge(1) - edge(0) + 40, H + 40); };
 
     const troupe = actors(c, tinted);
     const tints = {};
@@ -233,9 +249,11 @@ window.Fair = (function () {
     function shade(hex, f) { const n = parseInt(hex.slice(1), 16), q = v => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f); return `rgb(${q(n >> 16)},${q(n >> 8 & 255)},${q(n & 255)})`; }
 
     function size() {
+      if (wide) { H = 700; k = canvas.height / H; const w = canvas.width / k; g.watch = { l: (W - w) / 2, r: (W + w) / 2 }; g.top = 62; if (live.size) live.size(); return; }
+      if (replay) { if (first == null) { first = H = replay.h; g.top = replay.top; } k = canvas.width / W; return; }
       // No more dots than a phone has: a tablet's big screen would otherwise be twice the drawing, and cheap ones can't keep up.
       const b = canvas.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2.5, 975 / b.width) * sharp; if (!b.width || !b.height) return;
-      canvas.width = Math.round(b.width * d); canvas.height = Math.round(b.height * d); k = canvas.width / W; H = canvas.height / k; g.top = (opts.safeTop || 0) * W / b.width + 62; if (live.size) live.size();
+      canvas.width = Math.round(b.width * d); canvas.height = Math.round(b.height * d); k = canvas.width / W; H = Math.round(canvas.height / k * 100) / 100; g.top = Math.round((opts.safeTop || 0) * W / b.width) + 62; if (first) log("z", H, g.top); else first = { h: H, top: g.top }; if (live.size) live.size();
     }
     let sharp = 1, slow = 0, resultSent = false;
     function end() {
@@ -250,6 +268,11 @@ window.Fair = (function () {
       opts.onDone({ id: def.id, score: scores[0], scores, places });
     }
     function step(dt) {
+      if (!replay) {
+        while (inbox.length) { const [got, take] = inbox.shift(); if (JSON.stringify(got).length > 1500) log("T", null, turn++); else { log("T", got); turn++; } take(got); } // the TV has a copy of long ones (drawings)
+        if (def.live && opts.net && opts.net.heard) { const l = g.players.map((_, s) => { const v = opts.net.heard(s); return v == null ? null : v; }), j = JSON.stringify(l); if (j !== saysWas) { saysWas = j; says = l; log("S", l); } }
+        if (taping) { frames += DIGIT[Math.round(dt * 1000)]; frameN++; }
+      }
       clock += dt; troupe.tick(dt); if (phase === "play") g.t += dt;
       const due = timers.filter(q => q.at <= clock); if (due.length) { timers = timers.filter(q => q.at > clock); due.forEach(q => q.f()); }
       if (phase === "count") { const n = Math.floor(clock / .7); if (n !== uid && n < 3) { uid = n; fx("tick", { rate: 1 + n * .08 }); } if (clock >= 2.1) { phase = "play"; clock = 0; fx("whistle"); buzz(40); if (live.start) live.start(); } if (live.idle) live.idle(dt); }
@@ -263,50 +286,67 @@ window.Fair = (function () {
       shakeN = Math.max(0, shakeN - dt * 34); flash = Math.max(0, flash - dt * 2.6); scoreBump = Math.max(0, scoreBump - dt * 5);
     }
     function draw() {
-      hits = []; troupe.begin(); c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1;
+      hits = []; troupe.begin(); c.setTransform(1, 0, 0, 1, 0, 0); if (wide) c.clearRect(0, 0, canvas.width, canvas.height); c.setTransform(k, 0, 0, k, wide ? -g.watch.l * k : 0, 0); c.globalAlpha = 1;
       if (shakeN) c.translate((looks() - .5) * shakeN, (looks() - .5) * shakeN);
-      if (def.bg) g.bg(); if (live.draw) live.draw(c);
+      if (def.bg) g.bg(); if (wide && live.watch) live.watch(c); else if (live.draw) live.draw(c);
       for (const b of bits) { c.globalAlpha = clamp((b.life - b.t) * 3); c.fillStyle = b.col; if (b.sq) { c.save(); c.translate(b.x, b.y); c.rotate(b.a); c.scale(1, Math.cos(b.a * 1.7)); c.fillRect(-b.r, -b.r * .6, b.r * 2, b.r * 1.2); c.restore(); } else { c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fill(); } } c.globalAlpha = 1;
       for (const f of floats) { c.globalAlpha = clamp((1 - f.t) * 3); const s = ease.back(f.t * 5); g.text(f.s, f.x, f.y - ease.out(f.t) * 44, f.size * s + .1, { col: f.col }); } c.globalAlpha = 1;
-      if (flash > 0) { c.globalAlpha = flash; c.fillStyle = flashCol; c.fillRect(-20, -20, W + 40, H + 40); c.globalAlpha = 1; }
+      if (flash > 0) { c.globalAlpha = flash; veil(flashCol); c.globalAlpha = 1; }
       hud();
-      if (phase === "count") { const q = clock / .7, n = 3 - Math.floor(q), f = q % 1; if (n > 0) { c.fillStyle = "rgba(20,24,70,.3)"; c.fillRect(0, 0, W, H); g.text(n, W / 2, H * .42, 150 * (.6 + .4 * ease.back(f * 3)), { col: [, GREEN, GOLD, RED][n] }); } }
+      if (phase === "count") { const q = clock / .7, n = 3 - Math.floor(q), f = q % 1; if (n > 0) { if (!wide) veil("rgba(20,24,70,.3)"); g.text(n, W / 2, H * .42, 150 * (.6 + .4 * ease.back(f * 3)), { col: [, GREEN, GOLD, RED][n] }); } }
       if (phase === "play" && g.t < .7 && def.secs !== -1) { c.globalAlpha = clamp((.7 - g.t) * 4); g.text("Go!", W / 2, H * .42, 110 * ease.back(g.t * 5) + .1, { col: GOLD }); c.globalAlpha = 1; }
-      if (phase === "over" || phase === "gone") { c.fillStyle = `rgba(20,24,70,${clamp(clock * 2) * .45})`; c.fillRect(0, 0, W, H); g.text(def.secs && g.t >= def.secs ? "Time's up!" : "All done!", W / 2, H * .42, 56 * ease.back(clock * 3) + .1, { col: GOLD, max: W - 30 }); }
+      if (phase === "over" || phase === "gone") { if (!wide) veil(`rgba(20,24,70,${clamp(clock * 2) * .45})`); g.text(def.secs && g.t >= def.secs ? "Time's up!" : "All done!", W / 2, H * .42, 56 * ease.back(clock * 3) + .1, { col: GOLD, max: W - 30 }); }
     }
     function hud() {
       const top = g.top - 52;
       const tm = own || (def.secs ? { left: phase === "count" ? def.secs : g.left, total: def.secs } : null);
-      if (tm) { const x = 62, w = 200, f = clamp(tm.left / tm.total), low = tm.left <= 5; g.card(x, top + 4, w, 28, { r: 14, lw: 3 }); if (f > .02) { c.fillStyle = low ? RED : f < .4 ? GOLD : GREEN; g.rr(x + 5, top + 9, Math.max(18, (w - 10) * f), 18, 9); c.fill(); } g.text(Math.ceil(tm.left), x + w / 2, top + 19, 18, { line: 5, drop: 0 }); }
-      if (!def.noScore) { const s = String(Math.round(g.score)), w = Math.max(74, 34 + s.length * 17); g.card(W - w - 10, top, w, 38, { col: GOLD, r: 19, lw: 3 }); g.text(s, W - 10 - w / 2, top + 20, 24 * (1 + scoreBump * .25), { line: 5, drop: 0 }); }
+      if (tm) { const x = replay ? 95 : 62, w = 200, f = clamp(tm.left / tm.total), low = tm.left <= 5; g.card(x, top + 4, w, 28, { r: 14, lw: 3 }); if (f > .02) { c.fillStyle = low ? RED : f < .4 ? GOLD : GREEN; g.rr(x + 5, top + 9, Math.max(18, (w - 10) * f), 18, 9); c.fill(); } g.text(Math.ceil(tm.left), x + w / 2, top + 19, 18, { line: 5, drop: 0 }); }
+      if (!def.noScore && !replay) { const s = String(Math.round(g.score)), w = Math.max(74, 34 + s.length * 17); g.card(W - w - 10, top, w, 38, { col: GOLD, r: 19, lw: 3 }); g.text(s, W - 10 - w / 2, top + 20, 24 * (1 + scoreBump * .25), { line: 5, drop: 0 }); }
     }
     // Small steps, but as many as it takes: on a slow tablet the game must still run at the same speed as on everyone else's phone.
+    let owed = 0; // whole thousandths of a second, so a tape can say exactly how long each step was
     function frame(now) {
-      if (dead) return; const gone = Math.max(0, (now - last) / 1000 || 0); last = now;
-      for (let left = Math.min(.4, gone); left > 0 && !dead; left -= .05) step(Math.min(.05, left));
+      if (dead) return; const gone = Math.max(0, (now - last) / 1000 || 0); last = now; owed = Math.min(400, owed + gone * 1000);
+      while (owed >= 1 && !dead) { const ms = Math.min(50, Math.floor(owed)); owed -= ms; step(ms / 1000); }
       if (dead) return; draw(); raf = requestAnimationFrame(frame);
       // Still struggling after a second or so: draw it a bit less sharply.
       slow = gone > .045 && gone < .4 ? slow + gone : Math.max(0, slow - gone); if (slow > 1.2 && sharp > .5) { sharp *= .75; slow = 0; size(); }
     }
 
     /* fingers */
-    const at = e => { const b = canvas.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width * W, y: (e.clientY - b.top) / b.height * H, id: e.pointerId, t: e.timeStamp / 1000 }; };
+    const at = e => { const b = canvas.getBoundingClientRect(); return { x: Math.round((e.clientX - b.left) / b.width * W * 10) / 10, y: Math.round((e.clientY - b.top) / b.height * H * 10) / 10, id: e.pointerId, t: Math.round(e.timeStamp) / 1000 }; };
     const inside = (h, p) => p.x >= h.x - 4 && p.x <= h.x + h.w + 4 && p.y >= h.y - 4 && p.y <= h.y + h.h + 4;
+    // Every touch goes through here, from a finger or from a tape.
+    function act(what, a, b, t) {
+      switch (what) {
+        case "t": pressed = { id: a }; if (live.tap) live.tap(a, { x: b, y: t }); if (live.hold) live.hold(a, true); break;
+        case "r": pressed = null; if (live.hold && phase === "play") live.hold(a, false); break;
+        case "d": if (live.down) live.down({ x: a, y: b, t: t / 1000 }); break;
+        case "m": if (live.move) live.move({ x: a, y: b, t: t / 1000 }); break;
+        case "u": if (live.up) live.up({ x: a, y: b, t: t / 1000 }); break;
+        case "T": { const f = asking; asking = null; if (f) f(a === null ? opts.answers(b) : a); break; }
+        case "S": says = a; break;
+        case "z": if (!wide) { H = a; g.top = b; if (live.size) live.size(); } break;
+      }
+    }
+    const touch = (what, p) => { const e = [what, p.x, p.y, Math.round(p.t * 1000)]; if (def.tv !== "answers") log(...e); act(...e); };
     const down = e => {
       e.preventDefault(); unlock(); if (phase !== "play") return; const p = at(e); try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-      for (let i = hits.length - 1; i >= 0; i--) if (inside(hits[i], p)) { pressed = { id: hits[i].id, p: p.id }; buzz(12); if (live.tap) live.tap(hits[i].id, p); if (live.hold) live.hold(hits[i].id, true); return; }
-      if (live.down) live.down(p);
+      for (let i = hits.length - 1; i >= 0; i--) if (inside(hits[i], p)) { const id = hits[i].id; buzz(12); log("t", id, p.x, p.y); act("t", id, p.x, p.y); pressed = { id, p: p.id }; return; }
+      if (live.down) touch("d", p);
     };
-    const move = e => { e.preventDefault(); if (phase === "play" && live.move && !(pressed && pressed.p === e.pointerId)) (e.getCoalescedEvents && live.fine ? e.getCoalescedEvents() : [e]).forEach(q => live.move(at(q))); };
-    const up = e => { if (pressed && pressed.p === e.pointerId) { const id = pressed.id; pressed = null; if (live.hold && phase === "play") live.hold(id, false); return; } if (phase === "play" && live.up) live.up(at(e)); };
-    const evs = [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]]; evs.forEach(([n, f]) => canvas.addEventListener(n, f, { passive: false }));
-    const hush = e => e.preventDefault(); canvas.addEventListener("touchstart", hush, { passive: false }); canvas.addEventListener("contextmenu", hush);
-    addEventListener("resize", size);
-    size(); live = def.make(g) || {}; if (snd && opts.music !== false) snd.ambience(def.music || "ff-jolly");
-    last = performance.now(); if (!opts.manual) raf = requestAnimationFrame(frame);
+    const move = e => { e.preventDefault(); if (phase === "play" && live.move && !(pressed && pressed.p === e.pointerId)) (e.getCoalescedEvents && live.fine ? e.getCoalescedEvents() : [e]).forEach(q => touch("m", at(q))); };
+    const up = e => { if (pressed && pressed.p === e.pointerId) { const id = pressed.id; log("r", id); act("r", id); return; } if (phase === "play" && live.up) touch("u", at(e)); };
+    const evs = replay ? [] : [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]]; evs.forEach(([n, f]) => canvas.addEventListener(n, f, { passive: false }));
+    const hush = e => e.preventDefault(); if (!replay) { canvas.addEventListener("touchstart", hush, { passive: false }); canvas.addEventListener("contextmenu", hush); addEventListener("resize", size); }
+    size(); live = def.make(g) || {}; if (snd && !replay && opts.music !== false) snd.ambience(def.music || "ff-jolly");
+    last = performance.now(); if (!opts.manual && !replay) raf = requestAnimationFrame(frame);
     return {
-      g, step, draw, size, get phase() { return phase; }, get live() { return live; },
-      stop() { dead = true; cancelAnimationFrame(raf); if (live.stop) live.stop(); if (snd) snd.ambience(null); evs.forEach(([n, f]) => canvas.removeEventListener(n, f)); canvas.removeEventListener("touchstart", hush); canvas.removeEventListener("contextmenu", hush); removeEventListener("resize", size); },
+      g, step, draw, size, act, get first() { return first; },
+      // What has been taped since last time: from which frame, a digit for each frame, and what was touched before which.
+      take() { if (!frames && !events.length) return null; const q = { n: took, f: frames, e: events }; took = frameN; frames = ""; events = []; return q; },
+      get phase() { return phase; }, get live() { return live; },
+      stop() { dead = true; cancelAnimationFrame(raf); if (live.stop) live.stop(); if (snd && !replay) snd.ambience(null); evs.forEach(([n, f]) => canvas.removeEventListener(n, f)); canvas.removeEventListener("touchstart", hush); canvas.removeEventListener("contextmenu", hush); removeEventListener("resize", size); },
     };
   }
   // Everything a game needs before it can start.
@@ -315,6 +355,6 @@ window.Fair = (function () {
     const chars = def.poses === 0 ? [] : players.slice(0, def.group || def.cast ? 9 : 1).flatMap(p => [...POSES, ...(def.poses || [])].map(q => `c-${p.char}-${q}`));
     return Promise.all([load([def.icon, ...(def.bg ? ["bg-" + def.bg] : []), ...(def.art || []), ...chars].map(n => skinned(def, n))), document.fonts ? Promise.race([Promise.all([document.fonts.load("20px Chango"), document.fonts.load('800 20px "Baloo 2"')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {}) : 0]);
   }
-  const api = { theme: "", dress, inTheme, skins, add, games, byId, CHARS, LOCALS, ART, run, actors, pic, ready, load, unlock, fx, voice, setSound, get soundOn() { return soundOn; }, music: n => snd && snd.ambience(n), layer: (n, v) => snd && snd.layer(n, v), rng };
+  const api = { theme: "", dress, inTheme, skins, add, games, byId, CHARS, LOCALS, ART, run, actors, DIGIT, BEHIND: 1, pic, ready, load, unlock, fx, voice, setSound, get soundOn() { return soundOn; }, music: n => snd && snd.ambience(n), layer: (n, v) => snd && snd.layer(n, v), rng };
   return api;
 })();
