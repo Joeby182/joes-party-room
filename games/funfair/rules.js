@@ -9,7 +9,7 @@
 const MAX = 6, PRICE = 15, START = 8, CASH = 20; // CASH: spare tokens that make a ticket at the very end
 const LENGTHS = { short: { n: 5, name: "Quick go", mins: 15 }, standard: { n: 8, name: "Afternoon out", mins: 25 }, long: { n: 12, name: "All day pass", mins: 40 } };
 // How long each phase lasts, in ms, unless something ends it sooner.
-const T = { intro: 16000, order: 5200, round: 2600, turn: 30000, target: 20000, pickn: 20000, item: 3400, dice: 1700, step: 430, fork: 16000, ticket: 5200, booth: 3400, slip: 2800, land: 2000, slide: 5200, wheel: 6800, stall: 24000, bought: 2300,
+const T = { intro: 16000, order: 5200, round: 2600, turn: 30000, target: 20000, pickn: 20000, item: 3400, dice: 1700, step: 430, fork: 16000, ticket: 5200, fly: 3000, booth: 3400, slip: 2800, land: 2000, slide: 5200, wheel: 6800, stall: 24000, bought: 2300,
   tent: 2600, event: 4300, versus: 20000, duel: 5200, mgpick: 5200, mghow: 30000, vote: 15000, mg: 90000, mgres: 7500, duelres: 6000, award: 5600, cash: 7000, end: 3000 };
 // What a stall can sell. use: "roll" (before the dice), "target" (pick somebody), "trap" (left behind you), "keep" (works by itself).
 const ITEMS = {
@@ -25,9 +25,9 @@ const ITEMS = {
 };
 const SPACES = {
   token: { name: "Tokens", what: "Win 3 tokens" }, bin: { name: "Litter bin", what: "Lose 3 tokens" }, helter: { name: "Helter-skelter", what: "Slide down to another part of the fair" }, wheel: { name: "Big wheel", what: "Swap places with somebody" },
-  stall: { name: "Stall", what: "Buy an item" }, tent: { name: "Surprise tent", what: "Anything could happen" }, showdown: { name: "Showdown", what: "Challenge somebody" },
+  stall: { name: "Stall", what: "Buy an item" }, tent: { name: "Surprise tent", what: "Anything could happen" }, showdown: { name: "Showdown", what: "Challenge somebody" }, rocket: { name: "Rocket", what: "Win 3 tokens" },
 };
-const PRIZES = { 2: [8, 4], 3: [9, 5, 3], 4: [10, 6, 4, 2], 5: [10, 7, 5, 3, 2], 6: [10, 7, 5, 4, 3, 2] };
+const PRIZES = { 2: [8, 4], 3: [9, 5, 3], 4: [10, 6, 4, 2], 5: [10, 7, 5, 3, 2], 6: [10, 7, 5, 4, 3, 2] }, TEAM = 8; // TEAM: what each player gets when they all win one together
 const AWARDS = [
   { id: "wins", name: "Champion of the Stalls", why: "won the most mini-games", unit: "win" }, { id: "earned", name: "Token Tycoon", why: "collected the most tokens", unit: "token" }, { id: "steps", name: "Happiest Feet", why: "walked the furthest", unit: "step" },
   { id: "bins", name: "Down in the Dumps", why: "landed on the most litter bins", unit: "bin" }, { id: "used", name: "Bag of Tricks", why: "used the most items", unit: "item" }, { id: "tents", name: "Curious Customer", why: "went in the most surprise tents", unit: "tent" },
@@ -107,8 +107,9 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   function walk(n) { S.go = n; advance(); }
   function advance() {
     const p = cur(); if (S.go <= 0) return land(p);
-    const nx = N[p.at].next; if (nx.length > 1 && S.way == null) return enter("fork", { ways: nx.map(id => ({ id, d: 1 + far(id), a: Math.round(Math.atan2(N[id].y - N[p.at].y, N[id].x - N[p.at].x) * 57.3) })), left: S.go });
-    const to = S.way && nx.includes(S.way) ? S.way : nx[0]; S.way = null; const from = p.at; place(p, to); p.st.steps++; S.go--; enter("step", { from, to, left: S.go }); say("step", { id: p.id, from, to, left: S.go });
+    const nx = N[p.at].next; if (nx.length > 1 && S.way == null) return enter("fork", { ways: nx.map(id => ({ id, d: 1 + far(id), a: Math.round((map.aim ? map.aim(p.at, id) : Math.atan2(N[id].y - N[p.at].y, N[id].x - N[p.at].x)) * 57.3), n: map.ways && map.ways[nx.indexOf(id)] })), left: S.go });
+    const to = S.way && nx.includes(S.way) ? S.way : nx[0]; S.way = null; const from = p.at; place(p, to); p.st.steps++; S.go--; const fly = map.hop && map.hop(from, to) ? 1 : undefined; // by rocket
+    enter("step", { from, to, left: S.go, fly }, fly && T.fly); say("step", { id: p.id, from, to, left: S.go, fly });
   }
   function arrive() {
     const p = cur(), t = S.traps[p.at];
@@ -124,7 +125,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   function moveBooth(from) { const free = booths.filter(b => !S.booths.includes(b)), good = free.filter(b => !cur() || dist(cur().at, b) > 5), to = pick(good.length ? good : free) || from; S.booths = S.booths.map(b => b === from ? to : b); enter("booth", { from, to }); say("booth", { from, to }); }
   function land(p) {
     const s = N[p.at], type = s.type; say("land", { id: p.id, type });
-    if (type === "token") { enter("land", { type, n: gain(p, 3 * dbl(), "space") }); }
+    if (type === "token" || type === "rocket") { enter("land", { type, n: gain(p, 3 * dbl(), "space") }); }
     else if (type === "bin") { p.st.bins++; if (shield(p)) enter("land", { type, safe: true, n: 0 }); else enter("land", { type, n: gain(p, -3 * dbl(), "bin") }); }
     else if (type === "helter") { const from = p.at, to = s.to; enter("slide", { from, to }); place(p, to); }
     else if (type === "wheel") { const o = others(p), v = o.length ? pick(o) : null; if (!v) return nextTurn(); enter("wheel", { with: v.id, a: p.at, b: v.at }); }
@@ -154,7 +155,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
     { t: "Lost child! You carried them back to the entrance.", pic: "p11", ok: p => p.at !== map.start, go: p => { const from = p.at; place(p, map.start); gain(p, 5, "tent"); return { from, to: map.start }; } },
     { t: "The penny pusher paid out! The player in last place gets 8.", pic: "disc_gold", go: () => { const l = rich(), v = l[l.length - 1]; gain(v, 8, "tent"); return { on: v.id }; } },
   ]; G.TENT = TENT;
-  function openTent() { const p = cur(); let i, e; do { i = Math.floor(rnd() * TENT.length); e = TENT[i]; } while ((e.ok && !e.ok(p)) || i === S.lastTent); S.lastTent = i; let r = {}; if (e.bad && shield(p)) r = { safe: true }; else r = e.go(p) || {}; if (typeof r !== "object") r = {}; enter("event", Object.assign({ e: i, t: e.t, pic: e.pic, bad: !!e.bad }, r)); say("event", { id: p.id, bad: !!e.bad && !r.safe }); }
+  function openTent() { const p = cur(); let i, e; do { i = Math.floor(rnd() * TENT.length); e = TENT[i]; } while ((e.ok && !e.ok(p)) || i === S.lastTent); S.lastTent = i; let r = {}; if (e.bad && shield(p)) r = { safe: true }; else r = e.go(p) || {}; if (typeof r !== "object") r = {}; const w = api.tents && api.tents[i]; enter("event", Object.assign({ e: i, t: w ? w[0] : e.t, pic: w ? w[1] : e.pic, bad: !!e.bad }, r)); say("event", { id: p.id, bad: !!e.bad && !r.safe }); }
 
   /* ---------- mini-games ---------- */
   const fits = (d, n) => { const f = d.fits || (d.group ? [2, 6] : [1, 6]); return n >= f[0] && n <= f[1]; };
@@ -191,6 +192,8 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
     }
     // Nobody's phone finished a group game: call it off, and give everyone a little something.
     if (def().group && !m.all && ids.some(id => !auto(by(id)))) { const won = {}; ids.forEach(id => { won[id] = gain(by(id), 3, "mini"); }); enter("mgres", { res, at, won, off: 1 }); return say("mgres", { win: [] }); }
+    // coop: everybody won together, or nobody did. It's nobody's own win, so it doesn't count towards the awards or a bonus dice.
+    if (def().coop) { const team = ids.every(id => res[id] > 0) ? 1 : 0, won = {}; ids.forEach(id => { won[id] = gain(by(id), team ? TEAM : 2, "mini"); }); enter("mgres", { res, at, won, team }); return say("mgres", { win: team ? ids : [], team }); }
     // Scoring nothing never wins more than 3, however many others drew with you.
     const pr = PRIZES[Math.max(2, Math.min(6, ids.length))], won = {}; ids.forEach(id => { const p = by(id), k = at[id]; won[id] = gain(p, res[id] > 0 ? pr[k - 1] || 2 : Math.min(3, pr[k - 1] || 2), "mini"); if (k === 1) { p.st.wins++; if (ids.some(q => at[q] > 1)) p.dice = 1; } });
     enter("mgres", { res, at, won }); say("mgres", { win: ids.filter(id => at[id] === 1) });

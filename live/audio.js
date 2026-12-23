@@ -52,7 +52,7 @@
   function create({ pack, ctx, on, synth, map, voice = true }) {
     let M = null, voiceOn = true, chain = null, current = null, amb = null, lastSaid = 0, waiting = null;
     try { voiceOn = voice && localStorage.getItem(VKEY) !== "off"; } catch (_) { voiceOn = voice; }
-    const raw = new Map(), decoded = new Map(), bags = {};
+    const raw = new Map(), decoded = new Map(), bags = {}, packs = [pack];
 
     const load = f => {
       if (!raw.has(f)) raw.set(f, fetch(BASE + f).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { raw.delete(f); return null; }));
@@ -199,12 +199,13 @@
       synth[k] = (...a) => { const ok = m.map(x => typeof x === "string" ? fx(x) : fx(x.fx, x)); if (!ok[0] && old) old(...a); };
     });
 
+    const effects = () => packs.flatMap(p => (M.packs && M.packs[p]) || []).flatMap(n => M.fx[n] ? M.fx[n].files : []);
+    // Another pack's effects as well, for a game that changes scene.
+    function also(name) { if (packs.includes(name)) return; packs.push(name); if (M) Promise.all(effects().map(load)).then(warm); }
     manifest().then(async m => {
       if (!m) return;
       M = m;
-      const mine = (m.packs && m.packs[pack]) || [];
-      const effects = mine.flatMap(n => m.fx[n] ? m.fx[n].files : []);
-      await Promise.all(effects.map(load));
+      await Promise.all(effects().map(load));
       warm();
       // The announcer's lines come in after, a few at a time, so they don't slow the game down.
       const lines = Object.values((voice && m.voice[pack]) || {}).flat();
@@ -214,7 +215,7 @@
     // Effects are decoded as soon as the browser allows sound, so the first one is on time.
     function warm() {
       const c = ready(); if (!c || !M) return;
-      ((M.packs && M.packs[pack]) || []).forEach(n => M.fx[n] && M.fx[n].files.forEach(f => buffer(c, f, true)));
+      effects().forEach(f => buffer(c, f, true));
       if (wantAmb && !amb) ambience(wantAmb);
       relayer();
     }
@@ -222,7 +223,7 @@
     // On the tap itself, so the game's AudioContext is made (or restarted) while the browser allows it.
     GESTURES.forEach(e => addEventListener(e, () => { if (on()) ctx(); setTimeout(warm, 250); }, { passive: true }));
 
-    return { fx, say, line, hush, ambience, layer, refresh, cycle, label };
+    return { fx, say, line, hush, ambience, layer, also, refresh, cycle, label };
   }
   window.PartyAudio = { create };
 })();

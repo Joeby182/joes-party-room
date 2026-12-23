@@ -5,27 +5,38 @@
 const $ = id => document.getElementById(id), esc = PR.esc, R = FairRules, SAVE = "funfair.v1", PREF = "funfair.prefs", USED = "funfair.used", MAXP = R.MAX, CH = Object.keys(Fair.CHARS);
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (_) { return null; } };
 const prefs = Object.assign({ len: "standard" }, store(PREF)), demo = Math.min(MAXP, +PR.params.get("demo") || 0), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const map = window.FairMap || window.RoughMap, B = FairBoard($("cv"), map), fx = Fair.fx, voice = Fair.voice;
+const SAY = R.WORDS, fx = Fair.fx, voice = Fair.voice;
 // ?follow=123456: a second TV in another house. It draws whatever the main TV sends and is in charge of nothing.
 const FOLLOW = PR.cleanTvCode(PR.params.get("follow")), WATCH = FOLLOW.length === 6;
+const W = FairWatch(); // what the phones are up to in a mini-game
 let room = null, G = null, shown = "", lastK = -1;
 const S = () => G.S, plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
+/* ================= maps ================= */
+// Each map is the same game with its own board, words (themes.js) and mini-games. The one in use goes with the game: it is in S.map.
+const MAPS = { funfair: window.FairMap || window.RoughMap, galaxy: window.GalaxyMap }, ABOUT = { funfair: ["Funfair", "A day out at the fair"], galaxy: ["Galaxy", "Four worlds, joined by rockets"] }, boards = {};
+let map = null, B = null, mapId = "";
+function useMap(id) {
+  if (!MAPS[id]) id = "funfair"; if (id === mapId) return; mapId = id; map = MAPS[id]; const theme = map.theme || ""; Fair.dress(theme); R.dress(theme); GameTitle.use(ABOUT[id][0]); document.body.classList.toggle("space", theme === "space");
+  if (B) B.on(false); B = boards[id] = boards[id] || FairBoard($("cv"), map); B.on(true); $("joinHd").textContent = SAY.join; $("startBtn").textContent = SAY.open;
+}
+function pickMap(id) { const s = S(); if (!MAPS[id] || id === mapId || s.screen !== "lobby") return; prefs.map = id; store(PREF, prefs); s.map = id; boot(s); s.players.forEach(p => { p.at = map.start; }); fit(); fx("whoosh"); lastK = -1; sync(); }
+
 /* ================= state ================= */
-function lobby(keep) { return { v: 1, gid: Math.random().toString(36).slice(2, 9), screen: "lobby", len: prefs.len, captain: keep ? keep.captain : null, kicked: keep ? keep.kicked : [], order: [], traps: {}, booths: [], phase: "", k: 0, d: {}, rem: 0, total: 0, paused: false, winners: [], awards: [],
+function lobby(keep) { return { v: 1, gid: Math.random().toString(36).slice(2, 9), screen: "lobby", map: mapId, len: prefs.len, captain: keep ? keep.captain : null, kicked: keep ? keep.kicked : [], order: [], traps: {}, booths: [], phase: "", k: 0, d: {}, rem: 0, total: 0, paused: false, winners: [], awards: [],
   players: keep ? keep.players.filter(p => p.on || R.isBot(p.id)).map(p => Object.assign(G.newPlayer(p.id, p.name, p.char, p.col), { on: p.on })) : [] }; }
-function boot(state) { G = R.create({ map, minis: Fair.games.filter(d => !d.off), say: heard, recent: (store(USED) || []).slice(-24), demo: !!demo, S: state }); if (!state) G.S = lobby(); }
+function boot(state) { useMap(state ? state.map : PR.params.get("map") || prefs.map); G = R.create({ map, minis: Fair.games.filter(d => !d.off && Fair.inTheme(d)), say: heard, recent: (store(USED) || []).slice(-24), demo: !!demo, S: state }); if (!state) G.S = lobby(); }
 function save() { if (WATCH || PR.params.get("solo")) return; S().at = Date.now(); store(SAVE, S()); }
 // What the phones need, and no more: they get this every time something changes.
 function publish() {
   if (!room || WATCH) return; mirror(); const s = S(), g = s.mg, c = s.screen === "game" ? G.cur() : null;
-  room.send({ game: "funfair", gid: s.gid, ts: Date.now(), screen: s.screen, len: s.len, captain: s.captain, kicked: s.kicked, full: s.players.length >= MAXP && !(s.screen === "lobby" && s.players.some(p => R.isBot(p.id))), paused: s.paused, phase: s.phase, k: s.k, d: s.d, rem: Math.max(0, Math.round(s.rem)), total: s.total, round: s.round, rounds: s.rounds, turn: c ? c.id : null, far: c && map.nodes[c.at] ? G.far(c.at) : 0, price: c ? G.priceFor(c) : 15,
+  room.send({ game: "funfair", gid: s.gid, ts: Date.now(), screen: s.screen, map: mapId, len: s.len, captain: s.captain, kicked: s.kicked, full: s.players.length >= MAXP && !(s.screen === "lobby" && s.players.some(p => R.isBot(p.id))), paused: s.paused, phase: s.phase, k: s.k, d: s.d, rem: Math.max(0, Math.round(s.rem)), total: s.total, round: s.round, rounds: s.rounds, turn: c ? c.id : null, far: c && map.nodes[c.at] ? G.far(c.at) : 0, price: c ? G.priceFor(c) : 15,
     players: s.players.map(p => ({ id: p.id, name: p.name, char: p.char, on: p.on, tokens: p.tokens, tickets: p.tickets, items: p.items, slow: p.slow, dice: p.dice, half: p.half })),
     mg: g && { m: g.m, id: g.id, seed: g.seed, who: g.who, duel: g.duel, ready: g.ready, done: Object.keys(g.done), tab: g.tab, says: G.def().live ? g.says : undefined }, winners: s.winners, awards: s.awards });
 }
 const sync = () => { save(); draw(); publish(); };
 // For a second TV: the whole state, and what has just happened so it makes the same noises. Sent once everything in this go is done.
-let news = [], mirroring = false; function mirror(what, d) { if (WATCH || !room || !room.watching) return; if (what) news.push([what, d]); if (mirroring) return; mirroring = true; queueMicrotask(() => { mirroring = false; const ev = news; news = []; room.mirror(ev); }); }
+let news = [], mirroring = false; function mirror(what, d) { if (WATCH || !room || !room.watching) return; if (what) news.push([what, d]); if (mirroring) return; mirroring = true; queueMicrotask(() => { mirroring = false; const ev = news; news = []; const tp = W.unsent(); if (room.mirror(tp.length ? ev.concat([["tape", tp]]) : ev) !== false) W.sent(tp.length); }); }
 
 /* ================= phones ================= */
 const byId = id => S().players.find(p => p.id === id), cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 14) || "Player";
@@ -41,13 +52,13 @@ function dropBot() { const s = S(), b = lastBot(); if (s.screen !== "lobby" || !
 function addPlayer(m) {
   const s = S(); if (s.players.length >= MAXP && s.screen === "lobby" && lastBot() && !R.isBot(m.id)) { const b = lastBot(); s.players = s.players.filter(p => p !== b); toast(`${b.name} has made room for ${cleanName(m.name)}`); }
   if (s.players.length >= MAXP) return; const ch = CH.includes(m.char) && !s.players.some(p => p.char === m.char) ? m.char : freeChar(), p = G.newPlayer(m.id, uniqueName(cleanName(m.name), m.id), ch, Fair.CHARS[ch].col);
-  if (s.screen === "game") { G.join(p); toast(`${p.name} has joined the fair`); } else s.players.push(p); heard("joined", { char: ch });
+  if (s.screen === "game") { G.join(p); toast(`${p.name} ${SAY.joined}`); } else s.players.push(p); heard("joined", { char: ch });
 }
 let soonT = 0; // live team games: pass on what the phones said, twice a second at most
 function onPhone(m) {
   const s = S(); if (s.kicked.includes(m.id)) return publish(); const p = byId(m.id);
   if (p && m.t !== "bye" && m.t !== "drop" && !p.on) { p.on = true; if (["live", "act"].includes(m.t)) publish(); }
-  if (m.t === "live" || m.t === "act" || m.t === "tab" || m.t === "done") { const k = s.k; if (m.t === "live") { if (G.act(m.id, m) && !soonT) soonT = setTimeout(() => { soonT = 0; publish(); }, 400); return; } if (G.act(m.id, m) && s.k === k) sync(); else if (S().k !== k) sync(); return; }
+  if (m.t === "live" || m.t === "act" || m.t === "tab" || m.t === "done") { const k = s.k; if (m.t === "live") { if (m.tp && s.phase === "mg" && s.mg && s.mg.m === m.m && s.mg.who.includes(m.id)) W.feed(m.id, m.m, s.mg, m.tp, room && room.watching); if (G.act(m.id, m) && !soonT) soonT = setTimeout(() => { soonT = 0; publish(); }, 400); return; } if (G.act(m.id, m) && s.k === k) sync(); else if (S().k !== k) sync(); return; }
   if (m.t === "join") { if (p) { if (s.screen === "lobby") p.name = uniqueName(cleanName(m.name), p.id); } else if (s.screen !== "game" || !s.players.some(x => !x.on)) addPlayer(m); } // mid-game it may be somebody coming back on another phone, so their phone asks first
   else if (m.t === "new") { if (!p) addPlayer(m); }
   else if (m.t === "claim") { const c = byId(m.pid), bot = c && R.isBot(c.id), was = c && c.name; if (!c || (c.on && !bot) || p) return publish(); if (bot) c.name = uniqueName(cleanName(m.name), c.id); c.on = true; G.S = JSON.parse(JSON.stringify(s).split(JSON.stringify(c.id)).join(JSON.stringify(m.id))); toast(bot ? `${c.name} has taken over from ${was}` : `${c.name} is back`); }
@@ -63,7 +74,7 @@ function onPhone(m) {
 function command(a, m = {}) {
   if (WATCH) return;
   const s = S();
-  if (s.screen === "lobby") { if (a === "len" && R.LENGTHS[m.len]) { s.len = prefs.len = m.len; store(PREF, prefs); fx("tap"); sync(); } else if (a === "start") startGame(); else if (a === "bot") addBot(); else if (a === "unbot") dropBot(); }
+  if (s.screen === "lobby") { if (a === "len" && R.LENGTHS[m.len]) { s.len = prefs.len = m.len; store(PREF, prefs); fx("tap"); sync(); } else if (a === "map") pickMap(m.map); else if (a === "start") startGame(); else if (a === "bot") addBot(); else if (a === "unbot") dropBot(); }
   else if (s.screen === "game") { if (a === "pause") setPaused("user"); else if (a === "resume") setPaused(false); else if (a === "next") { if (s.paused) setPaused(false); if (s.phase !== "mg" || s.total - s.rem > 4000) { G.next(); sync(); } } else if (a === "end") { G.finish(); sync(); } }
   else { if (a === "again") startGame(); else if (a === "new") toLobby(); }
 }
@@ -77,35 +88,35 @@ let wiping = 0; function wipe(then) { mirror("wipe"); if (calm) return then(); i
 /* ================= sound ================= */
 let steps = 0;
 function heard(what, d) { // something happened in the rules
-  if (what !== "phase") mirror(what, d); B.say(what, d); const p = d.id && byId(d.id), ch = p && p.char;
+  if (what !== "phase") mirror(what, d); B.say(what, d); const p = d.id && byId(d.id), ch = p && p.char, space = Fair.theme === "space";
   switch (what) {
     case "joined": fx("join"); setTimeout(() => voice(d.char, "yay"), 250); break; case "newchar": fx("pop"); voice(d.char, "yay"); break;
     case "turn": steps = 0; voice(ch, "go"); break;
     case "rolled": fx("ff-dice"); if (d.n >= 9) setTimeout(() => voice(ch, "yay"), 350); break;
-    case "step": fx("tap", { rate: .9 + Math.min(12, steps++) * .05 }); fx("ff-tiptoe", { vol: .7 }); break;
+    case "step": if (d.fly) { voice(ch, "go"); setTimeout(() => fx("sp-launch"), 350); setTimeout(() => fx("sp-land"), 2750); break; } fx("tap", { rate: .9 + Math.min(12, steps++) * .05 }); fx("ff-tiptoe", { vol: .7 }); break;
     case "tokens": if (d.n > 0) fx(d.n > 6 ? "coins" : "coin"); else { fx("ff-clunk"); if (d.why === "bin" || d.why === "banana") setTimeout(() => voice(ch, "aww"), 300); } break;
-    case "item": fx({ sauce: "ff-squirt", flake: "ff-crunch", balloon: "ff-whee", banana: "ff-splat", mallet: "whoosh", hook: "ff-spin", cups: "ff-cup", drum: "drumroll-short" }[d.item] || "pop"); break;
+    case "item": fx({ sauce: "ff-squirt", flake: "ff-crunch", balloon: space ? "sp-ufo" : "ff-whee", banana: "ff-splat", mallet: "whoosh", hook: "ff-spin", cups: "ff-cup", drum: "drumroll-short" }[d.item] || "pop"); break;
     case "hit": { const v = byId(d.on); setTimeout(() => { fx(d.safe ? "ff-squeak" : d.item === "mallet" ? "ff-whack" : d.item === "cups" ? "ff-cup" : "ff-rope"); setTimeout(() => voice((d.safe ? v : v || p).char, d.safe ? "yay" : "aww"), 350); }, 1450); break; }
     case "shield": fx("ff-squeak"); break;
     case "slip": fx(d.safe ? "ff-squeak" : "slide-whistle"); if (!d.safe) setTimeout(() => { fx("ff-splat"); voice(ch, "aww"); }, 500); break;
     case "short": fx("wrong", { vol: .5 }); break;
     case "ticket": fx("cash"); fx("ff-ticket"); setTimeout(() => { voice(ch, "yay"); fx("cheer"); }, 700); break;
     case "booth": fx("ff-tannoy"); setTimeout(() => fx("ff-hop"), 2050); break;
-    case "land": ({ helter: () => { fx("whoosh"); setTimeout(() => { fx("ff-whee"); voice(ch, "go"); }, 1050); setTimeout(() => fx("slide-whistle"), 3500); setTimeout(() => fx("boing"), 4950); }, wheel: () => { fx("drumroll-short"); setTimeout(() => { fx("ff-motor"); fx("ff-whee"); }, 2800); }, stall: () => fx("ff-bell"), tent: () => fx("ff-door"), showdown: () => fx("klaxon"), bin: () => fx("ff-crash", { vol: .6 }) }[d.type] || (() => {}))(); break;
+    case "land": ({ helter: () => { fx("whoosh"); setTimeout(() => { fx(space ? "sp-worm" : "ff-whee"); voice(ch, "go"); }, 1050); setTimeout(() => fx(space ? "sp-worm" : "slide-whistle", space ? { rate: 1.2 } : {}), 3500); setTimeout(() => fx(space ? "sp-boing" : "boing"), 4950); }, wheel: () => { fx("drumroll-short"); setTimeout(() => { fx("ff-motor"); fx("ff-whee"); }, 2800); }, stall: () => fx("ff-bell"), tent: () => fx(space ? "sp-ufo" : "ff-door"), showdown: () => fx("klaxon"), bin: () => space ? fx("sp-hole") : fx("ff-crash", { vol: .6 }) }[d.type] || (() => {}))(); break;
     case "swap": fx("boing"); break;
     case "event": fx(d.bad ? "trombone" : "sparkle"); setTimeout(() => voice(ch, d.bad ? "aww" : "yay"), 500); break;
     case "bought": fx("cash"); voice(ch, "yay"); break;
     case "duel": fx("ff-gavel"); setTimeout(() => voice(byId(d.a).char, "go"), 700); setTimeout(() => voice(byId(d.b).char, "go"), 1700); break;
     case "used": { if (WATCH) break; const l = (store(USED) || []).concat(d.id).slice(-60); store(USED, l); break; }
     case "ready": fx("pop"); break; case "finished": fx("ff-clink"); break;
-    case "mgres": fx("cheer"); d.win.slice(0, 2).forEach((id, i) => setTimeout(() => { const q = byId(id); if (q) voice(q.char, "yay"); }, 900 + i * 500)); break;
+    case "mgres": fx(d.team === 0 ? "aww" : "cheer"); d.win.slice(0, 2).forEach((id, i) => setTimeout(() => { const q = byId(id); if (q) voice(q.char, "yay"); }, 900 + i * 500)); break;
     case "duelres": fx(d.win ? "cheer" : "aww"); if (d.win) setTimeout(() => { const q = byId(d.win); if (q) voice(q.char, "yay"); }, 700); break;
     case "cash": fx("coins"); break; case "award": fx("drumroll-short"); setTimeout(() => fx("ff-tada"), 1700); break;
     case "final": Fair.music(null); fx("fanfare"); setTimeout(() => fx("cheer-big"), 900); setTimeout(() => S().winners.forEach((id, i) => setTimeout(() => { const q = byId(id); if (q) voice(q.char, "yay"); }, i * 600)), 1800); break;
   }
 }
 // The band: one tune for the board, a faster one for the last rounds, and each mini-game's own.
-function band() { const s = S(); let n = "ff-board"; const board = s.screen !== "game" || !["mg", "mgpick", "mghow", "mgres", "duelres"].includes(s.phase); Fair.layer("ff-crowd", board && !s.paused ? .5 : 0); if (s.screen === "game") { const d = G.def(); if (d && s.phase === "mg") n = d.music; else if (s.mg && s.mg.duel) n = "ff-tense"; else if (["mgpick", "mghow", "mgres"].includes(s.phase)) n = "ff-silly"; else if (s.phase === "award" || s.phase === "cash") n = "ff-tense"; else n = G.final() ? "ff-chase" : ["ff-board", "ff-jolly"][Math.floor(Math.max(0, s.round - 1) / 2) % 2]; } else if (s.screen === "final") n = "ff-march"; Fair.music(s.paused ? null : n); }
+function band() { const s = S(); let n = "ff-board"; const board = s.screen !== "game" || !["mg", "mgpick", "mghow", "mgres", "duelres"].includes(s.phase); const quiet = !board || s.paused, sky = Fair.theme === "space"; Fair.layer("ff-crowd", quiet || sky ? 0 : .5); Fair.layer("sp-air", quiet || !sky ? 0 : .5); if (s.screen === "game") { const d = G.def(); if (d && s.phase === "mg") n = d.music; else if (s.mg && s.mg.duel) n = "ff-tense"; else if (["mgpick", "mghow", "mgres"].includes(s.phase)) n = "ff-silly"; else if (s.phase === "award" || s.phase === "cash") n = "ff-tense"; else n = G.final() ? "ff-chase" : ["ff-board", "ff-jolly"][Math.floor(Math.max(0, s.round - 1) / 2) % 2]; } else if (s.screen === "final") n = "ff-march"; Fair.music(s.paused ? null : n); }
 function soundLabel() { const t = "Sound: " + (Fair.soundOn ? "on" : "off"); $("mSound").textContent = t; $("lSound").textContent = t; }
 $("mSound").onclick = $("lSound").onclick = () => { Fair.unlock(); Fair.setSound(!Fair.soundOn); soundLabel(); band(); };
 ["pointerdown", "keydown"].forEach(e => addEventListener(e, () => { Fair.unlock(); setTimeout(band, 200); }, { passive: true }));
@@ -126,12 +137,13 @@ function drawJoin() { if (!room) return; room.qr($("qr")); room.qr($("cqr")); $(
 function drawLobby() {
   const s = S(), seats = Array.from({ length: MAXP }, (_, i) => s.players[i]);
   set($("players"), seats.map(p => p ? `<div class="seat${p.on ? "" : " off"}" style="--c:${p.col}">${p.id === s.captain ? '<span class="cp">Captain</span>' : ""}<button type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button>${chr(p.char, "happy")}<b>${esc(p.name)}</b></div>` : WATCH ? '<div class="seat none">Free place</div>' : '<button type="button" class="seat none" data-bot="1"><span>Free place</span><em>+ Add a bot</em></button>').join(""));
+  set($("maps"), Object.keys(MAPS).map(k => `<button type="button" data-map="${k}" aria-pressed="${k === mapId}"><i style="background-image:url(art/map-${k}.webp)"></i><span>${ABOUT[k][0]}<small>${ABOUT[k][1]}</small></span></button>`).join(""));
   set($("lens"), Object.entries(R.LENGTHS).map(([k, l]) => `<button type="button" data-len="${k}" aria-pressed="${s.len === k}">${l.name}<small>${l.n} rounds, about ${l.mins} minutes</small></button>`).join(""));
   const n = s.players.length; if (WATCH) { $("startNote").textContent = "The game starts from the main TV, or the captain's phone."; return; } $("startBtn").disabled = n < 2 || !anyone(); $("startNote").textContent = !anyone() ? "2 to 6 players. First to join is the captain." : n < 2 ? "One more player, or add a bot, and we're off." : "The captain can start from their phone too.";
 }
 function drawCards() {
   const s = S(), c = G.cur(), mini = ["mgpick", "mghow", "mg", "mgres", "order", "round", "cash", "award"].includes(s.phase); if (s.phase === "intro") return set($("cards"), "");
-  $("cards").classList.toggle("many", s.order.length > 4); $("cards").classList.toggle("down", s.phase === "round"); const fitName = (t, n) => Math.min(1.2, (n > 4 ? 11.6 : 12.6) / t.length).toFixed(2); // a long name gets smaller, never cut off
+  $("cards").classList.toggle("many", s.order.length > 4); $("host").parentNode.classList.toggle("busy", s.phase === "mg" && !!G.def().tv); $("cards").classList.toggle("down", s.phase === "round" || (s.phase === "mg" && !!G.def().tv)); const fitName = (t, n) => Math.min(1.2, (n > 4 ? 11.6 : 12.6) / t.length).toFixed(2); // a long name gets smaller, never cut off
   set($("cards"), s.order.map(byId).filter(Boolean).map(p => { const r = rank(p); return `<div class="card pl${!mini && c === p ? " now" : ""}${p.on || R.isBot(p.id) ? "" : " off"}"><i style="--c:${PLACE[r] || "#5a6bb8"}">${r}</i>${chr(p.char, "idle")}<b style="font-size:${fitName(p.name, s.order.length)}rem">${esc(p.name)}</b><div class="n">${img("ticket", "Tickets")}<span>${p.tickets}</span>${img("token", "Tokens")}<span>${p.tokens}</span></div><div class="it">${p.items.map(k => img(R.ITEMS[k].pic, R.ITEMS[k].name)).join("")}${p.half ? '<small>Half price!</small>' : ""}</div></div>`; }).join(""));
 }
 const cap = (h, p) => `<div><h2>${h}</h2>${p ? `<br><p>${p}</p>` : ""}</div>`;
@@ -139,17 +151,17 @@ function caption() { // the words at the top while the board is showing
   const s = S(), d = s.d, p = G.cur(), n = p && esc(p.name), it = d.item && R.ITEMS[d.item], x = !p;
   if (x) return ""; const bot = R.isBot(p.id) || !p.on, near = G.far(p.at);
   switch (s.phase) {
-    case "intro": { const i = Math.min(4, Math.floor((1 - s.rem / s.total) * 5)); return [cap("Welcome to the fair!", "Everyone's here for the golden tickets."), cap("Everyone starts here", "Tap your phone to roll the dice, and collect tokens as you go."), cap("Get to a ticket booth", `A golden ticket costs ${R.PRICE} tokens. You buy it as you go past.`), cap("There are always two open", "Sell a ticket and that booth moves somewhere else."), cap("Most golden tickets wins!", "Win tokens in the mini-game at the end of every round.")][i]; }
+    case "intro": { const i = Math.min(4, Math.floor((1 - s.rem / s.total) * 5)); return [cap(SAY.hello, "Everyone's here for the golden tickets."), cap(SAY.start, SAY.startWhat), cap(`Get to a ${SAY.booth}`, `A golden ticket costs ${R.PRICE} tokens. You buy it ${SAY.passing}.`), cap("There are always two open", SAY.moves), cap("Most golden tickets wins!", "Win tokens in the mini-game at the end of every round.")][i]; }
     case "turn": return cap(`${n}'s turn`, bot ? "" : d.dice > 1 ? "Tap your phone to stop both dice!" : p.tokens >= G.priceFor(p) ? `${plural(near, "step")} to a golden ticket. Tap your phone to stop the dice!` : "Tap your phone to stop the dice!");
     case "pickn": return cap(n, "Pick any number you like."); case "target": return cap(it.name, `Who is ${n} going to pick?`);
-    case "item": { const v = d.on && byId(d.on); return cap(it.name + "!", d.item === "sauce" ? `${n} gets two dice.` : d.item === "balloon" ? `Up, up and away! ${n} is off to the ticket booth.` : d.item === "drum" ? `Everybody else pays ${n} 2 tokens for the music.` : d.item === "banana" ? `${n} left a banana skin on the path. Mind your step!` : !v ? "" : s.rem > s.total * .56 ? `${n} is after ${esc(v.name)}!` : d.safe ? `${esc(v.name)}'s Lucky Duck got in the way!` : d.item === "cups" ? `${n} and ${esc(v.name)} have swapped places!` : d.item === "mallet" ? `${n} bonked ${esc(v.name)}! Their next roll is only 1 to 3.` : `${n} hooked ${plural(d.n, "token")} off ${esc(v.name)}!`); }
-    case "fork": return cap("Which way?", bot ? "" : `${n}, pick a path on your phone.`);
-    case "ticket": return cap("A golden ticket!", `${n} now has ${p.tickets}.`); case "booth": return cap("The booth is moving!", "There's a new place to buy tickets.");
-    case "slip": return cap("Whoops!", d.by && byId(d.by) ? `${n} slipped on ${esc(byId(d.by).name)}'s banana skin.` : `${n} slipped on a banana skin.`);
-    case "land": return d.type === "bin" ? cap(d.safe ? "Phew!" : "Litter bin!", d.safe ? `${n}'s Lucky Duck kept the tokens safe.` : d.n ? `${n} dropped ${plural(-d.n, "token")} in the bin.` : `${n} had nothing to lose.`) : "";
-    case "slide": return cap("Helter-skelter!", `Down goes ${n}!`); case "wheel": { const v = byId(d.with); return cap("Big wheel!", v ? `${n} is swapping places with ${s.rem < s.total * .72 ? esc(v.name) : "…"}` : ""); }
-    case "stall": return cap("Roll up, roll up!", bot ? `${n} is having a look.` : `${n}, anything take your fancy?`); case "bought": return cap(it.name, `${n} bought one. ${it.what}`);
-    case "tent": return cap("Surprise tent!", `What's in there, ${n}?`); case "versus": return cap("Showdown!", `Who will ${n} challenge?`);
+    case "item": { const v = d.on && byId(d.on); return cap(it.name + "!", d.item === "sauce" ? `${n} gets two dice.` : d.item === "balloon" ? `${SAY.balloon} ${n} is off to the ${SAY.booth}.` : d.item === "drum" ? `Everybody else pays ${n} 2 tokens ${SAY.drum}.` : d.item === "banana" ? `${n} ${SAY.banana}` : !v ? "" : s.rem > s.total * .56 ? `${n} is after ${esc(v.name)}!` : d.safe ? `${esc(v.name)}'s ${R.ITEMS.duck.name} got in the way!` : d.item === "cups" ? `${n} and ${esc(v.name)} have swapped places!` : d.item === "mallet" ? `${n} bonked ${esc(v.name)}! Their next roll is only 1 to 3.` : `${n} hooked ${plural(d.n, "token")} off ${esc(v.name)}!`); }
+    case "fork": return cap("Which way?", bot ? "" : `${n}, ${SAY.fork}`);
+    case "ticket": return cap("A golden ticket!", `${n} now has ${p.tickets}.`); case "booth": return cap(SAY.Booth, "There's a new place to buy tickets.");
+    case "slip": return cap("Whoops!", d.by && byId(d.by) ? `${n} slipped on ${esc(byId(d.by).name)}'s ${SAY.slip}.` : `${n} slipped on ${SAY.slip === "banana skin" ? "a " : ""}${SAY.slip}.`);
+    case "land": return d.type === "bin" ? cap(d.safe ? "Phew!" : SAY.bin, d.safe ? `${n}'s ${R.ITEMS.duck.name} kept the tokens safe.` : d.n ? `${n} dropped ${plural(-d.n, "token")} ${SAY.binned}.` : `${n} had nothing to lose.`) : "";
+    case "slide": return cap(SAY.slide, `${SAY.slid} ${n}!`); case "wheel": { const v = byId(d.with); return cap(SAY.wheel, v ? `${n} is swapping places with ${s.rem < s.total * .72 ? esc(v.name) : "…"}` : ""); }
+    case "stall": return cap(SAY.stall, bot ? `${n} is having a look.` : `${n}, anything take your fancy?`); case "bought": return cap(it.name, `${n} bought one. ${it.what}`);
+    case "tent": return cap(SAY.tent, `What's in there, ${n}?`); case "versus": return cap("Showdown!", `Who will ${n} challenge?`);
   } return "";
 }
 function reel() { const s = S(), l = s.d.reel.map(id => Fair.byId[id]); return `<div class="card"><div class="awn"></div><div class="in"><h2>Time for a mini-game!</h2></div><div class="reel"><div class="strip" id="strip">${l.map(d => `<div class="g">${icon(d)}${esc(d.name)}</div>`).join("")}</div></div><div class="in"><h2 id="won" style="visibility:hidden;color:var(--red);font-size:2.6rem">${esc(G.def().name)}</h2></div></div>`; }
@@ -162,25 +174,25 @@ let ticked = 0; function voteClock() { const s = S(), el = $("voteN"); if (!el |
 function rows(d, l) { return `<div class="res${l.length > 4 ? " many" : ""}">${l.map((r, i) => `<div class="r${r.one ? " one" : ""}" style="animation-delay:${.25 + (l.length - i) * .3}s"><span class="badge" style="--c:${PLACE[r.at] || "#5a6bb8"}">${r.lab || ord(r.at)}</span>${chr(r.p.char, r.one ? "happy" : "idle")}<b>${esc(r.p.name)}</b><em>${r.mid || ""}</em><span class="t">${r.end || ""}</span></div>`).join("")}</div>`; }
 function drawPanel() {
   const s = S(), d = s.d, el = $("panel"), g = s.mg, df = g && G.def(); let h = "", dim = true; const mg = $("mg"), on = ["mg", "mgres", "duelres"].includes(s.phase) && g; mg.classList.toggle("hide", !on);
-  if (on) { const bg = `url(art/bg-${{ kiosk: "fair", cab: "bigtop", table: "stallbg" }[df.bg] || df.bg || "fair"}.webp)`; if (mg.dataset.b !== bg) { mg.dataset.b = bg; mg.style.backgroundImage = bg; } if (s.phase === "mg") set(mg, `<div class="veil"></div><div class="row">${g.who.map(byId).filter(Boolean).map(p => `<div class="w" style="--c:${p.col}"><div class="sc" data-s="${esc(p.id)}"></div>${chr(p.char, "idle")}<div class="bx" data-r="${esc(p.id)}"><div class="st" data-t="${esc(p.id)}">${esc(p.name)}</div></div></div>`).join("")}</div>${df.group ? `<div class="pic">${icon(df)}</div>` : ""}`); else set(mg, '<div class="veil"></div>'); }
+  if (on) { const bg = `url(art/bg-${{ kiosk: "fair", cab: "bigtop", table: "stallbg" }[df.bg] || df.bg || "fair"}.webp)`; if (mg.dataset.b !== bg) { mg.dataset.b = bg; mg.style.backgroundImage = bg; } if (s.phase === "mg" && df.tv) set(mg, '<div class="veil"></div>' + W.html(g, df, byId, chr, esc, R.isBot)); else if (s.phase === "mg") set(mg, `<div class="veil"></div><div class="row">${g.who.map(byId).filter(Boolean).map(p => `<div class="w" style="--c:${p.col}"><div class="sc" data-s="${esc(p.id)}"></div>${chr(p.char, "idle")}<div class="bx" data-r="${esc(p.id)}"><div class="st" data-t="${esc(p.id)}">${esc(p.name)}</div></div></div>`).join("")}</div>${df.group ? `<div class="pic">${icon(df)}</div>` : ""}`); else set(mg, '<div class="veil"></div>'); }
   switch (s.phase) {
     case "order": h = `<div class="card"><div class="awn"></div><div class="in"><h2 style="margin-bottom:1rem">Here's the running order</h2><div class="line">${s.order.map(byId).filter(Boolean).map((p, i) => `<div class="w" style="animation:in .4s ${i * .45}s backwards"><span class="badge">${ord(i + 1)}</span>${chr(p.char, "happy")}<b>${esc(p.name)}</b></div>`).join("")}</div></div></div>`; break;
-    case "round": dim = false; h = `<div class="big">${s.round === s.rounds ? "Last round!" : `Round ${s.round}`}<small>${d.double ? "Token spaces and litter bins count double" : `of ${s.rounds}`}</small></div>`; break;
+    case "round": dim = false; h = `<div class="big">${s.round === s.rounds ? "Last round!" : `Round ${s.round}`}<small>${d.double ? SAY.double : `of ${s.rounds}`}</small></div>`; break;
     case "mgpick": h = reel(); break; case "mghow": h = how(); break;
     case "duel": h = `<div class="vs">${[d.a, d.b].map(byId).filter(Boolean).map(p => `<div class="w">${chr(p.char, "go")}<div class="nm">${esc(p.name)}</div></div>`).join('<div class="big">VS<small>Showdown!</small></div>')}</div>`; break;
-    case "mgres": if (d.off) { h = `<div class="card"><div class="awn"></div><div class="in"><h2>Called off!</h2><p style="font-size:1.6rem;margin-top:.6rem">Something went wrong with that one. 3 tokens each, and on we go.</p></div></div>`; break; } { const l = Object.keys(d.res).map(byId).filter(Boolean).sort((a, b) => d.at[a.id] - d.at[b.id]).map(p => ({ p, at: d.at[p.id], one: d.at[p.id] === 1, mid: df.noScore && !df.group ? "" : score(d.res[p.id], df), end: `+${d.won[p.id]} ${img("token")}` })), some = l.some(r => !r.one); h = `<div class="card"><div class="awn"></div><div class="in"><h2 style="margin-bottom:.8rem">${esc(df.name)}</h2>${rows(df, l)}${some ? `<p style="margin-top:.7rem">${esc(names(l.filter(r => r.one).map(r => r.p.id)))} ${l.filter(r => r.one).length > 1 ? "get" : "gets"} a bonus dice next turn.</p>` : ""}</div></div>`; break; }
+    case "mgres": if (d.off) { h = `<div class="card"><div class="awn"></div><div class="in"><h2>Called off!</h2><p style="font-size:1.6rem;margin-top:.6rem">Something went wrong with that one. 3 tokens each, and on we go.</p></div></div>`; break; } { const l = Object.keys(d.res).map(byId).filter(Boolean).sort((a, b) => d.at[a.id] - d.at[b.id]).map(p => ({ p, at: d.at[p.id], one: d.team == null ? d.at[p.id] === 1 : !!d.team, lab: d.team == null ? "" : d.team ? "✓" : "✗", mid: d.team != null || df.noScore && !df.group ? "" : score(d.res[p.id], df), end: `+${d.won[p.id]} ${img("token")}` })), some = l.some(r => !r.one); h = `<div class="card"><div class="awn"></div><div class="in"><h2 style="margin-bottom:.8rem">${d.team == null ? esc(df.name) : d.team ? "You all did it!" : "So close!"}</h2>${rows(df, l)}${some && d.team == null ? `<p style="margin-top:.7rem">${esc(names(l.filter(r => r.one).map(r => r.p.id)))} ${l.filter(r => r.one).length > 1 ? "get" : "gets"} a bonus dice next turn.</p>` : ""}</div></div>`; break; }
     case "duelres": { const l = [g.duel.a, g.duel.b].map(byId).filter(Boolean).sort((a, b) => d.res[b.id] - d.res[a.id]).map((p, i) => ({ p, at: d.win ? i + 1 : 1, one: d.win === p.id, mid: score(d.res[p.id], df), end: d.win ? (i ? `\u2212${d.n}` : `+${Math.max(5, d.n)}`) + " " + img("token") : `+3 ${img("token")}` })); h = `<div class="card"><div class="awn"></div><div class="in"><h2 style="margin-bottom:.8rem">${d.win ? esc(byId(d.win).name) + " wins the showdown!" : "It's a draw!"}</h2>${rows(df, l)}${d.right.length ? `<p style="margin-top:.7rem">${esc(names(d.right))} backed the winner: 3 tokens each.</p>` : ""}</div></div>`; break; }
     case "stall": dim = false; h = `<div class="card" style="align-self:flex-end"><div class="awn"></div><div class="in"><div class="goods">${d.goods.map(k => { const i = R.ITEMS[k]; return `<div>${img(i.pic)}<b>${i.name}</b>${i.what}<span>${i.price} ${img("token")}</span></div>`; }).join("")}</div></div></div>`; break;
-    case "event": { const v = d.on && byId(d.on), l = d.lost && R.ITEMS[d.lost], i = d.item && R.ITEMS[d.item]; dim = false; h = `<div class="card" style="align-self:flex-start;margin-top:3rem"><div class="in evt">${img(d.pic)}<div>${esc(d.t)}${d.safe ? `<small>${v ? esc(v.name) + "'s" : "Your"} Lucky Duck stopped it!</small>` : l ? `<small>Lost: ${l.name}</small>` : i ? `<small>You got: ${i.name}. ${i.what}</small>` : v ? `<small>${esc(v.name)}!</small>` : ""}</div></div></div>`; break; }
-    case "cash": h = `<div class="card"><div class="awn"></div><div class="in"><h2>Closing time!</h2><p style="margin:.4rem 0 .8rem;font-size:1.4rem">Every ${R.CASH} tokens you've kept makes one more golden ticket.</p>${rows(null, G.rich().map(p => ({ p, at: rank(p), one: d.got[p.id] > 0, mid: d.got[p.id] ? "+" + plural(d.got[p.id], "ticket") : "", end: `${p.tickets} ${img("ticket")}` })))}</div></div>`; break;
+    case "event": { const v = d.on && byId(d.on), l = d.lost && R.ITEMS[d.lost], i = d.item && R.ITEMS[d.item]; dim = false; h = `<div class="card" style="align-self:flex-start;margin-top:3rem"><div class="in evt">${img(d.pic)}<div>${esc(d.t)}${d.safe ? `<small>${v ? esc(v.name) + "'s" : "Your"} ${R.ITEMS.duck.name} stopped it!</small>` : l ? `<small>Lost: ${l.name}</small>` : i ? `<small>You got: ${i.name}. ${i.what}</small>` : v ? `<small>${esc(v.name)}!</small>` : ""}</div></div></div>`; break; }
+    case "cash": h = `<div class="card"><div class="awn"></div><div class="in"><h2>${SAY.closing}</h2><p style="margin:.4rem 0 .8rem;font-size:1.4rem">Every ${R.CASH} tokens you've kept makes one more golden ticket.</p>${rows(null, G.rich().map(p => ({ p, at: rank(p), one: d.got[p.id] > 0, mid: d.got[p.id] ? "+" + plural(d.got[p.id], "ticket") : "", end: `${p.tickets} ${img("ticket")}` })))}</div></div>`; break;
     case "award": { const a = s.awards[d.i], A = R.AWARDS.find(x => x.id === a.id); h = `<div class="card"><div class="awn"></div><div class="in"><p style="font-size:1.5rem">A bonus golden ticket for the</p><h2 style="font-size:3.2rem;color:var(--red);margin:.3rem 0">${A.name}</h2><p style="font-size:1.5rem">who ${A.why}</p><div class="line" style="--w:12rem;margin-top:.8rem">${a.who.map(byId).filter(Boolean).map(p => `<div class="w" style="width:16rem;animation:in .5s 1.7s backwards">${chr(p.char, "happy")}<b style="font:400 2rem/1.1 var(--head)">${esc(p.name)}</b><span>${plural(a.n, A.unit)}</span></div>`).join("")}</div></div></div>`; break; }
   }
   el.classList.toggle("on", !!h); el.classList.toggle("dim", dim && !on); set(el, h);
   if (s.phase === "mgpick" && lastK !== s.k) { const st = $("strip"), rem = parseFloat(getComputedStyle(document.documentElement).fontSize); st.style.transform = `translateX(${8 * rem}px)`; requestAnimationFrame(() => requestAnimationFrame(() => { st.style.transform = `translateX(${(14 - 12 * 5) * rem}px)`; })); for (let i = 0; i < 6; i++) setTimeout(() => fx("tick"), 180 + i * i * 85); const k = s.k; setTimeout(() => { if (S().k === k && $("won")) { $("won").style.visibility = ""; $("won").style.animation = "in .4s"; fx("fanfare"); } }, calm ? 0 : 3300); }
 }
 function liveScores() { // while a mini-game is on
-  const s = S(), g = s.mg, d = G.def(); if (s.phase !== "mg" || !g) return; const v = id => g.done[id] != null ? g.done[id] : g.live[id] != null ? g.live[id] : R.isBot(id) && !d.group ? Math.round((d.bot[0] + (d.bot[1] - d.bot[0]) * g.skill[id]) * Math.min(1, (s.total - s.rem) / Math.max(20000, d.secs * 1000 + 6000))) : 0, top = Math.max(1, ...g.who.map(v));
-  g.who.forEach(id => { const q = s => document.querySelector(`#mg [data-${s}="${CSS.escape(id)}"]`), n = v(id), sc = q("s"); if (!sc) return; const t = d.group ? "" : String(n); if (sc.textContent !== t) sc.textContent = t; q("r").style.height = 3.6 + (d.group ? 0 : Math.max(0, n / Math.max(top, d.bot ? d.bot[1] * .7 : 1)) * 12) + "rem"; const p = byId(id), fin = g.done[id] != null; q("t").classList.toggle("y", fin); q("t").textContent = p ? p.name + (fin ? " \u2713" : "") : ""; });
+  const s = S(), g = s.mg, d = G.def(); if (s.phase !== "mg" || !g) return; const v = id => W.score(id) != null ? W.score(id) : g.done[id] != null ? g.done[id] : g.live[id] != null ? g.live[id] : R.isBot(id) && !d.group ? Math.round((d.bot[0] + (d.bot[1] - d.bot[0]) * g.skill[id]) * Math.min(1, (s.total - s.rem) / Math.max(20000, d.secs * 1000 + 6000))) : 0, top = Math.max(1, ...g.who.map(v));
+  g.who.forEach(id => { const q = s => document.querySelector(`#mg [data-${s}="${CSS.escape(id)}"]`), n = v(id), sc = q("s"); if (!sc) return; const t = d.group ? "" : String(n); if (sc.textContent !== t) sc.textContent = t; if (q("r")) q("r").style.height = 3.6 + (d.group ? 0 : Math.max(0, n / Math.max(top, d.bot ? d.bot[1] * .7 : 1)) * 12) + "rem"; if (d.tv && !d.group) sc.closest(".win").classList.toggle("lead", n > 0 && n === Math.max(...g.who.map(v))); const p = byId(id), fin = g.done[id] != null; q("t").classList.toggle("y", fin); q("t").textContent = p ? p.name + (fin ? " \u2713" : "") : ""; });
 }
 function drawFinal() {
   const s = S(), l = G.rich(), w = s.winners, top = l.slice(0, 3), spot = [1, 0, 2].filter(i => top[i]), H = [14, 10.5, 8];
@@ -191,7 +203,7 @@ function drawFinal() {
 function draw() {
   const s = S(), scr = s.screen; if (shown !== scr) { shown = scr; B.clear();["lobby", "game", "final"].forEach(x => $(x).classList.toggle("on", x === scr)); fit(); if (scr === "final") confetti(140); if (scr !== "game") ["menuOv"].forEach(i => $(i).classList.remove("on")); }
   if (scr === "lobby") drawLobby(); else if (scr === "final") drawFinal(); else {
-    set($("rnd"), s.round > s.rounds ? "Closing time" : s.round && s.phase !== "intro" ? `Round ${s.round} of ${s.rounds}${G.final() ? "<small>Double tokens!</small>" : ""}` : ""); set($("cap"), ["mg"].includes(s.phase) ? cap(esc(G.def().name), s.mg.duel ? "Showdown! Eyes on your phones." : "Eyes on your phone!") : caption()); drawCards(); drawPanel(); voteClock(); liveScores();
+    set($("rnd"), s.round > s.rounds ? SAY.closed : s.round && s.phase !== "intro" ? `Round ${s.round} of ${s.rounds}${G.final() ? "<small>Double tokens!</small>" : ""}` : ""); set($("cap"), ["mg"].includes(s.phase) ? (G.def().tv ? h => cap(h).replace("<h2>", `<h2 style="white-space:nowrap;font-size:${Math.min(2.9, 38 / G.def().name.length).toFixed(2)}rem">`) : cap)(esc(G.def().name), s.mg.duel ? "Showdown! Eyes on your phones." : "Eyes on your phone!") : caption()); drawCards(); drawPanel(); voteClock(); liveScores();
   }
   if (s.k !== lastK || lastS !== scr) { lastK = s.k; lastS = scr; band(); }
   $("pauseOv").classList.toggle("on", !!s.paused && scr === "game" && !document.querySelector("#menuOv.on,#qrOv.on")); $("pauseTxt").textContent = WATCH ? "The main TV is paused." : s.paused === "nophones" ? "Every phone has gone. Wake one up to carry on." : s.paused === "back" ? "Your game is just as you left it." : "Back in a moment.";
@@ -206,15 +218,16 @@ function tick(now) {
   const dt = Math.min(250, now - lastT); lastT = now; const s = S(), k = s.k; if (s.screen !== "game" || s.paused) return dt;
   if (WATCH) { if (!live) return 0; s.rem = Math.max(0, s.rem - dt); if (now - capped > 250) { capped = now; if (["intro", "wheel", "item"].includes(s.phase)) set($("cap"), caption()); voteClock(); liveScores(); } return dt; }
   if (G.tick(dt)) { const q = S(); if (q.phase === "step" && q.k !== k) { draw(); } else sync(); } // phones don't need every step
-  else if (now - capped > 250) { capped = now; if (["intro", "wheel", "item"].includes(s.phase)) set($("cap"), caption()); voteClock(); liveScores(); if (s.phase === "mg" && now - scored > 1000) { scored = now; mirror(); } if (now - sent > 5000) { sent = now; save(); if (s.phase === "mghow") publish(); } }
+  else if (now - capped > 250) { capped = now; if (["intro", "wheel", "item"].includes(s.phase)) set($("cap"), caption()); voteClock(); liveScores(); if (s.phase === "mg" && now - scored > (W.unsent().length ? 500 : 1000)) { scored = now; mirror(); } if (now - sent > 5000) { sent = now; save(); if (s.phase === "mghow") publish(); } }
   return dt;
 }
-function frame(now) { requestAnimationFrame(frame); const dt = tick(now); const s = S(); if (s.screen === "game" && ["mg", "mgres", "duelres"].includes(s.phase)) return B.clear(); B.frame(s, s.rem, s.paused ? 0 : Math.min(.06, dt / 1000)); }
+function frame(now) { requestAnimationFrame(frame); const dt = tick(now); const s = S(); W.frame(now, s.screen === "game" && s.phase === "mg" && s.mg, s.paused); if (s.screen === "game" && ["mg", "mgres", "duelres"].includes(s.phase)) return B.clear(); B.frame(s, s.rem, s.paused ? 0 : Math.min(.06, dt / 1000)); }
 setInterval(() => { if (document.hidden && performance.now() - lastT > 200) tick(performance.now()); }, 250);
 
 /* ================= TV buttons ================= */
 const openOv = id => { $(id).classList.add("on"); draw(); TVNav.autofocus($(id)); }, closeOv = id => { $(id).classList.remove("on"); draw(); if (S().screen === "game") TVNav.autofocus($("host")); };
 $("lens").onclick = e => { const b = e.target.closest("[data-len]"); if (b) command("len", { len: b.dataset.len }); };
+$("maps").onclick = e => { const b = e.target.closest("[data-map]"), keys = !e.detail; if (!b) return; command("map", { map: b.dataset.map }); if (keys) TVNav.focus(document.querySelector(`#maps [data-map="${b.dataset.map}"]`)); };
 $("players").onclick = e => {
   const b = e.target.closest("button"), keys = !e.detail; if (!b) return; if (b.dataset.kick) kick(b.dataset.kick); else addBot();
   if (keys && !document.contains(b)) TVNav.focus(document.querySelector("#players [data-bot]") || $("startBtn")); // pressed with keys or the remote: that seat has been redrawn, so the highlight needs somewhere to be
@@ -248,9 +261,9 @@ function followed(d, late = 0) { // late: ms since this should have shown
   if (d.game !== "funfair" || !d.S || !Array.isArray(d.S.players) || d.S.players.some(p => !CH.includes(p.char))) return;
   const was = live && S(), s = d.S; if (was && was.k === s.k && was.phase === s.phase && was.gid === s.gid && s.screen === was.screen && Math.abs(was.rem - s.rem) < 400) s.rem = was.rem; // small delays on the way don't make it jump
   else if (s.screen === "game" && !s.paused) s.rem = Math.max(0, s.rem + Math.min(250, performance.now() - lastT) - late); // the next tick takes off the time since the last one
-  G.S = s; if (!was || was.gid !== s.gid) { lastK = -1; B.cut(); }
+  const moved = (s.map || "funfair") !== mapId; if (moved) { boot(s); fit(); } G.S = s; if (moved || !was || was.gid !== s.gid) { lastK = -1; B.cut(); }
   const code = PR.cleanCode(d.room); if (!room || room.code !== code) { room = { code, qr(el) { el.innerHTML = PR.qrSVG(PR.joinLink(code, d.b | 0)); } }; drawJoin(); }
-  live = true; if (started) (d.ev || []).forEach(([what, x]) => { if (what === "wipe") wipe(() => {}); else if (what === "toast") toast(x.t); else heard(what, x || {}); }); draw();
+  live = true; (d.ev || []).forEach(([what, x]) => { if (!started && what !== "tape") return; if (what === "tape") x.forEach(([id, m, tp]) => S().mg && W.feed(id, m, S().mg, tp)); else if (what === "wipe") wipe(() => {}); else if (what === "toast") toast(x.t); else heard(what, x || {}); }); draw();
 }
 function followStatus(s) { trouble = s; live = s === "on"; setNet(live ? "on" : "wait", live ? "Following the main TV" : "Not connected"); drawFollow(); if (!live) Fair.music(null); else band(); }
 function drawFollow() { const ok = live && started, t = TROUBLE[trouble]; $("fTitle").textContent = t ? t[0] : "You're in!"; $("fTxt").textContent = t ? t[1] : "This screen now follows the main TV. Join in on your own phones, with the QR code or room code."; $("fGo").classList.toggle("hide", !!t); $("fLeave").classList.toggle("hide", !t); const was = $("followOv").classList.contains("on"); $("followOv").classList.toggle("on", !ok); if (!ok) TVNav.autofocus($("followOv")); else if (was) TVNav.autofocus($(S().screen === "game" ? "host" : S().screen)); }
@@ -260,12 +273,12 @@ $("fGo").onclick = () => { started = true; Fair.unlock(); keepAwake(); drawFollo
 const old = WATCH || demo || PR.params.get("solo") ? null : store(SAVE); boot(null);
 // A game that was left part way through comes back paused, behind the "Carry on or start fresh?" question.
 // The lobby keeps its players after a refresh, and so does the winner's screen.
-if (old && old.v === 1 && (old.screen === "game" || (Date.now() - (old.at || 0) < 6 * 3600e3 && (old.screen === "lobby" || PRResume.reloaded))) && old.players.every(p => map.nodes[p.at])) { old.players.forEach(p => p.on = R.isBot(p.id)); if (old.screen === "game") old.paused = "back"; boot(old); }
+if (old && old.v === 1 && (old.screen === "game" || (Date.now() - (old.at || 0) < 6 * 3600e3 && (old.screen === "lobby" || PRResume.reloaded))) && old.players.every(p => (MAPS[old.map] || MAPS.funfair).nodes[p.at])) { old.players.forEach(p => p.on = R.isBot(p.id)); if (old.screen === "game") old.paused = "back"; boot(old); }
 else if (old) save(); // a finished game is done with
 soundLabel(); draw(); fit();
 if (WATCH) { document.body.classList.add("follow"); drawFollow(); PR.follow({ code: FOLLOW, onData: followed, onStatus: followStatus }); }
 else if (demo) { for (let i = 0; i < demo; i++) onPhone({ t: "join", id: "bot-" + i, name: ["Barry", "Sheila", "Trev", "Maureen", "Kev", "Doris"][i] }); G.start(PR.params.get("len") || "short"); draw(); }
-else { room = PR.host({ key: PR.params.get("solo") ? "funfair-solo" : "funfair", onMessage: onPhone, peek: S, onStatus: setNet, mirror: () => ({ game: "funfair", S: S() }), onWatch: n => { drawTv(); if (S().screen === "lobby" && n) toast("Second TV connected"); }, onReady: () => { drawJoin(); publish(); } }); drawJoin(); TVNav.autofocus(); }
+else { room = PR.host({ key: PR.params.get("solo") ? "funfair-solo" : "funfair", onMessage: onPhone, peek: S, onStatus: setNet, mirror: () => ({ game: "funfair", S: S() }), onWatch: n => { W.again(); drawTv(); if (S().screen === "lobby" && n) toast("Second TV connected"); }, onReady: () => { drawJoin(); publish(); } }); drawJoin(); TVNav.autofocus(); }
 if (old && S() === old && old.screen === "game") PRResume.ask({ where: old.round ? `round ${old.round} of ${old.rounds}` : "", who: old.players.map(p => p.name), at: old.at,
   look: { bg: "#2f8df5", card: "#fff6e0", ink: "#1d2a6b", go: "#e2342d", goInk: "#fff", font: '"Baloo 2",system-ui,sans-serif' },
   watch: () => [S().gid, S().screen, S().phase, S().paused],
@@ -274,5 +287,5 @@ requestAnimationFrame(frame);
 // solo.html: the TV and a phone together on one phone, with pretend players.
 const soloPage = +PR.params.get("solo") || 0; if (soloPage) { document.body.classList.add("solo"); if (R.LENGTHS[PR.params.get("len")]) S().len = PR.params.get("len"); if (S().screen !== "lobby" || S().players.length) { G.S = lobby(); S().len = PR.params.get("len") || "short"; draw(); } }
 function solo(n) { ["Barry", "Sheila", "Trev", "Maureen", "Kev"].slice(0, n).forEach((name, i) => addPlayer({ id: "bot-" + i, name })); fixCaptain(); sync(); }
-window.__fair = { solo, join: onPhone, sync: draw, get S() { return S(); }, get G() { return G; }, command, B }; // for tests
+window.__fair = { solo, join: onPhone, sync: draw, get S() { return S(); }, get G() { return G; }, command, get B() { return B; }, get map() { return map; }, W }; // for tests
 }

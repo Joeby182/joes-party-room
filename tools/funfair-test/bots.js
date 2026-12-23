@@ -12,7 +12,7 @@ const { chromium } = require("playwright"), SITE = process.env.SITE || "http://l
   await pic(tv, "1-empty"); for (let i = 0; i < 2; i++) { await tv.click("#players [data-bot]"); await wait(200); } s = await S(); ok("two bots, nobody real: can't start", n(s) === 2 && s.off && !s.cap, s);
   const a = await phone("Ann", 320, 568); s = await S(); ok("first person is captain and can start", s.cap === s.l.find(p => p.name === "Ann").id && !s.off, s); await pic(a, "2-captain-320"); await fits(a, "captain's phone 320x568");
   await a.click("[data-cap=bot]"); await wait(500); ok("captain adds a bot", n(await S()) === 3); await a.click("[data-cap=unbot]"); await wait(500); ok("captain takes one out", n(await S()) === 2);
-  const taken = (await S()).l.find(p => p.bot).char; await a.click(`[data-char=${taken}]`); await wait(500); s = await S(); ok("a person can have a bot's character", s.l.find(p => p.name === "Ann").char === taken && new Set(s.l.map(p => p.char)).size === s.l.length, s);
+  const taken = (await S()).l.find(p => p.bot).char; await a.click(`[data-tab="${+["alien", "spaceman", "robot", "moon", "star", "cow", "rocket", "blob"].includes(taken)}"]`); await a.click(`[data-char=${taken}]`); await wait(500); s = await S(); ok("a person can have a bot's character", s.l.find(p => p.name === "Ann").char === taken && new Set(s.l.map(p => p.char)).size === s.l.length, s);
   const c = await phone("Bob"); await fits(c, "second phone 390x664"); ok("only the captain has the bot buttons", !(await c.$("[data-cap=bot]")));
   await tv.click("#players [data-kick^=bot-]"); await wait(300); ok("the × takes a bot out", n(await S()) === 1);
   // The remote: arrows and OK only.

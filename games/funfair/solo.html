@@ -8,8 +8,9 @@
 <title>{game} – Joe's Party Room</title>
 <link href="https://fonts.googleapis.com/css2?family=Chango&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
 <style>
+[hidden]{display:none!important}
 /* The whole board game on one phone: the TV page and a player's phone in two frames, with pretend players.
-   A secret page for testing, opened from try.html. The two frames talk through the live relay, just like a real TV and phone. */
+   A secret page for testing, opened from try.html. ?try=ducks plays just that mini-game, with the TV left in view. The two frames talk through the live relay, just like a real TV and phone. */
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#1d2a6b;font:700 17px/1.25 "Baloo 2",system-ui,sans-serif;color:#1d2a6b}
 #tvBox{position:absolute;left:0;top:env(safe-area-inset-top);width:100%;height:56.25vw;overflow:hidden}
 #tv{border:0;width:960px;height:540px;transform-origin:0 0;display:block}
@@ -19,30 +20,40 @@ body.full #ph{top:0;height:100%;z-index:3}
 h1{font:400 31px/1.1 Chango,system-ui;margin:0;color:#fff;-webkit-text-stroke:7px #1d2a6b;paint-order:stroke fill}p{margin:0}
 .r{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.r3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 button,a{font:800 19px/1.1 "Baloo 2",system-ui;color:#1d2a6b;background:#fff;border:4px solid #1d2a6b;border-radius:16px;min-height:54px;padding:6px;box-shadow:0 5px 0 #1d2a6b;text-decoration:none;display:grid;place-items:center}
-button[aria-pressed=true]{background:#ffc42e}#go{background:#e2342d;color:#fff;font:400 24px Chango,system-ui;min-height:68px}button:disabled{opacity:.6}
+button[aria-pressed=true]{background:#ffc42e}#done{position:absolute;left:0;right:0;bottom:0;z-index:4;display:grid;gap:10px;padding:14px 16px calc(env(safe-area-inset-bottom) + 18px);background:#1d2a6b}#done[hidden]{display:none}#go{background:#e2342d;color:#fff;font:400 24px Chango,system-ui;min-height:68px}button:disabled{opacity:.6}
 @media (orientation:landscape){#tvBox{width:62vw;height:34.9vw}#ph{left:62vw;top:0;width:38vw;height:100%}body.full #ph{left:0;width:100%}}
 </style>
 </head>
 <body>
 <div id="tvBox"><iframe id="tv" title="The TV" allow="autoplay"></iframe></div><iframe id="ph" title="Your phone" allow="autoplay; screen-wake-lock"></iframe>
-<div id="start"><h1 data-title="full"></h1><p>The TV goes at the top and your phone goes underneath. Pretend players make up the numbers.</p>
-<p>How many pretend players?</p><div class="r" id="n"></div><p>How long?</p><div class="r3" id="l"><button data-v="short">Quick go</button><button data-v="standard">Afternoon out</button><button data-v="long">All day pass</button></div>
+<div id="done" hidden><button id="again">Play it again</button><a id="back" href="try.html">All mini-games</a></div>
+<div id="start"><h1 data-title="name"></h1><p>The TV goes at the top and your phone goes underneath. Pretend players make up the numbers.</p>
+<p>How many pretend players?</p><div class="r" id="n"></div><p>Which map?</p><div class="r" id="m" style="grid-template-columns:1fr 1fr"><button data-v="funfair">Funfair</button><button data-v="galaxy">Galaxy</button></div><p>How long?</p><div class="r3" id="l"><button data-v="short">Quick go</button><button data-v="standard">Afternoon out</button><button data-v="long">All day pass</button></div>
 <button id="go">Let's play</button><p id="msg"></p><a href="try.html">Just the mini-games</a></div>
 <script>
 {
-  const $ = id => document.getElementById(id); let n = 3, len = "short";
+  const $ = id => document.getElementById(id); const one = new URLSearchParams(location.search).get("try"); let n = 3, len = "short", map = new URLSearchParams(location.search).get("map") === "galaxy" ? "galaxy" : "funfair";
   $("n").innerHTML = [1, 2, 3, 4, 5].map(i => `<button data-v="${i}">${i}</button>`).join("");
-  const paint = () => { document.querySelectorAll("#n button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === n)); document.querySelectorAll("#l button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === len)); }; paint();
+  const paint = () => { document.querySelectorAll("#n button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === n)); document.querySelectorAll("#l button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === len)); document.querySelectorAll("#m button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === map)); }; paint();
   $("n").onclick = e => { const b = e.target.closest("button"); if (b) { n = +b.dataset.v; paint(); } }; $("l").onclick = e => { const b = e.target.closest("button"); if (b) { len = b.dataset.v; paint(); } };
+  $("m").onclick = e => { const b = e.target.closest("button"); if (b) { map = b.dataset.v; paint(); } };
   const fit = () => { const w = $("tvBox").clientWidth; $("tv").style.transform = `scale(${w / 960})`; }; addEventListener("resize", fit); fit();
   const extra = new URLSearchParams(location.search).get("broker"), q = extra ? "&broker=" + encodeURIComponent(extra) : "", until = (f, ms = 25000) => new Promise((ok, no) => { const t0 = Date.now(), i = setInterval(() => { let v; try { v = f(); } catch (e) {} if (v) { clearInterval(i); ok(v); } else if (Date.now() - t0 > ms) { clearInterval(i); no(); } }, 150); });
+  // Just one mini-game: skip the board, straight to its start card, and stop when the results have been up.
+  function only(F) {
+    F.command("start"); const jump = () => { const { G, command } = F, go = () => { command("pause"); command("resume"); }; let k = 0; while (F.S.phase !== "mgpick" && k++ < 900) G.next(); Object.assign(F.S.mg, { id: one, duel: null, who: F.S.order.slice() }); go(); G.next(); go(); };
+    until(() => F.S.screen === "game").then(() => { jump(); setInterval(() => { const on = !["mg", "mghow", "mgres"].includes(F.S.phase); if (on && $("done").hidden) { $("done").hidden = false; F.command("pause"); } }, 300); });
+    $("again").onclick = () => { $("done").hidden = true; F.command("resume"); jump(); };
+  }
+  if (one) { $("n").previousElementSibling.hidden = $("n").hidden = $("m").previousElementSibling.hidden = $("m").hidden = $("l").previousElementSibling.hidden = $("l").hidden = true; $("start").querySelector("p").textContent = "The TV is at the top and your phone is underneath, just like the real thing. Three pretend players join in."; $("back").href = $("start").querySelector("a").href = "try.html?map=" + map; }
   $("go").onclick = async () => {
-    $("go").disabled = true; $("msg").textContent = "Setting up the fair…";
+    $("go").disabled = true; $("msg").textContent = "Getting everything ready…";
     try {
-      $("tv").src = `index.html?solo=${n}&len=${len}${q}`; const F = await until(() => $("tv").contentWindow.__fair), T = $("tv").contentWindow; const code = await until(() => T.document.getElementById("netTxt").textContent === "Live" && T.document.getElementById("roomCode").textContent);
+      $("tv").src = `index.html?solo=${n}&len=${len}&map=${map}${q}`; const F = await until(() => $("tv").contentWindow.__fair), T = $("tv").contentWindow; const code = await until(() => T.document.getElementById("netTxt").textContent === "Live" && T.document.getElementById("roomCode").textContent);
       $("ph").src = `../../play/?r=${code}${q}`; const P = await until(() => { const d = $("ph").contentDocument; return d && d.getElementById("joinBtn") && $("ph").contentWindow.Funfair && d; });
-      if (!P.getElementById("nameIn").value) P.getElementById("nameIn").value = "You"; P.getElementById("joinBtn").click(); await until(() => F.S.players.some(p => p.on && !String(p.id).startsWith("bot-"))); F.solo(n); ["pointerup", "touchend"].forEach(e => P.addEventListener(e, () => T.Fair.unlock())); // the TV's sound wakes with a tap on the phone
+      if (!P.getElementById("nameIn").value) P.getElementById("nameIn").value = one ? "Champ" : "You"; P.getElementById("joinBtn").click(); await until(() => F.S.players.some(p => p.on && !String(p.id).startsWith("bot-"))); F.solo(n); ["pointerup", "touchend"].forEach(e => P.addEventListener(e, () => T.Fair.unlock())); // the TV's sound wakes with a tap on the phone
       $("start").remove();
+      if (one) return only(F);
       setInterval(() => { try { document.body.classList.toggle("full", !!$("ph").contentDocument.getElementById("ffPlay")); } catch (e) {} }, 120); // a mini-game takes the whole screen
     } catch (e) { $("msg").textContent = "That didn't connect. Check your signal and try again."; $("go").disabled = false; }
   };

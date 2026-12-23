@@ -1,9 +1,9 @@
-// Plays whole board games in a second or two, with no screen: node sim.js [games] [players] [short|standard|long]
+// Plays whole board games in a second or two, with no screen: node sim.js [games] [players] [short|standard|long] [funfair|galaxy]
 // Real players are imitated too, sending the same messages their phones would, so every rule gets used.
 const fs = require("fs"), path = require("path"), vm = require("vm"), D = path.join(__dirname, "../../games/funfair/"), R = require(D + "rules.js");
 const load = (f, w) => { vm.runInNewContext(fs.readFileSync(D + f, "utf8"), w); return w; };
-const minis = []; for (const f of fs.readdirSync(D + "minis")) load("minis/" + f, { window: {}, Fair: { add: d => minis.push(d), CHARS: { duck: {}, rat: {}, teddy: {}, floss: {}, toffee: {}, coconut: {}, whippy: {}, balloon: {} } }, Math, console });
-let map; if (fs.existsSync(D + "board-map.js")) { const w = { window: {} }; load("board-map.js", w); map = w.window.FairMap; } else map = require("./rough-map.js");
+const minis = [], theme = process.argv[5] === "galaxy" ? "space" : ""; { const Fair = { add: d => minis.push(d), CHARS: {}, LOCALS: ["duck", "rat", "teddy", "floss", "toffee", "coconut", "whippy", "balloon"], skins: {}, byId: {} }; for (const f of fs.readdirSync(D + "minis")) load("minis/" + f, { window: {}, Fair, Math, console }); const in_ = d => d.only ? d.only === theme : !theme || !!(Fair.skins[theme] || {})[d.id]; for (let i = minis.length - 1; i >= 0; i--) if (!in_(minis[i])) minis.splice(i, 1); }
+let map; if (theme) { require(D + "themes.js"); R.dress(theme); const w = { window: {}, document: {} }; load("board-map-galaxy.js", w); map = w.window.GalaxyMap; } else if (fs.existsSync(D + "board-map.js")) { const w = { window: {} }; load("board-map.js", w); map = w.window.FairMap; } else map = require("./rough-map.js");
 const [games = 200, n = 4, len = "standard"] = process.argv.slice(2), sum = {}, bump = (k, v = 1) => sum[k] = (sum[k] || 0) + v; let ms = 0; const tick = [], recent = [];
 for (let g = 0; g < +games; g++) {
   const S = { players: [], kicked: [], captain: "p0", k: 0 }, G = R.create({ map, minis, S, recent, say: (w, d) => { bump("say " + w); if (w === "land") bump("space " + d.type); if (w === "item") bump("item " + d.item); if (w === "event") bump("tent " + G.S.d.t.slice(0, 40)); } });

@@ -516,3 +516,51 @@ The host of More or Less: a quick, sassy Northern woman with a twinkle in her ey
 | `ff-dice` | 2 | loud close-up recording, one big wooden dice tumbling and landing on a table, isolated sound effect, no music |
 | `ff-tada` | 1 | short circus ta-da brass flourish with cymbal crash, isolated, video game award |
 | `ff-hop` | 2 | loud close-up recording, comical springy boing then a wooden hut landing with a thud, cartoon, isolated sound effect, no music |
+| `ch-alien-yay` | 1 | a tiny excitable cartoon space alien making giggling a bubbly high-pitched warbling cheer, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-alien-aww` | 1 | a tiny excitable cartoon space alien making one sad wobbly falling whimper, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-alien-go` | 1 | a tiny excitable cartoon space alien making one quick perky chirping blip, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-spaceman-yay` | 1 | a hearty cartoon astronaut heard through a crackly space helmet radio making a jolly muffled woo-hoo cheer, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-spaceman-aww` | 1 | a hearty cartoon astronaut heard through a crackly radio letting out a long drawn-out disappointed groan, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-spaceman-go` | 1 | a hearty cartoon astronaut heard through a crackly space helmet radio making a short determined muffled grunt, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-robot-yay` | 1 | a friendly clanky cartoon robot making a happy rising run of electronic beeps and bloops, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-robot-aww` | 1 | a friendly clanky cartoon robot slowly powering down with a long sad descending electronic whine, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-robot-go` | 1 | a friendly clanky cartoon robot making a cheerful sequence of four rising ready-steady-go beeps, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-moon-yay` | 1 | a sleepy old cartoon moon making a deep warm yawny chuckle of delight, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-moon-aww` | 1 | a sleepy old cartoon moon making a long slow disappointed sigh, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-moon-go` | 1 | a sleepy old cartoon moon making one short surprised hum, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-star-yay` | 1 | a grumpy little cartoon star making a reluctant sparkly cackle, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-star-aww` | 1 | a grumpy little cartoon star making a cross huffy grumble, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-star-go` | 1 | a grumpy little cartoon star making one short irritated harrumph, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-cow-yay` | 1 | a daft cartoon cow making a delighted bouncy moo-hoo, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-cow-aww` | 1 | a daft cartoon cow making a long sad drooping moo, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-cow-go` | 1 | a daft cartoon cow making one short determined moo, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-rocket-yay` | 1 | a zippy cartoon toy rocket making an excited whistling wheee rising up, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-rocket-aww` | 1 | a zippy cartoon toy rocket making a spluttering fizzling-out raspberry, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-rocket-go` | 1 | a zippy cartoon toy rocket making one short fiery puff and whistle, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-blob-yay` | 1 | a big gooey cartoon slime monster laughing happily for a full second, deep gurgling bubbly chuckle, ho ho ho, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-blob-aww` | 1 | a big gooey cartoon slime monster letting out a long sad wet gurgling moan, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `ch-blob-go` | 1 | a big gooey cartoon slime monster making a low gloopy squelching growl, blub blub blub, wordless video game character voice, no words, loud close-up recording, isolated, no music |
+| `sp-launch` | 1 | cartoon toy rocket igniting with a rumble, then blasting off with a rising whoosh, loud close-up recording, cartoon video game sound effect, isolated, no music |
+| `sp-land` | 1 | little cartoon rocket landing, soft puff of steam and a gentle metal clunk, loud close-up recording, cartoon video game sound effect, isolated, no music |
+| `sp-worm` | 1 | sliding down a swirly wormhole, wobbly warbling falling whoosh with sparkles, loud close-up recording, cartoon video game sound effect, isolated, no music |
+| `sp-hole` | 1 | black hole sucking something up, deep slurping whoosh ending in a small pop, loud close-up recording, cartoon video game sound effect, isolated, no music |
+| `sp-ufo` | 1 | flying saucer hovering, playful wobbly theremin warble, loud close-up recording, cartoon video game sound effect, isolated, no music |
+| `sp-laser` | 1 | one playful toy ray gun pew zap, loud close-up recording, cartoon video game sound effect, isolated, no music |
+| `sp-slime` | 2 | one wet slimy bubble popping, juicy squelchy splat, loud close-up recording, cartoon video game sound effect, isolated, no music |
+| `sp-boing` | 2 | one slow springy low-gravity boing, bouncy and floaty, loud close-up recording, cartoon video game sound effect, isolated, no music |
+| `sp-moo` | 2 | one contented cartoon cow moo, loud close-up recording, cartoon video game sound effect, isolated, no music |
+| `sp-moocross` | 1 | one angry cartoon cow moo with a snort, loud close-up recording, cartoon video game sound effect, isolated, no music |
+| `sp-milk` | 2 | one quick squirt of milk hitting a tin bucket, loud close-up recording, cartoon video game sound effect, isolated, no music |
+| `sp-board` | 1 | catchy cheerful board game theme set in outer space, bouncy synth bass, playful theremin melody, twinkly glockenspiel and soft handclaps, whimsical cosmic video game background loop, no vocals (loops) |
+| `sp-air` | 1 | gentle dreamy outer space ambience, soft shimmering hum with occasional distant twinkles and friendly bleeps, ambience loop, no melody, no voices (loops) |
+| `sp-jaunt` | 1 | silly bouncy space cartoon music, wobbly synth, plucky marimba and squelchy bass, playful video game mini game music loop, no vocals (loops) |
+| `sp-dash` | 1 | fast energetic cosmic chase, arpeggiated synths, driving disco drums and zippy theremin, frantic fun video game mini game music loop, no vocals (loops) |
+| `xt-snore` | 2 | one big sleepy cartoon monster snore, deep rumbling breath in then a whistling breath out, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-stir` | 2 | big cartoon monster half waking up, confused sleepy grunt and snuffle, hmmm?, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-roar` | 2 | big grumpy cartoon monster woken up, short comedic roar, friendly not scary, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-pull` | 2 | cartoon tooth being pulled, rubbery straining squeak ending in a loud cork pop, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-ow` | 2 | giant silly cartoon alien yelping ow with his mouth wide open, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-chomp` | 1 | giant cartoon jaws snapping shut, one huge crunchy chomp, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-crack` | 2 | big rock cracking and splitting, sharp crumbly crack, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-quake` | 1 | cartoon moonquake, deep wobbling rumble with small rocks rattling, loud close-up recording, cartoon video game sound effect, no music |
+| `xt-bonk` | 3 | two toy flying saucers bumping, bouncy hollow metal bonk, loud close-up recording, cartoon video game sound effect, no music |
