@@ -118,7 +118,7 @@ function heard(what, d) { // something happened in the rules
 // The band: one tune for the board, a faster one for the last rounds, and each mini-game's own.
 function band() { const s = S(); let n = "ff-board"; const board = s.screen !== "game" || !["mg", "mgpick", "mghow", "mgres", "duelres"].includes(s.phase); const quiet = !board || s.paused, sky = Fair.theme === "space"; Fair.layer("ff-crowd", quiet || sky ? 0 : .5); Fair.layer("sp-air", quiet || !sky ? 0 : .5); if (s.screen === "game") { const d = G.def(); if (d && s.phase === "mg") n = d.music; else if (s.mg && s.mg.duel) n = "ff-tense"; else if (["mgpick", "mghow", "mgres"].includes(s.phase)) n = "ff-silly"; else if (s.phase === "award" || s.phase === "cash") n = "ff-tense"; else n = G.final() ? "ff-chase" : ["ff-board", "ff-jolly"][Math.floor(Math.max(0, s.round - 1) / 2) % 2]; } else if (s.screen === "final") n = "ff-march"; Fair.music(s.paused ? null : n); }
 function soundLabel() { const t = "Sound: " + (Fair.soundOn ? "on" : "off"); $("mSound").textContent = t; $("lSound").textContent = t; }
-$("mSound").onclick = $("lSound").onclick = () => { Fair.unlock(); Fair.setSound(!Fair.soundOn); soundLabel(); band(); };
+$("lSpeed").onclick = () => FairSpeed.show(); $("mSpeed").onclick = () => { FairSpeed.show(); closeMenu(); }; $("mSound").onclick = $("lSound").onclick = () => { Fair.unlock(); Fair.setSound(!Fair.soundOn); soundLabel(); band(); };
 ["pointerdown", "keydown"].forEach(e => addEventListener(e, () => { Fair.unlock(); setTimeout(band, 200); }, { passive: true }));
 
 /* ================= drawing ================= */
@@ -229,7 +229,13 @@ function tick(now) {
   else if (now - capped > 250) { capped = now; if (["intro", "wheel", "item"].includes(s.phase)) set($("cap"), caption()); voteClock(); liveScores(); if (s.phase === "mg" && now - scored > (W.unsent().length ? 500 : 1000)) { scored = now; mirror(); } if (now - sent > 5000) { sent = now; save(); if (s.phase === "mghow") publish(); } }
   return dt;
 }
-function frame(now) { requestAnimationFrame(frame); const dt = tick(now); const s = S(); W.frame(now, s.screen === "game" && s.phase === "mg" && s.mg, s.paused); if (s.screen === "game" && ["mg", "mgres", "duelres"].includes(s.phase)) return B.clear(); B.frame(s, s.rem, s.paused ? 0 : Math.min(.06, dt / 1000)); }
+let painted = 0; // when the board was last drawn
+function frame(now) {
+  requestAnimationFrame(frame); const dt = tick(now), s = S(), cv = $("cv"), covered = s.screen === "game" && ["mg", "mgres", "duelres"].includes(s.phase); FairSpeed.tick(dt, s.screen === "lobby" ? "Start page" : covered ? "Mini-games" : "Board"); W.frame(now, s.screen === "game" && s.phase === "mg" && s.mg, s.paused);
+  if (cv.hidden !== covered) cv.hidden = covered; if (covered) { painted = now; return B.clear(); } // a mini-game covers the whole board, so the TV needn't paint it underneath
+  if (s.screen === "lobby" && now - painted < 25) return; const gap = Math.min(s.screen === "lobby" ? 100 : 60, now - painted); painted = now; // only drifting by behind the start page: 30 pictures a second is plenty
+  B.frame(s, s.rem, s.paused ? 0 : gap / 1000);
+}
 setInterval(() => { if (document.hidden && performance.now() - lastT > 200) tick(performance.now()); }, 250);
 
 /* ================= TV buttons ================= */

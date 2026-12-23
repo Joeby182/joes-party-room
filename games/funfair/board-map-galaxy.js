@@ -99,19 +99,23 @@ const GATES = [[C.x + 200, C.y + 20, 1], [V.x + 170, V.y + 70, -1]];
 const art = ["sky", "blackhole", "worm", "gate", "ticketplanet", "market", "twin_a", "twin_b", "pad", "ship", "p_ring", "p_band", "p_green", "p_pink", "p_lemon", "rock", "candy", "ice", "lava", "jungle", "ufo"].map(n => "gx-" + n).concat(Object.values(map.look.spaces));
 
 // Glows are painted once, small, and stretched: working one out afresh every frame is slow on a TV stick.
-const glows = {}; function glow(v, x, y, r, col, a = 1, sy = 1) {
+let glows = {}; function glow(v, x, y, r, col, a = 1, sy = 1) {
   if (v.X(x + r) < 0 || v.X(x - r) > v.W || v.Y(y + r) < 0 || v.Y(y - r) > v.H) return; let g = glows[col];
   if (!g) { g = glows[col] = document.createElement("canvas"); g.width = g.height = 128; const q = g.getContext("2d"), k = q.createRadialGradient(64, 64, 0, 64, 64, 64); k.addColorStop(0, col); k.addColorStop(.45, col + "88"); k.addColorStop(1, col + "00"); q.fillStyle = k; q.fillRect(0, 0, 128, 128); }
   const c = v.c, z = v.z, was = c.globalCompositeOperation; c.globalAlpha = a; c.globalCompositeOperation = "screen"; c.drawImage(g, v.X(x - r), v.Y(y - r * sy), 2 * r * z, 2 * r * sy * z); c.globalAlpha = 1; c.globalCompositeOperation = was;
 }
 const shade = (v, x, y, w, a = .3) => { v.c.fillStyle = `rgba(40,10,80,${a})`; v.c.beginPath(); v.c.ellipse(v.X(x), v.Y(y), w * v.z, w * .42 * v.z, 0, 0, 7); v.c.fill(); };
 function turned(v, n, x, y, r, a, sy = 1) { const p = v.img("gx-" + n); if (!p.ok) return; const c = v.c, z = v.z; c.save(); c.translate(v.X(x), v.Y(y)); c.scale(z, z * sy); c.rotate(a); c.drawImage(p.im, -r, -r, 2 * r, 2 * r); c.restore(); }
-let small = null; // the sky for the little map, kept at its own size
+let small = null; // the little map without anybody on it, painted once at the size it shows: its outlines are slow to draw
+function little(sky, w, h, scale, r, z) {
+  const k = document.createElement("canvas"), c = k.getContext("2d"); k.width = w; k.height = h; c.scale(scale, scale); w /= scale; h /= scale; c.beginPath(); c.roundRect(0, 0, w, h, r); c.fillStyle = "#2b1470"; c.fill(); c.clip(); c.drawImage(sky, 0, 0, w, h); c.lineJoin = "round";
+  for (const q of Object.values(WORLDS)) { c.beginPath(); q.line.forEach((p, i) => c[i ? "lineTo" : "moveTo"]((p[0] + 50) * z, (p[1] + 10) * z)); c.closePath(); c.globalAlpha = .6; c.fillStyle = q.glow; c.fill(); c.globalAlpha = 1; c.lineWidth = r * .42; c.strokeStyle = CREAM; c.stroke(); } return k;
+}
 // A wormhole, open by k (0 to 1).
 function wormhole(v, x, y, k, t, way = 1) { if (k <= .02) return; glow(v, x, y, 130 * k, "#4be8ff", .7); turned(v, "worm", x, y, 57 * k, way * t * 1.6); v.spr("gx-gate", x, y, 142 * k); }
 
 map.life = {
-  art, glow, wormhole,
+  art, glow, wormhole, forget() { glows = {}; small = null; }, // forget: the graphics chip lost its pictures
   back(v) {
     const { c, t, cam } = v, s = v.img("gx-sky");
     // The sky is further away than the worlds, so it moves less.
@@ -149,9 +153,8 @@ map.life = {
     const c = v.c; if (S.screen !== "game") return; const far = clamp((v.cam.z / v.least - 1.15) * 5);
     if (far < 1 && !["mgpick", "mghow", "mg", "mgres"].includes(S.phase)) { c.globalAlpha = 1 - far; for (const w in WORLDS) { const q = WORLDS[w]; v.words(q.name, q.x, q.y + 312, 52); } c.globalAlpha = 1; }
     if (far <= 0 || ["intro", "event", "stall"].includes(S.phase)) return; const w = r * 13.5, h = w * .625, x = r, y = r * 5.4, z = w / 2700, mx = q => x + (q + 50) * z, my = q => y + (q + 10) * z, s = v.img("gx-sky");
-    if (s.ok && !small) { small = document.createElement("canvas"); small.width = 320; small.height = 200; small.getContext("2d").drawImage(s.im, 0, 0, 320, 200); }
-    c.save(); c.globalAlpha = far; c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = "#2b1470"; c.fill(); c.save(); c.clip(); if (small) c.drawImage(small, x, y, w, h); c.lineJoin = "round";
-    for (const k in WORLDS) { c.beginPath(); WORLDS[k].line.forEach((p, i) => c[i ? "lineTo" : "moveTo"](mx(p[0]), my(p[1]))); c.closePath(); c.globalAlpha = far * .6; c.fillStyle = WORLDS[k].glow; c.fill(); c.globalAlpha = far; c.lineWidth = r * .42; c.strokeStyle = CREAM; c.stroke(); }
+    const scale = c.getTransform().a, wide = Math.round(w * scale); if (s.ok && (!small || small.width !== wide)) small = little(s.im, wide, Math.round(h * scale), scale, r, z);
+    c.save(); c.globalAlpha = far; if (small) c.drawImage(small, x, y, w, h); else { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = "#2b1470"; c.fill(); } c.save(); c.beginPath(); c.roundRect(x, y, w, h, r); c.clip(); c.lineJoin = "round";
     (S.booths || []).forEach(b => { const X = mx(N[b].x), Y = my(N[b].y); c.beginPath(); for (let i = 0; i < 10; i++) { const R = (i % 2 ? .42 : .92) * r, a = i * Math.PI / 5 - Math.PI / 2; c.lineTo(X + R * Math.cos(a), Y + R * Math.sin(a)); } c.closePath(); c.lineWidth = r * .3; c.strokeStyle = INK; c.stroke(); c.fillStyle = GOLD; c.fill(); });
     S.players.slice().sort((a, b) => (a === cur) - (b === cur)).forEach(p => { const n = v.spot(p) || N[p.at], X = mx(n.x), Y = my(n.y), R = r * (p === cur ? .8 : .58), im = v.img(`c-${p.char}-idle`); c.beginPath(); c.arc(X, Y, R, 0, 7); c.fillStyle = "#fff"; c.fill(); c.lineWidth = r * .16; c.strokeStyle = p === cur ? "#e2342d" : INK; c.stroke(); if (im.ok) c.drawImage(im.im, X - R * 1.25, Y - R * 1.4, R * 2.5, R * 2.5); });
     c.restore(); c.beginPath(); c.roundRect(x, y, w, h, r); c.lineWidth = r * .28; c.strokeStyle = INK; c.stroke(); c.restore();
