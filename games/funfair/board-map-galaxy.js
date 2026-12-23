@@ -93,8 +93,8 @@ map.aim = (a, b) => { const h = map.hop(a, b); return h ? Math.atan2(h.at(.2).y 
 
 /* ---------- what floats about ---------- */
 const bob = (t, p, k, T = 3.2) => Math.sin(t * TAU / T + p) * k, C = WORLDS.candy, I = WORLDS.ice, V = WORLDS.lava, HOLE = { x: 1300, y: 770 };
-// picture, x, y, width, where it is in its bob
-const DECO = [["p_ring", 1300, 150, 190, .3], ["p_green", 70, 790, 130, 1.4], ["p_lemon", 2560, 765, 190, 2.2], ["p_pink", 1290, 1395, 160, 3.1], ["p_band", 2520, 95, 120, 4], ["twin_b", 60, 95, 90, 5], ["rock", 1180, 1240, 54, .8], ["rock", 1455, 1250, 40, 2], ["rock", 1135, 300, 46, 3], ["rock", 1470, 420, 56, 4.2], ["rock", 280, 850, 44, 5], ["rock", 2380, 745, 48, 1], ["p_band", -60, 1330, 150, 2], ["p_pink", 2690, 1290, 130, 1]];
+// picture, x, y, width, where it is in its bob. They are drawn after the worlds, so keep them clear of the land.
+const DECO = [["p_ring", 1300, 150, 190, .3], ["p_green", 70, 790, 130, 1.4], ["p_lemon", 2560, 765, 190, 2.2], ["p_pink", 1290, 1395, 160, 3.1], ["p_band", 2520, 95, 120, 4], ["twin_b", 60, 95, 90, 5], ["rock", 1180, 1240, 54, .8], ["rock", 1425, 1250, 40, 2], ["rock", 1235, 345, 46, 3], ["rock", 1435, 575, 56, 4.2], ["rock", 280, 850, 44, 5], ["rock", 2380, 745, 48, 1], ["p_band", -60, 1330, 150, 2], ["p_pink", 2690, 1290, 130, 1]];
 const GATES = [[C.x + 200, C.y + 20, 1], [V.x + 170, V.y + 70, -1]];
 const art = ["sky", "blackhole", "worm", "gate", "ticketplanet", "market", "twin_a", "twin_b", "pad", "ship", "p_ring", "p_band", "p_green", "p_pink", "p_lemon", "rock", "candy", "ice", "lava", "jungle", "ufo"].map(n => "gx-" + n).concat(Object.values(map.look.spaces));
 
@@ -104,8 +104,9 @@ let glows = {}; function glow(v, x, y, r, col, a = 1, sy = 1) {
   if (!g) { g = glows[col] = document.createElement("canvas"); g.width = g.height = 128; const q = g.getContext("2d"), k = q.createRadialGradient(64, 64, 0, 64, 64, 64); k.addColorStop(0, col); k.addColorStop(.45, col + "88"); k.addColorStop(1, col + "00"); q.fillStyle = k; q.fillRect(0, 0, 128, 128); }
   const c = v.c, z = v.z, was = c.globalCompositeOperation; c.globalAlpha = a; c.globalCompositeOperation = "screen"; c.drawImage(g, v.X(x - r), v.Y(y - r * sy), 2 * r * z, 2 * r * sy * z); c.globalAlpha = 1; c.globalCompositeOperation = was;
 }
-const shade = (v, x, y, w, a = .3) => { v.c.fillStyle = `rgba(40,10,80,${a})`; v.c.beginPath(); v.c.ellipse(v.X(x), v.Y(y), w * v.z, w * .42 * v.z, 0, 0, 7); v.c.fill(); };
+const shade = (v, x, y, w, a = .3) => Fair.spot(v.c, `rgba(40,10,80,${a})`, v.X(x), v.Y(y), w * v.z, w * .42 * v.z);
 function turned(v, n, x, y, r, a, sy = 1) { const p = v.img("gx-" + n); if (!p.ok) return; const c = v.c, z = v.z; c.save(); c.translate(v.X(x), v.Y(y)); c.scale(z, z * sy); c.rotate(a); c.drawImage(p.im, -r, -r, 2 * r, 2 * r); c.restore(); }
+let light = null; // the beam over a ticket planet
 let small = null; // the little map without anybody on it, painted once at the size it shows: its outlines are slow to draw
 function little(sky, w, h, scale, r, z) {
   const k = document.createElement("canvas"), c = k.getContext("2d"); k.width = w; k.height = h; c.scale(scale, scale); w /= scale; h /= scale; c.beginPath(); c.roundRect(0, 0, w, h, r); c.fillStyle = "#2b1470"; c.fill(); c.clip(); c.drawImage(sky, 0, 0, w, h); c.lineJoin = "round";
@@ -115,16 +116,20 @@ function little(sky, w, h, scale, r, z) {
 function wormhole(v, x, y, k, t, way = 1) { if (k <= .02) return; glow(v, x, y, 130 * k, "#4be8ff", .7); turned(v, "worm", x, y, 57 * k, way * t * 1.6); v.spr("gx-gate", x, y, 142 * k); }
 
 map.life = {
-  art, glow, wormhole, forget() { glows = {}; small = null; }, // forget: the graphics chip lost its pictures
-  back(v) {
-    const { c, t, cam } = v, s = v.img("gx-sky");
+  art, glow, wormhole, forget() { glows = {}; small = light = null; }, // forget: the graphics chip lost its pictures
+  // The part that never moves by itself: the sky and the four worlds. board.js keeps it as one picture while the camera is still.
+  ground(v) {
+    const { c, cam } = v, s = v.img("gx-sky");
     // The sky is further away than the worlds, so it moves less.
     if (s.ok) { const w = s.im.width, k = Math.max(v.W / w, v.H / s.im.height) * (1.16 + .12 * clamp(cam.z / v.least - 1, 0, 2)), sw = w * k, sh = s.im.height * k, fx = clamp(cam.x / 2600), fy = clamp(cam.y / 1550); c.drawImage(s.im, -(sw - v.W) * fx, -(sh - v.H) * fy, sw, sh); } else { c.fillStyle = "#3a1c8a"; c.fillRect(0, 0, v.W, v.H); }
+    for (const w in WORLDS) { const { x, y } = WORLDS[w]; if (v.sees(x, y + 60, 680)) v.spr("gx-" + w, x - 680, y - 430, 1360, { ax: 0, ay: 0 }); } // each has its glow painted in
+  },
+  back(v) {
+    const { c, t } = v;
     glow(v, HOLE.x, HOLE.y, 330, "#ffb0e8", .35, .6); turned(v, "blackhole", HOLE.x, HOLE.y, 270, t * .5236, .62);
     for (const [q, x, y, w, p] of DECO) if (v.sees(x, y, w)) v.spr("gx-" + q, x, y + bob(t, p, 9, q === "rock" ? 2 : 4), w, { r: q === "rock" ? Math.sin(t * 1.57 + p) * .25 : bob(t, p + 1, .03, 4) });
-    for (const w in WORLDS) { const { x, y } = WORLDS[w]; if (v.sees(x, y + 60, 680)) v.spr("gx-" + w, x - 680, y - 430, 1360, { ax: 0, ay: 0 }); } // each has its glow painted in
     if (v.busy) return; // a fork's own arrows show the way then
-    for (const h of HOPS) for (let i = 0; i < 16; i++) { const u = (i + (t * 1.1) % 1) / 16, e = h.at(u), x = v.X(e.x), y = v.Y(e.y); if (x < 0 || x > v.W || y < 0 || y > v.H) continue; c.globalAlpha = .9 * Math.min(1, u * 6, (1 - u) * 5); c.fillStyle = h.tint; c.beginPath(); c.arc(x, y, 6.5 * v.z, 0, 7); c.fill(); } c.globalAlpha = 1;
+    for (const h of HOPS) for (let i = 0; i < 16; i++) { const u = (i + (t * 1.1) % 1) / 16, e = h.at(u), x = v.X(e.x), y = v.Y(e.y); if (x < 0 || x > v.W || y < 0 || y > v.H) continue; c.globalAlpha = .9 * Math.min(1, u * 6, (1 - u) * 5); Fair.spot(c, h.tint, x, y, 6.5 * v.z); } c.globalAlpha = 1;
   },
   // [how far down the screen it stands, draw it]
   stand(v, S) {
@@ -140,12 +145,12 @@ map.life = {
   twin(v, k, q) { shade(v, q.x, I.y + 50 + Math.sin(q.a) * 30, 26, .2); v.spr(k ? "gx-twin_b" : "gx-twin_a", q.x, q.y, 74 + 8 * Math.sin(q.a)); },
   // The rocket under somebody who's flying, with its flames. q: { x, y, r }, h: which flight, u: how far along
   ship(v, h, u, q) {
-    const c = v.c, t = v.t; for (let i = 20; i > 0; i--) { const g = h.at(clamp(u - .035 - i * .012)), j = (i * 7 + Math.floor(t * 20) * 3) % 5 - 2; c.globalAlpha = (1 - i / 21) * .85 * clamp(u * 8); c.fillStyle = i < 6 ? "#fff3b0" : i < 12 ? "#ffb52e" : "#ff5fb0"; c.beginPath(); c.arc(v.X(g.x + j * 2), v.Y(g.y + j * 2.5), (20 - i * .6) * v.z, 0, 7); c.fill(); } c.globalAlpha = 1; v.spr("gx-ship", q.x, q.y, 112, { r: q.r });
+    const c = v.c, t = v.t; for (let i = 20; i > 0; i--) { const g = h.at(clamp(u - .035 - i * .012)), j = (i * 7 + Math.floor(t * 20) * 3) % 5 - 2; c.globalAlpha = (1 - i / 21) * .85 * clamp(u * 8); Fair.spot(c, i < 6 ? "#fff3b0" : i < 12 ? "#ffb52e" : "#ff5fb0", v.X(g.x + j * 2), v.Y(g.y + j * 2.5), (20 - i * .6) * v.z); } c.globalAlpha = 1; v.spr("gx-ship", q.x, q.y, 112, { r: q.r });
   },
   // The ticket planet: a beam of light down to its space, so it shows from anywhere.
   booth(v, n, a, up) {
-    const c = v.c, z = v.z, x = n.x, y = n.y, t = v.t; if (!v.sees(x, y - 150, 330)) return; const yy = y - 34 - up + bob(t, x, 8), g = c.createLinearGradient(0, v.Y(y), 0, v.Y(y - 430)); g.addColorStop(0, "rgba(255,214,90,.75)"); g.addColorStop(1, "rgba(255,214,90,0)");
-    c.save(); c.globalAlpha = clamp(a) * clamp(1 - up / 200); c.globalCompositeOperation = "screen"; c.fillStyle = g; c.beginPath(); c.moveTo(v.X(x - 48), v.Y(y)); c.lineTo(v.X(x - 105), v.Y(y - 430)); c.lineTo(v.X(x + 105), v.Y(y - 430)); c.lineTo(v.X(x + 48), v.Y(y)); c.fill(); c.restore();
+    const c = v.c, z = v.z, x = n.x, y = n.y, t = v.t; if (!v.sees(x, y - 150, 330)) return; const yy = y - 34 - up + bob(t, x, 8); if (!light) { light = document.createElement("canvas"); light.width = 420; light.height = 860; const q = light.getContext("2d"), g = q.createLinearGradient(0, 860, 0, 0); g.addColorStop(0, "rgba(255,214,90,.75)"); g.addColorStop(1, "rgba(255,214,90,0)"); q.fillStyle = g; q.beginPath(); q.moveTo(114, 860); q.lineTo(0, 0); q.lineTo(420, 0); q.lineTo(306, 860); q.fill(); }
+    c.save(); c.globalAlpha = clamp(a) * clamp(1 - up / 200); c.globalCompositeOperation = "screen"; c.drawImage(light, v.X(x - 105), v.Y(y - 430), 210 * z, 430 * z); c.restore();
     glow(v, x, yy - 60, 190, "#ffd75a", (.55 + .1 * Math.sin(t * 3)) * clamp(a)); shade(v, x, y + 6, 58); v.spr("gx-ticketplanet", x, yy, 176, { ay: 1, a });
   },
   // Names of the worlds when the whole galaxy is showing, and a little map in the corner when it isn't. r: a size that suits the screen.
