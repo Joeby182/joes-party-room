@@ -100,7 +100,7 @@ if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]!='map':
         for i,c in enumerate((R,B,G,V,P)): a=i*1.2566+.4; b=snap(); waltzcar(c); grp(b,(1.75*math.cos(a),1.75*math.sin(a),.12),(0,0,math.degrees(a)+90),.62)
     def kiosk(c,c2,name,top=None):
         box((0,0,.5),(1.5,1,1),stripes(c,c2,3,'x'),bev=.04); box((0,-.1,1.02),(1.7,1.2,.09),wood(),bev=.03); [cyl((s*.7,y,1.45),.05,.9,mat(C),bev=0) for s in(-1,1) for y in(-.45,.4)]; box((0,.4,1.4),(1.4,.05,.8),mat('#4a2352',.8)); box((0,-.05,2.0),(1.8,1.35,.1),stripes(c,c2,3,'x'),rot=(14,0,0),bev=.03)
-        box((0,-.62,2.12),(1.5,.08,.36),mat(N,.4,.4),bev=.05); text(name,.24,mat('#ffffff',.4,.3),(0,-.68,2.12),font=FONT)
+        box((0,-.74,2.0),(1.6,.09,.52),mat(N,.6,.1),rot=(-42,0,0),bev=.05); box((0,-.71,1.97),(1.72,.07,.64),gold(),rot=(-42,0,0),bev=.05); text(name,.4,mat('#fff3d6',.8,0),(0,-.78,2.045),(48,0,0),.004,FONT)
         if top: b=snap(); top[0](); grp(b,(0,.1,2.25),None,top[1])
     def booth():
         """The golden ticket booth. It moves from space to space, so it is its own picture."""
@@ -167,6 +167,11 @@ if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]!='map':
         """The bottom of the picture, y 940 to 1090. lifepack.py joins it on."""
         reset(); setup(int(os.environ.get('SM','22'))); S.render.film_transparent=False; scene(); sun(); cam((0,-.45*SE,-.45*CE),16,ELEV,0,dist=40)
         r=S.render; r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=0,1,0,150/1090; os.makedirs(os.path.join(OUT,'life'),exist_ok=True); render('life/skirt',3200,2180)
+    def signs():
+        """Only the three food stalls, to paste over a finished picture at twice the map's size."""
+        reset(); setup(int(os.environ.get('SM','40'))); S.render.film_transparent=False; S.render.use_persistent_data=True; scene(); sun(); cam((0,0,0),16,ELEV,0,dist=40); r=S.render; r.use_border=r.use_crop_to_border=True
+        for k,(x,y,w,h) in SIGNS.items(): r.border_min_x,r.border_max_x,r.border_max_y,r.border_min_y=x/1600,(x+w)/1600,1-y/1000,1-(y+h)/1000; render('life/sign_'+k,3200,2000)
+    SIGNS=dict(floss=(690,640,140,180),ices=(980,310,130,170),pies=(210,360,130,170))
     def picture():
         reset(); setup(int(os.environ.get('SM','8'))); S.render.film_transparent=False; scene(); sun(); cam((0,0,0),16,ELEV,0,dist=40); Q=float(os.environ.get('Q','.5'))
         dg=bpy.context.evaluated_depsgraph_get(); dg.update(); d=Vector((0,-CE,SE))
@@ -231,6 +236,7 @@ if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]!='map':
     if 'life' in sys.argv: life(sys.argv[2:])
     if 'movers' in sys.argv: movers()
     if 'skirt' in sys.argv: skirt()
+    if 'signs' in sys.argv: signs()
     if 'picture' in sys.argv: picture()
     if 'spaces' in sys.argv:
         sm=int(os.environ.get('SM','32'))
