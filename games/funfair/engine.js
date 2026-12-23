@@ -219,10 +219,11 @@ window.Fair = (function () {
     function shade(hex, f) { const n = parseInt(hex.slice(1), 16), q = v => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f); return `rgb(${q(n >> 16)},${q(n >> 8 & 255)},${q(n & 255)})`; }
 
     function size() {
-      const b = canvas.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2.5); if (!b.width || !b.height) return;
+      // No more dots than a phone has: a tablet's big screen would otherwise be twice the drawing, and cheap ones can't keep up.
+      const b = canvas.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2.5, 975 / b.width) * sharp; if (!b.width || !b.height) return;
       canvas.width = Math.round(b.width * d); canvas.height = Math.round(b.height * d); k = canvas.width / W; H = canvas.height / k; g.top = (opts.safeTop || 0) * W / b.width + 62; if (live.size) live.size();
     }
-    let resultSent = false;
+    let sharp = 1, slow = 0, resultSent = false;
     function end() {
       phase = "over"; clock = 0; timers = []; own = null; urgent = -1; if (live.stop) live.stop(); fx("klaxon"); buzz(120);
     }
@@ -265,7 +266,14 @@ window.Fair = (function () {
       if (tm) { const x = 62, w = 200, f = clamp(tm.left / tm.total), low = tm.left <= 5; g.card(x, top + 4, w, 28, { r: 14, lw: 3 }); if (f > .02) { c.fillStyle = low ? RED : f < .4 ? GOLD : GREEN; g.rr(x + 5, top + 9, Math.max(18, (w - 10) * f), 18, 9); c.fill(); } g.text(Math.ceil(tm.left), x + w / 2, top + 19, 18, { line: 5, drop: 0 }); }
       if (!def.noScore) { const s = String(Math.round(g.score)), w = Math.max(74, 34 + s.length * 17); g.card(W - w - 10, top, w, 38, { col: GOLD, r: 19, lw: 3 }); g.text(s, W - 10 - w / 2, top + 20, 24 * (1 + scoreBump * .25), { line: 5, drop: 0 }); }
     }
-    function frame(now) { if (dead) return; const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; step(dt); draw(); raf = requestAnimationFrame(frame); }
+    // Small steps, but as many as it takes: on a slow tablet the game must still run at the same speed as on everyone else's phone.
+    function frame(now) {
+      if (dead) return; const gone = Math.max(0, (now - last) / 1000 || 0); last = now;
+      for (let left = Math.min(.4, gone); left > 0 && !dead; left -= .05) step(Math.min(.05, left));
+      if (dead) return; draw(); raf = requestAnimationFrame(frame);
+      // Still struggling after a second or so: draw it a bit less sharply.
+      slow = gone > .045 && gone < .4 ? slow + gone : Math.max(0, slow - gone); if (slow > 1.2 && sharp > .5) { sharp *= .75; slow = 0; size(); }
+    }
 
     /* fingers */
     const at = e => { const b = canvas.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width * W, y: (e.clientY - b.top) / b.height * H, id: e.pointerId, t: e.timeStamp / 1000 }; };
@@ -283,7 +291,7 @@ window.Fair = (function () {
     size(); live = def.make(g) || {}; if (snd && opts.music !== false) snd.ambience(def.music || "ff-jolly");
     last = performance.now(); if (!opts.manual) raf = requestAnimationFrame(frame);
     return {
-      g, step, draw, get phase() { return phase; }, get live() { return live; },
+      g, step, draw, size, get phase() { return phase; }, get live() { return live; },
       stop() { dead = true; cancelAnimationFrame(raf); if (live.stop) live.stop(); if (snd) snd.ambience(null); evs.forEach(([n, f]) => canvas.removeEventListener(n, f)); canvas.removeEventListener("touchstart", hush); canvas.removeEventListener("contextmenu", hush); removeEventListener("resize", size); },
     };
   }

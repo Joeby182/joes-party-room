@@ -8,13 +8,26 @@ const RIM = { token: "#2f8df5", bin: "#e2342d", helter: "#ff8a1f", wheel: "#8e4b
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, io = t => { t = clamp(t); return t * t * (3 - 2 * t); }, back = t => { t = clamp(t) - 1; return 1 + t * t * (2.7 * t + 1.7); };
 return function (canvas, map) {
   const c = canvas.getContext("2d"), PH = map.ph || map.h, N = map.nodes, R = FairRules, crew = Fair.actors(c, () => null), pic = Fair.pic, HIGH = 96;
+  const trail = FairTrail(map), view = { X: x => X(x), Y: y => Y(y), img: pic, tall: () => HIGH * 1.17 * cam.z * bigger(), get z() { return cam.z; }, get W() { return W; }, get H() { return H; } }; // board-route.js: the way to the ticket booths
   let W = 1, H = 1, dpr = 1, pad = { top: 0, bottom: 0 }, cam = null, aim = null, tour = 0, t = 0, floats = [], bits = [], shake = 0, spots = {}, hold = null;
   Object.entries(N).forEach(([id, n]) => { n.id = id; });
   const ART = ["board", "booth", "token", "ticket", "pz_banana", "balloon_red", "tent_red", "cup_red", ...Object.values(R.ITEMS).map(i => i.pic), ...Object.keys(RIM).map(k => "sp-" + k), ...Object.values(FACE)];
 
-  let sharp = 2, slow = 0; // a TV stick that can't keep up gets a slightly softer picture rather than a jerky one
-  function pace(dt) { if (document.hidden || t < 4) return; slow = Math.max(0, slow + (dt > .034 ? 1 : -1.5)); if (slow > 60 && sharp > .75) { sharp = Math.max(.75, Math.min(sharp, window.devicePixelRatio || 1) * .75); slow = 0; size(); } }
-  function size() { const b = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, sharp); W = Math.max(1, b.width); H = Math.max(1, b.height); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+  // A TV that can't manage 30 pictures a second gets a slightly softer one rather than a jerky one. It is judged on two seconds at a time.
+  // If even the softest is no quicker, the drawing wasn't the trouble, so the sharp one comes back.
+  const SHARP = [2, 1.5, 1.15, .85]; let level = 0, sum = 0, count = -30, first = null;
+  function relevel(l) { level = l; size(); count = -20; sum = 0; }
+  function pace(dt) {
+    if (document.hidden || t < 4 || first === false || ++count <= 0) return; sum += dt; if (count < 60) return; const gap = sum / count; count = sum = 0;
+    if (gap < .0345) { first = null; return; } if (!first) first = { gap, level };
+    let l = level + 1; while (l < SHARP.length && SHARP[l] >= (window.devicePixelRatio || 1)) l++;
+    if (l < SHARP.length) return relevel(l); const back = gap > first.gap * .9 && first.level !== level ? first.level : -1; first = false; if (back >= 0) relevel(back);
+  }
+  // Pictures the board uses are unpacked once and kept. Left to itself the browser throws big ones away and unpacks them again mid-game, which shows as a jerk.
+  function steady(p) { if (!p || !p.ok || p.steady || !window.createImageBitmap) return; p.steady = true; createImageBitmap(p.im).then(b => { p.im = b; }).catch(() => {}); }
+  const POSES = ["idle", "blink", "walk", "bw", "cheer", "happy", "sad", "fly", "go"], had = {};
+  const fetchAll = names => names.forEach(n => { const p = pic(n); p.done.then(() => steady(p)); });
+  function size() { const b = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, SHARP[level]); W = Math.max(1, b.width); H = Math.max(1, b.height); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
   addEventListener("resize", size); size();
 
   /* the camera: x,y is the middle of the view, z is screen pixels per map unit */
@@ -23,6 +36,7 @@ return function (canvas, map) {
   function close(x, y, tall = 510) { return { x, y, z: Math.max(least() * 1.02, viewH() / tall) }; }
   // Never show past the edge of the picture. up and dn: how much of the map is above and below the middle.
   function fence(q) { const hw = W / 2 / q.z, up = (pad.top + viewH() / 2) / q.z, dn = (pad.bottom + viewH() / 2) / q.z; return { x: hw * 2 >= map.w - .5 ? map.w / 2 : clamp(q.x, hw, map.w - hw), y: up + dn >= PH - .5 ? up + (PH - up - dn) / 2 : clamp(q.y, up, PH - dn), z: q.z }; }
+  const bigger = () => 1.35 - .35 * clamp((cam.z / least() - 1) / .5); // people are drawn bigger when the whole map is showing
   const X = x => (x - cam.x) * cam.z + W / 2, Y = y => (y - cam.y) * cam.z + pad.top + viewH() / 2;
 
   // The two rides people go on, where they are in the picture.
@@ -76,7 +90,8 @@ return function (canvas, map) {
     if (["order", "round", "mgpick", "mghow", "mg", "mgres", "duel", "duelres", "cash", "award"].includes(S.phase)) return wide();
     if (S.phase === "booth") { const a = N[d.from], b = N[d.to], g = io((f - .3) / .35); return close(lerp(a.x, b.x, g), lerp(a.y, b.y, g) - 40, 600 + Math.sin(clamp((f - .3) / .35) * 3.14) * 260); }
     if (S.phase === "item" && d.on && spots[d.on]) return f < .3 ? close(q.x, q.y - 40) : close(spots[d.on].x, spots[d.on].y - 40);
-    if (S.phase === "fork" && q) { const w = d.ways.map(o => N[o.id]); return close((q.x * 2 + w[0].x + w[1].x) / 4, (q.y * 2 + w[0].y + w[1].y) / 4 - 20, 520); }
+    if (S.phase === "fork" && q) { // far enough back to see both ways, and all of the way to the nearest booth
+      const b = trail.box(S, cur), r = Math.min(W / 64, H / 48), top = r * 9 - pad.top, bot = r * 10 - pad.bottom, z = clamp(Math.min(W / (b.x1 - b.x0), (viewH() - top - bot) / (b.y1 - b.y0)), least(), viewH() / 520); return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 + (bot - top) / 2 / z, z }; }
     if (S.phase === "slide" && q) return close(q.x, q.y, f > .2 && f < .68 ? 430 : 640);
     if (S.phase === "wheel" && f > .27) return f < .8 ? close(WHEEL.x, WHEEL.y + 120, 560) : wide();
     return q ? close(q.x, q.y - 40 - q.up * .5, S.phase === "ticket" ? 430 : 560) : wide();
@@ -84,8 +99,19 @@ return function (canvas, map) {
 
   /* pictures */
   function spr(name, x, y, w, o = {}) { const p = pic(name); if (!p.ok) return false; const h = w * p.im.height / p.im.width; c.save(); c.translate(X(x), Y(y)); if (o.r) c.rotate(o.r); c.scale((o.fx ? -1 : 1) * cam.z * (o.sx || 1), cam.z * (o.sy || 1)); if (o.a != null) c.globalAlpha = clamp(o.a); c.drawImage(p.im, -w * (o.ax == null ? .5 : o.ax), -h * (o.ay == null ? .5 : o.ay), w, h); c.restore(); return true; }
-  function words(s, x, y, size, col = "#fff", o = {}) { const k = o.flat ? 1 : cam.z; c.font = `400 ${size * k}px Chango,system-ui`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round"; c.lineWidth = size * k * .26; c.strokeStyle = o.edge || INK; const px = o.flat ? x : X(x), py = o.flat ? y : Y(y); c.strokeText(s, px, py); c.strokeText(s, px, py + size * k * .07); c.fillStyle = col; c.fillText(s, px, py); }
+  // Outlined words are slow to draw, so each is painted once and then used like a picture. fs: the size wanted, in screen pixels. make(q, size) paints it; box(size) says how big it is.
+  const signs = new Map(); let fonts = 0; if (document.fonts) document.fonts.addEventListener("loadingdone", () => { fonts++; signs.clear(); });
+  canvas.addEventListener("contextrestored", () => signs.clear());
+  function sign(id, fs, x, y, box, make) {
+    const s = Math.max(16, Math.pow(2, Math.ceil(Math.log2(fs * dpr) * 2) / 2)), key = id + "|" + s; let g = signs.get(key);
+    if (!g) { g = document.createElement("canvas"); const [w, h] = box(s); g.width = Math.ceil(w); g.height = Math.ceil(h); const q = g.getContext("2d"); q.translate(g.width / 2, g.height / 2); q.textAlign = "center"; q.textBaseline = "middle"; make(q, s); if (signs.size > 90) signs.delete(signs.keys().next().value); signs.set(key, g); }
+    const k = fs / s; c.drawImage(g, x - g.width * k / 2, y - g.height * k / 2, g.width * k, g.height * k);
+  }
+  const wide1 = {}; function width(s, font) { const k = fonts + font + s; if (wide1[k] == null) { c.font = font.replace("SIZE", "100px"); wide1[k] = c.measureText(s).width / 100; } return wide1[k]; }
+  const HEAD = "400 SIZE Chango,system-ui", BODY = '800 SIZE "Baloo 2",system-ui';
+  function words(s, x, y, size, col = "#fff") { s = String(s); if (!s) return; sign(s + col, size * cam.z, X(x), Y(y), f => [width(s, HEAD) * f + f * .4, f * 1.9], (q, f) => { q.font = HEAD.replace("SIZE", f + "px"); q.lineJoin = "round"; q.lineWidth = f * .26; q.strokeStyle = INK; q.strokeText(s, 0, 0); q.strokeText(s, 0, f * .07); q.fillStyle = col; q.fillText(s, 0, 0); }); }
   function space(n) {
+    if (Math.abs(X(n.x) - W / 2) > W / 2 + 60 * cam.z || Y(n.y) < -60 * cam.z || Y(n.y) > H + 60 * cam.z) return;
     if (spr("sp-" + n.type, n.x, n.y, 84)) return; const z = cam.z, x = X(n.x), y = Y(n.y);
     c.fillStyle = "rgba(20,24,70,.25)"; c.beginPath(); c.ellipse(x, y + 8 * z, 42 * z, 31 * z, 0, 0, 7); c.fill(); c.fillStyle = INK; c.beginPath(); c.ellipse(x, y + 3 * z, 41 * z, 30 * z, 0, 0, 7); c.fill(); c.fillStyle = RIM[n.type]; c.beginPath(); c.ellipse(x, y, 39 * z, 28 * z, 0, 0, 7); c.fill(); c.fillStyle = CREAM; c.beginPath(); c.ellipse(x, y, 28 * z, 20 * z, 0, 0, 7); c.fill();
     const p = pic(FACE[n.type]); if (p.ok) { const a = p.im.width / p.im.height, w = a > 1 ? 34 : 34 * a; spr(FACE[n.type], n.x, n.y, w); }
@@ -102,7 +128,7 @@ return function (canvas, map) {
   }
 
   const api = {
-    art: ART, clear() { floats = []; bits = []; }, get wide() { return least(); }, inset(top, bottom) { pad = { top, bottom }; }, cut() { cam = null; }, size,
+    clear() { floats = []; bits = []; }, get wide() { return least(); }, inset(top, bottom) { pad = { top, bottom }; }, cut() { cam = null; }, size,
     say(what, d) { // little reactions, on top of what the phases already show
       if (what === "tokens") { const q = spots[d.id]; if (q) floats.push({ id: d.id, s: (d.n > 0 ? "+" : "\u2212") + Math.abs(d.n), col: d.n > 0 ? "#fff" : "#ffb0a8", t: 0, k: Math.min(3, floats.filter(f => f.id === d.id && f.t < .5).length) }); if (q && d.n > 0) burst(q.x, q.y - 60, [GOLD, "#fff"], Math.min(20, 6 + d.n)); }
       else if (what === "shield") { const q = spots[d.id]; if (q) floats.push({ id: d.id, s: "Lucky Duck!", col: GOLD, t: 0, k: 1 }); }
@@ -111,18 +137,18 @@ return function (canvas, map) {
       else if (what === "hit") shake = 12; else if (what === "slip") shake = 8;
     },
     frame(S, left, dt) {
-      t += dt; if (dt) pace(dt); crew.tick(dt); crew.begin(); const { f, d, cur } = place(S, left, dt), want = fence(look(S, f, d, cur)); if (!cam) cam = want; const g = 1 - Math.pow(S.phase === "step" ? .02 : .05, dt); cam = fence({ x: lerp(cam.x, want.x, g), y: lerp(cam.y, want.y, g), z: Math.exp(lerp(Math.log(cam.z), Math.log(want.z), g)) });
+      t += dt; if (dt) pace(dt); for (const p of S.players) if (!had[p.char]) { had[p.char] = 1; fetchAll(POSES.map(q => `c-${p.char}-${q}`)); }
+      crew.tick(dt); crew.begin(); const { f, d, cur } = place(S, left, dt), want = fence(look(S, f, d, cur)); if (!cam) cam = want; const g = 1 - Math.pow(S.phase === "step" ? .02 : .05, dt); cam = fence({ x: lerp(cam.x, want.x, g), y: lerp(cam.y, want.y, g), z: Math.exp(lerp(Math.log(cam.z), Math.log(want.z), g)) });
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; if (shake > .2) { c.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= Math.pow(.02, dt); }
       if (window.FairLife) FairLife.spin = S.phase === "wheel" && f > .4 && f < .8 ? 8 : 1;
       const b = pic("board"); if (b.ok) c.drawImage(b.im, X(0), Y(0), map.w * cam.z, PH * cam.z); else { c.fillStyle = "#6cc250"; c.fillRect(0, 0, W, H); paths(); }
       if (b.ok && window.FairLife) { c.save(); c.translate(X(0), Y(0)); c.scale(cam.z, cam.z); FairLife.draw(c, t); c.restore(); } // board-life.js: rides that turn, ducks that swim
       Object.values(N).forEach(space);
       if (S.screen === "game") Object.keys(S.traps).forEach(id => { const n = N[id]; spr("pz_banana", n.x + 16, n.y - 6, 44, { r: Math.sin(t * 2) * .06 }); });
-      // which way? big arrows on the ground
-      if (S.phase === "fork" && cur) { const a = N[cur.at]; d.ways.forEach((w, i) => { const n = N[w.id], ang = Math.atan2(n.y - a.y, n.x - a.x), k = 1 + Math.sin(t * 6) * .08, x = X(a.x + (n.x - a.x) * .62), y = Y(a.y + (n.y - a.y) * .62), s = 34 * cam.z * k; c.save(); c.translate(x, y); c.rotate(ang); c.beginPath(); c.moveTo(-s, -s * .45); c.lineTo(s * .1, -s * .45); c.lineTo(s * .1, -s); c.lineTo(s * 1.2, 0); c.lineTo(s * .1, s); c.lineTo(s * .1, s * .45); c.lineTo(-s, s * .45); c.closePath(); c.lineJoin = "round"; c.lineWidth = 12 * cam.z; c.strokeStyle = INK; c.stroke(); c.fillStyle = i ? "#2f8df5" : RED; c.fill(); c.restore(); }); }
-      // everything that stands up, furthest away first. People are drawn a third bigger (far) when the whole map is showing.
+      trail.draw(c, view, S, cur, t);
+      // everything that stands up, furthest away first. 
       const list = []; if (S.screen === "game" && S.booths) { const hop = S.phase === "booth"; S.booths.forEach(id => { if (hop && id === d.to) return; list.push([N[id].y - 24, () => booth(id)]); }); if (hop) { const g1 = clamp(f / .3), g2 = clamp((f - .62) / .22); if (g1 < 1) list.push([N[d.from].y - 24, () => booth(d.from, 1 - g1 * g1, g1 * g1 * 260, false)]); if (g2 > 0) list.push([N[d.to].y - 24, () => booth(d.to, g2 * 3, (1 - back(g2)) * 220, g2 >= 1)]); } }
-      if (S.screen === "game") for (const p of S.players) { const q = spots[p.id]; list.push([q.y + (q.air ? 600 : cur === p ? 36 : 0), () => { if (q.back) return; const x = X(q.x), y = Y(q.y), far = 1.35 - .35 * clamp((cam.z / least() - 1) / .5), z = cam.z * far, h = HIGH * 1.17 * z * q.size; if (!q.air) { c.fillStyle = "rgba(20,24,70,.28)"; c.beginPath(); c.ellipse(x, y, 30 * z * (1 - q.up / 600), 10 * z * (1 - q.up / 600), 0, 0, 7); c.fill(); }
+      if (S.screen === "game") for (const p of S.players) { const q = spots[p.id]; list.push([q.y + (q.air ? 600 : cur === p ? 36 : 0), () => { if (q.back) return; const x = X(q.x), y = Y(q.y), z = cam.z * bigger(), h = HIGH * 1.17 * z * q.size; if (!q.air) { c.fillStyle = "rgba(20,24,70,.28)"; c.beginPath(); c.ellipse(x, y, 30 * z * (1 - q.up / 600), 10 * z * (1 - q.up / 600), 0, 0, 7); c.fill(); }
         if (cur === p && S.screen === "game" && ["turn", "fork", "stall", "target", "pickn", "versus"].includes(S.phase)) { c.strokeStyle = GOLD; c.lineWidth = 5 * z; c.beginPath(); c.ellipse(x, y, (38 + Math.sin(t * 5) * 4) * z, (15 + Math.sin(t * 5) * 1.6) * z, 0, 0, 7); c.stroke(); }
         if (q.with) spr(q.with, q.x + 6, q.y - q.up - 108, 74, { ay: 1, r: Math.sin(t * 2) * .06 });
         const o = { h, ay: .925, key: p.id, r: q.r || 0, a: p.on || FairRules.isBot(p.id) ? 1 : .55 }; if (q.mode === "walk" || q.mode === "bw") { o.phase = q.ph; o.fx = q.mode === "walk" && q.dir < 0; } o.sy = q.squash * (p.slow && S.phase !== "item" ? .82 : 1); if (o.sy < 1) o.sx = 1 + (1 - o.sy) * .5; if (S.phase === "tent" && cur === p && f > .28) return;
@@ -135,16 +161,17 @@ return function (canvas, map) {
         if (S.phase === "turn" || S.phase === "pickn") { const n = d.dice || 1; for (let i = 0; i < n; i++) die(q.x + (i - (n - 1) / 2) * 78, top + Math.sin(t * 4 + i) * 5, 1 + Math.floor((t * 14 + i * 3) % (i ? 6 : cur.slow ? 3 : 10)), true, i ? GOLD : "#fff"); }
         else if (S.phase === "dice") { const l = d.dice; if (l.length > 1 && f > .45) die(q.x, top - 6, d.n, false, "#fff", 66 + 26 * back((f - .45) * 5)); else l.forEach((n, i) => die(q.x + (i - (l.length - 1) / 2) * 78, top - Math.sin(clamp(f * 5) * 3.14) * 30, n, false, i ? GOLD : "#fff", l.length > 1 ? 66 : 66 + 26 * back(f * 4))); }
         else if (S.phase === "step") words(d.left + (f < .5 ? 1 : 0) || "", q.x, top + 18, 54); }
-      sky(); props(S, f, d, cur);
+      sky(); props(S, f, d, cur); trail.signs(c, view, S, cur, t, fn => { const now = cam; cam = want; fn(); cam = now; });
       for (const p of bits) { p.t += dt; p.vy += 620 * dt; p.x += p.vx * dt; p.y += p.vy * dt; c.globalAlpha = clamp((p.life - p.t) * 3); c.fillStyle = p.col; c.beginPath(); c.arc(X(p.x), Y(p.y), p.r * cam.z, 0, 7); c.fill(); } bits = bits.filter(p => p.t < p.life); c.globalAlpha = 1;
       for (const q of floats) { q.t += dt; const s = spots[q.id]; if (!s || q.t < 0) continue; c.globalAlpha = clamp((1.7 - q.t) * 3); words(q.s, s.x, s.y - s.up - HIGH - 20 - q.k * 40 - io(q.t) * 46, (q.small ? 26 : 44) * back(q.t * 5) + .1, q.col); } floats = floats.filter(q => q.t < 1.7); c.globalAlpha = 1;
     },
   };
   // A bit of weather: cloud shadows crossing the grass, and now and then somebody lets go of a balloon.
-  const shade = document.createElement("canvas"), loose = []; shade.width = shade.height = 128; { const q = shade.getContext("2d"), g = q.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, "rgba(16,40,70,.2)"); g.addColorStop(.6, "rgba(16,40,70,.13)"); g.addColorStop(1, "rgba(16,40,70,0)"); q.fillStyle = g; q.fillRect(0, 0, 128, 128); }
+  const shade = document.createElement("canvas"), loose = []; shade.width = 188; shade.height = 64; { const q = shade.getContext("2d"), g = q.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, "rgba(16,40,70,.2)"); g.addColorStop(.6, "rgba(16,40,70,.13)"); g.addColorStop(1, "rgba(16,40,70,0)"); q.fillStyle = g; // one cloud: three puffs, a quarter of life size
+    [[0, 0, 420], [190, 40, 360], [-170, 50, 330]].forEach(([x, y, w]) => { q.setTransform(w / 512, 0, 0, w / 1024, (x - w / 2 + 335) / 4, (y - w / 4 + 105) / 4); q.fillRect(0, 0, 128, 128); }); }
   let nextLoose = 6;
   function sky() {
-    for (let i = 0; i < 3; i++) { const x = ((t * (9 + i * 3) + i * 960) % 2900) - 400, y = 220 + i * 390; [[0, 0, 420], [190, 40, 360], [-170, 50, 330]].forEach(([dx, dy, w]) => c.drawImage(shade, X(x + dx - w / 2), Y(y + dy - w / 4), w * cam.z, w * .5 * cam.z)); }
+    for (let i = 0; i < 3; i++) { const x = ((t * (9 + i * 3) + i * 960) % 2900) - 400, y = 220 + i * 390; c.drawImage(shade, X(x - 335), Y(y - 105), 752 * cam.z, 256 * cam.z); }
     if (t > nextLoose) { nextLoose = t + 9 + Math.random() * 14; loose.push({ x: 150 + Math.random() * 1300, y: 300 + Math.random() * 600, t: 0, n: ["balloon_red", "balloon_blue", "balloon_yellow", "balloon_pink"][Math.floor(Math.random() * 4)] }); }
     for (let i = loose.length - 1; i >= 0; i--) { const q = loose[i]; q.t += 1 / 60; const up = q.t * q.t * 16 + q.t * 34; if (up > 1100) { loose.splice(i, 1); continue; } spr(q.n, q.x + Math.sin(q.t * 1.3) * 22, q.y - up, 46 + up * .03, { ay: 1, r: Math.sin(q.t * 1.3) * .12, a: q.t * 2 }); }
   }
@@ -169,8 +196,12 @@ return function (canvas, map) {
     } else if (S.phase === "bought") { const it = R.ITEMS[d.item]; glow(q.x, head - 44, 130 * back(f / .2)); spr(it.pic, q.x, head - 44, 84 * back(f / .2) + .1, { r: Math.sin(t * 6) * .1 }); }
   }
   function glow(x, y, r) { if (r < 4) return; c.save(); c.translate(X(x), Y(y)); c.rotate(t * .7); const R2 = r * cam.z, g = c.createRadialGradient(0, 0, 2, 0, 0, R2); g.addColorStop(0, "rgba(255,240,160,.9)"); g.addColorStop(1, "rgba(255,220,90,0)"); c.fillStyle = g; c.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; c.moveTo(0, 0); c.lineTo(Math.cos(a - .14) * R2, Math.sin(a - .14) * R2); c.lineTo(Math.cos(a + .14) * R2, Math.sin(a + .14) * R2); } c.fill(); c.restore(); }
-  function tag(p, x, y) { const s = Math.max(13, 15 * cam.z); c.font = `800 ${s}px "Baloo 2",system-ui`; const w = c.measureText(p.name).width + s * 1.1; if (x == null) return [w + 6, s * 1.35 + 5]; c.fillStyle = INK; c.beginPath(); c.roundRect(x - w / 2 - 2, y - 2, w + 4, s * 1.35 + 4, s); c.fill(); c.fillStyle = CREAM; c.beginPath(); c.roundRect(x - w / 2, y, w, s * 1.35, s); c.fill(); c.fillStyle = INK; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(p.name, x, y + s * .75); }
+  function tag(p, x, y) {
+    const s = Math.max(13, 15 * cam.z), wd = width(p.name, BODY) + 1.1; if (x == null) return [wd * s + 6, s * 1.35 + 5];
+    sign("tag " + p.name, s, x, y + s * .675, f => [(wd + .4) * f, 1.75 * f], (q, f) => { const w = wd * f, h = f * 1.35, e = f * .14; q.fillStyle = INK; q.beginPath(); q.roundRect(-w / 2 - e, -h / 2 - e, w + e * 2, h + e * 2, f); q.fill(); q.fillStyle = CREAM; q.beginPath(); q.roundRect(-w / 2, -h / 2, w, h, f); q.fill(); q.fillStyle = INK; q.font = BODY.replace("SIZE", f + "px"); q.fillText(p.name, 0, f * .075); });
+  }
   function burst(x, y, cols, n, v = 200) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = v * (.4 + Math.random() * .8); bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, r: 3 + Math.random() * 4, col: cols[i % cols.length], t: 0, life: .7 + Math.random() * .6 }); } }
+  fetchAll([...new Set(ART), "balloon_blue", "balloon_yellow", "balloon_pink"]); if (window.FairLife) FairLife.load(steady);
   return api;
 };
 })();
