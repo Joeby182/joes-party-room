@@ -1,7 +1,7 @@
 """Packs the moving rides that board.py filmed into art/life-*.webp; board.png becomes art/board.webp.
   python lifepack.py <board.png> <life folder>
 Each ride becomes a sheet of patches that is see-through wherever nothing moves, so it lies on the board with no edges
-showing. The sizes go into the RIDES line of games/funfair/board-life.js."""
+showing. The sizes go into the RIDES line of games/funfair/board-life.js. Then run tiles.py: the game draws from the tiles it makes."""
 import sys,glob,re,os,json,math
 import numpy as np
 from PIL import Image,ImageFilter
