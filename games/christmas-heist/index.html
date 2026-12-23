@@ -113,6 +113,7 @@ h1{text-shadow:0 .5rem 0 #0004}
 <div id="bg" aria-hidden="true"><i class="pp"></i><i class="vl"></i><i class="sn s1"></i><i class="sn s2"></i><i class="ga"></i><i class="ga la"></i><i class="ga lb"></i></div>
 <main id="app"></main>
 <script src="../../live/resume.js"></script>
+<script src="../../live/tvnav.js"></script>
 <script>
 {
 const app=document.getElementById('app'),KEY='xmas-heist-1';
@@ -164,7 +165,7 @@ function draw(){
  if(v==='home')h=`<section class="scr home"><div class="left"><h1 style="font-size:8.2rem">Sophia’s Christmas Heist Game</h1><p class="lead">Open presents, grab the cash and rob your rivals. The richest team at the end wins.</p><p class="tip">Turn your phone sideways for the TV.</p><div class="names">${Array.from({length:4},(_,i)=>`<input id="name${i}" data-n="${i}" maxlength="16" autocomplete="off" aria-label="Name of team ${i+1}" value="${esc(S.names[i])}" style="background:${C[i]}">`).join('')}</div><div class="row">${btn('rules','Start the heist')}${document.fullscreenEnabled?btn('full','Full screen','ghost'):''}${btn('hub','All games','ghost')}</div></div><div class="hero">${SHOT.santa}</div></section>`;
  if(v==='rules')h=scr('','#1C6847',SHOT.santa,`<h1 style="font-size:7.6rem">How to play</h1><p class="d">Every team starts with £500.<br>Take turns to pick a present, then do what it says.<br>For a challenge, choose who’s playing from your team.<br>Four presents hide real prizes!<br>Once every present is open, the team with the most money wins.</p>${btn('go','Let’s go')}`);
  if(v==='board'){const N=S.deck.length,per=port()?5:Math.ceil(N/3),rows=[];for(let i=0;i<N;i+=per)rows.push([...Array(Math.min(per,N-i)).keys()].map(j=>i+j));
-  h=`<section class="scr board"><div class="top"><h2>${esc(T.name)}, pick a present</h2>${undo.length?btn('undo','Undo','ghost'):''}${btn('snd',snd?'Sound on':'Sound off','ghost')}${btn('home','Restart','ghost')}</div><div class="shelves">${rows.map(r=>`<div class="shelf">${r.map(i=>S.open[i]!=null?`<div class="gone"><i style="background:${C[S.open[i]]}">${i+1}</i></div>`:`<button data-a="open" data-i="${i}" aria-label="Present ${i+1}">${box(i)}</button>`).join('')}</div>`).join('')}</div>${bar()}</section>`}
+  h=`<section class="scr board"><div class="top"><h2>${esc(T.name)}, pick a present</h2>${undo.length?btn('undo','Undo','ghost'):''}${btn('snd',snd?'Sound on':'Sound off','ghost')}${btn('home','Restart','ghost')}</div><div class="shelves">${rows.map(r=>`<div class="shelf">${r.map(i=>S.open[i]!=null?`<div class="gone"><i style="background:${C[S.open[i]]}">${i+1}</i></div>`:`<button data-a="open" data-i="${i}" data-tvfirst aria-label="Present ${i+1}">${box(i)}</button>`).join('')}</div>`).join('')}</div>${bar()}</section>`}
  if(v==='sure')h=scr('','#14274A',SHOT.sure,`<h1>Start again?</h1><p class="d">This ends the game and clears the scores.</p><div class="row">${btn('back','Keep playing')}${btn('wipe','Start again','alt')}</div>`);
  if(v==='card'){const w=tag(S.turn);
   if(c.msg)h=scr('',c.bg,SHOT[c.pic]||SHOT.sophia,`${w}<h1>${c.msg}</h1><p class="d">${c.sub}</p>${btn('next','Carry on')}`);

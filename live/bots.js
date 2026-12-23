@@ -200,7 +200,7 @@ window.PRBots = (function () {
   function panel() {
     if (!link || document.getElementById('prBots')) return;
     const el = document.createElement('div'), n = on ? on.bots.length : 0;
-    el.id = 'prBots'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Practice mode');
+    el.id = 'prBots'; el.dataset.tvlayer = ''; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Practice mode');
     el.innerHTML = `<div><h2>Practice mode</h2><p>How many pretend players? They join once your phone is in, and play by themselves.</p>
       <div class="n">${COUNTS.map(c => `<button type="button" data-n="${c}" aria-pressed="${c === n}">${c}</button>`).join('')}</div>
       ${n ? '<button type="button" data-off="1">Turn practice mode off</button>' : ''}<button type="button" data-close="1">Close</button></div>`;

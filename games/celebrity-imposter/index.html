@@ -69,6 +69,7 @@ button.go:disabled{background:#4b3d63;border-color:#4b3d63;box-shadow:none;opaci
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{min-height:40px;padding:5px 13px;font-size:16px}
 .seg button[aria-pressed=true]{background:var(--vio2);border-color:#d8b4fe;box-shadow:0 0 14px rgba(177,75,255,.5)}
+.seg button{scroll-margin-bottom:110px} /* clear of the Start bar when the remote moves here */
 .seg button small{opacity:.7;font-weight:600}
 .startrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:14px}
 /* Keep Start in view on short (4:3) TV screens: it sticks to the bottom while the settings scroll. */
@@ -243,7 +244,7 @@ table.lb{border-collapse:separate;border-spacing:0 6px;width:min(1100px,100%);fo
         <span>Sound</span><div class="seg"><button type="button" id="sfxOn" aria-pressed="true">On</button></div>
       </div>
       <div class="startrow">
-        <button class="go" id="startBtn" type="button" disabled>Start ▶︎</button>
+        <button class="go" id="startBtn" type="button" data-tvfirst disabled>Start ▶︎</button>
         <span class="muted" id="startNote">Needs at least 3 players.</span>
       </div>
     </div>
@@ -275,7 +276,7 @@ table.lb{border-collapse:separate;border-spacing:0 6px;width:min(1100px,100%);fo
   <div class="champ" id="champ"></div>
   <div class="awards" id="awards"></div>
   <table class="lb" id="lb"></table>
-  <div class="frow"><button class="go" type="button" id="againBtn">Play again ▶︎</button><button type="button" id="lobbyBtn">Back to the lobby</button><a href="../../" style="align-self:center;color:var(--dim)">All games</a></div>
+  <div class="frow"><button class="go" type="button" id="againBtn" data-tvfirst>Play again ▶︎</button><button type="button" id="lobbyBtn">Back to the lobby</button><a href="../../" style="align-self:center;color:var(--dim)">All games</a></div>
 </section>
 
 <aside id="corner" class="hide" aria-label="How to join">
@@ -286,7 +287,7 @@ table.lb{border-collapse:separate;border-spacing:0 6px;width:min(1100px,100%);fo
 <div id="hostBar" class="hide">
   <button type="button" id="pauseBtn">Pause</button>
   <button type="button" id="b2"></button>
-  <button type="button" class="go" id="nextBtn">Next ▶︎</button>
+  <button type="button" class="go" id="nextBtn" data-tvfirst>Next ▶︎</button>
   <button type="button" id="menuBtn">Menu</button>
 </div>
 
@@ -294,7 +295,7 @@ table.lb{border-collapse:separate;border-spacing:0 6px;width:min(1100px,100%);fo
   <div class="box">
     <h2>Menu</h2>
     <div class="grid2">
-      <button type="button" id="mResume" class="go">Carry on</button>
+      <button type="button" id="mResume" class="go" data-tvfirst>Carry on</button>
       <button type="button" id="mQr">Show join code</button>
       <button type="button" id="mLock">Lock the room</button>
       <button type="button" id="mSfx">Sound: on</button>
@@ -329,6 +330,7 @@ table.lb{border-collapse:separate;border-spacing:0 6px;width:min(1100px,100%);fo
 <script src="../../live/live.js"></script>
 <script src="../../live/bots.js"></script>
 <script src="../../live/resume.js"></script>
+<script src="../../live/tvnav.js"></script>
 <script src="../../live/audio.js"></script>
 <script>
 {
@@ -1066,9 +1068,10 @@ $("nextBtn").addEventListener("click", next);
 $("b2").addEventListener("click", finish);
 addEventListener("keydown", e => {
   if (!S || S.screen !== "game" || document.querySelector(".ov.on") || e.target.closest("input,select,textarea")) return;
-  if ((e.key === "ArrowRight" || e.key === "Enter") && ["reveal", "talk", "tally", "results"].includes(S.phase)) { e.preventDefault(); next(); }
+  if (e.key === "Enter" && e.target === document.body && ["reveal", "talk", "tally", "results"].includes(S.phase)) { e.preventDefault(); next(); }
   else if (e.key === " " || e.key.toLowerCase() === "p") { e.preventDefault(); togglePause(); }
 });
+addEventListener("tvback", e => { const o = document.querySelector(".ov.on:not(#prAsk)"); if (o) { e.preventDefault(); closeOv(o.id); } });
 const openOv = id => $(id).classList.add("on"), closeOv = id => $(id).classList.remove("on");
 function drawMenuPlayers() {
   $("mPlayers").innerHTML = S.players.map(p => `<div class="row"><span>${esc(p.name)} · ${p.score} pt${p.score === 1 ? "" : "s"}${p.on ? "" : " <span class='muted'>(phone offline)</span>"}</span><button type="button" data-kick="${esc(p.id)}">Remove</button></div>`).join("") || `<p class="muted">No players.</p>`;
