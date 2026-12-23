@@ -2,7 +2,7 @@
   python board.py map                 write the map only
   Q=.5 SM=8 python board.py picture   a quick look; Q=1.75 SM=40 for the finished 3640x2478 picture
   python board.py spaces              the seven spaces and the ticket booth
-  python board.py life [ride...]      the rides turning (out/life); python board.py movers for the dodgems, ducks and wheel cars
+  python board.py life [ride...]      the rides turning (out/life); python RESUME=1 skips pictures already made; python board.py movers for the dodgems, ducks and wheel cars
   python lifepack.py                  packs those into art/life-*.webp for board-life.js
 Map units: 2080 x 1300 (the picture carries on down to 1416, under the players' cards), seen from 50 degrees up. 100 units across is 1 unit in the 3D scene."""
 import sys,os,math,json,random
@@ -220,6 +220,7 @@ if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]!='map':
             if only and k not in only: continue
             patch(x,y,w,h)
             for f in range(n):
+                if os.environ.get('RESUME') and os.path.exists(f'{OUT}/life/{k}-{f:02d}.png'): continue
                 [go(f/n) for go in MOVES]; render(f'life/{k}-{f:02d}',int(MAPW*Q),int(PICH*Q))
     def movers():
         """Dodgems and ducks from 24 sides, and the big wheel's cars."""

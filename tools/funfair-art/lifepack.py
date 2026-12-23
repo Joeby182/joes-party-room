@@ -16,8 +16,11 @@ for k,(x,y,w,h) in AREA.items():
     f=sorted(glob.glob(f'{L}/{k}-*.png'))
     if len(f)<NEED[k]: continue
     W,H=round(w*Z),round(h*Z); ref=np.asarray(b.crop(tuple(round(q*K) for q in(x,y,x+w,y+h))).resize((W,H),Image.LANCZOS),np.int16); ims=[Image.open(q).convert('RGB').resize((W,H),Image.LANCZOS) for q in f]
+    # the patch is filmed at another size, so it can sit a fraction of a pixel out: slide it to where the ground round the ride matches best
+    g=np.asarray(Image.fromarray(ref.astype(np.uint8)).convert('L'),float); slide=lambda i,dx,dy:i.transform(i.size,Image.AFFINE,(1,0,dx,0,1,dy),Image.BICUBIC); e=np.ones((H,W),bool); e[int(H*.12):int(H*.88),int(W*.12):int(W*.88)]=False; e[:3]=e[-3:]=False; e[:,:3]=e[:,-3:]=False
+    miss=lambda dx,dy:np.abs(np.asarray(slide(ims[0].convert('L'),dx,dy),float)-g)[e].mean(); dx,dy=min(((x/5,y/5) for x in range(-9,10) for y in range(-9,10)),key=lambda q:miss(*q)); print(k,'slid by',dx,dy,'out by',round(miss(0,0),2),'then',round(miss(dx,dy),2)); ims=[slide(i,dx,dy) for i in ims]
     d=np.max([np.abs(np.asarray(Image.fromarray(np.abs(np.asarray(i,np.int16)-ref).max(2).astype(np.uint8)).filter(ImageFilter.MedianFilter(3)))) for i in ims],0)
-    m=Image.fromarray(((d>14)*255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(2)); bx=m.getbbox(); m=m.crop(bx); cw,ch=m.size
+    m=Image.fromarray(((d>14)*255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(2)); yy,xx=np.mgrid[0:H,0:W]; m=Image.fromarray((np.asarray(m)*np.clip((np.minimum.reduce([xx,yy,W-1-xx,H-1-yy])-3)/14,0,1)).astype(np.uint8)); bx=m.getbbox(); m=m.crop(bx); cw,ch=m.size
     n=len(f); cols=max(1,min(n,3900//cw,math.ceil(math.sqrt(n*ch/cw)))); sh=Image.new('RGBA',(cols*cw,math.ceil(n/cols)*ch))
     for i,q in enumerate(ims): q=q.crop(bx).convert('RGBA'); q.putalpha(m); sh.paste(q,(i%cols*cw,i//cols*ch))
     sh.save(A+f'life-{k}.webp',quality=80,method=6); rides[k]=dict(x=round(x+bx[0]/Z,2),y=round(y+bx[1]/Z,2),w=round(cw/Z,2),h=round(ch/Z,2),n=n,cols=cols); print(k,sh.size,os.path.getsize(A+f'life-{k}.webp')//1024,'KB',rides[k])

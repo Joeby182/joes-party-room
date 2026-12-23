@@ -5,7 +5,7 @@
  * Pictures and the RIDES line are made by tools/funfair-art (board.py life, then lifepack.py). */
 window.FairLife = (function () {
 "use strict";
-const RIDES = {};
+const RIDES = {"wheel": {"x": 358.08, "y": 33.08, "w": 403.85, "h": 302.31, "n": 18, "cols": 4}, "carousel": {"x": 467.08, "y": 496.08, "w": 380.0, "h": 297.69, "n": 24, "cols": 5}, "waltzer": {"x": 1512.08, "y": 909.08, "w": 297.69, "h": 206.15, "n": 40, "cols": 6}, "rink": {"x": 1458.46, "y": 571.08, "w": 293.85, "h": 171.54, "n": 1, "cols": 1}, "pond": {"x": 493.08, "y": 926.08, "w": 303.85, "h": 160.0, "n": 1, "cols": 1}};
 const FPS = { wheel: 9, carousel: 15, waltzer: 15 }, SE = Math.sin(50 * Math.PI / 180), TAU = Math.PI * 2;
 const base = document.currentScript ? new URL("art/", document.currentScript.src).href : "art/", pics = {};
 function pic(n) { let p = pics[n]; if (!p) { p = pics[n] = { ok: false, im: new Image() }; p.im.onload = () => { p.ok = true; }; p.im.src = `${base}life-${n}.webp`; } return p; }
