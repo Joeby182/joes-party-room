@@ -56,6 +56,22 @@ window.PR = (function () {
     } catch (e) { return null; }
   }
 
+  // On weak Wi-Fi a link can go dead without anyone being told, and MQTT's own check takes half a minute to notice.
+  // So when nothing has come back for a few seconds this asks for a sign of life, and starts a new connection if none comes.
+  // Anything sent in the meantime is sent again on the new one.
+  function watchLink(c) {
+    let heard = Date.now(), asked = 0, last = heard;
+    c.on('packetreceive', () => { heard = Date.now(); asked = 0; });
+    c.on('packetsend', p => { if (!asked && (p.cmd === 'pingreq' || (p.cmd === 'publish' && p.qos))) asked = Date.now(); });
+    const t = setInterval(() => {
+      const now = Date.now(), slept = now - last > 3000; last = now;
+      if (c.disconnecting || c.disconnected) return clearInterval(t);
+      if (!c.connected) { heard = now; asked = 0; return; }
+      if (slept) asked = 0; // this page was held up, so whatever came is still waiting to be read
+      if (asked && now - asked > 4000) { heard = now; asked = 0; c._cleanUp(true); } // what mqtt.js does itself when its own check fails
+      else if (!asked && now - heard > 3000) c.sendPing();
+    }, 1000);
+  }
   // Connect to one relay. Resolves once connected; rejects after a timeout.
   // After that the client reconnects by itself whenever it drops.
   // url is a relay address, or { url, username, password } for a relay that needs a login.
@@ -65,11 +81,11 @@ window.PR = (function () {
     return new Promise((resolve, reject) => {
       const c = mqtt.connect(url, Object.assign({
         clientId: 'pr_' + newId(), clean: true, keepalive: 20,
-        reconnectPeriod: 2000, connectTimeout: 6000, protocolVersion: 4
+        reconnectPeriod: 1000, connectTimeout: 6000, protocolVersion: 4
       }, login, opts || {}));
       let done = false;
       const t = setTimeout(() => { if (!done) { done = true; c.end(true); reject(new Error('timeout')); } }, 7000);
-      c.once('connect', () => { if (!done) { done = true; clearTimeout(t); resolve(c); } });
+      c.once('connect', () => { if (!done) { done = true; clearTimeout(t); watchLink(c); resolve(c); } });
       c.on('error', () => {});
     });
   }
@@ -119,7 +135,7 @@ window.PR = (function () {
       get watching() { return watching.size; },
       mirror(ev) {
         if (!watching.size || !client || !client.connected) return;
-        client.publish(tvTopic(tv, 'out'), JSON.stringify(Object.assign({ ts: sessionTs, n: ++sentTv, room: code, b: brokerIdx, ev: ev || [] }, opts.mirror())), { qos: 1 });
+        client.publish(tvTopic(tv, 'out'), JSON.stringify(Object.assign({ ts: sessionTs, at: Date.now(), n: ++sentTv, room: code, b: brokerIdx, ev: ev || [] }, opts.mirror())), { qos: 1 });
       },
       qr(el) { if (el) el.innerHTML = qrSVG(api.link); },
       send(obj) {
@@ -149,7 +165,7 @@ window.PR = (function () {
       if (!m || typeof m.id !== 'string' || m.id.length > 40) return;
       const had = watching.size, fresh = !watching.has(m.id);
       if (m.t === 'bye') watching.delete(m.id);
-      else if (m.t === 'watch' && (!fresh || had < 8)) { watching.set(m.id, Date.now()); if (fresh) api.mirror(); }
+      else if (m.t === 'watch' && (!fresh || had < 8)) { watching.set(m.id, Date.now()); if (fresh || m.now) api.mirror(); }
       if (watching.size !== had) opts.onWatch && opts.onWatch(watching.size);
     }
     // A steady beat, so a second TV can tell "nothing is happening" from "the main TV has gone".
@@ -165,7 +181,8 @@ window.PR = (function () {
       const will = { topic: topic(code, 'host'), payload: JSON.stringify({ on: 0 }), qos: 1, retain: true };
       let c = null;
       for (let i = 0; i < brokerList.length && !c; i++) {
-        try { c = await connect(brokerList[i], { will }); brokerIdx = i; } catch (e) { /* next relay */ }
+        // clean: false makes the relay keep what the phones say while this page is reconnecting
+        try { c = await connect(brokerList[i], { will, clean: false }); brokerIdx = i; } catch (e) { /* next relay */ }
       }
       if (!alive || myCode !== code) { if (c) c.end(true); return; }
       opts.onReady && opts.onReady();
@@ -176,6 +193,7 @@ window.PR = (function () {
         c.publish(topic(code, 'host'), JSON.stringify({ on: 1, ts: sessionTs }), { qos: 1, retain: true });
         if (last) c.publish(topic(code, 'state'), JSON.stringify(last), { qos: 1, retain: true });
         status('on', 'Live');
+        api.mirror();
       };
       c.on('connect', hello);
       c.on('reconnect', () => status('wait', 'Reconnecting…'));
@@ -205,23 +223,35 @@ window.PR = (function () {
   /* ---------- A second TV ----------
      const f = PR.follow({ code: '123456', onData(d){}, onStatus(s){} }); f.stop()
      Asks every relay for the main TV with that code and passes on what it sends. s: 'none' (nothing has answered yet),
-     'offline' (can't reach any relay), 'on', 'lost' (it was there, now it's quiet), 'ended' (it closed or changed room). */
+     'offline' (can't reach any relay), 'on', 'lost' (it was there, now it's quiet), 'ended' (it closed or changed room).
+     Messages between houses arrive unevenly, so each one is held until the same short time after it was sent: a touch behind,
+     but moving evenly. The hold is a little longer than the worst delay in the last minute. onData's second argument is how
+     many ms late a message is being shown. */
   function follow(opts) {
     const id = 'tv' + newId(), code = cleanTvCode(opts.code), clients = []; let from = null, heardAt = 0, ts = 0, n = 0, now = '', alive = true, tried = 0, ended = false;
+    const queue = [], trips = []; let hold = 250, timer2 = 0;
+    function arrived(d) {
+      const t = Date.now(), trip = t - d.at; if (!Number.isFinite(trip) || now !== 'on') { queue.length = 0; opts.onData(d, 0); return; }
+      trips.push([t, trip]); while (trips[0][0] < t - 60000) trips.shift();
+      let best = Infinity, worst = 0; trips.forEach(q => { best = Math.min(best, q[1]); worst = Math.max(worst, q[1]); });
+      const want = Math.max(120, Math.min(900, worst - best + 40)); hold = want > hold ? want : Math.max(want, hold * .98);
+      queue.push({ d, due: d.at + best + hold }); play();
+    }
+    function play() { clearTimeout(timer2); while (alive && queue.length && queue[0].due <= Date.now()) { const q = queue.shift(); opts.onData(q.d, Date.now() - q.due); } if (alive && queue.length) timer2 = setTimeout(play, queue[0].due - Date.now()); }
     const status = s => { if (s !== now && alive) { now = s; opts.onStatus && opts.onStatus(s); } };
-    const ask = (c, t) => { if (c.connected) c.publish(tvTopic(code, 'ask'), JSON.stringify({ t, id }), { qos: 0 }); };
+    const ask = (c, t, now) => { if (c.connected) c.publish(tvTopic(code, 'ask'), JSON.stringify({ t, id, now }), { qos: 0 }); }; // now: just (re)connected, so send the picture straight away
     // Nothing that came over the air may be read as part of the page.
     const read = buf => { try { return JSON.parse(buf.toString(), (k, v) => typeof v === 'string' ? v.replace(/[<>"]/g, '') : v); } catch (e) { return null; } };
     brokerList.forEach(url => connect(url).then(c => {
       if (!alive) return c.end(true);
       clients.push(c);
-      const hello = () => c.subscribe(tvTopic(code, 'out'), { qos: 1 }, () => ask(c, 'watch'));
+      const hello = () => c.subscribe(tvTopic(code, 'out'), { qos: 1 }, () => ask(c, 'watch', 1));
       c.on('connect', hello); hello();
       c.on('message', (t, buf) => {
         const d = read(buf); if (!alive || !d || (from && from !== c && Date.now() - heardAt < 12000)) return;
-        if (d.end) { ended = true; return status('ended'); }
+        if (d.end) { ended = true; queue.length = 0; return status('ended'); }
         if (d.ts === ts && d.n <= n) return; // a repeat
-        ts = d.ts; n = d.n; from = c; heardAt = Date.now(); ended = false; opts.onData(d); status('on');
+        ts = d.ts; n = d.n; from = c; heardAt = Date.now(); ended = false; arrived(d); status('on');
       });
     }).catch(() => {}).then(() => { tried++; }));
     const t0 = Date.now(), timer = setInterval(() => {

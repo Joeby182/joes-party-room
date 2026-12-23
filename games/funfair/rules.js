@@ -250,7 +250,8 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
     if (["turn", "target", "pickn", "fork", "stall", "versus"].includes(S.phase)) { const p = cur(); S.wait -= ms; if (!p || (auto(p) && S.wait <= 0)) { decide(p); return S.k !== k; } }
     if (S.phase === "mghow") { const n = needed().filter(id => !S.mg.ready[id]); const said = S.mg.duel ? S.players.filter(q => !auto(q) && !S.mg.who.includes(q.id) && !S.mg.duel.backs[q.id]) : []; if (!n.length && !said.length && S.total - S.rem > 4500 && S.rem > 900) S.rem = 900; }
     if (S.phase === "mg") { if (shareTab()) return true; checkMini(false); if (S.phase === "mg" && !needed().length && S.total - S.rem > (demo ? 2500 : 9000)) checkMini(true); }
-    if (S.k === k && S.rem <= 0) next(); return S.k !== k;
+    if (S.k === k && S.rem <= 0) { const over = S.rem; next(); if (S.phase === "step" && over > -120) S.rem += over; } // a step starts from where the last one really ended, or they'd hitch at every space
+    return S.k !== k;
   };
   // Something a player's phone asked for. Returns true if it changed anything.
   G.act = (id, m) => {
