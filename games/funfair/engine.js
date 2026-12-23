@@ -44,7 +44,7 @@ window.Fair = (function () {
   // dress("space") puts those on and dress("") takes them off. inTheme(d): does this mini-game belong on the map now showing? only: "space" keeps one to that map.
   const skins = {};
   function dress(theme = "") {
-    api.theme = theme; for (const d of games) { if (d.plain) { Object.assign(d, d.plain); delete d.plain; } const k = theme && skins[theme] && skins[theme][d.id]; if (!k) continue; d.plain = { pics: d.pics }; Object.keys(k).forEach(q => { d.plain[q] = d[q]; d[q] = k[q]; }); }
+    api.theme = theme; if (theme === "space" && snd) snd.also("galaxy"); for (const d of games) { if (d.plain) { Object.assign(d, d.plain); delete d.plain; } const k = theme && skins[theme] && skins[theme][d.id]; if (!k) continue; d.plain = { pics: d.pics }; Object.keys(k).forEach(q => { d.plain[q] = d[q]; d[q] = k[q]; }); }
   }
   const inTheme = d => d.only ? d.only === api.theme : !api.theme || !!(skins[api.theme] || {})[d.id], skinned = (d, n) => d.pics && d.pics[n] || n;
   const games = [], byId = {};
@@ -89,9 +89,9 @@ window.Fair = (function () {
   const SPARE = { tap: [520, .06], tick: [900, .05], pop: [700, .09, 200], coin: [980, .18, 1480], right: [660, .25, 990], wrong: [220, .3, 120], whoosh: [300, .18, 700], thud: [120, .16, 60], boing: [180, .3, 520] };
   function fx(name, o) { if (snd && snd.fx(name, o)) return; const s = SPARE[name]; if (s) note(s[0] * ((o && o.rate) || 1), s[1], { to: s[2], vol: .1 }); }
   // The characters never speak: each has its own noises. kind: yay, aww, go
-  // The space cast borrow the fair's noises, higher or lower, until they have their own.
-  const BORROW = { alien: ["balloon", 1.3], spaceman: ["coconut", 1.12], robot: ["toffee", .78], moon: ["whippy", .84], star: ["rat", 1.22], cow: ["teddy", .74], rocket: ["floss", 1.28], blob: ["duck", .68] };
-  const voice = (char, kind, o) => { const b = BORROW[char]; fx(`ch-${b ? b[0] : char}-${kind}`, b ? Object.assign({ rate: b[1] }, o) : o); };
+  const voice = (char, kind, o) => fx(`ch-${char}-${kind}`, o);
+  // Each map has its own band: the tunes the fair plays, and what space plays instead.
+  const TUNES = { space: { "ff-board": "sp-board", "ff-jolly": "sp-jaunt", "ff-silly": "sp-jaunt", "ff-chase": "sp-dash" } }, tune = n => (TUNES[api.theme] || {})[n] || n;
   const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
   const LOUD = { fx, voice, note, buzz }, HUSH = { fx() {}, voice() {}, note() {}, buzz() {} };
   function setSound(on) { soundOn = on; try { localStorage.setItem("pr.fair.sound", on ? "on" : "off"); } catch (e) {} if (snd) snd.refresh(); }
@@ -339,7 +339,7 @@ window.Fair = (function () {
     const up = e => { if (pressed && pressed.p === e.pointerId) { const id = pressed.id; log("r", id); act("r", id); return; } if (phase === "play" && live.up) touch("u", at(e)); };
     const evs = replay ? [] : [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]]; evs.forEach(([n, f]) => canvas.addEventListener(n, f, { passive: false }));
     const hush = e => e.preventDefault(); if (!replay) { canvas.addEventListener("touchstart", hush, { passive: false }); canvas.addEventListener("contextmenu", hush); addEventListener("resize", size); }
-    size(); live = def.make(g) || {}; if (snd && !replay && opts.music !== false) snd.ambience(def.music || "ff-jolly");
+    size(); live = def.make(g) || {}; if (snd && !replay && opts.music !== false) snd.ambience(tune(def.music || "ff-jolly"));
     last = performance.now(); if (!opts.manual && !replay) raf = requestAnimationFrame(frame);
     return {
       g, step, draw, size, act, get first() { return first; },
@@ -355,6 +355,6 @@ window.Fair = (function () {
     const chars = def.poses === 0 ? [] : players.slice(0, def.group || def.cast ? 9 : 1).flatMap(p => [...POSES, ...(def.poses || [])].map(q => `c-${p.char}-${q}`));
     return Promise.all([load([def.icon, ...(def.bg ? ["bg-" + def.bg] : []), ...(def.art || []), ...chars].map(n => skinned(def, n))), document.fonts ? Promise.race([Promise.all([document.fonts.load("20px Chango"), document.fonts.load('800 20px "Baloo 2"')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {}) : 0]);
   }
-  const api = { theme: "", dress, inTheme, skins, add, games, byId, CHARS, LOCALS, ART, run, actors, DIGIT, BEHIND: 1, pic, ready, load, unlock, fx, voice, setSound, get soundOn() { return soundOn; }, music: n => snd && snd.ambience(n), layer: (n, v) => snd && snd.layer(n, v), rng };
+  const api = { theme: "", dress, inTheme, skins, add, games, byId, CHARS, LOCALS, ART, run, actors, DIGIT, BEHIND: 1, pic, ready, load, unlock, fx, voice, setSound, get soundOn() { return soundOn; }, music: n => snd && snd.ambience(n && tune(n)), layer: (n, v) => snd && snd.layer(n, v), rng };
   return api;
 })();

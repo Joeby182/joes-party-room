@@ -22,18 +22,18 @@
     try { fn(); } finally { delete c.fillStyle; delete c.strokeStyle; delete c.createLinearGradient; }
   }
   Fair.skins.space = {
-    ducks: skin("ducks", { name: "Hook a UFO", icon: "x-ufo_yellow", bg: "xpool", pics: UFOS, fx: { "ch-duck-yay": "ff-squeak" }, how: ["Slide your finger to move the hook.", "Hold it over a UFO's ring to lift it out of the slime. Gold ones are worth the most."], cols: { "rgba(255,255,255,.35)": "rgba(220,255,190,.55)" } }),
-    rats: skin("rats", { name: "Splat the Alien", icon: "x-alienfall", bg: "xship", pics: { ratfall: "x-alienfall", ratsplat: "x-aliensplat", catfall: "x-spacecat" }, how: ["Tap a pipe as the alien drops out of it.", "Don't splat the space cats!"], cols: { "rgba(90,50,20,.13)": "rgba(20,8,70,.32)" } }),
+    ducks: skin("ducks", { name: "Hook a UFO", icon: "x-ufo_yellow", bg: "xpool", pics: UFOS, fx: { "ch-duck-yay": "ch-alien-yay" }, how: ["Slide your finger to move the hook.", "Hold it over a UFO's ring to lift it out of the slime. Gold ones are worth the most."], cols: { "rgba(255,255,255,.35)": "rgba(220,255,190,.55)" } }),
+    rats: skin("rats", { name: "Splat the Alien", icon: "x-alienfall", bg: "xship", pics: { ratfall: "x-alienfall", ratsplat: "x-aliensplat", catfall: "x-spacecat" }, fx: { "ch-rat-aww": "ch-alien-aww", "ff-splat": "sp-slime" }, how: ["Tap a pipe as the alien drops out of it.", "Don't splat the space cats!"], cols: { "rgba(90,50,20,.13)": "rgba(20,8,70,.32)" } }),
     coconuts: skin("coconuts", { name: "Meteor Shy", icon: "x-meteor", bg: "xmoon", pics: { coco_nut: "x-meteor", coco_gold: "x-meteor_gold", coco_half: "x-meteor_half", woodball: "x-moonball" }, how: ["Flick up to throw a moon.", "Flick harder to throw further. The far meteors score more."], cols: { "#cfeaff": "#45309e", "#a8d8ff": "#38268a", "#e2342d": "#19c3d9", "#c98a4b": "#ffc42e" } }),
     dodgems: { name: "Bumper Saucers", icon: "x-saucer_red", bg: "xrink", pics: { ...UFOS, dodgem_red: "x-saucer_red", dodgem_blue: "x-saucer_blue", dodgem_green: "x-saucer_green", coco_nut: "x-meteor", tent_red: "x-mother", carousel: "x-star", pigeon: "x-slime_pink", bell: "x-peak", apple_red: "x-p_pink", cone: "x-p_ring", balloon_blue: "x-p_blue", pie: "x-moonball", ghost: "x-pip", tea_pink: "x-cow_ok" }, how: ["You and your partner pick a picture. No talking!", "Match each other and you ram the other saucers."] },
     cannon: skin("cannon", { name: "Moon Shot", bg: "xmoon", pics: { paddling: "x-crater", tent_blue: "x-peak" }, how: ["Drag up and down to aim the cannon.", "Hold Fire to build power, then let go. Land in the slime crater! Four shots."], cols: { "rgba(214,240,255,.6)": "rgba(70,40,150,.42)", "#8ddc63": "#cdb8ff", "#4fae3d": "#8a68dc", "rgba(255,250,214,.85)": "rgba(190,255,205,.6)", "rgba(29,42,107,0.22)": "rgba(255,255,255,.4)", "rgba(29,42,107,0.5)": "rgba(255,255,255,.85)" } }),
     tug: { name: "Tug of Moon", icon: "c-alien-pull", bg: "xmoon", pics: { woodball: "x-moonball" }, how: ["Tap left and right in turn, as the moon swings to each side.", "Steady rhythm beats mad tapping!"] },
     wire: { name: "Buzz Wire in Space", bg: "xtable" },
-    cups: skin("cups", { name: "Find the Alien", icon: "x-pod", bg: "xship", pics: { cup_red: "x-pod", bob_yellow: "x-pip" }, fx: { "ch-duck-yay": "ff-squeak" }, how: ["Watch which pod the alien goes under.", "Keep your eye on it while they shuffle. Six goes, getting quicker."], say: { "Watch the duck…": "Watch the alien…", "Where's the duck?": "Where's the alien?" } }),
+    cups: skin("cups", { name: "Find the Alien", icon: "x-pod", bg: "xship", pics: { cup_red: "x-pod", bob_yellow: "x-pip" }, fx: { "ch-duck-yay": "ch-alien-yay" }, how: ["Watch which pod the alien goes under.", "Keep your eye on it while they shuffle. Six goes, getting quicker."], say: { "Watch the duck…": "Watch the alien…", "Where's the duck?": "Where's the alien?" } }),
     quickduck: skin("quickduck", { name: "Quick, a UFO!", icon: "x-ufo_gold", bg: "xship", pics: { ...UFOS, pigeon: "x-slime_green", coco_nut: "x-meteor", pz_boot: "x-star" }, how: ["Tap the moment the golden UFO pops up. It's the one with the crown!", "Fastest scores most. Tap for anything else and you lose a point."], say: { "Wait for the golden duck…": "Wait for the golden UFO…" }, cols: { "#8a5228": "#4a2fa8", "#c98a4b": "#b19cfa" } }),
     tightrope: { name: "Spacewalk", bg: "xspace", pics: { pigeon: "x-ufo_green" }, how: ["Hold the left or right side to lean that way.", "Stay upright to walk faster. Watch out for UFOs landing on your pole!"] },
     fullhouse: { name: "Full Saucer", icon: "x-mother", bg: "xmoon", pics: { tent_blue: "x-mother" }, how: ["Watch who gets on the saucer, and who gets off.", "Then say how many are still inside. It gets quicker!"] },
-    passpump: { pics: { "bg-bigtop": "bg-xship" } }, // it has a space look of its own (LOOKS in 6-pass-the-pump.js)
+    passpump: { bg: "xship", icon: "egg_0", how: ["One giant alien egg, and you all take turns. Give it 1, 2 or 3 pumps.", "Whoever bursts it is out. Last one standing wins!"] }, // it has a space look of its own (LOOKS in 6-pass-the-pump.js)
   };
 
   // Stars streaming past, for games that are on the move.
@@ -86,7 +86,7 @@
           if (lost) { lost -= dt; if (lost <= 0) { lost = 0; const p = plats.filter(q => !q.gone && q.k !== "_weak" && q.y > cam - 40).sort((a, b) => a.y - b.y)[0] || plats[plats.length - 1]; x = tx = p.x; y = p.y + 130; vy = 0; grab = null; g.fx("pop"); } return; }
           squash = Math.max(0, squash - dt * 5); const was = y, ox = x; x = lerp(x, tx, 1 - Math.pow(.00001, dt)); if (Math.abs(x - ox) > .6) dir = x > ox ? 1 : -1; vy -= GR * dt; y += vy * dt;
           for (const p of plats) { p.x = clamp(p.x0 + (p.m ? Math.sin(g.t * 1.1 + p.b) * p.m : 0), 46, 344); p.hit = Math.max(0, p.hit - dt * 3); if (p.gone) { p.gone += dt; p.fall = (p.fall || 0) + 700 * dt; p.y -= p.fall * dt; continue; }
-            if (vy < 0 && was >= p.y && y <= p.y && Math.abs(x - p.x) < p.w * .5 + 14) { const big = p.k === "_boing"; y = p.y; vy = big ? 1050 : JUMP; p.hit = 1; squash = 1; g.fx(big ? "boing" : "ff-hop", { rate: big ? .9 : 1, vol: big ? 1 : .6 }); g.buzz(big ? 40 : 12); if (big) { g.voice(g.me.char, "yay", { vol: .6 }); g.burst(p.x, sy(p.y), ["#ff4f8f", "#fff"], 16, { v: 260 }); } if (p.k === "_weak") { p.gone = .001; g.fx("ff-crunch", { vol: .7 }); g.burst(p.x, sy(p.y), ["#c4b4f0", "#8f6fc8"], 14); } break; } }
+            if (vy < 0 && was >= p.y && y <= p.y && Math.abs(x - p.x) < p.w * .5 + 14) { const big = p.k === "_boing"; y = p.y; vy = big ? 1050 : JUMP; p.hit = 1; squash = 1; g.fx("sp-boing", { rate: big ? .8 : 1.15, vol: big ? 1 : .6 }); g.buzz(big ? 40 : 12); if (big) { g.voice(g.me.char, "yay", { vol: .6 }); g.burst(p.x, sy(p.y), ["#ff4f8f", "#fff"], 16, { v: 260 }); } if (p.k === "_weak") { p.gone = .001; g.fx("ff-crunch", { vol: .7 }); g.burst(p.x, sy(p.y), ["#c4b4f0", "#8f6fc8"], 14); } break; } }
           for (let i = stars.length - 1; i >= 0; i--) if (Math.hypot(stars[i].x - x, stars[i].y - y - 45) < 52) { best += 3; g.float("+3", stars[i].x, sy(stars[i].y) - 20, g.GOLD); g.fx("coin"); g.burst(stars[i].x, sy(stars[i].y), [g.GOLD, "#fff"], 9); stars.splice(i, 1); }
           if (y > top) { top = y; } g.score = Math.round(top / 45) + best; const want = Math.max(cam, y - (g.H - 150) * .42); cam = lerp(cam, want, 1 - Math.pow(.002, dt)); more();
           if (sy(y) > g.H + 90) { lost = 1.1; g.fx("slide-whistle", { rate: .7 }); g.voice(g.me.char, "aww"); g.buzz(100); }
@@ -110,16 +110,16 @@
       const F = () => Math.min(g.by(690), g.H - 138), CH = () => Math.min(F() - g.top - 6, 400), tx = s => 195 + (s < 0 ? -1 : 1) * CH() * .062, ty = () => F() - CH() * .235;
       function pull(s) {
         if (kick || gap > 0) return; const i = s < 0 ? 0 : 1; gap = .055; sq[i] = 1;
-        if (mood === "cross" && mt > .42) { kick = 1.25; g.fx("ff-crash"); g.fx("ff-snort"); g.voice(g.me.char, "aww"); g.shake(18); g.buzz([80, 40, 80]); g.burst(195, F() - 40, ["#fff", "#d9f4ff"], 40, { v: 420, r: 7 }); if (fill) g.float("\u2212" + fill, 195, F() - 130, "#ffb0a8"); fill = 0; g.score = bank; return; }
+        if (mood === "cross" && mt > .42) { kick = 1.25; g.fx("ff-crash"); g.fx("sp-moocross"); g.voice(g.me.char, "aww"); g.shake(18); g.buzz([80, 40, 80]); g.burst(195, F() - 40, ["#fff", "#d9f4ff"], 40, { v: 420, r: 7 }); if (fill) g.float("\u2212" + fill, 195, F() - 130, "#ffb0a8"); fill = 0; g.score = bank; return; }
         if (s === last) { tell("Other side!", "#ffd9a0"); g.fx("ff-squeak", { vol: .4 }); return; }
-        last = s; fill++; g.fx("ff-squirt", { vol: .55, rate: .95 + (s > 0 ? .12 : 0) + fill * .012 }); g.buzz(14); jets.push({ s, t: 0 });
+        last = s; fill++; g.fx("sp-milk", { rate: .95 + (s > 0 ? .12 : 0) + fill * .012 }); g.buzz(14); jets.push({ s, t: 0 });
         if (fill >= FULL) { bank += FULL + 10; fill = 0; full++; gone = 1; g.float("+10", 195, F() - 130, g.GOLD, 40); g.fx("ff-tada"); g.voice(g.me.char, "yay"); g.burst(195, F() - 40, [g.GOLD, "#fff"], 24); } g.score = bank + fill;
       }
       return {
         tap(id) { pull(id === "L" ? -1 : 1); },
         step(dt) {
           gap -= dt; mt += dt; sq = sq.map(v => Math.max(0, v - dt * 7)); st = Math.max(0, st - dt); gone = Math.max(0, gone - dt * 2.4); jets.forEach(j => j.t += dt * 4.5); jets = jets.filter(j => j.t < 1); if (kick) { kick = Math.max(0, kick - dt); if (!kick) { mood = "ok"; mt = 0; till = g.rf(2, 3.4); } return; }
-          if (mt > till) { mt = 0; if (mood === "ok") { mood = "cross"; till = g.rf(1.2, 2); g.fx("ff-snort"); g.buzz(60); } else { mood = "ok"; till = lerp(3.6, 1.9, clamp(g.t / 30)) * g.rf(.75, 1.3); g.fx("ff-bell", { vol: .6 }); } }
+          if (mt > till) { mt = 0; if (mood === "ok") { mood = "cross"; till = g.rf(1.2, 2); g.fx("sp-moocross"); g.buzz(60); } else { mood = "ok"; till = lerp(3.6, 1.9, clamp(g.t / 30)) * g.rf(.75, 1.3); g.fx("sp-moo"); } }
         },
         draw(c) {
           const f = F(), h = CH(), cross = mood === "cross", k = kick ? Math.sin(clamp((1.25 - kick) / .4) * 3.14) : 0, wob = cross && !kick ? Math.sin(g.t * 46) * 2.5 : 0; g.shadow(195, f, h * .34, .3);
@@ -146,7 +146,7 @@
       function more() { while (P.length < on + 9) { const i = P.length, l = P[i - 1], hard = clamp(i / 26), r = i ? lerp(44, 27, hard) * g.rf(.9, 1.12) : 54, gold = i > 3 && i % 6 === 5; P.push({ x: i ? clamp(195 + (i % 2 ? 1 : -1) * g.rf(35, 120), r + 24, 366 - r) : 195, y: i ? l.y + g.rf(135, 170) : 0, r: gold ? 24 : r, k: gold ? "x-moonball" : KIND[i % 4], n: gold ? 20 : 10, d: g.pick([-1, 1]) }); if (i && g.rnd() < .5) { const q = P[i]; stars.push({ x: (q.x + l.x) / 2, y: (q.y + l.y) / 2, i }); } } }
       more(); const at = () => { const p = P[on]; return { x: p.x + Math.cos(a) * (p.r + FOOT), y: p.y - Math.sin(a) * (p.r + FOOT) }; };
       return {
-        down() { if (fly || lost) return; const q = at(); fly = { x: q.x, y: q.y, vx: Math.cos(a) * 500, vy: -Math.sin(a) * 500, from: on, t: 0 }; g.fx("ff-hop"); g.fx("whoosh", { vol: .4 }); g.buzz(20); },
+        down() { if (fly || lost) return; const q = at(); fly = { x: q.x, y: q.y, vx: Math.cos(a) * 500, vy: -Math.sin(a) * 500, from: on, t: 0 }; g.fx("sp-boing", { rate: 1.1 }); g.fx("whoosh", { vol: .4 }); g.buzz(20); },
         step(dt) {
           land = Math.max(0, land - dt * 4); if (lost) { lost -= dt; if (lost <= 0) { lost = 0; fly = null; a = -1.57; } }
           else if (!fly) a += dir * spin() * dt * (40 / Math.max(30, P[on].r)) ** .5;
@@ -213,12 +213,12 @@
         step(dt) {
           x = lerp(x, tx, 1 - Math.pow(.0000002, dt)); kick = Math.max(0, kick - dt * 7); wet = Math.max(0, wet - dt); next -= dt; const hard = clamp(g.t / 34);
           if (next <= 0) { next = lerp(.95, .4, hard) * g.rf(.8, 1.2); if (g.t > 8 * (golds + 1)) { golds++; drop("gold", g.rf(120, 270), g.top - 20, 1); g.fx("sparkle", { vol: .5 }); } else if (g.t > 4 && g.rnd() < .24 + hard * .16) drop("pink", g.rf(60, 330), g.top - 30, 2); else drop("green", g.rf(40, 350), g.top - 20, 1); }
-          load -= dt; if (load <= 0) { load = .2; shots.push({ x, y: line() - 62 }); kick = 1; g.fx("ff-squirt", { vol: .16, rate: 1.5 }); }
+          load -= dt; if (load <= 0) { load = .2; shots.push({ x, y: line() - 62 }); kick = 1; g.fx("sp-laser", { vol: .2, rate: 1.3 }); }
           for (const b of shots) { b.y -= 720 * dt; if (b.y < g.top - 60) b.gone = 1; }
           for (const s of L) {
             s.y += s.v * dt; s.w += dt; s.hit = Math.max(0, s.hit - dt * 6); s.x = clamp(s.x0 + Math.sin(s.w * (s.k === "gold" ? 2.6 : 1.7)) * s.a, 26, 364);
             for (const b of shots) if (!b.gone && Math.abs(b.x - s.x) < s.s * .5 + 7 && Math.abs(b.y - s.y) < s.s * .42 + 12) { b.gone = 1; s.hp--; s.hit = 1; s.y -= 7; if (s.hp > 0) { g.fx("ff-squeak", { vol: .4 }); break; }
-              s.gone = 1; if (++chain % 10 === 0) g.float(`${chain} in a row!`, 195, g.H * .42, g.GOLD, 30); const v = s.k === "gold" ? 30 : s.k === "pink" ? 8 : 5; g.add(v, s.x, s.y - 20, v > 9 ? g.GOLD : "#fff"); g.fx("ff-splat", { vol: .7, rate: s.k === "green" ? 1.15 : .95 }); g.burst(s.x, s.y, s.k === "gold" ? [g.GOLD, "#fff"] : s.k === "pink" ? ["#ff5fb0", "#ffd3ea"] : ["#4fdc3a", "#d6ff9a"], v > 9 ? 30 : 14, { v: 240, r: 6 }); if (v > 9) g.voice(g.me.char, "yay", { vol: .7 }); if (s.k === "pink") [-1, 1].forEach(d => s.kids = (s.kids || []).concat(d)); break; }
+              s.gone = 1; if (++chain % 10 === 0) g.float(`${chain} in a row!`, 195, g.H * .42, g.GOLD, 30); const v = s.k === "gold" ? 30 : s.k === "pink" ? 8 : 5; g.add(v, s.x, s.y - 20, v > 9 ? g.GOLD : "#fff"); g.fx("sp-slime", { rate: s.k === "green" ? 1.15 : .95 }); g.burst(s.x, s.y, s.k === "gold" ? [g.GOLD, "#fff"] : s.k === "pink" ? ["#ff5fb0", "#ffd3ea"] : ["#4fdc3a", "#d6ff9a"], v > 9 ? 30 : 14, { v: 240, r: 6 }); if (v > 9) g.voice(g.me.char, "yay", { vol: .7 }); if (s.k === "pink") [-1, 1].forEach(d => s.kids = (s.kids || []).concat(d)); break; }
             if (!s.gone && s.y > line() - 14) { s.gone = 1; chain = 0; if (s.k !== "gold") { g.add(-10, s.x, line() - 60); g.fx("ff-splosh"); g.voice(g.me.char, "aww", { vol: .6 }); g.shake(10); g.buzz(70); wet = .8; goo.push({ x: s.x, y: line() + g.rf(-6, 10), s: s.s * 1.3, col: s.k === "pink" ? "#ff5fb0" : "#4fdc3a", t: 0 }); } }
           }
           L.filter(s => s.kids).forEach(s => s.kids.forEach(d => { drop("green", clamp(s.x + d * 34, 30, 360), s.y - 10, 1); })); for (const l of [L, shots]) for (let i = l.length - 1; i >= 0; i--) if (l[i].gone) l.splice(i, 1); goo.forEach(q => q.t += dt); while (goo.length && goo[0].t > 4) goo.shift();

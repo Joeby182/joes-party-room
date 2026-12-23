@@ -88,21 +88,21 @@ let wiping = 0; function wipe(then) { mirror("wipe"); if (calm) return then(); i
 /* ================= sound ================= */
 let steps = 0;
 function heard(what, d) { // something happened in the rules
-  if (what !== "phase") mirror(what, d); B.say(what, d); const p = d.id && byId(d.id), ch = p && p.char;
+  if (what !== "phase") mirror(what, d); B.say(what, d); const p = d.id && byId(d.id), ch = p && p.char, space = Fair.theme === "space";
   switch (what) {
     case "joined": fx("join"); setTimeout(() => voice(d.char, "yay"), 250); break; case "newchar": fx("pop"); voice(d.char, "yay"); break;
     case "turn": steps = 0; voice(ch, "go"); break;
     case "rolled": fx("ff-dice"); if (d.n >= 9) setTimeout(() => voice(ch, "yay"), 350); break;
-    case "step": if (d.fly) { fx("ff-hop"); voice(ch, "go"); setTimeout(() => { fx("ff-cannon"); fx("whoosh"); }, 420); setTimeout(() => fx("ff-whee"), 900); setTimeout(() => fx("boing"), 2750); break; } fx("tap", { rate: .9 + Math.min(12, steps++) * .05 }); fx("ff-tiptoe", { vol: .7 }); break;
+    case "step": if (d.fly) { voice(ch, "go"); setTimeout(() => fx("sp-launch"), 350); setTimeout(() => fx("sp-land"), 2750); break; } fx("tap", { rate: .9 + Math.min(12, steps++) * .05 }); fx("ff-tiptoe", { vol: .7 }); break;
     case "tokens": if (d.n > 0) fx(d.n > 6 ? "coins" : "coin"); else { fx("ff-clunk"); if (d.why === "bin" || d.why === "banana") setTimeout(() => voice(ch, "aww"), 300); } break;
-    case "item": fx({ sauce: "ff-squirt", flake: "ff-crunch", balloon: "ff-whee", banana: "ff-splat", mallet: "whoosh", hook: "ff-spin", cups: "ff-cup", drum: "drumroll-short" }[d.item] || "pop"); break;
+    case "item": fx({ sauce: "ff-squirt", flake: "ff-crunch", balloon: space ? "sp-ufo" : "ff-whee", banana: "ff-splat", mallet: "whoosh", hook: "ff-spin", cups: "ff-cup", drum: "drumroll-short" }[d.item] || "pop"); break;
     case "hit": { const v = byId(d.on); setTimeout(() => { fx(d.safe ? "ff-squeak" : d.item === "mallet" ? "ff-whack" : d.item === "cups" ? "ff-cup" : "ff-rope"); setTimeout(() => voice((d.safe ? v : v || p).char, d.safe ? "yay" : "aww"), 350); }, 1450); break; }
     case "shield": fx("ff-squeak"); break;
     case "slip": fx(d.safe ? "ff-squeak" : "slide-whistle"); if (!d.safe) setTimeout(() => { fx("ff-splat"); voice(ch, "aww"); }, 500); break;
     case "short": fx("wrong", { vol: .5 }); break;
     case "ticket": fx("cash"); fx("ff-ticket"); setTimeout(() => { voice(ch, "yay"); fx("cheer"); }, 700); break;
     case "booth": fx("ff-tannoy"); setTimeout(() => fx("ff-hop"), 2050); break;
-    case "land": ({ helter: () => { fx("whoosh"); setTimeout(() => { fx("ff-whee"); voice(ch, "go"); }, 1050); setTimeout(() => fx("slide-whistle"), 3500); setTimeout(() => fx("boing"), 4950); }, wheel: () => { fx("drumroll-short"); setTimeout(() => { fx("ff-motor"); fx("ff-whee"); }, 2800); }, stall: () => fx("ff-bell"), tent: () => fx("ff-door"), showdown: () => fx("klaxon"), bin: () => fx("ff-crash", { vol: .6 }) }[d.type] || (() => {}))(); break;
+    case "land": ({ helter: () => { fx("whoosh"); setTimeout(() => { fx(space ? "sp-worm" : "ff-whee"); voice(ch, "go"); }, 1050); setTimeout(() => fx(space ? "sp-worm" : "slide-whistle", space ? { rate: 1.2 } : {}), 3500); setTimeout(() => fx(space ? "sp-boing" : "boing"), 4950); }, wheel: () => { fx("drumroll-short"); setTimeout(() => { fx("ff-motor"); fx("ff-whee"); }, 2800); }, stall: () => fx("ff-bell"), tent: () => fx(space ? "sp-ufo" : "ff-door"), showdown: () => fx("klaxon"), bin: () => space ? fx("sp-hole") : fx("ff-crash", { vol: .6 }) }[d.type] || (() => {}))(); break;
     case "swap": fx("boing"); break;
     case "event": fx(d.bad ? "trombone" : "sparkle"); setTimeout(() => voice(ch, d.bad ? "aww" : "yay"), 500); break;
     case "bought": fx("cash"); voice(ch, "yay"); break;
@@ -116,7 +116,7 @@ function heard(what, d) { // something happened in the rules
   }
 }
 // The band: one tune for the board, a faster one for the last rounds, and each mini-game's own.
-function band() { const s = S(); let n = "ff-board"; const board = s.screen !== "game" || !["mg", "mgpick", "mghow", "mgres", "duelres"].includes(s.phase); Fair.layer("ff-crowd", board && !s.paused ? .5 : 0); if (s.screen === "game") { const d = G.def(); if (d && s.phase === "mg") n = d.music; else if (s.mg && s.mg.duel) n = "ff-tense"; else if (["mgpick", "mghow", "mgres"].includes(s.phase)) n = "ff-silly"; else if (s.phase === "award" || s.phase === "cash") n = "ff-tense"; else n = G.final() ? "ff-chase" : ["ff-board", "ff-jolly"][Math.floor(Math.max(0, s.round - 1) / 2) % 2]; } else if (s.screen === "final") n = "ff-march"; Fair.music(s.paused ? null : n); }
+function band() { const s = S(); let n = "ff-board"; const board = s.screen !== "game" || !["mg", "mgpick", "mghow", "mgres", "duelres"].includes(s.phase); const quiet = !board || s.paused, sky = Fair.theme === "space"; Fair.layer("ff-crowd", quiet || sky ? 0 : .5); Fair.layer("sp-air", quiet || !sky ? 0 : .5); if (s.screen === "game") { const d = G.def(); if (d && s.phase === "mg") n = d.music; else if (s.mg && s.mg.duel) n = "ff-tense"; else if (["mgpick", "mghow", "mgres"].includes(s.phase)) n = "ff-silly"; else if (s.phase === "award" || s.phase === "cash") n = "ff-tense"; else n = G.final() ? "ff-chase" : ["ff-board", "ff-jolly"][Math.floor(Math.max(0, s.round - 1) / 2) % 2]; } else if (s.screen === "final") n = "ff-march"; Fair.music(s.paused ? null : n); }
 function soundLabel() { const t = "Sound: " + (Fair.soundOn ? "on" : "off"); $("mSound").textContent = t; $("lSound").textContent = t; }
 $("mSound").onclick = $("lSound").onclick = () => { Fair.unlock(); Fair.setSound(!Fair.soundOn); soundLabel(); band(); };
 ["pointerdown", "keydown"].forEach(e => addEventListener(e, () => { Fair.unlock(); setTimeout(band, 200); }, { passive: true }));
