@@ -50,6 +50,10 @@ textarea{width:100%;border:3px solid var(--ink);border-radius:14px;padding:8px 1
 #play canvas{display:block;touch-action:none;width:100%;height:100%}
 #quit{position:absolute;left:calc(var(--px,0px) + 8px);top:calc(env(safe-area-inset-top) + 8px);width:46px;height:46px;border-radius:50%;border:4px solid var(--ink);background:var(--cream);font:800 22px/1 "Baloo 2",system-ui;padding:0;z-index:2}
 #turn{display:none}
+#maps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#maps button{border:4px solid var(--ink);border-radius:18px;background:var(--cream);font:400 19px/1.1 Chango,system-ui;padding:8px;min-height:62px;box-shadow:0 5px 0 var(--ink);touch-action:manipulation}#maps small{display:block;font:700 15px/1.2 "Baloo 2",system-ui}
+#maps button[aria-pressed=true]{background:var(--gold)}
+body.space{background:#4a22b8 url(art/bg-xsky.webp) center/cover fixed}
 .hide{display:none!important}
 .loop{display:inline-block;background-repeat:no-repeat;background-size:auto 100%;animation:loop .62s steps(var(--n)) infinite}
 @keyframes loop{to{background-position:calc(var(--n)*var(--w)*-1) 0}}
@@ -63,7 +67,8 @@ textarea{width:100%;border:3px solid var(--ink);border-radius:14px;padding:8px 1
 </head>
 <body>
 <main id="menu">
-  <h1>Funfair mini-games</h1>
+  <h1>Mini-games</h1>
+  <div id="maps" role="group" aria-label="Which map?"></div>
   <p id="lead"></p>
   <a id="board" href="solo.html" style="display:block;text-align:center;text-decoration:none;margin:10px 0" class="big">Try the whole board game</a>
   <div id="cast" class="panel" role="group" aria-label="Pick your character"></div>
@@ -92,12 +97,18 @@ let mem = { char: "duck", best: {}, mark: {}, note: {} }; try { Object.assign(me
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
 const LABEL = { keep: "Keep", change: "Change", bin: "Bin" }, img = n => (/^c-\w+-(walk|bw|pole|cheer)$/.test(n) ? `<span class="loop" style="--n:${n.endsWith("walk") ? 8 : 6};background-image:url(art/${n}.webp)"></span>` : `<img src="art/${n}.webp" alt="" loading="lazy"${n.endsWith("-sad") ? ' class="sad"' : ""}>`), icon = d => img(d.menuIcon || d.icon);
 let live = null, token = 0;
+// Each map has its own list, and its own marks for a game that is on both.
+const MAPS = { funfair: ["Funfair", ""], galaxy: ["Galaxy", "space"] }; mem.map = new URLSearchParams(location.search).get("map") || mem.map; if (!MAPS[mem.map]) mem.map = "funfair";
+const games = () => Fair.games.filter(d => !d.off && Fair.inTheme(d)), key = id => mem.map === "funfair" ? id : mem.map + ":" + id;
+function wear(map) { mem.map = map; Fair.dress(MAPS[map][1]); document.body.classList.toggle("space", map === "galaxy"); }
+function onMap(map, f) { const was = mem.map; wear(map); const r = f(); wear(was); return r; }
 
 function menu() {
-  const done = Fair.games.filter(d => mem.mark[d.id]).length;
-  $("lead").textContent = `Tap a game to try it. ${done ? `You've marked ${done} of ${Fair.games.length}.` : "The other players are pretend."}`;
+  const l = games(), done = l.filter(d => mem.mark[key(d.id)]).length;
+  $("maps").innerHTML = Object.keys(MAPS).map(m => `<button type="button" data-map="${m}" aria-pressed="${m === mem.map}">${MAPS[m][0]}<small>${onMap(m, games).length} games</small></button>`).join(""); $("board").href = "solo.html?map=" + mem.map;
+  $("lead").textContent = `Tap a game to try it. ${done ? `You've marked ${done} of ${l.length}.` : "The other players are pretend."}`;
   $("cast").innerHTML = Object.entries(Fair.CHARS).map(([k, v]) => `<button type="button" data-char="${k}" aria-pressed="${mem.char === k}">${img(`c-${k}-${mem.char === k ? "cheer" : "idle"}`)}${v.name}</button>`).join("");
-  $("grid").innerHTML = Fair.games.map((d, i) => `<button type="button" class="tile panel" data-game="${d.id}"><span class="im">${icon(d)}</span>${i + 1}. ${esc(d.name)}<small>${mem.best[d.id] != null ? `Best ${mem.best[d.id]}` : d.skill}</small>${mem.mark[d.id] ? `<span class="mk ${mem.mark[d.id]}">${LABEL[mem.mark[d.id]]}</span>` : ""}</button>`).join("");
+  $("grid").innerHTML = l.map((d, i) => `<button type="button" class="tile panel" data-game="${d.id}"><span class="im">${icon(d)}</span>${i + 1}. ${esc(d.name)}<small>${mem.best[key(d.id)] != null ? `Best ${mem.best[key(d.id)]}` : d.skill}</small>${mem.mark[key(d.id)] ? `<span class="mk ${mem.mark[key(d.id)]}">${LABEL[mem.mark[key(d.id)]]}</span>` : ""}</button>`).join("");
   $("sound").textContent = Fair.soundOn ? "Sound: on" : "Sound: off";
 }
 const show = h => { $("over").innerHTML = h; $("over").classList.remove("hide"); $("over").scrollTop = 0; }, hide = () => $("over").classList.add("hide");
@@ -105,10 +116,10 @@ const playersFor = def => { const rest = Object.keys(Fair.CHARS).filter(k => k !
 
 function intro(id) {
   const d = Fair.byId[id]; stop(); d.crew = playersFor(d); Fair.ready(d, d.crew); Fair.music(null);
-  show(`<div class="sheet panel"><h2>${esc(d.name)}</h2><div class="im">${icon(d)}</div>${d.how.map(h => `<p>${esc(h)}</p>`).join("")}<button class="big g" type="button" data-play="${id}" style="font-size:28px">Play</button><button class="big b" type="button" data-menu="1">All games</button></div>`);
+  show(`<div class="sheet panel"><h2>${esc(d.name)}</h2><div class="im">${icon(d)}</div>${d.how.map(h => `<p>${esc(h)}</p>`).join("")}<button class="big g" type="button" data-play="${id}" style="font-size:28px">Play</button><a class="big y" style="text-decoration:none;display:grid;place-items:center" href="solo.html?map=${mem.map}&try=${id}">Play with the TV showing</a><button class="big b" type="button" data-menu="1">All games</button></div>`);
 }
 async function play(id) {
-  const d = Fair.byId[id], my = ++token; Fair.unlock(); show('<div class="load">Setting up the stall…</div>'); await Fair.ready(d, d.crew); if (my !== token) return; hide(); stop();
+  const d = Fair.byId[id], my = ++token; Fair.unlock(); show('<div class="load">Getting it ready…</div>'); await Fair.ready(d, d.crew); if (my !== token) return; hide(); stop();
   $("play").classList.remove("hide"); fit(); live = Fair.run($("cv"), d, { players: d.crew, practice: true, safeTop: safe(), onDone: r => result(d, r) });
 }
 // On a wide screen the game keeps its phone shape in the middle.
@@ -117,32 +128,34 @@ addEventListener("resize", fit);
 function safe() { const e = document.createElement("div"); e.style.cssText = "position:fixed;top:0;height:env(safe-area-inset-top)"; document.body.append(e); const h = e.offsetHeight; e.remove(); return h; }
 function stop() { if (live) { live.stop(); live = null; } $("play").classList.add("hide"); }
 
-const marks = id => `<div class="marks" role="group" aria-label="What do you think?">${[["keep", "k"], ["change", "c"], ["bin", "n"]].map(([m, c]) => `<button type="button" class="${c}" data-mark="${m}" data-id="${id}" aria-pressed="${mem.mark[id] === m}">${LABEL[m]}</button>`).join("")}</div><textarea rows="2" data-note="${id}" placeholder="Anything you'd change?" aria-label="Notes">${esc(mem.note[id] || "")}</textarea>`;
+const marks = id => `<div class="marks" role="group" aria-label="What do you think?">${[["keep", "k"], ["change", "c"], ["bin", "n"]].map(([m, c]) => `<button type="button" class="${c}" data-mark="${m}" data-id="${id}" aria-pressed="${mem.mark[key(id)] === m}">${LABEL[m]}</button>`).join("")}</div><textarea rows="2" data-note="${id}" placeholder="Anything you'd change?" aria-label="Notes">${esc(mem.note[key(id)] || "")}</textarea>`;
 function result(d, r) {
-  const mine = r.scores[0], best = mem.best[d.id] == null || mine > mem.best[d.id]; if (best) { mem.best[d.id] = mine; save(); }
+  const mine = r.scores[0], k = key(d.id), best = mem.best[k] == null || mine > mem.best[k]; if (best) { mem.best[k] = mine; save(); }
   const rows = d.crew.map((p, i) => ({ p, i, s: r.scores[i], n: r.places[i] })).sort((a, b) => a.n - b.n || a.i - b.i), won = r.places[0] === 1;
   Fair.fx(won ? "fanfare" : "right"); Fair.voice(mem.char, won ? "yay" : "aww", { delay: 350 });
   show(`<div class="sheet panel"><h2>${won ? "You won!" : `You came ${["", "1st", "2nd", "3rd", "4th"][r.places[0]]}`}</h2>${rows.map(q => `<div class="row ${q.i ? "" : "me"}"><i>${q.n}</i>${img(`c-${q.p.char}-${q.n === 1 ? "cheer" : q.n === rows.length ? "sad" : "idle"}`)}<span>${q.i ? q.p.name : "You"}</span><b>${q.s}</b></div>`).join("")}${marks(d.id)}<div class="two"><button class="big" type="button" data-again="${d.id}" style="font-size:18px">Again</button><button class="big g" type="button" data-next="${d.id}" style="font-size:18px">Next game</button></div><button class="big b" type="button" data-menu="1">All games</button></div>`);
 }
-function listText() {
-  const of = m => Fair.games.filter(d => mem.mark[d.id] === m).map(d => d.name + (mem.note[d.id] ? ` (${mem.note[d.id].trim()})` : "")), notes = Fair.games.filter(d => !mem.mark[d.id] && mem.note[d.id]).map(d => `${d.name} (${mem.note[d.id].trim()})`);
+function listText() { return Object.keys(MAPS).map(m => [MAPS[m][0], onMap(m, listOf)]).filter(x => x[1]).map(([n, t]) => `${n} mini-games\n${t}`).join("\n\n"); }
+function listOf() {
+  const note = d => (mem.note[key(d.id)] || "").trim(), of = m => games().filter(d => mem.mark[key(d.id)] === m).map(d => d.name + (note(d) ? ` (${note(d)})` : "")), notes = games().filter(d => !mem.mark[key(d.id)] && note(d)).map(d => `${d.name} (${note(d)})`);
   return [["Keep", of("keep")], ["Change", of("change")], ["Bin", of("bin")], ["Notes", notes]].filter(x => x[1].length).map(([k, v]) => `${k}: ${v.join(", ")}`).join("\n");
 }
 function notes() { const t = listText(); show(`<div class="sheet panel"><h2>My list</h2><p style="font-size:18px;text-align:left;white-space:pre-wrap;-webkit-user-select:text;user-select:text">${t ? esc(t) : "After each game you can mark it Keep, Change or Bin. Your list builds up here, ready to paste into our chat."}</p>${t ? '<button class="big g" type="button" id="copy">Copy my list</button>' : ""}<button class="big b" type="button" data-menu="1">All games</button></div>`); }
 
 document.addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset; Fair.unlock();
-  if (d.char) { mem.char = d.char; save(); menu(); Fair.voice(d.char, "yay"); }
+  if (d.map) { wear(d.map); save(); menu(); Fair.fx("tap"); }
+  else if (d.char) { mem.char = d.char; save(); menu(); Fair.voice(d.char, "yay"); }
   else if (d.game) { Fair.fx("tap"); intro(d.game); } else if (d.play || d.again) { const id = d.play || d.again; if (d.again) Fair.byId[id].crew = playersFor(); play(id); }
-  else if (d.next) { const i = Fair.games.findIndex(q => q.id === d.next); intro(Fair.games[(i + 1) % Fair.games.length].id); }
-  else if (d.menu) { token++; stop(); hide(); Fair.music(null); menu(); } else if (d.mark) { mem.mark[d.id] = mem.mark[d.id] === d.mark ? undefined : d.mark; save(); b.parentNode.querySelectorAll("button").forEach(q => q.setAttribute("aria-pressed", mem.mark[d.id] === q.dataset.mark)); Fair.fx("tap"); }
+  else if (d.next) { const l = games(), i = l.findIndex(q => q.id === d.next); intro(l[(i + 1) % l.length].id); }
+  else if (d.menu) { token++; stop(); hide(); Fair.music(null); menu(); } else if (d.mark) { const k = key(d.id); mem.mark[k] = mem.mark[k] === d.mark ? undefined : d.mark; save(); b.parentNode.querySelectorAll("button").forEach(q => q.setAttribute("aria-pressed", mem.mark[key(d.id)] === q.dataset.mark)); Fair.fx("tap"); }
   else if (b.id === "quit") { token++; stop(); Fair.music(null); menu(); } else if (b.id === "sound") { Fair.setSound(!Fair.soundOn); menu(); } else if (b.id === "notes") notes();
-  else if (b.id === "copy") { try { await navigator.clipboard.writeText("Funfair mini-games\n" + listText()); b.textContent = "Copied!"; } catch (err) { b.textContent = "Press and hold the list to copy"; } }
+  else if (b.id === "copy") { try { await navigator.clipboard.writeText(listText()); b.textContent = "Copied!"; } catch (err) { b.textContent = "Press and hold the list to copy"; } }
 });
-document.addEventListener("input", e => { const id = e.target.dataset && e.target.dataset.note; if (id) { mem.note[id] = e.target.value; save(); } });
+document.addEventListener("input", e => { const id = e.target.dataset && e.target.dataset.note; if (id) { mem.note[key(id)] = e.target.value; save(); } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) Fair.unlock(); });
-menu();
-// ?g=ducks goes straight to one game.
+wear(mem.map); menu();
+// ?map=galaxy opens on that map. ?g=ducks goes straight to one game.
 const q = new URLSearchParams(location.search).get("g"); if (q && Fair.byId[q]) intro(q);
 </script>
 <script src="title.js"></script>
