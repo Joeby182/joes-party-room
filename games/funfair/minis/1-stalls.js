@@ -204,42 +204,44 @@
 
   /* ---------- 6. Sweets in the Jar: guess how many ---------- */
   Fair.add({
-    id: "jar", name: "Sweets in the Jar", skill: "judgement", icon: "jar", bg: "stallbg", secs: 0, unit: "points", duel: true, bot: [120, 260], music: "ff-jolly",
-    how: ["Have a good look, then guess how many sweets.", "Closest guess wins. There are three jars."], art: ["jar", "sweet_red", "sweet_green", "sweet_yellow", "sweet_purple", "sweet_pink", "sweet_blue"],
+    id: "jar", name: "Sweets in the Jar", skill: "judgement", icon: "jar", bg: "stallbg", secs: 0, unit: "points", duel: true, bot: [130, 270], music: "ff-jolly",
+    how: ["Count as many sweets as you can before the cover drops.", "Then say how many there were. Closest guess scores most."], art: ["jar", ...["red", "green", "yellow", "purple", "pink", "blue"].map(k => "gob_" + k)],
     make(g) {
-      const KIND = ["red", "green", "yellow", "purple", "pink", "blue"], N = g.shuffle([g.ri(28, 60), g.ri(61, 105), g.ri(106, 170)]); let j = 0, ph = "", t = 0, items = [], guess = 60, shown = 0, drag = null, pts = 0;
+      const KIND = ["red", "green", "yellow", "purple", "pink", "blue"], N = [g.ri(9, 15), g.ri(17, 25), g.ri(27, 33)], LOOK = [5.5, 6.5, 7.5], THINK = 15, D = 34, HALF = 76, LO = 5, HI = 45; let j = 0, ph = "", t = 0, items = [], guess = 20, shown = 0, drag = null, pts = 0;
+      // Big round sweets dropped in one at a time. Each rolls to the lowest gap it can find, so none hides another.
       function fill() {
-        const n = N[j], one = g.rnd() < .3 ? [g.pick(KIND)] : g.rnd() < .5 ? g.shuffle(KIND).slice(0, 2) : KIND; items = []; const per = 8, rows = Math.ceil(n / per / 2) + 1, dy = Math.min(21, 236 / rows);
-        for (let i = 0; i < n; i++) { const back = i % 2, m = i >> 1, row = Math.floor(m / per), col = m % per; items.push({ x: (col - (per - 1) / 2 + (row % 2 ? .25 : -.25) + (back ? .5 : 0)) * 24 + g.rf(-5, 5), y: -14 - row * dy - g.rf(0, 7) - back * 6, k: g.pick(one), r: g.rf(-3, 3), back, d: i / n * .9 }); }
-        items.sort((a, b) => b.back - a.back || b.y - a.y); ph = "look"; t = 0; guess = 60; shown = 0; g.fx("ff-sweets");
+        items = []; for (let i = 0; i < N[j]; i++) { let best = null; for (let k = 0; k < 60; k++) { const x = g.rf(-HALF, HALF); let y = 0; for (const q of items) { const dx = Math.abs(q.x - x); if (dx < D) y = Math.max(y, q.y + Math.sqrt(D * D - dx * dx)); } if (!best || y < best.y) best = { x, y }; } items.push({ ...best, k: g.pick(KIND), r: g.rf(-.6, .6), d: i / N[j] }); }
+        ph = "look"; t = 0; guess = 20; shown = 0; g.fx("ff-sweets");
       }
-      const slider = () => ({ y: g.H - 158, x: 30, w: 330 }), LOOK = 5.5, THINK = 15;
+      const slider = () => ({ y: g.H - 158, x: 30, w: 330 }), at = v => 30 + (v - LO) / (HI - LO) * 330;
       function lock() { if (ph !== "guess") return; ph = "tell"; t = 0; g.clock(null); g.fx("drumroll-short"); }
       return {
-        start: fill, down(p) { if (ph === "guess" && p.y > g.H - 200 && p.y < g.H - 108) { drag = { x: p.x, g: guess }; if (Math.abs(p.x - (30 + (guess - 10) / 190 * 330)) > 40) { guess = clamp(Math.round(10 + (p.x - 30) / 330 * 190), 10, 200); drag.g = guess; } } }, move(p) { if (drag && ph === "guess") { const v = clamp(Math.round(drag.g + (p.x - drag.x) / 330 * 190), 10, 200); if (v !== guess) { guess = v; g.fx("tick", { vol: .3 }); } } }, up() { drag = null; },
-        tap(id) { if (ph !== "guess") return; if (id === "ok") lock(); else { guess = clamp(guess + (id === "more" ? 1 : -1), 10, 200); g.fx("tap"); } },
+        start: fill, down(p) { if (ph === "guess" && p.y > g.H - 200 && p.y < g.H - 108) { if (Math.abs(p.x - at(guess)) > 40) guess = clamp(Math.round(LO + (p.x - 30) / 330 * (HI - LO)), LO, HI); drag = { x: p.x, g: guess }; } }, move(p) { if (drag && ph === "guess") { const v = clamp(Math.round(drag.g + (p.x - drag.x) / 330 * (HI - LO)), LO, HI); if (v !== guess) { guess = v; g.fx("tick", { vol: .3 }); } } }, up() { drag = null; },
+        tap(id) { if (ph !== "guess") return; if (id === "ok") lock(); else { guess = clamp(guess + (id === "more" ? 1 : -1), LO, HI); g.fx("tap"); } },
         step(dt) {
           t += dt;
-          if (ph === "look") { g.clock(LOOK - t, LOOK); if (t > LOOK) { ph = "guess"; t = 0; g.fx("whoosh"); } }
+          if (ph === "look") { g.clock(LOOK[j] - t, LOOK[j]); if (t > LOOK[j]) { ph = "guess"; t = 0; g.fx("whoosh"); } }
           else if (ph === "guess") { g.clock(THINK - t, THINK); if (t > THINK) lock(); }
           else if (ph === "tell") {
-            const n = N[j], was = shown; shown = Math.round(n * g.ease.out(t / 1.5)); if (shown !== was && shown % 4 === 0) g.fx("tick", { vol: .3, rate: .8 + shown / n * .6 });
-            if (t > 1.6 && !pts) { const off = Math.abs(guess - n) / n; pts = Math.max(1, Math.round(100 * Math.pow(1 - clamp(off / .75), 1.35))); g.add(pts, 195, Math.max(g.by(300), g.top + 100), off < .06 ? g.GOLD : "#fff"); g.fx(off < .06 ? "cheer" : off < .3 ? "right" : "wrong"); if (off < .06) { g.confetti(); g.voice(g.me.char, "yay"); } else if (off > .45) g.voice(g.me.char, "aww"); }
-            if (t > 3.6) { pts = 0; if (++j >= 3) { j = 2; ph = "end"; g.finish(); } else fill(); }
+            const n = N[j], long = .9 + n * .04, was = shown; shown = Math.min(n, Math.floor(n * clamp((t - .3) / long) + .001)); if (shown !== was) g.fx("tick", { vol: .35, rate: .8 + shown / n * .7 });
+            if (t > long + .5 && !pts) { const off = Math.abs(guess - n); pts = off ? Math.max(5, Math.round(100 - 220 * off / n)) : 100; g.add(pts, 195, Math.max(g.by(300), g.top + 100), off ? "#fff" : g.GOLD); g.fx(!off ? "cheer" : off / n < .2 ? "right" : "wrong"); if (!off) { g.confetti(); g.voice(g.me.char, "yay"); } else if (off / n > .35) g.voice(g.me.char, "aww"); }
+            if (t > long + 2.4) { pts = 0; if (++j >= 3) { j = 2; ph = "end"; g.finish(); } else fill(); }
           }
         },
         draw(c) {
-          const by = Math.min(g.by(590), g.H - 222), hid = ph === "guess"; g.shadow(195, by, 118, .3);
-          if (items.length) { for (const s of items) { const a = ph === "look" ? clamp((t - s.d * .8) * 6) : 1; if (a > 0) g.spr("sweet_" + s.k, 195 + s.x, by - 4 + s.y - (1 - a) * 160, 30, { r: s.r, a }); } }
+          const by = Math.min(g.by(590), g.H - 222), hid = ph === "guess", tell = ph === "tell" || ph === "end"; g.shadow(195, by, 118, .3);
+          c.fillStyle = "rgba(255,255,255,.82)"; g.rr(100, by - 256, 190, 254, 24); c.fill(); // a pale back to the jar, so the colours stand out
           g.spr("jar", 195, by + 8, 0, { h: 318, ay: 1 });
+          items.forEach((s, i) => { const f = ph === "look" ? clamp((t - s.d * .7) * 5) : 1, on = !tell || i < shown, pop = tell && i === shown - 1 && ph === "tell" ? 1.2 : 1; if (f > 0) g.spr("gob_" + s.k, 195 + s.x, by - 8 - D / 2 - s.y - (1 - f * f) * 190, (D + 1) * pop, { r: s.r, a: on ? 1 : .28 }); });
+          g.spr("jar", 195, by + 8, 0, { h: 318, ay: 1, a: .22 }); // just a hint of glass in front: the shine used to hide the ones at the sides
           if (hid) { c.save(); g.rr(76, by - 262, 238, 262, 26); c.clip(); for (let i = 0; i < 9; i++) { c.fillStyle = i % 2 ? g.RED : g.CREAM; c.fillRect(76 + i * 26.5, by - 270, 27, 280); } c.restore(); g.text("?", 195, by - 128, 120); }
-          g.card(60, g.top + 6, 270, 44); g.words(ph === "look" ? `Jar ${j + 1} of 3: have a look` : ph === "guess" ? "How many sweets?" : `There were ${shown}`, 195, g.top + 15, 250, 22, { w: 800 });
-          if (ph === "guess" || ph === "tell") {
-            const s = slider(); g.card(14, s.y - 62, 362, 122, { r: 24 }); g.words(ph === "tell" ? "You guessed" : "Your guess", 118, s.y - 48, 140, 19); g.text(guess, 250, s.y - 32, 46, { col: g.GOLD });
-            c.fillStyle = "#d9d3c0"; g.rr(s.x, s.y + 16, s.w, 14, 7); c.fill(); const kx = s.x + (guess - 10) / 190 * s.w; c.fillStyle = g.GREEN; g.rr(s.x, s.y + 16, Math.max(14, kx - s.x), 14, 7); c.fill();
-            if (ph === "tell") { const ax = s.x + (clamp(shown, 10, 200) - 10) / 190 * s.w; c.fillStyle = g.RED; g.rr(ax - 4, s.y + 4, 8, 38, 4); c.fill(); }
+          g.card(60, g.top + 6, 270, 44); g.words(ph === "look" ? `Jar ${j + 1} of 3: count them!` : ph === "guess" ? "How many sweets?" : `There were ${shown}`, 195, g.top + 15, 250, 22, { w: 800 });
+          if (hid || tell) {
+            const s = slider(), kx = at(guess); g.card(14, s.y - 62, 362, 122, { r: 24 }); g.words(tell ? "You said" : "Your guess", 118, s.y - 48, 140, 19); g.text(guess, 250, s.y - 32, 46, { col: g.GOLD });
+            c.fillStyle = "#d9d3c0"; g.rr(s.x, s.y + 16, s.w, 14, 7); c.fill(); c.fillStyle = g.GREEN; g.rr(s.x, s.y + 16, Math.max(14, kx - s.x), 14, 7); c.fill();
+            if (tell) { c.fillStyle = g.RED; g.rr(at(clamp(shown, LO, HI)) - 4, s.y + 4, 8, 38, 4); c.fill(); }
             c.fillStyle = g.INK; c.beginPath(); c.arc(kx, s.y + 23, 21, 0, 7); c.fill(); c.fillStyle = g.GOLD; c.beginPath(); c.arc(kx, s.y + 23, 16, 0, 7); c.fill();
-            if (ph === "guess") { g.button("less", 16, g.H - 82, 72, 54, "\u2212", { col: g.BLUE, size: 34 }); g.button("ok", 100, g.H - 82, 190, 54, "Lock it in", { col: g.GREEN }); g.button("more", 302, g.H - 82, 72, 54, "+", { col: g.BLUE, size: 34 }); }
+            if (hid) { g.button("less", 16, g.H - 82, 72, 54, "\u2212", { col: g.BLUE, size: 34 }); g.button("ok", 100, g.H - 82, 190, 54, "Lock it in", { col: g.GREEN }); g.button("more", 302, g.H - 82, 72, 54, "+", { col: g.BLUE, size: 34 }); }
           }
         },
       };

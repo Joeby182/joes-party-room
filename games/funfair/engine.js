@@ -170,6 +170,13 @@ window.Fair = (function () {
       },
       size: name => { const p = pic(name); return p.ok ? [p.im.width, p.im.height] : [1, 1]; },
       // A character standing with its feet at x,y. All the poses share one frame, so they line up.
+      // Something sitting IN a picture: the whole picture, then whatever fn draws, then the front of the picture again on top.
+      // m is the opening, as parts of the picture: { cy: how far down, rx: half its width, ry: half its height }. fn draws from the middle of it.
+      inside(name, x, y, w, m, fn, o = {}) {
+        const [pw, ph] = g.size(name), h = w * ph / pw, cy = y - h * (1 - m.cy), rx = w * m.rx, ry = h * m.ry; c.save(); if (o.r) { c.translate(x, y); c.rotate(o.r); c.translate(-x, -y); } g.spr(name, x, y, w, { ay: 1 });
+        c.save(); c.translate(x, cy); fn(); c.restore();
+        c.beginPath(); c.moveTo(x - w, cy); c.lineTo(x - rx, cy); c.ellipse(x, cy, rx, ry, 0, Math.PI, 0, true); c.lineTo(x + w, cy); c.lineTo(x + w, y + 9); c.lineTo(x - w, y + 9); c.closePath(); c.clip(); g.spr(name, x, y, w, { ay: 1 }); c.restore();
+      },
       who(char, pose, x, y, h, o = {}) { if (o.shadow !== 0) g.shadow(x, y, h * .3); g.spr(`c-${char}-${pose}`, x, y + h * .085, 0, Object.assign({ h: h * 1.17, ay: 1, feet: 1 }, o)); },
       shadow(x, y, w, a = .22) { c.fillStyle = `rgba(20,24,70,${a})`; c.beginPath(); c.ellipse(x, y, w, w * .28, 0, 0, 7); c.fill(); },
       text(s, x, y, size = 24, o = {}) {

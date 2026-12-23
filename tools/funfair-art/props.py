@@ -42,9 +42,13 @@ def striker():
     box((0,-.1,-.2),(2.3,1.1,.5),mat(R,.35,.5),bev=.12); cyl((0,-.55,.1),.42,.16,mat('#333a55',.4))
 # ---- ducks
 def bobduck(c,gd=False):
-    m=mat(c,.15,1) if not gd else gold(); ball((0,.1,.35),(.62,.78,.42),m); ball((0,.8,.6),(.3,.3,.18),m,rot=(38,0,0)); ball((0,-.38,.98),(.42,.42,.4),m); ball((0,-.86,.92),(.22,.24,.08),mat('#ff7a1a',.3,.5)); eyes(0,1.08,.12,'idle',.17)
+    m=mat(c,.15,1) if not gd else mat('#ffab05',.14,1,.45,emit=.12); ball((0,.1,.35),(.62,.78,.42),m); ball((0,.8,.6),(.3,.3,.18),m,rot=(38,0,0)); ball((0,-.38,.98),(.42,.42,.4),m); ball((0,-.86,.92),(.22,.24,.08),mat('#ff7a1a',.3,.5)); eyes(0,1.08,.12,'idle',.17)
     for s in(-1,1): ball((s*.56,.18,.42),(.16,.42,.24),m,rot=(10,0,s*-8))
-    torus((0,-.3,1.52),.17,.045,steel(),rot=(90,0,0))
+    torus((0,-.3,1.72 if gd else 1.52),.17,.045,steel(),rot=(90,0,0))
+    if gd: # the golden one wears a crown, so it can't be taken for a yellow one
+        k=mat('#ffe27a',.1,1,.55); lathe([(.33,0),(.36,.2),(.31,.2),(.28,0)],k,(0,-.3,1.27)); ball((0,-.3,1.36),(.29,.29,.24),mat(V,.7)); torus((0,-.3,1.29),.34,.045,k)
+        for i in range(8):
+            a=i*math.pi/4+.39; x,y=.34*math.cos(a),-.3+.34*math.sin(a); lathe([(.1,0),(0,.26)],k,(x,y,1.44),16); ball((x,y,1.72),.055,mat(R,.1,1)); ball((.37*math.cos(a+.39),-.3+.37*math.sin(a+.39),1.39),.05,mat([R,B][i%2],.1,1))
 variants('bob',dict(yellow='#ffc81f',pink='#ff7fbd',blue='#55b4ff',green='#6fd06a'),260,32,24)(bobduck)
 D['bob_gold']=((lambda:bobduck('',True)),260,32,24,1)
 @prop(200)
@@ -109,6 +113,10 @@ def sweet(c):
     if k=='cube': box((0,0,0),(.8,.8,.7),mat(h,.35,.4),rot=(20,10,30),bev=.14); 
     if k=='bean': ball((0,0,0),(.62,.4,.4),shiny(h),rot=(0,20,0))
 variants('sweet',dict(red=('hum',R),green=('hum','#36b04a'),yellow=('wrap','#ffc21f'),purple=('wrap',V),pink=('cube',P),blue=('bean',B)),110,16,20)(sweet)
+# big round ones for the jar, so they can be counted
+def gob(c):
+    ball((0,0,0),.6,mat(c,.14,1)); torus((0,0,0),.58,.075,mat('#ffffff',.2,.8),rot=(62,24,0))
+variants('gob',dict(red=R,green='#2fae45',yellow='#ffc21f',purple=V,pink='#ff62ac',blue=B),130,10,0)(gob)
 # ---- mirrors
 @prop(420)
 def frame():
@@ -223,8 +231,10 @@ def pl_penguin(): m=mat('#2b3252',.6,.2); w=mat('#ffffff',.7); ball((0,0,.75),(.
 def barrel(): lathe(smoothprof([(0,-1.0),(.5,-.95),(.68,-.6),(.62,0),(.55,1.4),(.66,1.6),(.7,1.72),(.6,1.76)],6)+[(.46,1.76),(.42,.4),(0,.4)],mat(R,.25,.7),rot=(0,90,0)); [torus((x,0,0),r,.07,gold(),rot=(0,90,0)) for x,r in((-.45,.68),(.45,.63),(1.62,.68))]; flat(star(5,.3,.14),.06,mat(Y,.3,.6),(.0,-.68,0))
 @prop(300,4)
 def carriage(): cyl((0,-.5,0),.7,.16,mat(N,.35,.5),rot=(90,0,0)); torus((0,-.58,0),.62,.1,gold(),rot=(90,0,0)); [box((0,-.6,0),(1.2,.06,.1),gold(),rot=(0,a,0)) for a in(0,45,90,135)]; ball((0,-.64,0),(.16,.1,.16),mat(R,.2,.8))
-@prop(360,16)
-def paddling(): torus((0,0,.2),1.3,.26,mat(B,.12,1)); torus((0,0,.55),1.3,.22,mat(Y,.12,1)); cyl((0,0,.45),1.25,.1,mat('#8fdcff',.05,.8)); [ball((1.3*math.cos(a),1.3*math.sin(a),.2),(.29,.29,.12),mat('#ffffff',.2,.8)) for a in [i*.9 for i in range(7)]]
+@prop(420,20)
+def paddling():
+    torus((0,0,.2),1.3,.27,mat(R,.12,1)); cyl((0,0,.5),1.25,.1,mat('#1478e6',.04,1,noise=.35,nscale=3)); b=lambda a,z,c: ball((1.3*math.cos(a),1.3*math.sin(a),z),(.255,.255,.235),mat(c,.12,1))
+    [b(i*math.pi/20,.58,R if i%4<2 else '#ffffff') for i in range(40)]; [ball((1.56*math.cos(a),1.56*math.sin(a),.2),.1,mat(Y,.2,.8)) for a in [i*.45 for i in range(14)]]
 # ---- buzz wire
 @prop(200,0)
 def loop(): torus((0,0,0),1,.13,gold(),rot=(90,0,0)); cyl((0,0,-1.9),.2,1.7,mat(R,.3,.6),bev=.08); cyl((0,0,-1.1),.14,.2,steel())
