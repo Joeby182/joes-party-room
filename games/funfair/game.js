@@ -6,6 +6,8 @@ const $ = id => document.getElementById(id), esc = PR.esc, R = FairRules, SAVE =
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (_) { return null; } };
 const prefs = Object.assign({ len: "standard" }, store(PREF)), demo = Math.min(MAXP, +PR.params.get("demo") || 0), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const map = window.FairMap || window.RoughMap, B = FairBoard($("cv"), map), fx = Fair.fx, voice = Fair.voice;
+// ?follow=123456: a second TV in another house. It draws whatever the main TV sends and is in charge of nothing.
+const FOLLOW = PR.cleanTvCode(PR.params.get("follow")), WATCH = FOLLOW.length === 6;
 let room = null, G = null, shown = "", lastK = -1;
 const S = () => G.S, plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
@@ -13,15 +15,17 @@ const S = () => G.S, plural = (n, one, many = one + "s") => `${n} ${n === 1 ? on
 function lobby(keep) { return { v: 1, gid: Math.random().toString(36).slice(2, 9), screen: "lobby", len: prefs.len, captain: keep ? keep.captain : null, kicked: keep ? keep.kicked : [], order: [], traps: {}, booths: [], phase: "", k: 0, d: {}, rem: 0, total: 0, paused: false, winners: [], awards: [],
   players: keep ? keep.players.filter(p => p.on || R.isBot(p.id)).map(p => Object.assign(G.newPlayer(p.id, p.name, p.char, p.col), { on: p.on })) : [] }; }
 function boot(state) { G = R.create({ map, minis: Fair.games.filter(d => !d.off), say: heard, recent: (store(USED) || []).slice(-24), demo: !!demo, S: state }); if (!state) G.S = lobby(); }
-function save() { if (PR.params.get("solo")) return; S().at = Date.now(); store(SAVE, S()); }
+function save() { if (WATCH || PR.params.get("solo")) return; S().at = Date.now(); store(SAVE, S()); }
 // What the phones need, and no more: they get this every time something changes.
 function publish() {
-  if (!room) return; const s = S(), g = s.mg, c = s.screen === "game" ? G.cur() : null;
+  if (!room || WATCH) return; mirror(); const s = S(), g = s.mg, c = s.screen === "game" ? G.cur() : null;
   room.send({ game: "funfair", gid: s.gid, ts: Date.now(), screen: s.screen, len: s.len, captain: s.captain, kicked: s.kicked, full: s.players.length >= MAXP && !(s.screen === "lobby" && s.players.some(p => R.isBot(p.id))), paused: s.paused, phase: s.phase, k: s.k, d: s.d, rem: Math.max(0, Math.round(s.rem)), total: s.total, round: s.round, rounds: s.rounds, turn: c ? c.id : null, far: c && map.nodes[c.at] ? G.far(c.at) : 0, price: c ? G.priceFor(c) : 15,
     players: s.players.map(p => ({ id: p.id, name: p.name, char: p.char, on: p.on, tokens: p.tokens, tickets: p.tickets, items: p.items, slow: p.slow, dice: p.dice, half: p.half })),
     mg: g && { m: g.m, id: g.id, seed: g.seed, who: g.who, duel: g.duel, ready: g.ready, done: Object.keys(g.done), tab: g.tab, says: G.def().live ? g.says : undefined }, winners: s.winners, awards: s.awards });
 }
 const sync = () => { save(); draw(); publish(); };
+// For a second TV: the whole state, and what has just happened so it makes the same noises. Sent once everything in this go is done.
+let news = [], mirroring = false; function mirror(what, d) { if (WATCH || !room || !room.watching) return; if (what) news.push([what, d]); if (mirroring) return; mirroring = true; queueMicrotask(() => { mirroring = false; const ev = news; news = []; room.mirror(ev); }); }
 
 /* ================= phones ================= */
 const byId = id => S().players.find(p => p.id === id), cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 14) || "Player";
@@ -37,7 +41,7 @@ function dropBot() { const s = S(), b = lastBot(); if (s.screen !== "lobby" || !
 function addPlayer(m) {
   const s = S(); if (s.players.length >= MAXP && s.screen === "lobby" && lastBot() && !R.isBot(m.id)) { const b = lastBot(); s.players = s.players.filter(p => p !== b); toast(`${b.name} has made room for ${cleanName(m.name)}`); }
   if (s.players.length >= MAXP) return; const ch = CH.includes(m.char) && !s.players.some(p => p.char === m.char) ? m.char : freeChar(), p = G.newPlayer(m.id, uniqueName(cleanName(m.name), m.id), ch, Fair.CHARS[ch].col);
-  if (s.screen === "game") { G.join(p); toast(`${p.name} has joined the fair`); } else s.players.push(p); fx("join"); setTimeout(() => voice(ch, "yay"), 250);
+  if (s.screen === "game") { G.join(p); toast(`${p.name} has joined the fair`); } else s.players.push(p); heard("joined", { char: ch });
 }
 let soonT = 0; // live team games: pass on what the phones said, twice a second at most
 function onPhone(m) {
@@ -47,7 +51,7 @@ function onPhone(m) {
   if (m.t === "join") { if (p) { if (s.screen === "lobby") p.name = uniqueName(cleanName(m.name), p.id); } else if (s.screen !== "game" || !s.players.some(x => !x.on)) addPlayer(m); } // mid-game it may be somebody coming back on another phone, so their phone asks first
   else if (m.t === "new") { if (!p) addPlayer(m); }
   else if (m.t === "claim") { const c = byId(m.pid), bot = c && R.isBot(c.id), was = c && c.name; if (!c || (c.on && !bot) || p) return publish(); if (bot) c.name = uniqueName(cleanName(m.name), c.id); c.on = true; G.S = JSON.parse(JSON.stringify(s).split(JSON.stringify(c.id)).join(JSON.stringify(m.id))); toast(bot ? `${c.name} has taken over from ${was}` : `${c.name} is back`); }
-  else if (m.t === "char") { if (!p || s.screen !== "lobby" || !CH.includes(m.c)) return publish(); const q = s.players.find(x => x.char === m.c); if (q && !R.isBot(q.id)) return publish(); if (q) { q.char = p.char; q.col = p.col; } p.char = m.c; p.col = Fair.CHARS[m.c].col; fx("pop"); voice(m.c, "yay"); }
+  else if (m.t === "char") { if (!p || s.screen !== "lobby" || !CH.includes(m.c)) return publish(); const q = s.players.find(x => x.char === m.c); if (q && !R.isBot(q.id)) return publish(); if (q) { q.char = p.char; q.col = p.col; } p.char = m.c; p.col = Fair.CHARS[m.c].col; heard("newchar", { char: m.c }); }
   else if (m.t === "bye") { if (!p) return; if (s.screen === "lobby") s.players = s.players.filter(x => x !== p); else p.on = false; }
   else if (m.t === "drop") { if (!p) return; p.on = false; }
   else if (m.t === "cap") { fixCaptain(); if (m.id === S().captain) command(m.a, m); return; }
@@ -57,6 +61,7 @@ function onPhone(m) {
 }
 // Buttons on the captain's phone and on the TV both come through here.
 function command(a, m = {}) {
+  if (WATCH) return;
   const s = S();
   if (s.screen === "lobby") { if (a === "len" && R.LENGTHS[m.len]) { s.len = prefs.len = m.len; store(PREF, prefs); fx("tap"); sync(); } else if (a === "start") startGame(); else if (a === "bot") addBot(); else if (a === "unbot") dropBot(); }
   else if (s.screen === "game") { if (a === "pause") setPaused("user"); else if (a === "resume") setPaused(false); else if (a === "next") { if (s.paused) setPaused(false); if (s.phase !== "mg" || s.total - s.rem > 4000) { G.next(); sync(); } } else if (a === "end") { G.finish(); sync(); } }
@@ -67,13 +72,14 @@ function kick(id) { const s = S(); s.kicked = s.kicked.concat(id).slice(-40); if
 function startGame() { const s = S(); if (s.players.length < 2 || !anyone()) return; wipe(() => { G.start(s.len); lastK = -1; B.cut(); keepAwake(); sync(); TVNav.autofocus($("host")); }); }
 function toLobby() { wipe(() => { G.S = lobby(S()); fixCaptain(); lastK = -1; B.cut(); sync(); TVNav.autofocus($("lobby")); }); }
 // A big top opens and closes between one place and another.
-let wiping = 0; function wipe(then) { if (calm) return then(); if (wiping) return; wiping = 1; const w = $("wipe"); w.classList.add("go"); fx("whoosh"); setTimeout(then, 440); setTimeout(() => { w.classList.remove("go"); wiping = 0; }, 920); }
+let wiping = 0; function wipe(then) { mirror("wipe"); if (calm) return then(); if (wiping) return; wiping = 1; const w = $("wipe"); w.classList.add("go"); fx("whoosh"); setTimeout(then, 440); setTimeout(() => { w.classList.remove("go"); wiping = 0; }, 920); }
 
 /* ================= sound ================= */
 let steps = 0;
 function heard(what, d) { // something happened in the rules
-  B.say(what, d); const p = d.id && byId(d.id), ch = p && p.char;
+  if (what !== "phase") mirror(what, d); B.say(what, d); const p = d.id && byId(d.id), ch = p && p.char;
   switch (what) {
+    case "joined": fx("join"); setTimeout(() => voice(d.char, "yay"), 250); break; case "newchar": fx("pop"); voice(d.char, "yay"); break;
     case "turn": steps = 0; voice(ch, "go"); break;
     case "rolled": fx("ff-dice"); if (d.n >= 9) setTimeout(() => voice(ch, "yay"), 350); break;
     case "step": fx("tap", { rate: .9 + Math.min(12, steps++) * .05 }); fx("ff-tiptoe", { vol: .7 }); break;
@@ -90,7 +96,7 @@ function heard(what, d) { // something happened in the rules
     case "event": fx(d.bad ? "trombone" : "sparkle"); setTimeout(() => voice(ch, d.bad ? "aww" : "yay"), 500); break;
     case "bought": fx("cash"); voice(ch, "yay"); break;
     case "duel": fx("ff-gavel"); setTimeout(() => voice(byId(d.a).char, "go"), 700); setTimeout(() => voice(byId(d.b).char, "go"), 1700); break;
-    case "used": { const l = (store(USED) || []).concat(d.id).slice(-60); store(USED, l); break; }
+    case "used": { if (WATCH) break; const l = (store(USED) || []).concat(d.id).slice(-60); store(USED, l); break; }
     case "ready": fx("pop"); break; case "finished": fx("ff-clink"); break;
     case "mgres": fx("cheer"); d.win.slice(0, 2).forEach((id, i) => setTimeout(() => { const q = byId(id); if (q) voice(q.char, "yay"); }, 900 + i * 500)); break;
     case "duelres": fx(d.win ? "cheer" : "aww"); if (d.win) setTimeout(() => { const q = byId(d.win); if (q) voice(q.char, "yay"); }, 700); break;
@@ -119,9 +125,9 @@ function drawJoin() { if (!room) return; room.qr($("qr")); room.qr($("cqr")); $(
 
 function drawLobby() {
   const s = S(), seats = Array.from({ length: MAXP }, (_, i) => s.players[i]);
-  set($("players"), seats.map(p => p ? `<div class="seat${p.on ? "" : " off"}" style="--c:${p.col}">${p.id === s.captain ? '<span class="cp">Captain</span>' : ""}<button type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button>${chr(p.char, "happy")}<b>${esc(p.name)}</b></div>` : '<button type="button" class="seat none" data-bot="1"><span>Free place</span><em>+ Add a bot</em></button>').join(""));
+  set($("players"), seats.map(p => p ? `<div class="seat${p.on ? "" : " off"}" style="--c:${p.col}">${p.id === s.captain ? '<span class="cp">Captain</span>' : ""}<button type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button>${chr(p.char, "happy")}<b>${esc(p.name)}</b></div>` : WATCH ? '<div class="seat none">Free place</div>' : '<button type="button" class="seat none" data-bot="1"><span>Free place</span><em>+ Add a bot</em></button>').join(""));
   set($("lens"), Object.entries(R.LENGTHS).map(([k, l]) => `<button type="button" data-len="${k}" aria-pressed="${s.len === k}">${l.name}<small>${l.n} rounds, about ${l.mins} minutes</small></button>`).join(""));
-  const n = s.players.length; $("startBtn").disabled = n < 2 || !anyone(); $("startNote").textContent = !anyone() ? "2 to 6 players. First to join is the captain." : n < 2 ? "One more player, or add a bot, and we're off." : "The captain can start from their phone too.";
+  const n = s.players.length; if (WATCH) { $("startNote").textContent = "The game starts from the main TV, or the captain's phone."; return; } $("startBtn").disabled = n < 2 || !anyone(); $("startNote").textContent = !anyone() ? "2 to 6 players. First to join is the captain." : n < 2 ? "One more player, or add a bot, and we're off." : "The captain can start from their phone too.";
 }
 function drawCards() {
   const s = S(), c = G.cur(), mini = ["mgpick", "mghow", "mg", "mgres", "order", "round", "cash", "award"].includes(s.phase); if (s.phase === "intro") return set($("cards"), "");
@@ -186,18 +192,19 @@ function draw() {
     set($("rnd"), s.round > s.rounds ? "Closing time" : s.round && s.phase !== "intro" ? `Round ${s.round} of ${s.rounds}${G.final() ? "<small>Double tokens!</small>" : ""}` : ""); set($("cap"), ["mg"].includes(s.phase) ? cap(esc(G.def().name), s.mg.duel ? "Showdown! Eyes on your phones." : "Eyes on your phone!") : caption()); drawCards(); drawPanel(); liveScores();
   }
   if (s.k !== lastK || lastS !== scr) { lastK = s.k; lastS = scr; band(); }
-  $("pauseOv").classList.toggle("on", !!s.paused && scr === "game" && !document.querySelector("#menuOv.on,#qrOv.on")); $("pauseTxt").textContent = s.paused === "nophones" ? "Every phone has gone. Wake one up to carry on." : s.paused === "back" ? "Your game is just as you left it." : "Back in a moment.";
+  $("pauseOv").classList.toggle("on", !!s.paused && scr === "game" && !document.querySelector("#menuOv.on,#qrOv.on")); $("pauseTxt").textContent = WATCH ? "The main TV is paused." : s.paused === "nophones" ? "Every phone has gone. Wake one up to carry on." : s.paused === "back" ? "Your game is just as you left it." : "Back in a moment.";
 }
 let lastS = "";
 function confetti(n) { if (calm) return; const cols = ["#e2342d", "#ffc42e", "#3fae49", "#2f8df5", "#ff5fa8", "#fff"]; for (let i = 0; i < n; i++) { const d = document.createElement("i"); d.className = "conf"; d.style.left = Math.random() * 100 + "vw"; d.style.background = cols[i % cols.length]; d.style.animationDuration = 2.6 + Math.random() * 2.6 + "s"; d.style.animationDelay = Math.random() * 3 + "s"; document.body.appendChild(d); setTimeout(() => d.remove(), 8800); } }
-function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2800); }
+function toast(t) { mirror("toast", { t }); const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2800); }
 
 /* ================= clock ================= */
-let lastT = performance.now(), sent = 0, capped = 0;
+let lastT = performance.now(), sent = 0, capped = 0, scored = 0;
 function tick(now) {
   const dt = Math.min(250, now - lastT); lastT = now; const s = S(), k = s.k; if (s.screen !== "game" || s.paused) return dt;
+  if (WATCH) { if (!live) return 0; s.rem = Math.max(0, s.rem - dt); if (now - capped > 250) { capped = now; if (["intro", "wheel", "item"].includes(s.phase)) set($("cap"), caption()); liveScores(); } return dt; }
   if (G.tick(dt)) { const q = S(); if (q.phase === "step" && q.k !== k) { draw(); } else sync(); } // phones don't need every step
-  else if (now - capped > 250) { capped = now; if (["intro", "wheel", "item"].includes(s.phase)) set($("cap"), caption()); liveScores(); if (now - sent > 5000) { sent = now; save(); if (s.phase === "mghow") publish(); } }
+  else if (now - capped > 250) { capped = now; if (["intro", "wheel", "item"].includes(s.phase)) set($("cap"), caption()); liveScores(); if (s.phase === "mg" && now - scored > 1000) { scored = now; mirror(); } if (now - sent > 5000) { sent = now; save(); if (s.phase === "mghow") publish(); } }
   return dt;
 }
 function frame(now) { requestAnimationFrame(frame); const dt = tick(now); const s = S(); if (s.screen === "game" && ["mg", "mgres", "duelres"].includes(s.phase)) return B.clear(); B.frame(s, s.rem, s.paused ? 0 : Math.min(.06, dt / 1000)); }
@@ -210,10 +217,10 @@ $("players").onclick = e => {
   const b = e.target.closest("button"), keys = !e.detail; if (!b) return; if (b.dataset.kick) kick(b.dataset.kick); else addBot();
   if (keys && !document.contains(b)) TVNav.focus(document.querySelector("#players [data-bot]") || $("startBtn")); // pressed with keys or the remote: that seat has been redrawn, so the highlight needs somewhere to be
 };
-$("startBtn").onclick = () => startGame(); $("newRoomBtn").onclick = () => { const s = S(); s.players = []; s.captain = null; s.kicked = []; room.newRoom(); drawJoin(); sync(); };
+$("startBtn").onclick = () => startGame(); $("newRoomBtn").onclick = () => { const s = S(); s.players = []; s.captain = null; s.kicked = []; room.newRoom(); drawJoin(); drawTv(); sync(); };
 $("hPause").onclick = () => command(S().paused ? "resume" : "pause"); $("hNext").onclick = () => command("next"); $("pGo").onclick = () => command("resume");
 let menuPaused = false;
-function menu() { menuPaused = !S().paused; if (menuPaused) setPaused("user"); $("mSkip").disabled = !S().mg || S().phase === "mgres"; drawMenuPlayers(); openOv("menuOv"); }
+function menu() { menuPaused = !WATCH && !S().paused; if (menuPaused) setPaused("user"); $("mSkip").disabled = !S().mg || S().phase === "mgres"; drawMenuPlayers(); openOv("menuOv"); }
 function closeMenu() { closeOv("menuOv"); if (menuPaused) setPaused(false); menuPaused = false; }
 const drawMenuPlayers = () => { $("mPlayers").innerHTML = S().players.map(p => `<div class="prow"><span>${esc(p.name)}${p.on || R.isBot(p.id) ? "" : ", phone offline (playing by itself)"}</span><button type="button" data-kick="${esc(p.id)}">Remove</button></div>`).join(""); };
 $("hMenu").onclick = menu; $("mClose").onclick = closeMenu;
@@ -222,21 +229,41 @@ $("mSkip").onclick = () => { closeOv("menuOv"); menuPaused = false; setPaused(fa
 $("mEnd").onclick = () => { closeOv("menuOv"); menuPaused = false; S().paused = false; G.finish(); sync(); }; $("mQuit").onclick = () => { closeOv("menuOv"); menuPaused = false; toLobby(); };
 $("mQr").onclick = () => { $("menuOv").classList.remove("on"); room.qr($("qr2")); $("qrTxt").textContent = `${PR.joinText()}, code ${room.code}`; openOv("qrOv"); }; $("qrClose").onclick = () => { closeOv("qrOv"); if (menuPaused) setPaused(false); menuPaused = false; };
 $("againBtn").onclick = startGame; $("lobbyBtn").onclick = toLobby;
-addEventListener("tvback", e => { if ($("menuOv").classList.contains("on")) closeMenu(); else if ($("qrOv").classList.contains("on")) $("qrClose").click(); else if (S().screen === "game") menu(); else return; e.preventDefault(); });
+addEventListener("tvback", e => { if ($("menuOv").classList.contains("on")) closeMenu(); else if ($("qrOv").classList.contains("on")) $("qrClose").click(); else if ($("tvOv").classList.contains("on")) $("tvClose").click(); else if (S().screen === "game") menu(); else return; e.preventDefault(); });
 addEventListener("keydown", e => { if (S().screen !== "game" || document.querySelector("#menuOv.on,#qrOv.on")) return; const k = e.key.toLowerCase(); if (k === "p") command(S().paused ? "resume" : "pause"); else if (k === "n") command("next"); else if (k === "m") menu(); });
 let wake = null; async function keepAwake() { try { if (navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } } catch (_) {} }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S().screen === "game") keepAwake(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && (WATCH || S().screen === "game")) keepAwake(); });
+
+/* ================= a second TV ================= */
+// On the main TV: a small button in the lobby shows the code to type on the other one.
+let tvStep = 0; function drawTv() { if (!room || WATCH) return; const c = room.tvCode, n = room.watching; $("tvPick").classList.toggle("hide", tvStep > 0); $("tvShow").classList.toggle("hide", !tvStep); $("tvCode").textContent = c.slice(0, 3) + " " + c.slice(3); $("tvUrl").textContent = PR.tvText(); $("tvNote").textContent = n ? `Connected: ${plural(n, "other TV")}.` : "Nobody has typed it in yet."; $("tvBtn").textContent = n ? "Second TV: on" : "Second TV"; }
+$("tvBtn").onclick = () => { tvStep = room.watching ? 1 : 0; drawTv(); openOv("tvOv"); }; $("tvMake").onclick = () => { room.makeTvCode(); tvStep = 1; drawTv(); TVNav.autofocus($("tvOv")); }; $("tvClose").onclick = $("tvX").onclick = () => { $("tvOv").classList.remove("on"); TVNav.autofocus($("lobby")); };
+{ const u = new URL("tv/", PR.ROOT); if (PR.params.get("broker")) u.searchParams.set("broker", PR.params.get("broker")); $("tvLink").href = $("fLeave").href = $("mLeave").href = u; }
+// On the second TV: take the main one's state, then act out what just happened.
+let live = false, started = false, trouble = "wait";
+const TROUBLE = { wait: ["Finding the main TV…", ""], none: ["Can't find that TV", "Check the code on the main TV, and that the game is still open there."], offline: ["Can't get online", "Check the Wi-Fi. It will keep trying."], lost: ["Lost the main TV", "It will carry on by itself when it comes back."], ended: ["The main TV has closed the room", "Ask for the new code, then type it in."] };
+function followed(d) {
+  if (d.game !== "funfair" || !d.S || !Array.isArray(d.S.players) || d.S.players.some(p => !CH.includes(p.char))) return;
+  const was = live && S(), s = d.S; if (was && was.k === s.k && was.phase === s.phase && was.gid === s.gid && s.screen === was.screen && Math.abs(was.rem - s.rem) < 400) s.rem = was.rem; // small delays on the way don't make it jump
+  G.S = s; if (!was || was.gid !== s.gid) { lastK = -1; B.cut(); }
+  const code = PR.cleanCode(d.room); if (!room || room.code !== code) { room = { code, qr(el) { el.innerHTML = PR.qrSVG(PR.joinLink(code, d.b | 0)); } }; drawJoin(); }
+  live = true; if (started) (d.ev || []).forEach(([what, x]) => { if (what === "wipe") wipe(() => {}); else if (what === "toast") toast(x.t); else heard(what, x || {}); }); draw();
+}
+function followStatus(s) { trouble = s; live = s === "on"; setNet(live ? "on" : "wait", live ? "Following the main TV" : "Not connected"); drawFollow(); if (!live) Fair.music(null); else band(); }
+function drawFollow() { const ok = live && started, t = TROUBLE[trouble]; $("fTitle").textContent = t ? t[0] : "You're in!"; $("fTxt").textContent = t ? t[1] : "This screen now follows the main TV. Join in on your own phones, with the QR code or room code."; $("fGo").classList.toggle("hide", !!t); $("fLeave").classList.toggle("hide", !t); const was = $("followOv").classList.contains("on"); $("followOv").classList.toggle("on", !ok); if (!ok) TVNav.autofocus($("followOv")); else if (was) TVNav.autofocus($(S().screen === "game" ? "host" : S().screen)); }
+$("fGo").onclick = () => { started = true; Fair.unlock(); keepAwake(); drawFollow(); lastK = -1; draw(); };
 
 /* ================= start ================= */
-const old = demo || PR.params.get("solo") ? null : store(SAVE); boot(null);
+const old = WATCH || demo || PR.params.get("solo") ? null : store(SAVE); boot(null);
 // A game that was left part way through comes back paused, behind the "Carry on or start fresh?" question.
 // The lobby keeps its players after a refresh, and so does the winner's screen.
 if (old && old.v === 1 && (old.screen === "game" || (Date.now() - (old.at || 0) < 6 * 3600e3 && (old.screen === "lobby" || PRResume.reloaded))) && old.players.every(p => map.nodes[p.at])) { old.players.forEach(p => p.on = R.isBot(p.id)); if (old.screen === "game") old.paused = "back"; boot(old); }
 else if (old) save(); // a finished game is done with
 Fair.load(B.ART || B.art).then(() => {}); Fair.load(CH.flatMap(c => ["idle", "blink", "walk", "bw", "cheer", "happy", "sad", "fly", "go"].map(q => `c-${c}-${q}`)));
 soundLabel(); draw(); fit();
-if (demo) { for (let i = 0; i < demo; i++) onPhone({ t: "join", id: "bot-" + i, name: ["Barry", "Sheila", "Trev", "Maureen", "Kev", "Doris"][i] }); G.start(PR.params.get("len") || "short"); draw(); }
-else { room = PR.host({ key: PR.params.get("solo") ? "funfair-solo" : "funfair", onMessage: onPhone, peek: S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } }); drawJoin(); TVNav.autofocus(); }
+if (WATCH) { document.body.classList.add("follow"); drawFollow(); PR.follow({ code: FOLLOW, onData: followed, onStatus: followStatus }); }
+else if (demo) { for (let i = 0; i < demo; i++) onPhone({ t: "join", id: "bot-" + i, name: ["Barry", "Sheila", "Trev", "Maureen", "Kev", "Doris"][i] }); G.start(PR.params.get("len") || "short"); draw(); }
+else { room = PR.host({ key: PR.params.get("solo") ? "funfair-solo" : "funfair", onMessage: onPhone, peek: S, onStatus: setNet, mirror: () => ({ game: "funfair", S: S() }), onWatch: n => { drawTv(); if (S().screen === "lobby" && n) toast("Second TV connected"); }, onReady: () => { drawJoin(); publish(); } }); drawJoin(); TVNav.autofocus(); }
 if (old && S() === old && old.screen === "game") PRResume.ask({ where: old.round ? `round ${old.round} of ${old.rounds}` : "", who: old.players.map(p => p.name), at: old.at,
   look: { bg: "#2f8df5", card: "#fff6e0", ink: "#1d2a6b", go: "#e2342d", goInk: "#fff", font: '"Baloo 2",system-ui,sans-serif' },
   watch: () => [S().gid, S().screen, S().phase, S().paused],

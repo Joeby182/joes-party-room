@@ -151,6 +151,13 @@ button:disabled{opacity:.5;cursor:default}
 #wipe{position:fixed;inset:0;z-index:20;pointer-events:none;visibility:hidden;background:repeating-conic-gradient(from 0deg at 50% 50%,var(--red) 0 15deg,#fff 15deg 30deg);clip-path:circle(0)}
 #wipe.go{visibility:visible;animation:wipe .9s ease-in-out}
 @keyframes wipe{0%{clip-path:circle(0)}45%,55%{clip-path:circle(75%)}100%{clip-path:circle(0)}}
+/* a second TV only watches, so everything that runs the game is put away */
+.links{position:relative}.links .quiet{position:absolute;right:0;top:0;font-size:.95rem;min-height:2.1rem;padding:.2rem .8rem;opacity:.85}
+#tvPick .g2>*{white-space:nowrap}a.btn.go2{background:var(--gold);font:400 1.5rem/1 var(--head);padding:.8rem 1.8rem}
+#tvCode{font:400 5rem/1 var(--head);color:var(--red);letter-spacing:.06em}
+body.follow :is(#newRoomBtn,#tvBtn,#startBtn,#hPause,#hNext,#mSkip,#mEnd,#mQuit,#mPlayers,#mPlH,#againBtn,#lobbyBtn,#pGo,
+  .seat button,[data-bot]),body:not(.follow) .fo{display:none!important}
+body.follow #lens{pointer-events:none}body.follow #startNote{text-align:center}
 body.solo .corner,body.solo .links,body.solo #fsBtn{display:none!important}
 </style>
 </head>
@@ -165,7 +172,7 @@ body.solo .corner,body.solo .links,body.solo #fsBtn{display:none!important}
   <div class="card cast"><div class="awn"></div><div class="in">
     <div id="players"></div><div id="lens" role="group" aria-label="How long a game"></div>
     <div class="startrow"><button type="button" class="go" id="startBtn" data-tvfirst disabled>Open the gates</button><div id="startNote"></div></div></div></div>
-  <div class="links"><a class="btn" href="../../">← All games</a><button type="button" id="newRoomBtn">New room code</button><button type="button" id="lSound">Sound: on</button></div>
+  <div class="links"><a class="btn" href="../../">← All games</a><button type="button" id="newRoomBtn">New room code</button><button type="button" id="lSound">Sound: on</button><button type="button" id="tvBtn" class="quiet">Second TV</button></div>
 </div></section>
 <section class="screen" id="game">
   <div id="mg" class="hide"></div>
@@ -183,9 +190,14 @@ body.solo .corner,body.solo .links,body.solo #fsBtn{display:none!important}
 <div id="wipe"></div>
 <div class="ov" id="pauseOv" role="dialog" aria-modal="true" aria-label="Paused"><div class="box" style="width:30rem;text-align:center"><h2>Paused</h2><p id="pauseTxt"></p><div><button type="button" class="go" id="pGo" data-tvfirst>Carry on</button></div></div></div>
 <div class="ov" id="menuOv" role="dialog" aria-modal="true" aria-label="Menu"><div class="box"><h2>Menu</h2>
-  <div class="g2"><button type="button" class="go" id="mClose" data-tvfirst>Carry on</button><button type="button" id="mSound">Sound: on</button><button type="button" id="mQr">Show join code</button><button type="button" id="mSkip">Skip this mini-game</button><button type="button" id="mEnd">End game now</button><button type="button" id="mQuit">Quit to the lobby</button></div>
-  <h3 style="font-size:1.4rem">Players</h3><div id="mPlayers" style="display:grid;gap:.4rem"></div></div></div>
+  <div class="g2"><button type="button" class="go" id="mClose" data-tvfirst>Carry on</button><button type="button" id="mSound">Sound: on</button><button type="button" id="mQr">Show join code</button><button type="button" id="mSkip">Skip this mini-game</button><button type="button" id="mEnd">End game now</button><button type="button" id="mQuit">Quit to the lobby</button><a class="btn fo" id="mLeave" href="../../tv/">Stop following</a></div>
+  <h3 id="mPlH" style="font-size:1.4rem">Players</h3><div id="mPlayers" style="display:grid;gap:.4rem"></div></div></div>
 <div class="ov" id="qrOv" role="dialog" aria-modal="true" aria-label="Join code"><div class="box" style="text-align:center;justify-items:center;width:30rem"><h2>Join on your phone</h2><div class="qr" id="qr2" style="width:18rem;height:18rem"></div><p id="qrTxt" style="font-size:1.3rem"></p><button type="button" class="go" id="qrClose">Close</button></div></div>
+<div class="ov" id="tvOv" role="dialog" aria-modal="true" aria-label="Second TV"><div class="box" style="text-align:center;width:38rem"><h2>Second TV</h2>
+  <div id="tvPick" style="display:grid;gap:1rem"><p>For playing with another house. Their TV shows the same screen as yours.</p>
+    <div class="g2"><button type="button" class="go" id="tvMake" data-tvfirst>Get a code</button><a class="btn go2" id="tvLink" href="../../tv/">Enter a code</a><small>This TV runs the game</small><small>This TV follows theirs</small></div><div><button type="button" id="tvX">Close</button></div></div>
+  <div id="tvShow" class="hide" style="display:grid;gap:.8rem;justify-items:center"><p>On the other TV, go to<br><b id="tvUrl"></b><br>and type this code.</p><div id="tvCode"></div><p id="tvNote"></p><button type="button" class="go" id="tvClose" data-tvfirst>Done</button></div></div></div>
+<div class="ov" id="followOv" role="dialog" aria-modal="true" aria-label="Second TV"><div class="box" style="text-align:center;justify-items:center;width:34rem"><h2 id="fTitle"></h2><p id="fTxt" style="font-size:1.3rem"></p><button type="button" class="go hide" id="fGo" data-tvfirst>Start watching</button><a class="btn" id="fLeave" href="../../tv/">Type a different code</a></div></div>
 <div id="toast" role="status"></div>
 <script src="title.js"></script>
 <script src="../../live/mqtt.min.js"></script>
