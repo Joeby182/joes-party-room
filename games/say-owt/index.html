@@ -76,9 +76,6 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
 #startBtn{font:400 30px "Lilita One";padding:12px 34px}
 .links{display:flex;gap:20px;align-items:center}
 .links a,.links button{color:var(--dim);background:none;border:0;text-decoration:underline;font-weight:800;min-height:0;padding:4px}
-.resume{display:none;width:min(1300px,100%);background:var(--pink);border-radius:18px;padding:12px 18px;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.resume.on{display:flex}
-.resume button{background:#fff;color:#2a1060}
 
 /* game */
 #game{flex-direction:column;padding:2.2vh 2.4vw 84px;gap:2vh}
@@ -185,7 +182,6 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
 <section class="screen on" id="lobby">
   <div class="logo"><span class="bub">Say <em>Owt!</em></span></div>
   <div class="tagline">Fill in the blanks on your phone. Funniest answer wins. Grown-ups only!<br><span style="font-size:.8em">The first person to join starts the game from their phone.</span></div>
-  <div class="resume" id="resumeBox"><span id="resumeText">There's a game in progress.</span><span><button type="button" id="resumeBtn">Carry on</button> <button type="button" id="discardBtn">Start fresh</button></span></div>
   <div class="lgrid">
     <div class="panel joinbox">
       <h2>Join on your phone</h2>
@@ -275,6 +271,7 @@ select{background:#2a1670;border:2px solid rgba(255,255,255,.3);border-radius:12
 <script src="../../live/qrcode.js"></script>
 <script src="../../live/live.js"></script>
 <script src="../../live/bots.js"></script>
+<script src="../../live/resume.js"></script>
 <script src="../../live/tvnav.js"></script>
 <script src="../../live/audio.js"></script>
 <script>
@@ -382,7 +379,7 @@ function fresh(keep) {
     rounds: prefs.rounds, secs: prefs.secs, round: 0, phase: "write", prompt: null, ans: {}, entries: [], votes: {}, res: null,
     total: 0, rem: 0, clock: false, paused: false, reading: -1, readDone: true, ending: false };
 }
-function save() { store(SAVE, S); }
+function save() { if (PRResume.open) return; S.at = Date.now(); store(SAVE, S); }
 let holdPub = false; // while the "carry on?" question is up, phones keep the last game's screen
 function publish() {
   if (!room || !S || holdPub) return;
@@ -796,17 +793,15 @@ function boot() {
   if (saved && saved.players) {
     saved.players.forEach(p => p.on = false);
     if (saved.screen === "lobby") { S.players = saved.players; S.kicked = saved.kicked || []; }
-    else {
+    else if (saved.screen === "game" || PRResume.reloaded) {
       holdPub = true;
-      $("resumeText").textContent = `There's a game in progress: ${saved.players.map(p => p.name).join(", ")}, round ${saved.round} of ${saved.rounds}.`;
-      $("resumeBox").classList.add("on");
-      $("resumeBtn").onclick = async () => {
+      const carry = async () => {
         ac(); try { await loadBank(); } catch (_) {}
         // Phones that said hello while the question was up are online.
         const live = S.players.filter(p => p.on);
         saved.players.forEach(p => p.on = live.some(x => x.id === p.id));
         live.forEach(x => { if (!saved.players.some(p => p.id === x.id)) saved.players.push({ ...x, score: 0 }); });
-        S = saved; holdPub = false; $("resumeBox").classList.remove("on");
+        S = saved; holdPub = false;
         if (S.screen === "game") {
           if (S.phase === "write") { S.ending = false; if (S.clock || S.rem > 0) { S.clock = true; S.paused = S.userPaused = true; } }
           if (S.phase === "vote") { S.ending = false; if (S.readDone && !S.clock) startClock(VOTE_MS); S.stepAt = Date.now(); S.paused = S.userPaused = true; }
@@ -814,8 +809,13 @@ function boot() {
         }
         keepAwake(); save(); draw(); publish();
       };
-      $("discardBtn").onclick = () => { holdPub = false; $("resumeBox").classList.remove("on"); const live = S.players.filter(p => p.on); S.players = saved.players.map(p => ({ ...p, score: 0, on: live.some(x => x.id === p.id) })); live.forEach(x => { if (!S.players.some(p => p.id === x.id)) S.players.push(x); }); S.kicked = saved.kicked || []; save(); draw(); publish(); };
-    }
+      if (saved.screen === "final") carry();
+      else PRResume.ask({ where: `round ${saved.round} of ${saved.rounds}`, who: saved.players.map(p => p.name), at: saved.at,
+        look: { bg: "#1a0b4d", card: "#2e1580", ink: "#fff", go: "#ffd23f", goInk: "#2a1060", font: "Nunito,system-ui,sans-serif" },
+        carry,
+        // Players whose phones are connected are already in the lobby behind the question.
+        fresh() { ac(); holdPub = false; save(); draw(); publish(); } });
+    } else save(); // a finished game is done with
   }
   draw();
   loadBank().catch(() => {});

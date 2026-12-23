@@ -505,14 +505,20 @@ $("lobbyButler").innerHTML = A.butler(); $("gameButler").innerHTML = A.butler();
  $("bigLogo").innerHTML = $("smallLogo").innerHTML = A.logo();
 S = fresh();
 const old = store(SAVE);
-// A refresh carries on where it was: the lobby keeps its players, a game comes back paused.
-if (old && old.v === 1 && Date.now() - (old.at || 0) < 6 * 3600e3) {
+// A game that was left part way through comes back paused, behind the "Carry on or start fresh?" question.
+// The lobby keeps its players after a refresh, and so does the winner's screen.
+const recent = old && Date.now() - (old.at || 0) < 6 * 3600e3;
+if (old && old.v === 1 && (old.screen === "game" || (recent && (old.screen === "lobby" || PRResume.reloaded)))) {
   S = old; S.players.forEach(p => p.on = false);
   if (S.screen === "game") S.paused = "back";
-}
+} else if (old) save(); // a finished game is done with
 QBank.load().then(() => { bankReady = true; }).catch(() => {});
 soundLabel(); draw(); soundNote();
 room = PR.host({ key: "nerve", onMessage: onPhone, peek: () => S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } });
 drawJoin(); TVNav.autofocus();
+if (S.screen === "game") PRResume.ask({ where: S.round ? `round ${S.round} of ${ROUNDS}` : "", who: S.players.map(p => p.name), at: old.at,
+  look: { bg: "#0a1024", card: "#16204a", ink: "#fff3cf", go: "#e0ac50", goInk: "#22160a", font: "Jost,system-ui,sans-serif" },
+  watch: () => [S.gid, S.screen, S.phase, S.paused],
+  carry() { ac(); keepAwake(); if (S.paused) command("resume"); }, fresh() { ac(); toLobby(); } });
 window.__nerve = { get S() { return S; }, command, setRem: n => { S.rem = n; } }; // for tests
 }

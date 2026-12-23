@@ -473,11 +473,20 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 $("bigLogo").innerHTML = $("smallLogo").innerHTML = A.logo();
 S = fresh();
 const old = store(SAVE);
-// A refresh carries on where it was: the lobby keeps its players, a game comes back paused.
-if (old && old.v === 1 && Date.now() - (old.at || 0) < 6 * 3600e3) { S = old; S.players.forEach(p => p.on = false); if (S.screen === "game") S.paused = "back"; }
+// A game that was left part way through comes back paused, behind the "Carry on or start fresh?" question.
+// The lobby keeps its players after a refresh, and so does the winner's screen.
+const recent = old && Date.now() - (old.at || 0) < 6 * 3600e3;
+if (old && old.v === 1 && (old.screen === "game" || (recent && (old.screen === "lobby" || PRResume.reloaded)))) {
+  S = old; S.players.forEach(p => p.on = false);
+  if (S.screen === "game") S.paused = "back";
+} else if (old) save(); // a finished game is done with
 LightPuzzles.load().then(() => { ready = true; }).catch(() => {});
 soundLabel(); draw(); soundNote();
 room = PR.host({ key: "light", onMessage: onPhone, peek: () => S, onStatus: setNet, onReady: () => { drawJoin(); publish(); } });
 drawJoin(); TVNav.autofocus();
+if (S.screen === "game") PRResume.ask({ where: S.qn ? `question ${S.qn}` : "", who: S.players.map(p => p.name), at: old.at,
+  look: { bg: "#07090b", card: "#141a20", ink: "#f6f1e6", go: "#ffc961", goInk: "#14171c", font: "Lexend,system-ui,sans-serif" },
+  watch: () => [S.gid, S.screen, S.phase, S.paused],
+  carry() { ac(); keepAwake(); if (S.paused) command("resume"); }, fresh() { ac(); toLobby(); } });
 window.__light = { get S() { return S; }, command, setRem: n => { S.rem = n; }, enter, draw, sync }; // for tests
 }

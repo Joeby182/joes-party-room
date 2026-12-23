@@ -309,6 +309,7 @@ box-shadow:0 0 0 clamp(8px,1.4vw,14px) var(--wood),0 0 0 calc(clamp(8px,1.4vw,14
 <div id="win" hidden></div>
 <div id="fx"></div>
 
+<script src="../../live/resume.js"></script>
 <script src="../../live/audio.js"></script>
 <script src="../../live/cards.js"></script>
 <script>
@@ -344,7 +345,7 @@ function fresh(keep) {
     turn:null, cur:null, deck:[], hist:[], n:0, winner:null, undo:[], muted: !!keep?.muted };
 }
 function load() { try { const d = JSON.parse(localStorage.getItem(K)); return d && d.phase ? d : null; } catch (e) { return null; } }
-function save() { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} }
+function save() { if (PRResume.open) return; S.at = Date.now(); try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} }
 
 const get = id => S.players.find(p => p.id === id);
 const active = () => S.players.filter(p => !p.out);
@@ -790,7 +791,19 @@ addEventListener('keydown', e => {
 
 /* ---------------- boot ---------------- */
 function boot(d) {
-  S = (d && d.phase) ? d : (load() || fresh());
+  if (d && d.phase) return begin(d);
+  // A game left part way through asks "Carry on or start fresh?". A finished one only comes back after a refresh.
+  const old = load(), clean = () => fresh(old && { mode: old.mode, lives: old.lives, players: [], muted: old.muted });
+  if (old && old.phase === 'playing') {
+    S = clean(); render();
+    PRResume.ask({ where: old.n ? `call ${old.n + 1}` : '', who: old.players.map(p => p.name), at: old.at,
+      look: { bg: "#05130d", card: "#0b2a1c", ink: "#f7efd9", go: "#d9ab45", goInk: "#2a1a05", font: "Outfit,system-ui,sans-serif" },
+      carry: () => begin(old), fresh: () => { begin(clean()); save(); } });
+  } else if (old && (old.phase === 'setup' || PRResume.reloaded)) begin(old);
+  else { begin(clean()); save(); }
+}
+function begin(s) {
+  S = s;
   if (!Array.isArray(S.undo)) S.undo = [];
   busy = false;
   render();
