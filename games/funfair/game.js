@@ -242,9 +242,10 @@ $("tvBtn").onclick = () => { tvStep = room.watching ? 1 : 0; drawTv(); openOv("t
 // On the second TV: take the main one's state, then act out what just happened.
 let live = false, started = false, trouble = "wait";
 const TROUBLE = { wait: ["Finding the main TV…", ""], none: ["Can't find that TV", "Check the code on the main TV, and that the game is still open there."], offline: ["Can't get online", "Check the Wi-Fi. It will keep trying."], lost: ["Lost the main TV", "It will carry on by itself when it comes back."], ended: ["The main TV has closed the room", "Ask for the new code, then type it in."] };
-function followed(d) {
+function followed(d, late = 0) { // late: ms since this should have shown
   if (d.game !== "funfair" || !d.S || !Array.isArray(d.S.players) || d.S.players.some(p => !CH.includes(p.char))) return;
   const was = live && S(), s = d.S; if (was && was.k === s.k && was.phase === s.phase && was.gid === s.gid && s.screen === was.screen && Math.abs(was.rem - s.rem) < 400) s.rem = was.rem; // small delays on the way don't make it jump
+  else if (s.screen === "game" && !s.paused) s.rem = Math.max(0, s.rem + Math.min(250, performance.now() - lastT) - late); // the next tick takes off the time since the last one
   G.S = s; if (!was || was.gid !== s.gid) { lastK = -1; B.cut(); }
   const code = PR.cleanCode(d.room); if (!room || room.code !== code) { room = { code, qr(el) { el.innerHTML = PR.qrSVG(PR.joinLink(code, d.b | 0)); } }; drawJoin(); }
   live = true; if (started) (d.ev || []).forEach(([what, x]) => { if (what === "wipe") wipe(() => {}); else if (what === "toast") toast(x.t); else heard(what, x || {}); }); draw();
@@ -259,7 +260,6 @@ const old = WATCH || demo || PR.params.get("solo") ? null : store(SAVE); boot(nu
 // The lobby keeps its players after a refresh, and so does the winner's screen.
 if (old && old.v === 1 && (old.screen === "game" || (Date.now() - (old.at || 0) < 6 * 3600e3 && (old.screen === "lobby" || PRResume.reloaded))) && old.players.every(p => map.nodes[p.at])) { old.players.forEach(p => p.on = R.isBot(p.id)); if (old.screen === "game") old.paused = "back"; boot(old); }
 else if (old) save(); // a finished game is done with
-Fair.load(B.ART || B.art).then(() => {}); Fair.load(CH.flatMap(c => ["idle", "blink", "walk", "bw", "cheer", "happy", "sad", "fly", "go"].map(q => `c-${c}-${q}`)));
 soundLabel(); draw(); fit();
 if (WATCH) { document.body.classList.add("follow"); drawFollow(); PR.follow({ code: FOLLOW, onData: followed, onStatus: followStatus }); }
 else if (demo) { for (let i = 0; i < demo; i++) onPhone({ t: "join", id: "bot-" + i, name: ["Barry", "Sheila", "Trev", "Maureen", "Kev", "Doris"][i] }); G.start(PR.params.get("len") || "short"); draw(); }
