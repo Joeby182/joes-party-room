@@ -18,6 +18,33 @@
   // iPad and iPhone: play even when the device is switched to silent.
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {}
 
+  // Browsers keep a page silent until someone taps it, and a finger only counts when it lifts off, not when it
+  // lands. iPads also stop the sound after a call, Siri or a switch to another app (state "interrupted").
+  // So every AudioContext made after this file loads is noted here, and any that isn't running is started
+  // again on each tap, click or key press, and when the page comes back into view.
+  const contexts = new Set(), players = new Set(), Native = window.AudioContext || window.webkitAudioContext;
+  const GESTURES = ["pointerup", "touchend", "click", "keydown"];
+  let touchedAt = -1e9;
+  const started = () => players.forEach(p => p());
+  if (Native) try {
+    window.AudioContext = class extends Native {
+      constructor(...a) { super(...a); contexts.add(this); this.addEventListener("statechange", () => { if (this.state === "running") started(); }); }
+    };
+  } catch (_) {}
+  function wake() {
+    contexts.forEach(c => {
+      if (c.state === "closed") contexts.delete(c);
+      else if (c.state !== "running") try { const p = c.resume(); if (p) p.catch(() => {}); } catch (_) {}
+    });
+  }
+  GESTURES.forEach(e => addEventListener(e, () => { touchedAt = performance.now(); wake(); }, { capture: true, passive: true }));
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") wake(); });
+  addEventListener("pageshow", wake);
+  // Just after a tap the sound can take a moment to start: a line said on that tap waits for it.
+  async function starting(c) {
+    while (c && c.state !== "running" && performance.now() - touchedAt < 1000) await new Promise(r => setTimeout(r, 40));
+  }
+
   let manifestP = null;
   const manifest = () => manifestP || (manifestP = fetch(BASE + "manifest.json", { cache: "no-cache" })
     .then(r => r.ok ? r.json() : null).catch(() => null));
@@ -95,6 +122,7 @@
       const mine = waiting = { p };
       const drop = () => { if (waiting === mine) waiting = null; };
       if (o.delay) await new Promise(r => setTimeout(r, o.delay));
+      if (on()) await starting(ctx());
       let c = ready();
       if (waiting !== mine) return;
       if (!c || !voiceOn || (current && current.p > p) || (p === 1 && (current || Date.now() - lastSaid < 5000))) return drop();
@@ -190,7 +218,9 @@
       if (wantAmb && !amb) ambience(wantAmb);
       relayer();
     }
-    ["pointerdown", "keydown"].forEach(e => addEventListener(e, () => setTimeout(warm, 250), { passive: true }));
+    players.add(warm);
+    // On the tap itself, so the game's AudioContext is made (or restarted) while the browser allows it.
+    GESTURES.forEach(e => addEventListener(e, () => { if (on()) ctx(); setTimeout(warm, 250); }, { passive: true }));
 
     return { fx, say, line, hush, ambience, layer, refresh, cycle, label };
   }
