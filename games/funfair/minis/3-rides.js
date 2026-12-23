@@ -67,28 +67,63 @@
   /* ---------- 19. Human Cannonball: angle, then power ---------- */
   Fair.add({
     id: "cannon", name: "Human Cannonball", skill: "aim", icon: "barrel", bg: "sky", secs: 0, unit: "points", duel: true, bot: [90, 330], music: "ff-march", poses: ["fly"],
-    how: ["Drag up and down to aim the cannon.", "Hold Fire to build power, then let go. Land in the pool! Four shots."], art: ["barrel", "carriage", "paddling", "tent_blue", "token"],
+    how: ["Drag up and down to aim the cannon.", "Hold Fire to build power, then let go. Land in the pool! Four shots."], art: ["barrel", "carriage", "paddling", "tent_blue", "cone"],
     make(g) {
-      let shot = 0, ang = .8, pow = 0, up = 1, hold = false, ph = "aim", t = 0, b = null, D = 60, wind = 0, wall = 0, trail = [], old = [], grab = null, landed = 0; const SHOTS = 4, SC = 3.05, gy = () => Math.min(g.by(728), g.H - 134), px = m => 56 + m * SC;
-      function set() { ph = "aim"; t = 0; pow = 0; up = 1; const k = shot; D = Math.round(k === 0 ? g.rf(50, 62) : k === 1 ? g.rf(76, 94) : k === 2 ? g.rf(58, 76) : g.rf(82, 96)); wall = k === 2 ? D * .55 : k === 3 ? D * .4 : 0; wind = k === 0 ? 0 : g.pick([-1, 1]) * g.rf(1.5, 4.5); b = null; if (trail.length) old = trail; trail = []; }
-      const WALLH = 30; set();
+      // Distances are in metres, SC pixels each, measured from the cannon's axle. ALONG is how far down the barrel things sit, in pixels.
+      let shot = 0, ang = .8, pow = 0, up = 1, hold = false, ph = "aim", t = 0, b = null, D = 60, wind = 0, wall = 0, trail = [], old = [], grab = null, landed = 0, puffs = []; const SHOTS = 4, SC = 3.05, AXLE = 34, REST = 88, MOUTH = 92, WALLH = 30, IN = 9.5, WATER = 9, G = 9.8;
+      const gy = () => Math.min(g.by(716), g.H - 140), px = m => 56 + m * SC;
+      function set() { ph = "aim"; t = 0; pow = 0; up = 1; const k = shot; D = Math.round(k === 0 ? g.rf(64, 72) : k === 1 ? g.rf(82, 92) : k === 2 ? g.rf(72, 82) : g.rf(84, 92)); wall = k > 1 ? D * .62 : 0; wind = k === 0 ? 0 : g.pick([-1, 1]) * g.rf(1.5, 4.5); b = null; if (trail.length) old = trail; trail = []; }
+      function light() { hold = false; ph = "fuse"; t = 0; g.fx("tick", { rate: .6 }); }
+      function bang() {
+        const v = 13 + 21 * pow, C = Math.cos(ang), Q = Math.sin(ang); ph = "fly"; t = 0; b = { x: 40 * C / SC, y: (AXLE + 40 * Q) / SC, vx: C * v, vy: Q * v, r: ang, hops: 0 };
+        g.fx("ff-cannon"); g.voice(g.me.char, "go"); g.shake(24); g.buzz([60, 30, 120]); g.flash("#fff3c4", .45); const mx = px(0) + C * MOUTH, my = gy() - AXLE - Q * MOUTH;
+        for (let i = 0; i < 16; i++) { const s = 60 + Math.random() * 260, a = ang + (Math.random() - .5) * 1.1; puffs.push({ x: mx, y: my, vx: Math.cos(a) * s, vy: -Math.sin(a) * s, r: 8 + Math.random() * 13, t: 0, l: .6 + Math.random() * .7 }); }
+        g.burst(mx, my, [g.GOLD, "#ff8a1f", "#fff"], 22, { v: 420, r: 6 });
+      }
+      function score(pts, x, big) { if (landed) return; landed = pts; g.add(pts, Math.min(x, 340), gy() - 104, big ? g.GOLD : "#fff"); }
+      set();
       return {
         down(p) { if (ph === "aim") grab = { y: p.y, a: ang }; }, move(p) { if (grab && ph === "aim") { const a = clamp(grab.a + (grab.y - p.y) * .0065, .22, 1.42); if (Math.abs(a - ang) > .02) g.fx("tick", { vol: .15 }); ang = a; } }, up() { grab = null; },
-        hold(id, on) { if (id !== "fire" || ph !== "aim") return; if (on) { hold = true; pow = 0; up = 1; } else if (hold) { hold = false; ph = "fly"; t = 0; const v = 13 + 21 * pow; b = { x: 0, y: 3, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: 0 }; g.fx("ff-cannon"); g.voice(g.me.char, "go"); g.shake(16); g.buzz(90); g.burst(px(0) + Math.cos(ang) * 62, gy() - 34 - Math.sin(ang) * 62, ["#fff", "#e6ebf5", "#cfd6e4"], 24, { v: 200, r: 11, g: -60 }); } },
+        hold(id, on) { if (id !== "fire" || ph !== "aim") return; if (on) { hold = true; pow = 0; up = 1; } else if (hold) light(); },
         step(dt) {
-          t += dt; g.clock(ph === "aim" && t > 8 ? 15 - t : null, 7); if (ph === "aim" && t > 15) { if (!hold) this.hold("fire", true); else this.hold("fire", false); }
+          t += dt; g.clock(ph === "aim" && t > 8 ? 15 - t : null, 7); if (ph === "aim" && t > 15) this.hold("fire", !hold);
+          puffs.forEach(p => { p.t += dt; const k = Math.pow(.03, dt); p.vx *= k; p.vy = p.vy * k - 26 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }); puffs = puffs.filter(p => p.t < p.l);
           if (hold) { pow += up * dt * 1.05; if (pow > 1) { pow = 1; up = -1; } if (pow < 0) { pow = 0; up = 1; } if (Math.random() < dt * 14) g.fx("tick", { vol: .3, rate: .7 + pow }); }
-          if (ph === "fly") for (let i = 0; i < 3; i++) { const d = dt / 3 * 1.35; b.vy -= 9.8 * d; b.vx += wind * d * .55; b.x += b.vx * d; b.y += b.vy * d; b.r = Math.atan2(b.vy, b.vx);
-            if (wall && !b.bonk && Math.abs(b.x - wall) < 4 && b.y < WALLH * .72 * (1 - Math.abs(b.x - wall) / 9)) { b.bonk = 1; b.vx *= -.25; b.vy = 2; g.fx("boing"); g.shake(8); g.voice(g.me.char, "aww"); }
-            if (b.y <= 0) { b.y = 0; const off = Math.abs(b.x - D), pts = b.bonk ? 5 : off < 6.5 ? 100 : Math.max(5, Math.round(92 - off * 3.1)); landed = pts; g.add(pts, px(b.x), gy() - 90, pts === 100 ? g.GOLD : "#fff"); ph = "land"; t = 0; if (pts === 100) { g.fx("splash"); g.fx("cheer"); g.burst(px(D), gy() - 10, ["#fff", "#8fdcff", "#4fc0ff"], 44, { v: 380, up: 180 }); g.voice(g.me.char, "yay"); g.shake(10); } else { g.fx("thud"); g.burst(px(b.x), gy(), ["#8a5a35", "#6cc250"], 14); g.voice(g.me.char, "aww"); } break; } }
-          if (ph === "fly" && (trail.length === 0 || Math.hypot(b.x - trail[trail.length - 1][0], b.y - trail[trail.length - 1][1]) > 3.5)) trail.push([b.x, b.y]); if (ph === "land" && t > 1.8) { if (++shot >= SHOTS) { shot = SHOTS - 1; ph = "end"; g.finish(); } else set(); }
+          if (ph === "fuse" && t > .2) { landed = 0; bang(); }
+          if (ph === "fly") {
+            // Time runs fast out of the barrel, eases off over the top and picks up again on the way down. The path itself never changes.
+            const rush = dt * (3.5 + 6 * Math.exp(-t * 7) + clamp(-b.vy * .05, 0, 1.5)), n = Math.ceil(rush / .012), d = rush / n;
+            for (let i = 0; i < n && ph === "fly"; i++) {
+              b.vy -= G * d; b.vx += wind * d * .55; b.x += b.vx * d; b.y += b.vy * d; b.r = Math.atan2(b.vy, b.vx); const off = Math.abs(b.x - D);
+              if (wall && !b.bonk && Math.abs(b.x - wall) < 5 && b.y < WALLH * .85 * (1 - Math.abs(b.x - wall) / 11) + 4) { b.bonk = 1; b.vx *= -.3; b.vy = Math.max(3, b.vy * .3); g.fx("boing"); g.shake(8); g.voice(g.me.char, "aww"); }
+              if (b.vy < 0 && b.y <= WATER && off < IN) { const good = off < 4; score(b.hops ? 60 : good ? 100 : 80, px(D), good); b.x = clamp(b.x, D - 6, D + 6); ph = "swim"; t = 0; g.fx("splash"); g.fx("cheer"); g.burst(px(b.x), gy() - 26, ["#fff", "#8fdcff", "#2f9bff"], 60, { v: 460, up: 260, r: 8 }); g.voice(g.me.char, "yay"); g.shake(12); if (good) g.confetti(); break; }
+              if (b.vy < 0 && b.y <= WATER && off < IN + 6 && !b.rim) { b.rim = 1; b.hops++; score(50, px(b.x)); b.vy = 9; b.vx = (b.x < D ? -1 : 1) * 5; g.fx("boing"); break; }
+              if (b.y <= 6) { b.y = 6; if (!b.hops) { score(b.bonk ? 5 : Math.max(5, Math.round(50 - (off - IN) * 1.7)), px(b.x)); g.voice(g.me.char, "aww"); } g.fx("thud"); g.burst(px(b.x), gy(), ["#8a5a35", "#6cc250", "#d8f2b0"], 16); g.shake(6); if (++b.hops > 2) { ph = "land"; t = 0; } else { b.vy = Math.min(9, Math.abs(b.vy) * .34); b.vx *= .38; if (Math.abs(b.x + b.vx * b.vy / G * 2 - D) < IN + 7) b.vx = 0; } }
+            }
+          }
+          if (ph === "fly" && !b.hops && (trail.length === 0 || Math.hypot(b.x - trail[trail.length - 1][0], b.y - trail[trail.length - 1][1]) > 3.5)) trail.push([b.x, b.y]);
+          if ((ph === "land" || ph === "swim") && t > 1.7) { if (++shot >= SHOTS) { shot = SHOTS - 1; ph = "end"; g.finish(); } else set(); }
         },
         draw(c) {
-          const y = gy(); c.fillStyle = "rgba(205,238,255,.42)"; c.fillRect(0, 0, 390, g.by(690)); if (wall) { g.shadow(px(wall), y, 40); g.spr("tent_blue", px(wall), y + 5, 0, { h: WALLH * SC, ay: 1 }); } g.shadow(px(D), y + 6, 46); g.spr("paddling", px(D), y + 12, 92, { ay: 1 });
-          const dots = (T, a) => { c.fillStyle = `rgba(255,255,255,${a})`; T.forEach(([x, q]) => { c.beginPath(); c.arc(px(x), y - q * SC - 8, 3.5, 0, 7); c.fill(); }); }; dots(old, .35); dots(trail, .9);
-          if (b) { const s = ph === "land" ? (landed === 100 ? "happy" : "sad") : "fly"; g.spr(`c-${g.me.char}-${s}`, px(b.x), y - b.y * SC - (ph === "land" ? 22 : 10), 0, { h: ph === "land" ? 70 : 74, r: ph === "land" ? 0 : 1.57 - b.r }); }
-          const cx = px(0), cy = y - 34; c.save(); c.translate(cx, cy); c.rotate(-ang); if (ph === "fly" && t < .25) c.translate(-14 * (1 - t * 4), 0); g.spr("barrel", 18, 0, 122); c.restore(); g.shadow(cx, y + 8, 40); g.spr("carriage", cx, y - 22, 58);
-          if (ph === "aim") { c.setLineDash([3, 11]); c.lineCap = "round"; c.lineWidth = 5; c.strokeStyle = "#fff"; c.beginPath(); c.moveTo(cx + Math.cos(ang) * 84, cy - Math.sin(ang) * 84); c.lineTo(cx + Math.cos(ang) * 150, cy - Math.sin(ang) * 150); c.stroke(); c.setLineDash([]); if (!shot && !hold) g.text("Drag to aim", cx + 128, cy - 175, 20); }
+          const y = gy(), cx = px(0), cy = y - AXLE, C = Math.cos(ang), Q = Math.sin(ang);
+          // the fair fades back, and a clean field runs along the front so the pool is the brightest thing on it
+          c.fillStyle = "rgba(214,240,255,.6)"; c.fillRect(0, 0, 390, g.H); const lawn = c.createLinearGradient(0, y - 40, 0, g.H); lawn.addColorStop(0, "#8ddc63"); lawn.addColorStop(1, "#4fae3d"); c.fillStyle = lawn; c.beginPath(); c.moveTo(0, y - 26); c.quadraticCurveTo(195, y - 52, 390, y - 26); c.lineTo(390, g.H); c.lineTo(0, g.H); c.fill();
+          c.fillStyle = "rgba(255,255,255,.16)"; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(i * 78 - 20, y - 40); c.lineTo(i * 78 + 19, y - 40); c.lineTo(i * 92 - 20, g.H); c.lineTo(i * 92 - 66, g.H); c.fill(); }
+          if (wall) { g.shadow(px(wall), y, 40); g.spr("tent_blue", px(wall), y + 5, 0, { h: WALLH * SC, ay: 1 }); }
+          const hero = (x, yy, o, pose = "fly") => g.spr(`c-${g.me.char}-${pose}`, x, yy, 0, { h: 104, ride: 1, ...o });
+          c.fillStyle = "rgba(255,250,214,.85)"; c.beginPath(); c.ellipse(px(D), y - 4, 74, 25, 0, 0, 7); c.fill(); g.shadow(px(D), y + 10, 56, .34);
+          g.inside("paddling", px(D), y + 16, 116, { cy: .375, rx: .33, ry: .155 }, () => { if (b && (ph === "swim" || (ph === "end" && landed >= 60))) hero(px(b.x) - px(D), 14 + Math.sin(t * 7) * 4 * Math.exp(-t) + 34 * Math.exp(-t * 9), { ay: .8, h: 98 }, "happy"); });
+          if (ph === "aim" || ph === "fuse") { const q = Math.abs(Math.sin(g.t * 3.4)) * 9, ax = px(D), ay = y - 74 - q; c.fillStyle = g.RED; c.strokeStyle = g.INK; c.lineWidth = 4; c.lineJoin = "round"; c.beginPath(); c.moveTo(ax - 9, ay - 24); c.lineTo(ax + 9, ay - 24); c.lineTo(ax + 9, ay - 6); c.lineTo(ax + 20, ay - 6); c.lineTo(ax, ay + 16); c.lineTo(ax - 20, ay - 6); c.lineTo(ax - 9, ay - 6); c.closePath(); c.stroke(); c.fill(); }
+          const dots = (T, a) => { c.fillStyle = `rgba(29,42,107,${a})`; T.forEach(([x, q]) => { c.beginPath(); c.arc(px(x), y - q * SC, 3, 0, 7); c.fill(); }); }; dots(old, .22); dots(trail, .5);
+          // whoever is in the barrel is drawn before it, so they really do come out of the end
+          const out = b && (ph !== "fly" || b.hops || b.bonk || Math.hypot(b.x * SC, b.y * SC - AXLE) > MOUTH + 24), fast = b && ph === "fly" ? clamp((Math.hypot(b.vx, b.vy) - 10) / 24) * Math.exp(-t * 2.5) : 0, body = () => { if (ph === "swim" || (ph === "end" && landed >= 60)) return; const down = ph === "land" || ph === "end"; if (down) return void hero(px(b.x), y + 6, { ay: 1 }, "sad"); if (b.hops) return void hero(px(b.x), y - b.y * SC, { r: t * 9 }); hero(px(b.x), y - b.y * SC, { r: 1.57 - b.r, sy: 1 + fast * .45, sx: 1 - fast * .2 }); };
+          if (ph === "aim" || ph === "fuse") { const s = ph === "fuse" ? lerp(REST, 56, g.ease.out(t / .2)) : REST + Math.sin(g.t * 3) * 1.5; hero(cx + C * s, cy - Q * s, { r: 1.57 - ang, h: 98 }); } else if (b && !out) body();
+          puffs.forEach(p => { const k = p.t / p.l; c.fillStyle = `rgba(255,255,255,${.9 * (1 - k)})`; c.beginPath(); c.arc(p.x, p.y, p.r * (1 + k * 1.5), 0, 7); c.fill(); });
+          const kick = ph === "fly" ? Math.exp(-t * 9) : 0, squash = ph === "fuse" ? Math.sin(clamp(t / .2) * 3.14) : 0; g.shadow(cx, y + 8, 44, .3); c.save(); c.translate(cx - C * 20 * kick, cy + Q * 9 * kick); c.rotate(-ang - kick * .12); g.spr("barrel", 24, 0, 134, { sx: 1 - squash * .16 + kick * .1, sy: 1 + squash * .2 - kick * .08 });
+          if (ph === "fly" && t < .13) { const k = 1 - t / .13; c.translate(MOUTH, 0); for (const [col, r] of [["#ff8a1f", 62], ["#ffd84a", 42], ["#fff", 22]]) { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, q = (i % 2 ? .5 : 1) * r * (.6 + k * .5) * (1 + Math.max(0, Math.cos(a)) * .8); c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.fill(); } }
+          c.restore(); g.spr("carriage", cx - C * 12 * kick, y - 20, 58, { r: -kick * .5 });
+          if (b && out) body();
+          if (ph === "aim") { c.setLineDash([3, 11]); c.lineCap = "round"; c.lineWidth = 5; c.strokeStyle = "#fff"; c.beginPath(); c.moveTo(cx + C * 124, cy - Q * 124); c.lineTo(cx + C * 186, cy - Q * 186); c.stroke(); c.setLineDash([]); if (!shot && !hold) g.text("Drag to aim", 250, cy - 190, 20); }
           g.card(12, g.top + 4, 176, 40, { r: 20 }); if (Math.abs(wind) < .5) g.words("No wind", 100, g.top + 12, 160, 20, { w: 800 }); else { const f = wind > 0 ? 1 : -1, n = Math.ceil(Math.abs(wind) / 1.6); g.words("Wind", 48, g.top + 12, 70, 20, { w: 800 }); for (let i = 0; i < n; i++) { const x = 96 + i * 26 + (Math.sin(g.t * 6 + i * f) + 1) * 2; c.strokeStyle = g.BLUE; c.lineWidth = 6; c.beginPath(); c.moveTo(x - 6 * f, g.top + 14); c.lineTo(x + 6 * f, g.top + 24); c.lineTo(x - 6 * f, g.top + 34); c.stroke(); } }
           g.card(226, g.top + 4, 150, 40, { r: 20 }); g.words(`Shot ${shot + 1} of ${SHOTS}`, 301, g.top + 12, 140, 20, { col: g.INK, w: 800 });
           const Y = g.H - 78; g.card(14, Y, 206, 56, { r: 28 }); c.save(); g.rr(20, Y + 6, 194, 44, 22); c.clip(); c.fillStyle = "#d9d3c0"; c.fillRect(20, Y, 194, 60); const gr = c.createLinearGradient(20, 0, 214, 0); gr.addColorStop(0, g.GREEN); gr.addColorStop(.55, g.GOLD); gr.addColorStop(1, g.RED); c.fillStyle = gr; c.fillRect(20, Y, 194 * pow, 60); c.restore(); g.words("Power", 117, Y + 14, 100, 22, { w: 800 }); g.button("fire", 238, Y - 6, 138, 60, "Fire!", { off: ph !== "aim", size: 26 });
@@ -149,7 +184,12 @@
         },
         step(dt) { if (buzzT) { buzzT -= dt; if (buzzT <= 0) { buzzT = 0;[rx, ry] = path[saved]; } } if (tr) { tr += dt; if (tr > 1) { tr = 0; if (++lv >= 3) { lv = 2; const b = Math.round(g.left * 3); if (b) g.add(b, 195, 300, g.GOLD); g.finish(); } else make(); } } },
         draw(c) {
-          if (!path.length) return; const line = (w, col, n = path.length) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); path.slice(0, n).forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }; c.lineCap = c.lineJoin = "round"; c.save(); c.translate(7, 11); line(12, "rgba(60,25,0,.3)"); c.restore(); line(14, g.INK); line(9, "#b9c3d8"); c.save(); c.translate(-1.5, -1.5); line(3, "#fff"); c.restore(); line(9, "rgba(63,190,80,.75)", at + 1);
+          if (!path.length) return;
+          // The game's cabinet: a frame of bulbs that light up as you go, all of them red on a bzzzt.
+          const fy = g.top + 32, fh = g.H - 52 - fy, done = at / (path.length - 1), side = Math.floor(fh / 34); c.lineWidth = 16; c.strokeStyle = g.INK; c.beginPath(); c.roundRect(13, fy, 364, fh, 20); c.stroke(); c.lineWidth = 9; c.strokeStyle = g.RED; c.stroke();
+          for (let i = 0; i <= side; i++) for (const x of [13, 377]) { const y = fy + fh - 18 - i * (fh - 36) / side, lit = buzzT ? Math.random() < .6 : tr ? Math.sin(g.t * 20 + i) > 0 : i / side <= done; if (lit) { c.fillStyle = buzzT ? "rgba(255,90,70,.4)" : "rgba(255,240,150,.45)"; c.beginPath(); c.arc(x, y, 11, 0, 7); c.fill(); } c.fillStyle = lit ? buzzT ? "#ff8a78" : "#fff6bf" : "#8f2620"; c.beginPath(); c.arc(x, y, 5.5, 0, 7); c.fill(); }
+          g.who(g.me.char, buzzT ? "sad" : tr ? "happy" : "idle", path[0][0] > 195 ? 66 : 324, g.H - 14, 84, { r: buzzT ? Math.sin(g.t * 60) * .08 : 0 });
+          const line = (w, col, n = path.length) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); path.slice(0, n).forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }; c.lineCap = c.lineJoin = "round"; c.save(); c.translate(7, 11); line(12, "rgba(60,25,0,.3)"); c.restore(); line(14, g.INK); line(9, "#b9c3d8"); c.save(); c.translate(-1.5, -1.5); line(3, "#fff"); c.restore(); line(9, "rgba(63,190,80,.75)", at + 1);
           for (let i = 0; i <= MARKS; i++) { const p = path[Math.floor(i / MARKS * (path.length - 1))]; c.fillStyle = g.INK; c.beginPath(); c.arc(p[0], p[1], 10, 0, 7); c.fill(); c.fillStyle = i / MARKS * (path.length - 1) <= at ? "#5fe37a" : g.GOLD; c.beginPath(); c.arc(p[0], p[1], 6.5, 0, 7); c.fill(); }
           const e = path[path.length - 1]; g.spr("bell", e[0], e[1] - 28, 52, { r: tr ? Math.sin(tr * 40) * .3 : 0 }); const R = TOL[lv] + 7, z = buzzT ? (Math.random() - .5) * 9 : 0; const next = path[Math.min(path.length - 1, at + 4)], prev = path[Math.max(0, at - 4)], a = Math.atan2(next[1] - prev[1], next[0] - prev[0]);
           c.save(); c.translate(rx + z, ry + z); c.fillStyle = "rgba(60,25,0,.25)"; c.beginPath(); c.arc(6, 10, R, 0, 7); c.arc(6, 10, R - 9, 7, 0, true); c.fill("evenodd"); c.restore(); g.spr("loop", rx + z, ry + z, R * 2, { ay: .27 }); if (buzzT) g.text("Bzzzt!", rx, ry - 60, 34, { col: "#fff27a" }); if (!grab && !buzzT && !tr && at < 2) g.text("Drag the ring", 195, g.H - 22, 22); g.text(`Wire ${lv + 1} of 3`, 76, g.top + 14, 18);

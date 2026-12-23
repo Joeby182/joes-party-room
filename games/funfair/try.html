@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#3fa9f5">
-<title>Funfair mini-games</title>
+<title>{game} mini-games</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chango&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="art/token.webp">
@@ -142,5 +142,6 @@ menu();
 // ?g=ducks goes straight to one game.
 const q = new URLSearchParams(location.search).get("g"); if (q && Fair.byId[q]) intro(q);
 </script>
+<script src="title.js"></script>
 </body>
 </html>

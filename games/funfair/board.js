@@ -1,5 +1,5 @@
 /* The board as the TV sees it: the picture, the spaces, the characters walking about on it and a camera that follows
- * whoever's turn it is. It only looks at the state (S) and never changes it. Units are the map's: 1600 x 1000.
+ * whoever's turn it is. It only looks at the state (S) and never changes it. Units are the map's: 2080 x 1300.
  *   const B = FairBoard(canvas, map); B.frame(S, now left in the phase, seconds since last frame); B.say(what, data); B.cut(); */
 window.FairBoard = (function () {
 "use strict";
@@ -19,20 +19,20 @@ return function (canvas, map) {
 
   /* the camera: x,y is the middle of the view, z is screen pixels per map unit */
   const viewH = () => H - pad.top - pad.bottom, least = () => Math.max(W / map.w, H / PH);
-  function wide() { return { x: map.w / 2, y: map.h / 2, z: least() }; }
+  function wide() { return { x: map.w / 2, y: map.h / 2 + 16, z: least() }; }
   function close(x, y, tall = 510) { return { x, y, z: Math.max(least() * 1.02, viewH() / tall) }; }
   // Never show past the edge of the picture. up and dn: how much of the map is above and below the middle.
   function fence(q) { const hw = W / 2 / q.z, up = (pad.top + viewH() / 2) / q.z, dn = (pad.bottom + viewH() / 2) / q.z; return { x: hw * 2 >= map.w - .5 ? map.w / 2 : clamp(q.x, hw, map.w - hw), y: up + dn >= PH - .5 ? up + (PH - up - dn) / 2 : clamp(q.y, up, PH - dn), z: q.z }; }
   const X = x => (x - cam.x) * cam.z + W / 2, Y = y => (y - cam.y) * cam.z + pad.top + viewH() / 2;
 
   // The two rides people go on, where they are in the picture.
-  const TOWER = { x: 1214, top: 62, foot: 268, r0: 62, r1: 92 }, WHEEL = { x: 455, y: 128, rx: 162, ry: 112 };
+  const TOWER = { x: 1589, top: 130, foot: 336, r0: 62, r1: 92 }, WHEEL = { x: 560, y: 176, rx: 162, ry: 112 };
 
   /* where a character stands. People sharing a space stand round it, whoever's turn it is in front. */
   function stand(S, p) {
     const here = S.players.filter(q => q.at === p.at), n = N[p.at] || N[map.start], i = here.indexOf(p), cur = S.order && S.order[S.turn] === p.id;
     if (here.length < 2 || (cur && S.screen === "game" && !["mgpick", "mghow", "mg", "mgres"].includes(S.phase))) return { x: n.x, y: n.y + (here.length > 1 ? 10 : 0) };
-    const a = (i / here.length) * 6.283 + .5; return { x: n.x + Math.cos(a) * 46, y: n.y + Math.sin(a) * 24 - 8 };
+    const a = (i / here.length) * 6.283 + .5; return { x: n.x + Math.cos(a) * 50, y: n.y + Math.sin(a) * 26 - 8 };
   }
   // Positions slide to where they should be, so nobody ever teleports unless a phase says how they travel.
   function place(S, left, dt) {
@@ -91,8 +91,8 @@ return function (canvas, map) {
     const p = pic(FACE[n.type]); if (p.ok) { const a = p.im.width / p.im.height, w = a > 1 ? 34 : 34 * a; spr(FACE[n.type], n.x, n.y, w); }
   }
   function paths() { c.lineCap = "round"; [[58, "rgba(20,24,70,.25)", 5], [52, "#f7e3b0", 0]].forEach(([w, col, dy]) => { c.strokeStyle = col; c.lineWidth = w * cam.z; c.beginPath(); Object.values(N).forEach(n => n.next.forEach(q => { c.moveTo(X(n.x), Y(n.y + dy)); c.lineTo(X(N[q].x), Y(N[q].y + dy)); })); c.stroke(); }); }
-  function booth(id, a = 1, up = 0, open = true) { const n = N[id]; if (!n) return; const x = n.x, y = n.y - 22 - up; if (!spr("booth", x, y, 150, { ay: 1, a })) { spr("stall", x, y, 130, { ay: 1, a }); } if (open) { const b = Math.sin(t * 3 + n.x) * 5; // what a ticket costs, bobbing over the roof
-      words(R.PRICE, x - 16, y - 226 + b, 40, GOLD); spr("token", x + 32, y - 228 + b, 36); } }
+  function booth(id, a = 1, up = 0, open = true) { const n = N[id]; if (!n) return; const x = n.x, y = n.y - 22 - up; if (!spr("booth", x, y, 150, { ay: 1, a })) { spr("stall", x, y, 130, { ay: 1, a }); } if (open) { const b = Math.max(y - 226 + Math.sin(t * 3 + n.x) * 5, cam.y + (26 - pad.top - viewH() / 2) / cam.z); // what a ticket costs, bobbing over the roof, never off the top of the screen unless the booth is too
+      if (b < y - 90) { words(R.PRICE, x - 16, b, 40, GOLD); spr("token", x + 32, b - 2, 36); } } }
 
   /* the dice over somebody's head */
   const PIP = [[0, 0]];
@@ -120,15 +120,17 @@ return function (canvas, map) {
       if (S.screen === "game") Object.keys(S.traps).forEach(id => { const n = N[id]; spr("pz_banana", n.x + 16, n.y - 6, 44, { r: Math.sin(t * 2) * .06 }); });
       // which way? big arrows on the ground
       if (S.phase === "fork" && cur) { const a = N[cur.at]; d.ways.forEach((w, i) => { const n = N[w.id], ang = Math.atan2(n.y - a.y, n.x - a.x), k = 1 + Math.sin(t * 6) * .08, x = X(a.x + (n.x - a.x) * .62), y = Y(a.y + (n.y - a.y) * .62), s = 34 * cam.z * k; c.save(); c.translate(x, y); c.rotate(ang); c.beginPath(); c.moveTo(-s, -s * .45); c.lineTo(s * .1, -s * .45); c.lineTo(s * .1, -s); c.lineTo(s * 1.2, 0); c.lineTo(s * .1, s); c.lineTo(s * .1, s * .45); c.lineTo(-s, s * .45); c.closePath(); c.lineJoin = "round"; c.lineWidth = 12 * cam.z; c.strokeStyle = INK; c.stroke(); c.fillStyle = i ? "#2f8df5" : RED; c.fill(); c.restore(); }); }
-      // everything that stands up, furthest away first
+      // everything that stands up, furthest away first. People are drawn a third bigger (far) when the whole map is showing.
       const list = []; if (S.screen === "game" && S.booths) { const hop = S.phase === "booth"; S.booths.forEach(id => { if (hop && id === d.to) return; list.push([N[id].y - 24, () => booth(id)]); }); if (hop) { const g1 = clamp(f / .3), g2 = clamp((f - .62) / .22); if (g1 < 1) list.push([N[d.from].y - 24, () => booth(d.from, 1 - g1 * g1, g1 * g1 * 260, false)]); if (g2 > 0) list.push([N[d.to].y - 24, () => booth(d.to, g2 * 3, (1 - back(g2)) * 220, g2 >= 1)]); } }
-      if (S.screen === "game") for (const p of S.players) { const q = spots[p.id]; list.push([q.y + (q.air ? 600 : cur === p ? .5 : 0), () => { if (q.back) return; const x = X(q.x), y = Y(q.y), z = cam.z, h = HIGH * 1.17 * z * q.size; if (!q.air) { c.fillStyle = "rgba(20,24,70,.28)"; c.beginPath(); c.ellipse(x, y, 30 * z * (1 - q.up / 600), 10 * z * (1 - q.up / 600), 0, 0, 7); c.fill(); }
+      if (S.screen === "game") for (const p of S.players) { const q = spots[p.id]; list.push([q.y + (q.air ? 600 : cur === p ? 36 : 0), () => { if (q.back) return; const x = X(q.x), y = Y(q.y), far = 1.35 - .35 * clamp((cam.z / least() - 1) / .5), z = cam.z * far, h = HIGH * 1.17 * z * q.size; if (!q.air) { c.fillStyle = "rgba(20,24,70,.28)"; c.beginPath(); c.ellipse(x, y, 30 * z * (1 - q.up / 600), 10 * z * (1 - q.up / 600), 0, 0, 7); c.fill(); }
         if (cur === p && S.screen === "game" && ["turn", "fork", "stall", "target", "pickn", "versus"].includes(S.phase)) { c.strokeStyle = GOLD; c.lineWidth = 5 * z; c.beginPath(); c.ellipse(x, y, (38 + Math.sin(t * 5) * 4) * z, (15 + Math.sin(t * 5) * 1.6) * z, 0, 0, 7); c.stroke(); }
         if (q.with) spr(q.with, q.x + 6, q.y - q.up - 108, 74, { ay: 1, r: Math.sin(t * 2) * .06 });
         const o = { h, ay: .925, key: p.id, r: q.r || 0, a: p.on || FairRules.isBot(p.id) ? 1 : .55 }; if (q.mode === "walk" || q.mode === "bw") { o.phase = q.ph; o.fx = q.mode === "walk" && q.dir < 0; } o.sy = q.squash * (p.slow && S.phase !== "item" ? .82 : 1); if (o.sy < 1) o.sx = 1 + (1 - o.sy) * .5; if (S.phase === "tent" && cur === p && f > .28) return;
         crew.draw(p.char, q.mode, x, y - q.up * z, 0, o);
-        if (!q.air) if (S.screen === "game" && cam.z < least() * 1.25 || (S.phase !== "step" && cur !== p && S.screen === "game")) tag(p, x, y + 16 * z); }]); }
-      list.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
+        if (!q.air) if (S.screen === "game" && cam.z < least() * 1.25 || (S.phase !== "step" && cur !== p && S.screen === "game")) if (!cur || cur === p || cur.at !== p.at || S.players.length < 4) names.push([p, x, y + 13 * cam.z]); }]); }
+      const names = []; list.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
+      // Names go on last, over everybody, and drop down a row rather than cover each other.
+      if (S.phase !== "intro") { const put = []; names.sort((a, b) => a[2] - b[2]).forEach(([p, x, y]) => { const [w, h] = tag(p); let hit; while ((hit = put.find(q => Math.abs(q.x - x) < (q.w + w) / 2 && Math.abs(q.y - y) < h))) y = hit.y + h + 1; put.push({ x, y, w }); tag(p, x, y); }); }
       if (cur && spots[cur.id]) { const q = spots[cur.id], top = q.y - HIGH - 66 - q.up;
         if (S.phase === "turn" || S.phase === "pickn") { const n = d.dice || 1; for (let i = 0; i < n; i++) die(q.x + (i - (n - 1) / 2) * 78, top + Math.sin(t * 4 + i) * 5, 1 + Math.floor((t * 14 + i * 3) % (i ? 6 : cur.slow ? 3 : 10)), true, i ? GOLD : "#fff"); }
         else if (S.phase === "dice") { const l = d.dice; if (l.length > 1 && f > .45) die(q.x, top - 6, d.n, false, "#fff", 66 + 26 * back((f - .45) * 5)); else l.forEach((n, i) => die(q.x + (i - (l.length - 1) / 2) * 78, top - Math.sin(clamp(f * 5) * 3.14) * 30, n, false, i ? GOLD : "#fff", l.length > 1 ? 66 : 66 + 26 * back(f * 4))); }
@@ -142,7 +144,7 @@ return function (canvas, map) {
   const shade = document.createElement("canvas"), loose = []; shade.width = shade.height = 128; { const q = shade.getContext("2d"), g = q.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, "rgba(16,40,70,.2)"); g.addColorStop(.6, "rgba(16,40,70,.13)"); g.addColorStop(1, "rgba(16,40,70,0)"); q.fillStyle = g; q.fillRect(0, 0, 128, 128); }
   let nextLoose = 6;
   function sky() {
-    for (let i = 0; i < 3; i++) { const x = ((t * (9 + i * 3) + i * 760) % 2400) - 400, y = 180 + i * 290; [[0, 0, 420], [190, 40, 360], [-170, 50, 330]].forEach(([dx, dy, w]) => c.drawImage(shade, X(x + dx - w / 2), Y(y + dy - w / 4), w * cam.z, w * .5 * cam.z)); }
+    for (let i = 0; i < 3; i++) { const x = ((t * (9 + i * 3) + i * 960) % 2900) - 400, y = 220 + i * 390; [[0, 0, 420], [190, 40, 360], [-170, 50, 330]].forEach(([dx, dy, w]) => c.drawImage(shade, X(x + dx - w / 2), Y(y + dy - w / 4), w * cam.z, w * .5 * cam.z)); }
     if (t > nextLoose) { nextLoose = t + 9 + Math.random() * 14; loose.push({ x: 150 + Math.random() * 1300, y: 300 + Math.random() * 600, t: 0, n: ["balloon_red", "balloon_blue", "balloon_yellow", "balloon_pink"][Math.floor(Math.random() * 4)] }); }
     for (let i = loose.length - 1; i >= 0; i--) { const q = loose[i]; q.t += 1 / 60; const up = q.t * q.t * 16 + q.t * 34; if (up > 1100) { loose.splice(i, 1); continue; } spr(q.n, q.x + Math.sin(q.t * 1.3) * 22, q.y - up, 46 + up * .03, { ay: 1, r: Math.sin(q.t * 1.3) * .12, a: q.t * 2 }); }
   }
@@ -167,7 +169,7 @@ return function (canvas, map) {
     } else if (S.phase === "bought") { const it = R.ITEMS[d.item]; glow(q.x, head - 44, 130 * back(f / .2)); spr(it.pic, q.x, head - 44, 84 * back(f / .2) + .1, { r: Math.sin(t * 6) * .1 }); }
   }
   function glow(x, y, r) { if (r < 4) return; c.save(); c.translate(X(x), Y(y)); c.rotate(t * .7); const R2 = r * cam.z, g = c.createRadialGradient(0, 0, 2, 0, 0, R2); g.addColorStop(0, "rgba(255,240,160,.9)"); g.addColorStop(1, "rgba(255,220,90,0)"); c.fillStyle = g; c.beginPath(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; c.moveTo(0, 0); c.lineTo(Math.cos(a - .14) * R2, Math.sin(a - .14) * R2); c.lineTo(Math.cos(a + .14) * R2, Math.sin(a + .14) * R2); } c.fill(); c.restore(); }
-  function tag(p, x, y) { const s = Math.max(13, 15 * cam.z); c.font = `800 ${s}px "Baloo 2",system-ui`; const w = c.measureText(p.name).width + s * 1.1; c.fillStyle = INK; c.beginPath(); c.roundRect(x - w / 2 - 2, y - 2, w + 4, s * 1.35 + 4, s); c.fill(); c.fillStyle = CREAM; c.beginPath(); c.roundRect(x - w / 2, y, w, s * 1.35, s); c.fill(); c.fillStyle = INK; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(p.name, x, y + s * .75); }
+  function tag(p, x, y) { const s = Math.max(13, 15 * cam.z); c.font = `800 ${s}px "Baloo 2",system-ui`; const w = c.measureText(p.name).width + s * 1.1; if (x == null) return [w + 6, s * 1.35 + 5]; c.fillStyle = INK; c.beginPath(); c.roundRect(x - w / 2 - 2, y - 2, w + 4, s * 1.35 + 4, s); c.fill(); c.fillStyle = CREAM; c.beginPath(); c.roundRect(x - w / 2, y, w, s * 1.35, s); c.fill(); c.fillStyle = INK; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(p.name, x, y + s * .75); }
   function burst(x, y, cols, n, v = 200) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = v * (.4 + Math.random() * .8); bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, r: 3 + Math.random() * 4, col: cols[i % cols.length], t: 0, life: .7 + Math.random() * .6 }); } }
   return api;
 };

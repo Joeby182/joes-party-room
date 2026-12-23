@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d2a6b">
-<meta name="robots" content="noindex">
-<title>All the Fun – Joe's Party Room</title>
+<title>{game} – Joe's Party Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chango&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
@@ -43,7 +42,7 @@ button:disabled{opacity:.5;cursor:default}
 /* lobby */
 #lobby .wrap{position:absolute;inset:1.4rem 2rem;display:grid;grid-template-columns:18rem 1fr;grid-template-rows:auto 1fr auto;gap:1rem 1.4rem}
 #logo{grid-column:1/-1;text-align:center;font:400 5.2rem/.95 var(--head);color:var(--gold);-webkit-text-stroke:1rem var(--ink);paint-order:stroke fill;text-shadow:0 .45rem 0 var(--ink);animation:drop .9s cubic-bezier(.3,.9,.4,1)}
-#logo span{color:#fff}
+#logo span{color:#fff}#logo em{display:inline-block;vertical-align:middle;margin-left:1.4rem;font:400 1.9rem/1 var(--head);color:#fff;-webkit-text-stroke:0;text-shadow:none;background:var(--red);border:.28rem solid var(--ink);border-radius:1rem;padding:.55rem 1rem .6rem;transform:rotate(-5deg);box-shadow:0 .35rem 0 var(--ink)}
 #lobby .join,#lobby .cast{display:flex;flex-direction:column;overflow:hidden}
 .join .in{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;padding:.6rem 1rem;text-align:center}
 .join .hd{font-size:1.55rem}
@@ -80,12 +79,14 @@ button:disabled{opacity:.5;cursor:default}
 .host{display:flex;gap:.4rem}.host button{width:2.9rem;height:2.9rem;padding:0;border-radius:50%}.host svg{width:1.5rem;height:1.5rem}
 .corner{display:flex;align-items:center;gap:.5rem;padding:.35rem .6rem .35rem .35rem;border-radius:1rem;font-size:.85rem;line-height:1}
 .corner .qr{width:4.6rem;height:4.6rem;padding:.25rem;border-radius:.5rem;border-width:.12rem}.corner b{display:block;font:400 1.35rem/1.1 var(--head);color:var(--red)}
-#cards{position:absolute;left:1rem;right:1rem;bottom:.8rem;display:flex;gap:.7rem;justify-content:center;align-items:flex-end}
+#cards{position:absolute;left:1rem;right:1rem;bottom:.8rem;display:flex;gap:.7rem;justify-content:center;align-items:flex-end;transition:transform .45s ease-in-out}
+#cards.down{transform:translateY(130%)} /* out of the way while the whole map shows */
 .pl{flex:1 1 0;max-width:13rem;position:relative;padding:.35rem .6rem .4rem 4.5rem;height:5.4rem;border-radius:1.2rem;transition:transform .3s,background .3s;--w:5.2rem}
 .pl .im{position:absolute;left:-.3rem;bottom:.1rem}
 .pl b{display:block;padding-right:1.5rem;font-size:1.2rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl .n{display:flex;align-items:center;gap:.25rem;font:400 1.35rem/1.15 var(--head)}.pl .n img{height:1.45rem}.pl .n span{margin-right:.45rem}
 .pl .it{display:flex;gap:.15rem;height:1.5rem}.pl .it img{height:1.5rem;width:1.5rem;object-fit:contain}
+#cards.many .pl{padding-left:3.7rem;--w:4.3rem}#cards.many .pl b{padding-right:.9rem}
 .pl.now{background:var(--gold);transform:translateY(-.7rem)}
 .pl.off{opacity:.65}
 .pl i{position:absolute;right:-.4rem;top:-.8rem;font:400 1rem/1.7rem var(--head);background:var(--c);color:#fff;border:.16rem solid var(--ink);border-radius:50%;width:2rem;height:2rem;text-align:center;-webkit-text-stroke:.25rem var(--ink);paint-order:stroke fill}
@@ -156,7 +157,7 @@ body.solo .corner,body.solo .links,body.solo #fsBtn{display:none!important}
 <body>
 <canvas id="cv" aria-hidden="true"></canvas>
 <section class="screen on" id="lobby"><div class="wrap">
-  <h1 id="logo">All <span>the</span> Fun</h1>
+  <h1 id="logo" data-title="logo"></h1>
   <div class="card join"><div class="awn"></div><div class="in">
     <div class="hd">Join the fair</div><div class="qr" id="qr" aria-label="QR code to join on a phone"></div>
     <small>or go to</small><div id="joinUrl">…</div><small>and type the code</small><div id="roomCode">····</div>
@@ -186,6 +187,7 @@ body.solo .corner,body.solo .links,body.solo #fsBtn{display:none!important}
   <h3 style="font-size:1.4rem">Players</h3><div id="mPlayers" style="display:grid;gap:.4rem"></div></div></div>
 <div class="ov" id="qrOv" role="dialog" aria-modal="true" aria-label="Join code"><div class="box" style="text-align:center;justify-items:center;width:30rem"><h2>Join on your phone</h2><div class="qr" id="qr2" style="width:18rem;height:18rem"></div><p id="qrTxt" style="font-size:1.3rem"></p><button type="button" class="go" id="qrClose">Close</button></div></div>
 <div id="toast" role="status"></div>
+<script src="title.js"></script>
 <script src="../../live/mqtt.min.js"></script>
 <script src="../../live/qrcode.js"></script>
 <script src="../../live/live.js"></script>

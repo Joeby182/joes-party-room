@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1d2a6b">
-<title>Try the board game – Joe's Party Room</title>
+<title>{game} – Joe's Party Room</title>
 <link href="https://fonts.googleapis.com/css2?family=Chango&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
 <style>
 /* The whole board game on one phone: the TV page and a player's phone in two frames, with pretend players.
@@ -25,7 +25,7 @@ button[aria-pressed=true]{background:#ffc42e}#go{background:#e2342d;color:#fff;f
 </head>
 <body>
 <div id="tvBox"><iframe id="tv" title="The TV" allow="autoplay"></iframe></div><iframe id="ph" title="Your phone" allow="autoplay; screen-wake-lock"></iframe>
-<div id="start"><h1>Try the board game</h1><p>The TV goes at the top and your phone goes underneath. Pretend players make up the numbers.</p>
+<div id="start"><h1 data-title="full"></h1><p>The TV goes at the top and your phone goes underneath. Pretend players make up the numbers.</p>
 <p>How many pretend players?</p><div class="r" id="n"></div><p>How long?</p><div class="r3" id="l"><button data-v="short">Quick go</button><button data-v="standard">Afternoon out</button><button data-v="long">All day pass</button></div>
 <button id="go">Let's play</button><p id="msg"></p><a href="try.html">Just the mini-games</a></div>
 <script>
@@ -48,5 +48,6 @@ button[aria-pressed=true]{background:#ffc42e}#go{background:#e2342d;color:#fff;f
   };
 }
 </script>
+<script src="title.js"></script>
 </body>
 </html>

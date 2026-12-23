@@ -61,6 +61,18 @@ const PICTURES = {
       <div class="fill" style="background:radial-gradient(70% 60% at 50% 40%,rgba(120,60,255,.6),transparent 70%),repeating-conic-gradient(rgba(255,255,255,.055) 0 9deg,transparent 9deg 18deg),#1e0d58"></div>
       <div class="fill" style="background:url(crowd.svg) center bottom/1900px auto no-repeat"></div>${document.querySelector(".logo").outerHTML}`
   },
+  "funfair": {
+    draw: () => {
+      const who = (k, pose, x, y, h, r = 0) => `<img src="art/c-${k}-${pose}.webp" style="position:absolute;left:${x - h / 2}px;top:${y}px;height:${h}px;transform:rotate(${r}deg);filter:drop-shadow(0 16px 12px rgba(20,24,70,.42))">`;
+      const [first, ...rest] = GameTitle.name.split(" ");
+      return `<style>#KA .t{position:absolute;left:0;right:0;top:64px;text-align:center;font:400 146px/1 Chango;color:#ffc42e;-webkit-text-stroke:36px #1d2a6b;paint-order:stroke fill;text-shadow:0 18px 0 #1d2a6b;white-space:nowrap}#KA .t span{color:#fff}#KA .m{position:absolute;left:50%;top:226px;transform:translateX(-50%) rotate(-3deg);font:400 84px/1 Chango;color:#fff;background:#e2342d;border:12px solid #1d2a6b;border-radius:40px;padding:24px 56px 30px;box-shadow:0 14px 0 #1d2a6b}</style>
+        <div class="fill" style="background:url(art/board.webp) 46% 34%/2500px auto"></div>
+        <div class="fill" style="background:linear-gradient(rgba(20,60,130,.34),rgba(20,60,130,0) 46%)"></div>
+        <div class="t">${first} <span>${rest.join(" ")}</span></div><div class="m">${GameTitle.map}</div>
+        ${who("whippy", "happy", 250, 330, 480, -4)}${who("coconut", "idle", 1360, 350, 460, 4)}${who("rat", "happy", 520, 400, 500)}${who("floss", "happy", 1090, 390, 500)}
+        ${who("teddy", "happy", 150, 540, 560, -3)}${who("balloon", "happy", 1470, 520, 570, 4)}${who("toffee", "happy", 1130, 545, 580, 2)}${who("duck", "happy", 640, 520, 640, -2)}`;
+    }
+  },
   "reel-it-off": {
     draw: () => { const c = document.querySelector("#stadium"); return `<style>#KA .rlogo{position:absolute;left:150px;top:90px;width:1300px;height:auto;filter:drop-shadow(0 18px 30px #000a)}#KA .comm{position:absolute;left:460px;width:680px;height:auto;bottom:-10px}</style>
       <img class="fill" style="width:1600px;height:1000px;object-fit:cover" src="${c.toDataURL()}">${ReelArt.commentator()}${ReelArt.logo()}`; }
