@@ -3,7 +3,7 @@
 // Nothing here may look different for the killer from across a room: same layout, same colours, same number of taps.
 window.TheWill = (function () {
   const BASE = new URL("./", document.currentScript.src).href, KEY = "pr.will.key";
-  const FILES = ["words.js", "rules.js", "secret.js", "games.js", "minis/nightcap.js", "minis/ring-finger.js", "minis/stitch.js"];
+  const FILES = ["words.js", "rules.js", "secret.js", "games.js", "minis/nightcap.js", "minis/ring-finger.js", "minis/stitch.js", "minis/seance.js", "minis/carving.js", "minis/bury.js", "minis/signature.js", "minis/safe.js", "minis/floorboards.js", "minis/last-words.js"];
   const css = `
 body.will{background:#0d0806 radial-gradient(ellipse at 50% 0,#33200f,#0d0806 70%) fixed;color:#ead9b4;font-family:"Alegreya Sans",system-ui,sans-serif}
 body.will .wrap{padding:10px 16px 14px;gap:9px}body.will .who{font-size:19px}body.will .status{font-size:13px;color:#a8926b}body.will #leaveBtn{background:none;border:1.5px solid #6d4d2a;color:#c9b48d;border-radius:8px}body.will #leaveBtn.armed{background:#a8131b;color:#fff}
