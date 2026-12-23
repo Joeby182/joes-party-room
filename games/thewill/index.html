@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0806">
+<meta name="robots" content="noindex">
+<title>The Will – Joe's Party Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tv.css">
+</head>
+<body>
+<div class="screen" id="lobby">
+  <div class="back"></div>
+  <header><h1>The Will</h1><p>Mortimer Blackthorn is dead. One of you killed him.</p></header>
+  <section class="join">
+    <h2>Join on your phone</h2>
+    <div class="qr" id="qr"></div>
+    <p id="joinUrl"></p><div id="roomCode"></div>
+    <p class="net"><span class="dot wait" id="netDot"></span> <span id="netTxt">Connecting…</span></p>
+  </section>
+  <section class="cast"><div id="seats"></div></section>
+  <section class="setup"><div id="lens"></div><div class="startrow"><p id="startNote"></p><button type="button" id="startBtn" class="go" data-tvfirst>Begin the night</button></div></section>
+  <nav class="links"><a class="btn" href="../../">All games</a><button type="button" id="lSound">Sound: on</button><button type="button" id="tvBtn">Second TV</button><button type="button" id="newRoomBtn">New room code</button></nav>
+</div>
+
+<div class="screen" id="game">
+  <div id="top"><div id="when"></div><div id="cap"></div>
+    <div id="side"><div class="host" id="host"><button type="button" id="hPause" aria-label="Pause">❚❚</button><button type="button" id="hNext" aria-label="Skip on">▶</button><button type="button" id="hMenu" aria-label="Menu">☰</button></div><div class="corner"><div class="qr" id="cqr"></div><span>Join<b id="cCode"></b></span></div></div></div>
+  <div id="house"><div id="lit"></div><div id="tokens"></div></div>
+  <div id="cards"></div>
+  <div id="panel"></div>
+  <div id="stage"></div>
+  <div id="black"></div>
+</div>
+
+<div class="screen" id="final"><div class="back"></div><div id="fin"></div><nav class="links"><button type="button" id="againBtn" class="go" data-tvfirst>Play again</button><button type="button" id="lobbyBtn">Back to the start</button></nav></div>
+
+<div class="ov" id="pauseOv" data-tvlayer><div class="box"><h2>Paused</h2><p id="pauseTxt"></p><button type="button" class="go" id="pGo" data-tvfirst>Carry on</button></div></div>
+<div class="ov" id="menuOv"><div class="box wide"><h2>Menu</h2><div id="mPlayers"></div><div class="btns"><button type="button" class="go" id="mClose" data-tvfirst>Back to the game</button><button type="button" id="mSound">Sound: on</button><button type="button" id="mTv">Second TV</button><button type="button" id="mQr">Show the code</button><button type="button" id="mEnd">End the night now</button><button type="button" id="mQuit">Back to the start</button></div></div></div>
+<div class="ov" id="qrOv"><div class="box"><h2>Join on your phone</h2><div class="qr big" id="qr2"></div><p id="qrTxt"></p><button type="button" class="go" id="qrClose" data-tvfirst>Close</button></div></div>
+<div class="ov" id="tvOv"><div class="box"><h2>Second TV</h2><div id="tvPick"><p>For another house that’s playing too. You’ll need a video call running as well, so everybody can hear the lying.</p><div class="btns"><button type="button" class="go" id="tvMake" data-tvfirst>This is the main TV</button><a class="btn" id="tvLink" href="../../tv/">This is the second TV</a><button type="button" id="tvX">Close</button></div></div>
+  <div id="tvShow" class="hide"><p>On the other TV, open <b id="tvUrl"></b> and type</p><div id="tvCode"></div><p id="tvNote"></p><button type="button" class="go" id="tvClose" data-tvfirst>Done</button></div></div></div>
+<div class="ov" id="followOv"><div class="box"><h2 id="fTitle">Finding the main TV…</h2><p id="fTxt"></p><div class="btns"><button type="button" class="go" id="fGo" data-tvfirst>Start watching</button><a class="btn" id="fLeave" href="../../tv/">Try another code</a></div></div></div>
+<div id="toast" role="status"></div>
+
+<script src="../../live/mqtt.min.js"></script>
+<script src="../../live/qrcode.js"></script>
+<script src="../../live/live.js"></script>
+<script src="../../live/resume.js"></script>
+<script src="../../live/tvnav.js"></script>
+<script src="../../live/audio.js"></script>
+<script src="words.js"></script>
+<script src="rules.js"></script>
+<script src="secret.js"></script>
+<script src="games.js"></script>
+<script src="minis/nightcap.js"></script>
+<script src="minis/ring-finger.js"></script>
+<script src="minis/stitch.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

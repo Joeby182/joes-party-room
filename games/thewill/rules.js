@@ -236,7 +236,7 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
     const k = killer(), v = S.h.kill && by(S.h.kill), sc = S.h.sc || {}; if (!v) return enter("lights", {}, 6000);
     const steady = p => sc[p.id] != null ? sc[p.id] : 45 + rnd() * 35, away = steady(v) > steady(k) + STEADIER, room = v.at, near_ = suspects(v); near_.forEach(id => { by(id).st.near++; }); S.deaths++;
     if (away) { v.hurt = true; note(k, { t: "missed", who: v.id }); } else { v.dead = true; const n = -gain(v, -round(v.cash / 2), "dead"); gain(k, n, "gift"); note(k, { t: "killed", who: v.id, n }); note(v, { t: "died", n }); }
-    S.seen.push({ who: v.id, away, near: near_, hour: S.hour }); enter("lights", { who: v.id, away, room, near: near_, how: ri(0, 2) }); say(away ? "escaped" : "died", { id: v.id });
+    S.seen.push({ who: v.id, away, near: near_, hour: S.hour, room: away ? undefined : room, x: ri(25, 75) }); enter("lights", { who: v.id, away, room, near: near_, how: ri(0, 2) }); say(away ? "escaped" : "died", { id: v.id });
   }
 
   /* ---------- mini-games ---------- */
@@ -257,6 +257,8 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
   }
 
   /* ---------- dawn ---------- */
+  // The night is cut short from the menu: straight to the last accusations.
+  function dawn() { if (S.screen !== "game" || S.votes) return; S.queue = []; S.players.forEach(p => { if (!p.wish) p.wish = p.offer[0]; }); S.mg = null; enter("accuse"); }
   function unmask() {
     S.votes = S.h.v || {}; const n = {}; S.players.forEach(p => { n[p.id] = 0; }); Object.values(S.votes).forEach(v => { if (v in n) n[v]++; }); const top = Math.max(...Object.values(n)), k = killer(), caught = n[k.id] === top && Object.values(n).filter(v => v === top).length === 1; S.caught = caught;
     S.players.forEach(p => { p.dawn = {}; if (caught) { if (p !== k && S.votes[p.id] === k.id) p.dawn.right = RIGHT; if (p.dead) p.dawn.revenge = REVENGE; } }); if (!caught) k.seals += AWAY;
@@ -364,7 +366,7 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
     if (s.phase === "mg" && s.mg.M && def().priv) o.mg = def().priv(s.mg.M, s.mg.who.indexOf(id)); return o;
   }
 
-  return Object.assign(G, { newPlayer, start, tick, act, next, finish, by, auto, def, pub, priv, waiting, wanted, belief, canGo, clock, length, bot });
+  return Object.assign(G, { newPlayer, start, dawn, tick, act, next, finish, by, auto, def, pub, priv, waiting, wanted, belief, canGo, clock, length, bot });
 }
 root.WillRules = { create, MIN, MAX, LENGTHS, ROOMS, PLACES, PEOPLE, DOORS, T, WISHES, DECIDE, TALK, SEAL, LETTER, WISH, REVENGE, RIGHT, AWAY, START_CASH, START_SEALS, isBot };
 })(typeof window === "undefined" ? module.exports : window);

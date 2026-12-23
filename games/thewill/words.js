@@ -122,7 +122,7 @@ const HELP = {
   post: "If you know somebody’s secret, you can demand £2,000 for it. They won’t be told it was you.",
   reply: "Pay and it goes away. Refuse and your secret is read out, and you lose a wax seal. Or name who sent it: get it right and they pay you.",
   name: "The killer is picking a victim. Everybody else is picking who they suspect. Keep quiet, and don’t look at anybody.",
-  breath: "Hold your finger as still as you can until the time is up. If you are being attacked, a steady finger can save you.",
+  breath: "Keep your finger on the light until the time is up. If you are being attacked, a steady finger can save you.",
   inquest: "Say why you were nearby, or ask somebody who was. You can still give money or show a clue.",
   accuse: "Last chance to point the finger, or to talk your way out of it.",
   vote: "Who killed Mortimer? If the killer gets the most votes, they’re cut out of the will and you get £2,000 for naming them.",
@@ -131,7 +131,7 @@ const HELP = {
 };
 // What Miss Ledger says on the TV. l: the recording's name, once there is one.
 const L = {
-  intro: ["Good evening. Mortimer {F} is dead, and one of you killed him.", "The estate goes to all who remain in this house until dawn, breathing or otherwise.", "When the lights go out, pick a name, keep your finger still and hold your breath. We shall not discuss it again."],
+  intro: ["Good evening. Mortimer {F} is dead, and one of you killed him.", "The estate goes to all who remain in this house until dawn, breathing or otherwise.", "When the lights go out, pick a name, hold your breath and keep your finger on the light. We shall not discuss it again."],
   hour: { 21: "Nine o’clock.", 22: "Ten o’clock.", 23: "Eleven o’clock.", 0: "Midnight.", 1: "One in the morning.", 2: "Two in the morning.", 3: "Three in the morning.", 4: "Four in the morning.", 5: "Five in the morning." },
   die: { 1: "One door.", 2: "Two doors.", 3: "Three doors.", 9: "Go wherever you like. It won’t help." },
   talk: ["You have forty-five seconds. Lie nicely.", "Discuss it among yourselves. I shan’t listen.", "Talk. Promise whatever you like."],
