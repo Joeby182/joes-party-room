@@ -47,7 +47,7 @@ async function next() {
 const loud = () => { if (ac && bus) { ramp(bus.bed.gain, 1, .8); ramp(bus.fx.gain, .9, .4); } };
 function hush() { queue.length = 0; clearTimeout(timer); if (!now) return; const m = now; now = null; clearTimeout(m.t); if (m.g) { ramp(m.g.gain, 0, .1); try { m.s.stop(ac.currentTime + .15); } catch (_) {} } quiet(m.j); loud(); }
 let gone = 0;
-function bubble(j) { const e = document.getElementById("line"); if (!e || !j.t) return; clearTimeout(gone); const p = V && V.players.find(x => x.char === j.who), dead = p && p.dead; e.innerHTML = `<i style="background-image:url(art/${dead ? "fg" : "f"}-${j.who}.webp)"></i><span></span>`; e.lastChild.textContent = j.t; e.className = "on" + (dead ? " dead" : ""); }
+function bubble(j) { const e = document.getElementById("line"); if (!e || !j.t) return; clearTimeout(gone); const p = V && V.players.find(x => x.char === j.who), dead = p && p.dead; e.innerHTML = `<i style="background-image:url(art/${dead ? "fg" : "f"}-${j.who}.webp)"></i><span></span>`; e.lastChild.textContent = j.t; e.className = "on" + (dead ? " dead" : "") + (document.querySelector("#panel.on .sheet") ? " up" : ""); }
 function quiet(j) { if (!j.t) return; clearTimeout(gone); gone = setTimeout(() => { const e = document.getElementById("line"); if (e) e.className = ""; }, 500); }
 
 /* ---------- the night ---------- */
@@ -73,7 +73,9 @@ function phase(v) {
   }
 }
 function took(out = []) { let i = 0, spoke = 0; out.filter(o => o.by !== "nobody").forEach(o => { const t = 400 + i++ * 1600; fx(o.by === "stolen" ? "steal" : o.by === "clash" ? "clash" : o.z.kind === "cash" ? "coins" : o.z.kind === "seal" ? "seal" : "paper", .9, t); if (spoke > 1) return; const c = char((o.who || [])[0]); if (o.by === "stolen") { spoke += 2; if (V.k % 3) say(c, "stole", { wait: t + 700 }); else led("stole", { wait: t + 700 }); } else if (o.by === "clash") { spoke += 2; if (V.k % 2) say(c, "clash", { wait: t + 800 }); else led("clash", { wait: t + 800 }); } else if (o.by === "alone" && !spoke && !out.some(x => x.by === "stolen" || x.by === "clash")) { spoke = 2; say(c, P(o.who[0]).dead ? "ghost" : "alone", { wait: t + 700 }); } }); }
-const MINI = { "mg-shuffle": ["clink", 1], "mg-clink": ["clink", .8], "mg-choke": ["choke", 1], "mg-ease": ["creak", .6], "mg-snap": ["snap", 1], "mg-ring": ["ring", 1], "mg-sewn": ["thread", 1], "mg-yourturn": ["ready", .8] };
+const MINI = { "mg-shuffle": ["clink", 1], "mg-clink": ["clink", .8], "mg-choke": ["choke", 1], "mg-ease": ["creak", .6], "mg-snap": ["snap", 1], "mg-ring": ["ring", 1], "mg-sewn": ["thread", 1], "mg-yourturn": ["ready", .8],
+  "mg-buried": ["dig", 1], "mg-coffin": ["coffin", 1], "mg-slice": ["slice", .9], "mg-carved": ["scale", 1], "mg-rumble": ["rumble", 1], "mg-lightning": ["bolt", 1], "mg-caught": ["sting", .9], "mg-home": ["door", .8], "mg-reveal": ["paper", 1], "mg-scratch": ["pen", .8], "mg-vote": ["ready", .9],
+  "mg-tumbler": ["safeclick", 1], "mg-bolt": ["safeclick", 1], "mg-door": ["vault", 1], "mg-jam": ["jam", .9], "mg-seance": ["ghost", 1], "mg-chosen": ["planchette", 1], "mg-nobody": ["ghost", .7], "mg-foundout": ["sting", .8], "mg-fooled": ["laugh", 1], "mg-signed": ["seal", 1] };
 function heard(what, d, v) {
   V = v || V; if (!V) return; if (MINI[what]) return fx(...MINI[what]);
   if (what === "joined" && V.screen === "lobby") { fx("bell", .35); led("lobby", { chat: 1, salt: V.players.length, wait: 400 }); } else if (what === "char" && d.char) { hush(); fx("ready"); say(d.char, "pick", { salt: V.players.length }); } else if (what === "ready") fx("ready", .7); else if (what === "paused") setBed();

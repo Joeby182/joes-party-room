@@ -169,6 +169,8 @@ const LEDGER = {
   final: ["The estate is settled. Do see yourselves out.", "Congratulations. I'll send my bill."],
   pick: ["Mortimer would have wanted us to play a game.", "A little game. For wax seals.", "Time for a game. Somebody may get hurt."],
   nightcap: ["Nightcap. One of these is poisoned. Possibly all of them."], "ring-finger": ["Ring Finger. Pull gently. He can't feel it, but I can."], stitch: ["Stitch Him Up. Neatly, please. It's an open coffin."],
+  bury: ["Bury Him Again. He is out there somewhere. Do dig carefully."], carving: ["Carving. I want exact slices. I shall be weighing them."], floorboards: ["Floorboards. Cross the room, and don't let him see you move."],
+  "last-words": ["Last Words. Mortimer never finished his sentence. You may."], safe: ["The Safe. Turn it gently, and listen for the big click."], seance: ["The Séance. Somebody is pushing. Somebody always is."], signature: ["The Signature. Look closely. Then forge it."],
   mgres: ["Seals, for the winner.", "I've seen worse. Not often."], ten: ["Ten seconds."], pause: ["We shall wait."],
 };
 // How to play: one picture (art/how-0 and so on) and one line each. Only ever shown when somebody asks for it.

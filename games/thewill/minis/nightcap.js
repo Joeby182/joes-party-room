@@ -55,7 +55,7 @@ W.add({
       const open = M.ph === "show" && shown > 1800, turn = Math.min(1, Math.max(0, (shown - 1800) / 700)), order = Array.from({ length: M.n }, (_, i) => i).sort((a, b) => pos(a)[1] - pos(b)[1]); order.forEach(i => { const p = pos(i); glass(c, p[0], p[1], sz * p[2], open && M.res.bad[i] ? turn : 0); if (M.ph !== "shuffle") W.text(c, i + 1, p[0], 712, 52, "#efb94f"); });
       if (M.pick) for (let g = 0; g < M.n; g++) { const l = M.pick.map((p, s) => p === g ? s : -1).filter(s => s >= 0); l.forEach((s, i) => { const x = X(g, M.n) + ((i % 3) - (Math.min(l.length, 3) - 1) / 2) * 60, y = 655 - sz - 34 - Math.floor(i / 3) * 70 + Math.sin(performance.now() / 500 + s) * 5; W.face(c, who[s], x, y, 34, open ? M.res.dead[s] ? "#8fe04a" : "#fff3dc" : undefined); if (open && M.res.dead[s]) W.text(c, "✗", x, y, 62, "#a6f060"); }); }
       const T = { poison: "Poison a glass on your phone", shuffle: "Keep your eye on it", pick: "Choose a glass. You can keep changing", show: open ? M.res.dead.some(Boolean) ? "Bottoms up" : "Nobody drank the bad ones" : "Drink up" }[M.ph]; W.text(c, T, 800, 74, 62); W.text(c, `Round ${M.round + 1} of ${M.rounds}`, 800, 130, 32, "#c9b48d");
-      if (M.left) W.text(c, Math.ceil(M.left / 1000), 1490, 90, 90, M.left < 5000 ? "#ff6b55" : "#efb94f");
+      if (M.left) W.text(c, Math.ceil(M.left / 1000), 110, 150, 90, M.left < 5000 ? "#ff6b55" : "#efb94f");
       who.forEach((p, s) => { const x = 800 + (s - (who.length - 1) / 2) * Math.min(190, 1500 / who.length); W.text(c, p.name, x, 812, 30, "#fff3dc", "center", undefined, 170); W.text(c, M.ready ? M.ready[s] ? "ready" : "…" : `${M.pts[s]}` + (open && M.res.won[s] ? `  (+${M.res.won[s]})` : ""), x, 854, 34, "#efb94f"); });
     };
   },
