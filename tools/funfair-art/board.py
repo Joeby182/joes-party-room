@@ -107,7 +107,7 @@ if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]!='map':
         g=gold(); cyl((0,0,.08),.95,.16,mat(N,.35,.5),bev=.04,seg=8); cyl((0,0,.62),.78,1.0,stripes(R,C,16),bev=.03); torus((0,0,1.14),.8,.07,g); cyl((0,.1,1.62),.6,.95,mat('#5a2a86',.6,.2),bev=0); [cyl((.72*math.cos(a),.72*math.sin(a),1.62),.055,.95,g,bev=0) for a in [i*math.pi/3+math.pi/6 for i in range(6)]]
         lathe([(1.0,2.08),(1.02,2.16),(.55,2.62),(0,3.0)],stripes(Y,R,16)); [ball((1.0*math.cos(a),1.0*math.sin(a),2.08),.075,mat('#fff2b0',.2,emit=2)) for a in [i*math.pi/9 for i in range(18)]]
         b=snap(); ticket(); e=grp(b,(0,0,3.5),(0,0,0),1); dg=bpy.context.evaluated_depsgraph_get(); dg.update(); hs=max(max((o.matrix_world@Vector(c)).x for c in o.bound_box) for o in bpy.data.objects if o.parent is e and o.type in('MESH','CURVE','FONT')); e.scale=(.85/hs,)*3
-        box((0,-.86,1.3),(1.24,.1,.34),mat(N,.4,.4),bev=.05); text('TICKETS',.235,mat('#ffffff',.3,.4,emit=.4),(0,-.93,1.3),font=FONT)
+        box((0,-1.0,1.22),(1.92,.1,.5),mat(N,.6,.1),rot=(-42,0,0),bev=.05); box((0,-.97,1.19),(2.04,.08,.62),g,rot=(-42,0,0),bev=.06); text('TICKETS',.36,mat('#fff3d6',.8,0),(0,-1.04,1.265),(48,0,0),.004,FONT)
     SPC=dict(token=(B,'#dff0ff'),bin=(R,'#ffe0dc'),helter=('#ff9a1f','#fff0d2'),wheel=(V,'#eee0ff'),stall=(G,'#e2f8dc'),tent=(P,'#ffe6f1'),showdown=('#2b2f55','#ffdf7a'))
     def space(t):
         c,l=SPC[t]; w=mat(l,.35,.6); g=gold(); cyl((0,0,.05),1,.14,mat('#ffffff',.3,.6),bev=.05); cyl((0,0,.12),.86,.1,mat(c,.25,.8),bev=.03); z=.19
@@ -234,5 +234,7 @@ if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]!='map':
     if 'picture' in sys.argv: picture()
     if 'spaces' in sys.argv:
         sm=int(os.environ.get('SM','32'))
-        for t in SPC: one('sp-'+t,lambda:space(t),260,sm)
-        one('booth',booth,460,sm)
+        for t in SPC:
+            if 'booth' in sys.argv: break
+            one('sp-'+t,lambda:space(t),260,sm)
+        one('booth',booth,620,sm)
