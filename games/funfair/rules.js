@@ -52,7 +52,9 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   const auto = p => isBot(p.id) || !p.on, final = () => S.rounds - S.round < Math.ceil(S.rounds / 5), dbl = () => final() ? 2 : 1;
   // Two ticket booths are open at a time. far(from): steps to the nearer one.
   const near = from => S.booths.slice().sort((a, b) => dist(from, a) - dist(from, b))[0], far = from => dist(from, near(from));
-  Object.assign(G, { by, cur, auto, final, rich, near, far });
+  // From where somebody is standing. You buy a ticket as you arrive, so if they are already on a booth it means the next one.
+  const ahead = from => 1 + Math.min(...N[from].next.map(far));
+  Object.assign(G, { by, cur, auto, final, rich, near, far: ahead });
 
   function enter(phase, d = {}, ms) { S.k++; S.phase = phase; S.d = d; S.total = S.rem = ms || T[phase]; S.wait = 1200 + rnd() * 1500; say("phase", { phase }); }
   // Tokens in and out. A Lucky Duck keeps the bad things off.
@@ -234,13 +236,13 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   function decide(p) {
     const d = S.d; if (!p) return nextTurn();
     if (S.phase === "turn") {
-      if (!d.used && isBot(p.id) && p.items.length && rnd() < .75) { const near = far(p.at), i = p.items.findIndex(k => k === "balloon" ? p.tokens >= priceFor(p) : k === "flake" ? near <= 10 && p.tokens >= priceFor(p) : k === "duck" ? false : k === "cups" ? others(p).some(q => far(q.at) < near - 4) : k === "sauce" ? !p.dice : k === "hook" ? others(p).some(q => q.tokens > 5) : true); if (i >= 0) return useItem(p, i); }
+      if (!d.used && isBot(p.id) && p.items.length && rnd() < .75) { const near = ahead(p.at), i = p.items.findIndex(k => k === "balloon" ? p.tokens >= priceFor(p) : k === "flake" ? near <= 10 && p.tokens >= priceFor(p) : k === "duck" ? false : k === "cups" ? others(p).some(q => far(q.at) < near - 4) : k === "sauce" ? !p.dice : k === "hook" ? others(p).some(q => q.tokens > 5) : true); if (i >= 0) return useItem(p, i); }
       return roll(p);
     }
     if (S.phase === "target") { const l = others(p).sort((a, b) => S.d.item === "hook" ? b.tokens - a.tokens : S.d.item === "cups" ? far(a.at) - far(b.at) : b.tickets - a.tickets || b.tokens - a.tokens); return l.length ? hit(p, d.item === "cups" || rnd() < .7 ? l[0] : pick(l)) : enter("turn", { dice: d.dice, used: 1 }); }
-    if (S.phase === "pickn") { const near = far(p.at), n = near <= 10 ? near : ri(6, 10); return roll(p, [n]); }
+    if (S.phase === "pickn") { const near = ahead(p.at), n = near <= 10 ? near : ri(6, 10); return roll(p, [n]); }
     if (S.phase === "fork") { const w = d.ways.slice().sort((a, b) => a.d - b.d); S.way = p.tokens >= priceFor(p) || rnd() < .6 ? w[0].id : pick(w).id; return advance(); }
-    if (S.phase === "stall") { const can = d.goods.filter(k => ITEMS[k].price <= p.tokens - (far(p.at) < 12 && p.tokens >= PRICE ? PRICE : 0)); return isBot(p.id) && can.length && p.items.length < 3 && rnd() < .8 ? buy(p, pick(can)) : nextTurn(); }
+    if (S.phase === "stall") { const can = d.goods.filter(k => ITEMS[k].price <= p.tokens - (ahead(p.at) < 12 && p.tokens >= PRICE ? PRICE : 0)); return isBot(p.id) && can.length && p.items.length < 3 && rnd() < .8 ? buy(p, pick(can)) : nextTurn(); }
     if (S.phase === "versus") return duel(p, pick(others(p)));
   }
   function buy(p, k) { const it = ITEMS[k]; p.tokens -= it.price; p.items.push(k); enter("bought", { item: k }); say("bought", { id: p.id, item: k }); }

@@ -8,6 +8,7 @@ const RIM = { token: "#2f8df5", bin: "#e2342d", helter: "#ff8a1f", wheel: "#8e4b
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, io = t => { t = clamp(t); return t * t * (3 - 2 * t); }, back = t => { t = clamp(t) - 1; return 1 + t * t * (2.7 * t + 1.7); };
 return function (canvas, map) {
   const c = canvas.getContext("2d"), PH = map.ph || map.h, N = map.nodes, R = FairRules, crew = Fair.actors(c, () => null), pic = Fair.pic, HIGH = 96;
+  const trail = FairTrail(map), view = { X: x => X(x), Y: y => Y(y), img: pic, tall: () => HIGH * 1.17 * cam.z * bigger(), get z() { return cam.z; }, get W() { return W; }, get H() { return H; } }; // board-route.js: the way to the ticket booths
   let W = 1, H = 1, dpr = 1, pad = { top: 0, bottom: 0 }, cam = null, aim = null, tour = 0, t = 0, floats = [], bits = [], shake = 0, spots = {}, hold = null;
   Object.entries(N).forEach(([id, n]) => { n.id = id; });
   const ART = ["board", "booth", "token", "ticket", "pz_banana", "balloon_red", "tent_red", "cup_red", ...Object.values(R.ITEMS).map(i => i.pic), ...Object.keys(RIM).map(k => "sp-" + k), ...Object.values(FACE)];
@@ -23,6 +24,7 @@ return function (canvas, map) {
   function close(x, y, tall = 510) { return { x, y, z: Math.max(least() * 1.02, viewH() / tall) }; }
   // Never show past the edge of the picture. up and dn: how much of the map is above and below the middle.
   function fence(q) { const hw = W / 2 / q.z, up = (pad.top + viewH() / 2) / q.z, dn = (pad.bottom + viewH() / 2) / q.z; return { x: hw * 2 >= map.w - .5 ? map.w / 2 : clamp(q.x, hw, map.w - hw), y: up + dn >= PH - .5 ? up + (PH - up - dn) / 2 : clamp(q.y, up, PH - dn), z: q.z }; }
+  const bigger = () => 1.35 - .35 * clamp((cam.z / least() - 1) / .5); // people are drawn bigger when the whole map is showing
   const X = x => (x - cam.x) * cam.z + W / 2, Y = y => (y - cam.y) * cam.z + pad.top + viewH() / 2;
 
   // The two rides people go on, where they are in the picture.
@@ -76,7 +78,8 @@ return function (canvas, map) {
     if (["order", "round", "mgpick", "mghow", "mg", "mgres", "duel", "duelres", "cash", "award"].includes(S.phase)) return wide();
     if (S.phase === "booth") { const a = N[d.from], b = N[d.to], g = io((f - .3) / .35); return close(lerp(a.x, b.x, g), lerp(a.y, b.y, g) - 40, 600 + Math.sin(clamp((f - .3) / .35) * 3.14) * 260); }
     if (S.phase === "item" && d.on && spots[d.on]) return f < .3 ? close(q.x, q.y - 40) : close(spots[d.on].x, spots[d.on].y - 40);
-    if (S.phase === "fork" && q) { const w = d.ways.map(o => N[o.id]); return close((q.x * 2 + w[0].x + w[1].x) / 4, (q.y * 2 + w[0].y + w[1].y) / 4 - 20, 520); }
+    if (S.phase === "fork" && q) { // far enough back to see both ways, and all of the way to the nearest booth
+      const b = trail.box(S, cur), r = Math.min(W / 64, H / 48), top = r * 9 - pad.top, bot = r * 10 - pad.bottom, z = clamp(Math.min(W / (b.x1 - b.x0), (viewH() - top - bot) / (b.y1 - b.y0)), least(), viewH() / 520); return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 + (bot - top) / 2 / z, z }; }
     if (S.phase === "slide" && q) return close(q.x, q.y, f > .2 && f < .68 ? 430 : 640);
     if (S.phase === "wheel" && f > .27) return f < .8 ? close(WHEEL.x, WHEEL.y + 120, 560) : wide();
     return q ? close(q.x, q.y - 40 - q.up * .5, S.phase === "ticket" ? 430 : 560) : wide();
@@ -118,11 +121,10 @@ return function (canvas, map) {
       if (b.ok && window.FairLife) { c.save(); c.translate(X(0), Y(0)); c.scale(cam.z, cam.z); FairLife.draw(c, t); c.restore(); } // board-life.js: rides that turn, ducks that swim
       Object.values(N).forEach(space);
       if (S.screen === "game") Object.keys(S.traps).forEach(id => { const n = N[id]; spr("pz_banana", n.x + 16, n.y - 6, 44, { r: Math.sin(t * 2) * .06 }); });
-      // which way? big arrows on the ground
-      if (S.phase === "fork" && cur) { const a = N[cur.at]; d.ways.forEach((w, i) => { const n = N[w.id], ang = Math.atan2(n.y - a.y, n.x - a.x), k = 1 + Math.sin(t * 6) * .08, x = X(a.x + (n.x - a.x) * .62), y = Y(a.y + (n.y - a.y) * .62), s = 34 * cam.z * k; c.save(); c.translate(x, y); c.rotate(ang); c.beginPath(); c.moveTo(-s, -s * .45); c.lineTo(s * .1, -s * .45); c.lineTo(s * .1, -s); c.lineTo(s * 1.2, 0); c.lineTo(s * .1, s); c.lineTo(s * .1, s * .45); c.lineTo(-s, s * .45); c.closePath(); c.lineJoin = "round"; c.lineWidth = 12 * cam.z; c.strokeStyle = INK; c.stroke(); c.fillStyle = i ? "#2f8df5" : RED; c.fill(); c.restore(); }); }
-      // everything that stands up, furthest away first. People are drawn a third bigger (far) when the whole map is showing.
+      trail.draw(c, view, S, cur, t);
+      // everything that stands up, furthest away first. 
       const list = []; if (S.screen === "game" && S.booths) { const hop = S.phase === "booth"; S.booths.forEach(id => { if (hop && id === d.to) return; list.push([N[id].y - 24, () => booth(id)]); }); if (hop) { const g1 = clamp(f / .3), g2 = clamp((f - .62) / .22); if (g1 < 1) list.push([N[d.from].y - 24, () => booth(d.from, 1 - g1 * g1, g1 * g1 * 260, false)]); if (g2 > 0) list.push([N[d.to].y - 24, () => booth(d.to, g2 * 3, (1 - back(g2)) * 220, g2 >= 1)]); } }
-      if (S.screen === "game") for (const p of S.players) { const q = spots[p.id]; list.push([q.y + (q.air ? 600 : cur === p ? 36 : 0), () => { if (q.back) return; const x = X(q.x), y = Y(q.y), far = 1.35 - .35 * clamp((cam.z / least() - 1) / .5), z = cam.z * far, h = HIGH * 1.17 * z * q.size; if (!q.air) { c.fillStyle = "rgba(20,24,70,.28)"; c.beginPath(); c.ellipse(x, y, 30 * z * (1 - q.up / 600), 10 * z * (1 - q.up / 600), 0, 0, 7); c.fill(); }
+      if (S.screen === "game") for (const p of S.players) { const q = spots[p.id]; list.push([q.y + (q.air ? 600 : cur === p ? 36 : 0), () => { if (q.back) return; const x = X(q.x), y = Y(q.y), z = cam.z * bigger(), h = HIGH * 1.17 * z * q.size; if (!q.air) { c.fillStyle = "rgba(20,24,70,.28)"; c.beginPath(); c.ellipse(x, y, 30 * z * (1 - q.up / 600), 10 * z * (1 - q.up / 600), 0, 0, 7); c.fill(); }
         if (cur === p && S.screen === "game" && ["turn", "fork", "stall", "target", "pickn", "versus"].includes(S.phase)) { c.strokeStyle = GOLD; c.lineWidth = 5 * z; c.beginPath(); c.ellipse(x, y, (38 + Math.sin(t * 5) * 4) * z, (15 + Math.sin(t * 5) * 1.6) * z, 0, 0, 7); c.stroke(); }
         if (q.with) spr(q.with, q.x + 6, q.y - q.up - 108, 74, { ay: 1, r: Math.sin(t * 2) * .06 });
         const o = { h, ay: .925, key: p.id, r: q.r || 0, a: p.on || FairRules.isBot(p.id) ? 1 : .55 }; if (q.mode === "walk" || q.mode === "bw") { o.phase = q.ph; o.fx = q.mode === "walk" && q.dir < 0; } o.sy = q.squash * (p.slow && S.phase !== "item" ? .82 : 1); if (o.sy < 1) o.sx = 1 + (1 - o.sy) * .5; if (S.phase === "tent" && cur === p && f > .28) return;
@@ -135,7 +137,7 @@ return function (canvas, map) {
         if (S.phase === "turn" || S.phase === "pickn") { const n = d.dice || 1; for (let i = 0; i < n; i++) die(q.x + (i - (n - 1) / 2) * 78, top + Math.sin(t * 4 + i) * 5, 1 + Math.floor((t * 14 + i * 3) % (i ? 6 : cur.slow ? 3 : 10)), true, i ? GOLD : "#fff"); }
         else if (S.phase === "dice") { const l = d.dice; if (l.length > 1 && f > .45) die(q.x, top - 6, d.n, false, "#fff", 66 + 26 * back((f - .45) * 5)); else l.forEach((n, i) => die(q.x + (i - (l.length - 1) / 2) * 78, top - Math.sin(clamp(f * 5) * 3.14) * 30, n, false, i ? GOLD : "#fff", l.length > 1 ? 66 : 66 + 26 * back(f * 4))); }
         else if (S.phase === "step") words(d.left + (f < .5 ? 1 : 0) || "", q.x, top + 18, 54); }
-      sky(); props(S, f, d, cur);
+      sky(); props(S, f, d, cur); trail.signs(c, view, S, cur, t);
       for (const p of bits) { p.t += dt; p.vy += 620 * dt; p.x += p.vx * dt; p.y += p.vy * dt; c.globalAlpha = clamp((p.life - p.t) * 3); c.fillStyle = p.col; c.beginPath(); c.arc(X(p.x), Y(p.y), p.r * cam.z, 0, 7); c.fill(); } bits = bits.filter(p => p.t < p.life); c.globalAlpha = 1;
       for (const q of floats) { q.t += dt; const s = spots[q.id]; if (!s || q.t < 0) continue; c.globalAlpha = clamp((1.7 - q.t) * 3); words(q.s, s.x, s.y - s.up - HIGH - 20 - q.k * 40 - io(q.t) * 46, (q.small ? 26 : 44) * back(q.t * 5) + .1, q.col); } floats = floats.filter(q => q.t < 1.7); c.globalAlpha = 1;
     },
