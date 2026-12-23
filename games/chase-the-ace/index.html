@@ -277,14 +277,14 @@ box-shadow:0 0 0 clamp(8px,1.6vw,16px) var(--wood),0 0 0 calc(clamp(8px,1.6vw,16
       <ol id="order"></ol>
       <p class="hint">Tap a player at the table to remove them.</p>
       <div class="vturn" id="vturn" hidden></div>
-      <button id="resb" class="gold">Round over: who lost?</button>
+      <button id="resb" data-tvfirst class="gold">Round over: who lost?</button>
     </aside>
   </main>
 </section>
 
-<div id="sheet" hidden></div>
-<div id="ov"></div>
-<div id="win" hidden></div>
+<div id="sheet" data-tvlayer hidden></div>
+<div id="ov" data-tvlayer></div>
+<div id="win" data-tvlayer hidden></div>
 <div id="fx"></div>
 
 <script src="../../live/mqtt.min.js"></script>
@@ -292,6 +292,7 @@ box-shadow:0 0 0 clamp(8px,1.6vw,16px) var(--wood),0 0 0 calc(clamp(8px,1.6vw,16
 <script src="../../live/live.js"></script>
 <script src="../../live/bots.js"></script>
 <script src="../../live/resume.js"></script>
+<script src="../../live/tvnav.js"></script>
 <script src="../../live/audio.js"></script>
 <script src="../../live/cards.js"></script>
 <script>
@@ -411,7 +412,7 @@ function renderTable(wrap, mode) {
       const offl = virt() && !p.on ? '<span class="offl">phone offline</span>' : '';
       inner = `<div class="plate"><span class="ord">${i + 1}</span><b>${esc(p.name)}</b><div class="chips">${chips(S.lives, S.lives)}</div>${offl}</div>`;
     }
-    return `<div class="${cls}" data-id="${p.id}" style="left:${x}%;top:${y}%">${inner}</div>`;
+    return `<div class="${cls}" data-id="${p.id}"${mode === 'game' ? ' data-tv tabindex="-1"' : ''} style="left:${x}%;top:${y}%">${inner}</div>`;
   }).join('');
   const sub = mode === 'game' ? `Round ${S.round}` : n ? `${n} player${n > 1 ? 's' : ''}` : virt() ? 'Scan the code to join' : 'Add players to fill the table';
   const log = mode === 'game' && virt() && S.V && S.V.log ? `<div class="vlog">${esc(S.V.log)}</div>` : '';
@@ -453,7 +454,7 @@ function renderGame() {
   $('#undob').disabled = !S.undo.length;
   $('#muteb').textContent = snd.label();
   $('#resb').disabled = S.phase !== 'playing';
-  $('#resb').hidden = virt();
+  $('#resb').hidden = virt(); $('#menub').toggleAttribute('data-tvfirst', virt());
   $('#rcode').hidden = !virt();
   if (virt() && room) $('#rcode').innerHTML = `Room <b>${esc(room.code)}</b>`;
   renderTurn();
@@ -745,6 +746,7 @@ $('#resb').onclick = loserSheet;
 $('#undob').onclick = undo;
 $('#menub').onclick = menuSheet;
 $('#muteb').onclick = () => { snd.cycle(v => S.muted = !v); save(); render(); play('chip'); };
+addEventListener('tvback', e => { if (!sh.hidden) { e.preventDefault(); closeSheet(); } });
 $('#gtbl').addEventListener('click', e => { const s = e.target.closest('.seat'); if (s && S.phase === 'playing') seatSheet(s.dataset.id); });
 
 

@@ -291,7 +291,7 @@ box-shadow:0 0 0 clamp(8px,1.4vw,14px) var(--wood),0 0 0 calc(clamp(8px,1.4vw,14
         </div>
       </div>
       <div class="guessrow">
-        <button class="gbtn hi" id="hib"></button>
+        <button class="gbtn hi" id="hib" data-tvfirst></button>
         <button class="gbtn lo" id="lob"></button>
       </div>
     </div>
@@ -304,12 +304,13 @@ box-shadow:0 0 0 clamp(8px,1.4vw,14px) var(--wood),0 0 0 calc(clamp(8px,1.4vw,14
   </main>
 </section>
 
-<div id="sheet" hidden></div>
-<div id="ov"></div>
-<div id="win" hidden></div>
+<div id="sheet" data-tvlayer hidden></div>
+<div id="ov" data-tvlayer></div>
+<div id="win" data-tvlayer hidden></div>
 <div id="fx"></div>
 
 <script src="../../live/resume.js"></script>
+<script src="../../live/tvnav.js"></script>
 <script src="../../live/audio.js"></script>
 <script src="../../live/cards.js"></script>
 <script>
@@ -455,7 +456,7 @@ function renderGame() {
   $('#order').innerHTML = [...rot.map(get), ...outs].map((x, i) => {
     const last = [...S.hist].reverse().find(h => h.pid === x.id && h.res !== 'let');
     const lg = last ? `<span class="lg" style="color:${last.res === 'ok' ? '#5fe39b' : '#ff6577'}" title="Last call: ${gWord(last.g)}">${last.g === 'hi' ? IC.up : IC.dn}</span>` : '<span class="lg"></span>';
-    return `<li data-id="${x.id}" class="${x.id === S.turn ? 'now' : ''} ${x.out ? 'out' : ''}"><span class="i">${x.out ? '–' : i + 1}</span><span class="nm">${esc(x.name)}</span>${lg}<span class="chips">${chips(x.lives, S.lives)}</span></li>`;
+    return `<li data-id="${x.id}" data-tv tabindex="-1" class="${x.id === S.turn ? 'now' : ''} ${x.out ? 'out' : ''}"><span class="i">${x.out ? '–' : i + 1}</span><span class="nm">${esc(x.name)}</span>${lg}<span class="chips">${chips(x.lives, S.lives)}</span></li>`;
   }).join('');
   $('#hist').innerHTML = S.hist.length ? [...S.hist].reverse().slice(0, 60).map(h => {
     const q = get(h.pid);
@@ -783,11 +784,7 @@ $('#menub').onclick = menuSheet;
 $('#muteb').onclick = () => { snd.cycle(v => S.muted = !v); save(); render(); play('chip'); };
 $('#order').addEventListener('click', e => { const li = e.target.closest('li[data-id]'); if (li && S.phase === 'playing') playerSheet(li.dataset.id); });
 $('#lastsub').addEventListener('click', e => { if (e.target.closest('#chgb')) changeCardSheet(); });
-addEventListener('keydown', e => {
-  if (S.phase !== 'playing' || !sh.hidden || ov.classList.contains('show')) return;
-  if (e.key === 'ArrowUp') guess('hi');
-  if (e.key === 'ArrowDown') guess('lo');
-});
+addEventListener('tvback', e => { if (!sh.hidden && !sheetLocked) { e.preventDefault(); closeSheet(); } });
 
 /* ---------------- boot ---------------- */
 function boot(d) {

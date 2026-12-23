@@ -2,7 +2,11 @@
    - Arrow keys move between buttons and links on screen (nearest one in that direction).
    - OK / Enter presses the highlighted button.
    - Back / Escape fires a "tvback" event so a page can close its menus.
-   The Fire TV remote can also drive Silk's on-screen pointer; big buttons work for that too.
+   It stays asleep until an arrow is pressed: no highlight, nothing changes. A tap or click puts it back to sleep.
+   Silk normally keeps the arrows for its own on-screen pointer, so the pages must always work with that too.
+   In a page: data-tvfirst marks where the highlight starts, data-tv makes something that isn't a button
+   reachable (give it tabindex="-1"), data-tvlayer marks something that covers the page while it shows
+   (if it has no buttons, OK taps it), and data-notv leaves a button out.
    On a Fire TV (or with ?tv=1 in the address) the page gets class "tv" on <html>,
    which pages use for a lighter look (fewer always-running animations). */
 window.TVNav = (function () {
@@ -11,12 +15,20 @@ window.TVNav = (function () {
   if (isTV) document.documentElement.classList.add('tv');
 
   const css = `
-html.tvkeys :focus{outline:5px solid #ffd23f!important;outline-offset:4px!important;box-shadow:0 0 0 10px rgba(255,210,63,.35)!important;position:relative;z-index:5}
+html.tvkeys :focus{outline:5px solid #ffd23f!important;outline-offset:4px!important;box-shadow:0 0 0 10px rgba(255,210,63,.35)!important;}
+:where(html.tvkeys :focus){position:relative;z-index:5}
 html.tv *{scroll-behavior:auto}
 html.tv #fsBtn{display:none!important}`;
   const st = document.createElement('style');
   st.textContent = css;
   (document.head || document.documentElement).appendChild(st);
+
+  // Awake = the arrows are in use. Remembered from page to page, so going from the hub into a game keeps the highlight.
+  const root = document.documentElement, KEY = 'pr.tvkeys';
+  const awake = () => root.classList.contains('tvkeys');
+  function wake() { root.classList.add('tvkeys'); try { sessionStorage.setItem(KEY, '1'); } catch (e) {} }
+  function sleep() { if (!awake()) return; root.classList.remove('tvkeys'); try { sessionStorage.removeItem(KEY); } catch (e) {} }
+  try { if (sessionStorage.getItem(KEY)) root.classList.add('tvkeys'); } catch (e) {}
 
   const SEL = 'button:not([disabled]),a[href],input:not([disabled]),select,[data-tv]';
   const visible = el => {
@@ -28,12 +40,12 @@ html.tv #fsBtn{display:none!important}`;
   };
   // Only look inside the top open dialog, if there is one.
   function scope() {
-    const ovs = [...document.querySelectorAll('.ov.on,.overlay:not(.hide)')].filter(visible);
+    const ovs = [...document.querySelectorAll('.ov.on,.overlay:not(.hide),[data-tvlayer]')].filter(visible);
     return ovs.length ? ovs[ovs.length - 1] : document;
   }
   // The corner full-screen button is left out: it only shows for a moment and would trap the highlight.
   const usable = el => visible(el) && !el.matches('#fsBtn,[data-notv]');
-  function candidates() { return [...scope().querySelectorAll(SEL)].filter(usable); }
+  function candidates() { const s = scope(), l = [...s.querySelectorAll(SEL)]; if (s !== document && s.matches(SEL)) l.unshift(s); return l.filter(usable); }
 
   function move(dir) {
     const list = candidates();
@@ -59,42 +71,70 @@ html.tv #fsBtn{display:none!important}`;
     }
     if (best) focus(best);
   }
-  function preferred(list) { return list.find(el => el.matches('[data-tvfirst]')) || list[0]; }
+  // Where the highlight starts: the marked button (the nearest to the last place, if there are several), or the first one that isn't a text box.
+  let last = null;
+  const sign = el => el.id || (el.dataset.a ? el.dataset.a + '/' + (el.dataset.i || '') : '');
+  function preferred(list) {
+    const first = list.filter(el => el.matches('[data-tvfirst]'));
+    if (first.length > 1 && last) {
+      const far = el => { const r = el.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - last.x, r.top + r.height / 2 - last.y); };
+      return first.reduce((a, b) => far(b) < far(a) ? b : a);
+    }
+    return first[0] || list.find(el => !el.matches('input,select')) || list[0];
+  }
   function focus(el) {
     if (!el) return;
     try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
     const r = el.getBoundingClientRect();
     if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({ block: 'center' });
+    else el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
+  addEventListener('focusin', e => {
+    if (!e.target.matches || !e.target.matches(SEL)) return;
+    const r = e.target.getBoundingClientRect();
+    last = { x: r.left + r.width / 2, y: r.top + r.height / 2, sign: sign(e.target) };
+  });
+  // Games redraw their buttons and open things on top. While the arrows are in use, never let the highlight get lost.
+  setInterval(() => {
+    if (!awake() || document.hidden) return;
+    const a = document.activeElement, s = scope();
+    if (a && a !== document.body && (s === document || s.contains(a))) return;
+    // The main button is only switched off for a moment (a card turning over, say): wait for it.
+    if ([...s.querySelectorAll('[data-tvfirst]:disabled')].some(visible)) return;
+    const list = candidates();
+    if (list.length) focus((last && last.sign && list.find(el => sign(el) === last.sign)) || preferred(list));
+  }, 250);
 
   const DIRS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', 37: 'left', 39: 'right', 38: 'up', 40: 'down' };
   addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     const dir = DIRS[e.key] || DIRS[e.keyCode];
     const t = e.target;
     const typing = t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !/^(button|checkbox|radio|submit)$/.test(t.type)));
     if (dir) {
-      if (typing && (dir === 'left' || dir === 'right')) return;
-      document.documentElement.classList.add('tvkeys');
+      if (typing && t.value && (dir === 'left' || dir === 'right')) return;
+      wake();
       e.preventDefault();
       move(dir);
     } else if (e.key === 'Escape' || e.key === 'GoBack' || e.key === 'BrowserBack' || e.keyCode === 4) {
-      document.documentElement.classList.add('tvkeys');
       const ev = new CustomEvent('tvback', { cancelable: true });
       dispatchEvent(ev);
       if (ev.defaultPrevented) e.preventDefault();
+    } else if ((e.key === 'Enter' || e.keyCode === 13) && awake() && scope() !== document && scope().matches('[data-tvlayer]') && !candidates().length) {
+      // An announcement is covering the page: OK taps it, and never the button hidden behind it.
+      e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) scope().click();
     } else if ((e.key === 'Enter' || e.keyCode === 13) && t && t.matches && t.matches('[data-tv]') && !t.matches('button,a,input')) {
       e.preventDefault(); t.click();
     }
   }, true);
   // Mouse or touch use hides the remote highlight again.
-  addEventListener('pointerdown', () => document.documentElement.classList.remove('tvkeys'), true);
+  addEventListener('pointerdown', sleep, true);
 
   // Put the highlight somewhere sensible: call after drawing a screen.
   function autofocus(root) {
-    if (!isTV && !document.documentElement.classList.contains('tvkeys')) return;
+    if (!awake()) return;
     const list = [...(root || scope()).querySelectorAll(SEL)].filter(usable);
     if (list.includes(document.activeElement)) return;
-    if (isTV) document.documentElement.classList.add('tvkeys');
     focus(preferred(list));
   }
 
