@@ -6,6 +6,7 @@
 - `node bots.js [picture folder]`: adding and removing bots on the opening screen, and people taking their places.
 - `node items.js`: uses the Balloon Ride with real taps, on and off the turn, with and without enough tokens.
 - `node vote.js [picture folder]`: the vote on who wins a showdown, with somebody who never picks.
+- `node route.js`: the trail to the ticket booths against the steps the phones are told, from every space.
 - `node whole.js <people> [pretend] [length] [chaos]`: a whole game between the TV page and real phone pages; see its first lines.
 - `node cut.js [seconds] [phone]`: a link goes silent, as on weak Wi-Fi: how long until it's back, and was the tap heard?
 - `node second.js [unevenness] [seconds]`: how evenly people walk on a second TV over an uneven link.
