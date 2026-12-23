@@ -1,11 +1,11 @@
 /* The rides on the board, going round: big wheel, carousel, waltzer, dodgems and the duck pond.
- *   FairLife.draw(c, t)   c is already scaled to map units (1600 x 1000); t is seconds. Call it straight after the board picture.
+ *   FairLife.draw(c, t)   c is already scaled to map units (2080 x 1300); t is seconds. Call it straight after the board picture.
  * FairLife.seat(k) is where the big wheel's car k (0 to 9) hangs just now, for anyone riding in it; FairLife.spin = 8 speeds the wheel up.
  * Rides are sheets of patches cut to lie exactly over art/board.webp. The dodgems and ducks are driven from here.
  * Pictures and the RIDES line are made by tools/funfair-art (board.py life, then lifepack.py). */
 window.FairLife = (function () {
 "use strict";
-const RIDES = {"wheel": {"x": 250.0, "y": 0.0, "w": 540.0, "h": 276.92, "n": 18, "cols": 4}, "carousel": {"x": 341.15, "y": 380.0, "w": 268.46, "h": 230.0, "n": 24, "cols": 5}, "rink": {"x": 1108.08, "y": 421.15, "w": 246.15, "h": 136.15, "n": 1, "cols": 1}, "pond": {"x": 354.62, "y": 690.0, "w": 275.38, "h": 138.46, "n": 1, "cols": 1}, "waltzer": {"x": 1090.0, "y": 672.69, "w": 280.0, "h": 178.46, "n": 40, "cols": 6}};
+const RIDES = {};
 const FPS = { wheel: 9, carousel: 15, waltzer: 15 }, SE = Math.sin(50 * Math.PI / 180), TAU = Math.PI * 2;
 const base = document.currentScript ? new URL("art/", document.currentScript.src).href : "art/", pics = {};
 function pic(n) { let p = pics[n]; if (!p) { p = pics[n] = { ok: false, im: new Image() }; p.im.onload = () => { p.ok = true; }; p.im.src = `${base}life-${n}.webp`; } return p; }
@@ -27,7 +27,7 @@ function drive(dt) {
   for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const p = cars[i], q = cars[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1; if (d > 40) continue; const nx = dx / d, ny = dy / d, push = (40 - d) / 2; p.x -= nx * push; p.y -= ny * push; q.x += nx * push; q.y += ny * push; if (Math.hypot(p.sx - q.sx, p.sy - q.sy) < 30) sparks.push({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, t: 0 }); p.sx = -nx * 95; p.sy = -ny * 95; q.sx = nx * 95; q.sy = ny * 95; p.wait = q.wait = 2.5; [[p, -1], [q, 1]].forEach(([k, s]) => { k.tx = Math.max(-HX, Math.min(HX, k.x + s * nx * 130)); k.ty = Math.max(-HY, Math.min(HY, k.y + s * ny * 90 + (Math.random() - .5) * 50)); }); }
 }
 function rink(c, dt) {
-  if (!ride(c, "rink", 0)) return; for (let s = Math.min(dt, .1); s > 0; s -= .02) drive(Math.min(s, .02)); const X = 1225, Y = 500;
+  if (!ride(c, "rink", 0)) return; for (let s = Math.min(dt, .1); s > 0; s -= .02) drive(Math.min(s, .02)); const X = 1600, Y = 663;
   cars.slice().sort((a, b) => a.y - b.y).forEach(k => { const x = X + k.x, y = Y + k.y * SE; blob(c, x + 5, y - 1, 24, 15, "rgba(8,10,34,.4)"); facing(c, "car_" + k.c, k.a, x, y - 7, 78); });
   for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t += dt; if (s.t > .4) { sparks.splice(i, 1); continue; } c.fillStyle = "#ffe98a"; for (let n = 0; n < 7; n++) { const a = n * .9 + s.x, r = 6 + s.t * 70; c.globalAlpha = 1 - s.t / .4; c.beginPath(); c.arc(X + s.x + Math.cos(a) * r, Y - 12 + s.y * SE + Math.sin(a) * r * .8, 2.4 * (1 - s.t), 0, TAU); c.fill(); } c.globalAlpha = 1; }
 }
@@ -35,14 +35,14 @@ function rink(c, dt) {
 /* ducks: round and round the pond, the near ring a bit slower, each bobbing in its own time */
 const DUCKS = [["yellow", 0, 1], ["pink", 1.15, 1], ["blue", 2.45, .96], ["gold", 3.7, 1], ["green", 5, .97], ["yellow", 1.9, .46], ["pink", 4.9, .46]];
 function pond(c, t) {
-  if (!ride(c, "pond", 0)) return; const X = 470, Y = 767;
+  if (!ride(c, "pond", 0)) return; const X = 640, Y = 1000;
   DUCKS.map(([k, a0, r], i) => { const a = a0 + t * (r > .6 ? .16 : .25) + Math.sin(t * .5 + i * 2) * .1, x = Math.cos(a) * 98 * r, y = Math.sin(a) * 52 * r; return { k, i, x: X + x, y: Y + y * SE, f: Math.atan2(-Math.sin(a) * 98, Math.cos(a) * 52) + Math.sin(t * .9 + i) * .16 }; }).sort((a, b) => a.y - b.y).forEach(q => {
     if (!pic("duck_" + q.k).ok) return; const b = Math.sin(t * 2.6 + q.i * 1.7), g = (t * .5 + q.i * .37) % 1; c.lineWidth = 1.6; c.strokeStyle = `rgba(255,255,255,${.5 * (1 - g)})`; c.beginPath(); c.ellipse(q.x, q.y + 3, 14 + g * 14, 8 + g * 8, 0, 0, TAU); c.stroke(); blob(c, q.x + 3, q.y + 2, 17, 10, "rgba(8,60,120,.3)"); facing(c, "duck_" + q.k, q.f, q.x, q.y - 8 + b * 1.6, 62);
   });
 }
 
 // The wheel's cars hang the right way up whatever the wheel does, so they are pictures of their own.
-let turn = 0; const seat = k => { const a = k * Math.PI / 5 + Math.floor(turn) / 18 * Math.PI / 5; return { x: 455 + Math.cos(a) * 161.2, y: 114.5 - Math.sin(a) * 103.6 }; };
+let turn = 0; const seat = k => { const a = k * Math.PI / 5 + Math.floor(turn) / 18 * Math.PI / 5; return { x: 560 + Math.cos(a) * 161.2, y: 162.5 - Math.sin(a) * 103.6 }; };
 function wheel(c, dt) {
   turn = (turn + dt * FPS.wheel * api.spin) % 180;
   const r = RIDES.wheel, g = pic("gond"); if (!r || !g.ok) return; const i = Math.floor(turn) % r.n; if (!ride(c, "wheel", i)) return; const s = g.im.height;
