@@ -5,6 +5,7 @@
 - `node idle.js`: nobody touches the phone; every game must still end by itself in time.
 - `node bots.js [picture folder]`: adding and removing bots on the opening screen, and people taking their places.
 - `node items.js`: uses the Balloon Ride with real taps, on and off the turn, with and without enough tokens.
+- `node route.js`: the trail to the ticket booths against the steps the phones are told, from every space.
 - `node whole.js <people> [pretend] [length] [chaos]`: a whole game between the TV page and real phone pages; see its first lines.
 - `drivers.js` holds the pretend person for each game. It reads what is drawn on screen, so a big layout change can break it. `CREW=3` to 6 changes how many are playing.
 Playwright must be available to `require`.

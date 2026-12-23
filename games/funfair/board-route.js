@@ -7,7 +7,7 @@ window.FairTrail = (function () {
 "use strict";
 const INK = "#1d2a6b", CREAM = "#fff6e0", GOLD = "#ffc42e", WAYS = ["#e2342d", "#2f8df5"], WALK = ["turn", "pickn", "dice", "step"];
 const make = map => {
-  const N = map.nodes, dist = FairRules.paths(map), memo = {}; let side = {}; // side: where each label went last time, so it stays put while the camera moves
+  const N = map.nodes, dist = FairRules.paths(map), memo = {}; let side = {}; // side: where each fork label goes, chosen once
   const toBooth = (id, booths) => Math.min(...booths.map(b => dist(id, b)));
   // The spaces from here to the nearest open booth. Starting on a booth means the next one: you buy as you arrive. first: go this way.
   function route(from, booths, first) {
@@ -40,7 +40,9 @@ const make = map => {
       });
     },
     // Arrows and labels that go over everything: how far each way is at a fork, or a signpost where the trail leaves the screen.
-    signs(c, v, S, cur, t) {
+    // goal(fn) runs fn with the camera where it is heading: a fork's labels pick their places from there, and keep them while it moves.
+    signs(c, v, S, cur, t, goal) {
+      const key = [S.k, S.gid, v.W, v.H].join(); if (S.phase === "fork" && goal && side.key !== key) { side = { key }; c.save(); c.beginPath(); c.rect(0, 0, 0, 0); c.clip(); goal(() => this.signs(c, v, S, cur, t)); c.restore(); }
       const list = trails(S, cur), r = Math.min(v.W / 64, v.H / 48), z = v.z;
       const sign = (x, y, text, o) => { // a cream label with the booth on it. x can be a function that picks the spot, given the label's size
         const fs = r * (o.best ? 2.1 : 1.7), h = fs * 1.75, p = v.img("booth"), iw = o.best && p.ok ? h * 1.25 : 0; c.font = `400 ${fs}px Chango,system-ui`; const aw = o.ang == null ? 0 : fs * 1.5, w = c.measureText(text).width + fs * 1.3 + iw + aw;
@@ -60,8 +62,8 @@ const make = map => {
         // Each label goes on whichever side of its arrow covers the least.
         arrows.forEach(({ q, x, y }) => { if (!q.l) return; sign((w, h) => {
           const g = s * 1.4, at = [[x + g + w / 2, y], [x - g - w / 2, y], [x, y - g - h * .6], [x, y + g + h * .6], [x + g + w / 2, y - h], [x - g - w / 2, y - h], [x + g + w / 2, y + h], [x - g - w / 2, y + h], [x + w / 2, y + g + h * .6], [x + w / 2, y - g - h * .6]].map(([X, Y], i) => { const b = [X - w / 2, Y - h * .75, X + w / 2, Y + h * .6], out = Math.max(0, r - b[0]) + Math.max(0, b[2] - v.W + r) + Math.max(0, r * 9 - b[1]) + Math.max(0, b[3] - v.H + r * 10); const mixed = arrows.some(o => o.q !== q && gap(o, b) < gap({ x, y }, b) * 1.5); // must be plain which arrow it belongs to
-            return { X, Y, b, i, bad: (side[S.k + q.id] === i ? -w * h * .8 : 0) + i + out * h + (mixed ? w * h * 2.5 : 0) + hit(b, busy[0]) * 8 + busy.reduce((n, o) => n + hit(b, o) * 1.5, 0) }; }).sort((m, n) => m.bad - n.bad)[0];
-          busy.push(at.b); if (side.k !== S.k) side = { k: S.k }; side[S.k + q.id] = at.i; return [at.X, at.Y]; }, 0, far(q.l.length - 1), q); });
+            return { X, Y, b, i, bad: (side[q.id] === i ? -1e9 : 0) + i + out * h + (mixed ? w * h * 2.5 : 0) + hit(b, busy[0]) * 8 + busy.reduce((n, o) => n + hit(b, o) * 1.5, 0) }; }).sort((m, n) => m.bad - n.bad)[0];
+          busy.push(at.b); side[q.id] = at.i; return [at.X, at.Y]; }, 0, far(q.l.length - 1), q); });
         return;
       }
       const q = list[0]; if (!q || S.phase === "step") return; const box = [r * 2, r * 11, v.W - r * 2, v.H - r * 11], inside = (x, y) => x > box[0] && x < box[2] && y > box[1] && y < box[3], P = q.l.map(id => [v.X(N[id].x), v.Y(N[id].y)]), end = P[P.length - 1];
