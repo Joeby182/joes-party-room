@@ -18,7 +18,7 @@ body.fair.space{background:#4a22b8 linear-gradient(#2a1272,#5b2cc9 45%,#c2459e) 
 .ff button.go{background:#e2342d;color:#fff;font:400 26px/1.1 Chango,system-ui;min-height:68px}
 .ff button.no{background:#fff6e0}
 .ff .chars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.ff .chars button{padding:2px 0 4px;font-size:15px;min-height:0;border-width:3px;border-radius:16px;background:#fff;line-height:1}.ff .chars img{width:100%;display:block;aspect-ratio:1;object-fit:contain}
+.ff .chars button{padding:2px 0 4px;font-size:15px;min-height:0;border-width:3px;border-radius:16px;background:#fff;line-height:1}.ff .chars img{width:100%;display:block;aspect-ratio:1;object-fit:contain}@media(max-height:620px){.ff .chars img{height:min(7.8vh,18vw);aspect-ratio:auto}.ff .cap.lob~button.go,.ff .cap.lob button.go{min-height:56px}.ff .cap.lob.lob{gap:5px;padding-top:5px}.ff .cap.lob.lob .r button{font-size:15px;line-height:1.05;padding-left:4px;padding-right:4px}}
 .ff .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ff .tabs button{min-height:36px;padding:1px 8px;font-size:17px;border-width:3px}.ff .cap.lob{gap:7px;padding-top:7px}.ff .cap.lob .bots button,.ff .cap.lob .r button{min-height:40px;padding-top:2px;padding-bottom:2px}.ff .tabs button[aria-pressed=true]{background:#1d2a6b;color:#fff}
 .ff .chars button[aria-pressed=true]{background:#ffc42e}.ff .chars button.gone{filter:grayscale(1);opacity:.4}
 .ff .me{align-self:center;width:min(56vw,28vh,240px);aspect-ratio:1;object-fit:contain;animation:ffb 2.4s ease-in-out infinite;transform-origin:50% 92%}
