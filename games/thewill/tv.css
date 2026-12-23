@@ -133,3 +133,5 @@ body.follow #how .btns,body.follow #howBtn,body.follow #hPause,body.follow #hNex
 
 /* the clocks in the mini-games are top right, so the buttons move over */
 #game.mini #side{margin-left:0;margin-right:auto;align-items:flex-start}
+.rm .say.lft{left:0;transform:translate(0,-50%)}.rm .say.rgt{left:auto;right:0;transform:translate(0,-50%)}
+.w b.many{font:400 1.25em/1 var(--head)!important;margin-left:.15rem;display:inline}
