@@ -63,6 +63,14 @@ window.Fair = (function () {
   const drop = names => names.forEach(n => delete pics[n]); // finished with: the browser can have the memory back
   const load = names => Promise.all([...new Set(names)].map(n => pic(n).done));
 
+  // A plain round spot or shadow, w and h across its two halves. Shapes are slow for a TV stick's graphics chip and pictures are quick, so each colour is painted once and stretched.
+  const spots = new Map();
+  function spot(c, col, x, y, rx, ry = rx) {
+    if (rx <= 0 || ry <= 0) return; const m = c.getTransform(), want = Math.max(rx, ry) * Math.hypot(m.a, m.b), n = want > 100 ? 256 : want > 50 ? 128 : want > 20 ? 64 : want > 8 ? 24 : 10, id = col + n; let k = spots.get(id); // n: its radius in dots
+    if (!k) { k = document.createElement("canvas"); k.width = k.height = n * 2 + 4; const q = k.getContext("2d"); q.fillStyle = col; q.beginPath(); q.arc(n + 2, n + 2, n, 0, 7); q.fill(); if (spots.size > 80) spots.delete(spots.keys().next().value); spots.set(id, k); }
+    const f = (n + 2) / n; c.drawImage(k, x - rx * f, y - ry * f, rx * 2 * f, ry * 2 * f);
+  }
+
   /* ---------- characters in motion ---------- */
   // Loops drawn in 3D, one long picture each. [drawings, loops a second]. A pose uses its loop once that has loaded.
   const LOOPS = { walk: [8, 1.5], bw: [6, 1.6], pole: [6, 1], cheer: [6, 1.7] }, ASLOOP = { happy: "cheer" };
@@ -206,7 +214,7 @@ window.Fair = (function () {
         c.beginPath(); c.moveTo(x - w, cy); c.lineTo(x - rx, cy); c.ellipse(x, cy, rx, ry, 0, Math.PI, 0, true); c.lineTo(x + w, cy); c.lineTo(x + w, y + 9); c.lineTo(x - w, y + 9); c.closePath(); c.clip(); g.spr(name, x, y, w, { ay: 1 }); c.restore();
       },
       who(char, pose, x, y, h, o = {}) { if (o.shadow !== 0) g.shadow(x, y, h * .3); g.spr(`c-${char}-${pose}`, x, y + h * .085, 0, Object.assign({ h: h * 1.17, ay: 1, feet: 1 }, o)); },
-      shadow(x, y, w, a = .22) { c.fillStyle = `rgba(20,24,70,${a})`; c.beginPath(); c.ellipse(x, y, w, w * .28, 0, 0, 7); c.fill(); },
+      shadow(x, y, w, a = .22) { if (replay) return spot(c, `rgba(20,24,70,${Math.round(a * 50) / 50})`, x, y, w, w * .28); c.fillStyle = `rgba(20,24,70,${a})`; c.beginPath(); c.ellipse(x, y, w, w * .28, 0, 0, 7); c.fill(); },
       text(s, x, y, size = 24, o = {}) {
         c.font = `${o.body ? 800 : 400} ${size}px ${o.body ? '"Baloo 2"' : "Chango"},system-ui,sans-serif`; c.textAlign = o.align || "center"; c.textBaseline = "middle";
         if (o.max) { const w = c.measureText(s).width; if (w > o.max) return g.text(s, x, y, size * o.max / w, Object.assign({}, o, { max: 0 })); }
@@ -367,6 +375,6 @@ window.Fair = (function () {
     const chars = def.poses === 0 ? [] : players.slice(0, def.group || def.cast ? 9 : 1).flatMap(p => [...POSES, ...(def.poses || [])].map(q => `c-${p.char}-${q}`));
     return Promise.all([load([def.icon, ...(def.bg ? ["bg-" + def.bg] : []), ...(def.art || []), ...chars].map(n => skinned(def, n))), document.fonts ? Promise.race([Promise.all([document.fonts.load("20px Chango"), document.fonts.load('800 20px "Baloo 2"')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {}) : 0]);
   }
-  const api = { theme: "", dress, inTheme, skins, add, games, byId, CHARS, LOCALS, ART, run, actors, DIGIT, BEHIND: 1, pic, ready, load, drop, get weight() { return Object.values(pics).reduce((n, p) => n + (p.ok ? p.im.width * p.im.height * 4 : 0), 0) / 1e6; }, unlock, fx, voice, setSound, get soundOn() { return soundOn; }, music: n => snd && snd.ambience(n && tune(n)), layer: (n, v) => snd && snd.layer(n, v), rng };
+  const api = { theme: "", dress, inTheme, skins, add, games, byId, CHARS, LOCALS, ART, run, actors, DIGIT, BEHIND: 1, pic, spot, forget() { spots.clear(); stamps.clear(); }, ready, load, drop, get weight() { return Object.values(pics).reduce((n, p) => n + (p.ok ? p.im.width * p.im.height * 4 : 0), 0) / 1e6; }, unlock, fx, voice, setSound, get soundOn() { return soundOn; }, music: n => snd && snd.ambience(n && tune(n)), layer: (n, v) => snd && snd.layer(n, v), rng };
   return api;
 })();
