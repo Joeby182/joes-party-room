@@ -27,7 +27,7 @@ const SPACES = {
   token: { name: "Tokens", what: "Win 3 tokens" }, bin: { name: "Litter bin", what: "Lose 3 tokens" }, helter: { name: "Helter-skelter", what: "Slide down to another part of the fair" }, wheel: { name: "Big wheel", what: "Swap places with somebody" },
   stall: { name: "Stall", what: "Buy an item" }, tent: { name: "Surprise tent", what: "Anything could happen" }, showdown: { name: "Showdown", what: "Challenge somebody" }, rocket: { name: "Rocket", what: "Win 3 tokens" },
 };
-const PRIZES = { 2: [8, 4], 3: [9, 5, 3], 4: [10, 6, 4, 2], 5: [10, 7, 5, 3, 2], 6: [10, 7, 5, 4, 3, 2] };
+const PRIZES = { 2: [8, 4], 3: [9, 5, 3], 4: [10, 6, 4, 2], 5: [10, 7, 5, 3, 2], 6: [10, 7, 5, 4, 3, 2] }, TEAM = 8; // TEAM: what each player gets when they all win one together
 const AWARDS = [
   { id: "wins", name: "Champion of the Stalls", why: "won the most mini-games", unit: "win" }, { id: "earned", name: "Token Tycoon", why: "collected the most tokens", unit: "token" }, { id: "steps", name: "Happiest Feet", why: "walked the furthest", unit: "step" },
   { id: "bins", name: "Down in the Dumps", why: "landed on the most litter bins", unit: "bin" }, { id: "used", name: "Bag of Tricks", why: "used the most items", unit: "item" }, { id: "tents", name: "Curious Customer", why: "went in the most surprise tents", unit: "tent" },
@@ -192,6 +192,8 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
     }
     // Nobody's phone finished a group game: call it off, and give everyone a little something.
     if (def().group && !m.all && ids.some(id => !auto(by(id)))) { const won = {}; ids.forEach(id => { won[id] = gain(by(id), 3, "mini"); }); enter("mgres", { res, at, won, off: 1 }); return say("mgres", { win: [] }); }
+    // coop: everybody won together, or nobody did. It's nobody's own win, so it doesn't count towards the awards or a bonus dice.
+    if (def().coop) { const team = ids.every(id => res[id] > 0) ? 1 : 0, won = {}; ids.forEach(id => { won[id] = gain(by(id), team ? TEAM : 2, "mini"); }); enter("mgres", { res, at, won, team }); return say("mgres", { win: team ? ids : [], team }); }
     // Scoring nothing never wins more than 3, however many others drew with you.
     const pr = PRIZES[Math.max(2, Math.min(6, ids.length))], won = {}; ids.forEach(id => { const p = by(id), k = at[id]; won[id] = gain(p, res[id] > 0 ? pr[k - 1] || 2 : Math.min(3, pr[k - 1] || 2), "mini"); if (k === 1) { p.st.wins++; if (ids.some(q => at[q] > 1)) p.dice = 1; } });
     enter("mgres", { res, at, won }); say("mgres", { win: ids.filter(id => at[id] === 1) });
