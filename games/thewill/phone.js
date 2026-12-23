@@ -19,6 +19,7 @@ body.will .wrap{padding:10px 16px 14px;gap:9px}body.will .who{font-size:19px}bod
 .tw .big3{display:grid;gap:10px}.tw .big3 button{min-height:min(15vh,104px);font:400 29px/1 "EB Garamond","IM Fell English",Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.tw .big3 small{font:500 16px/1.15 "Alegreya Sans"}
 .tw .chars{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.tw .chars button{padding:0 0 4px;min-height:0;overflow:hidden;font-size:14px;line-height:1.1;border-radius:8px}.tw .chars i{display:block;width:100%;aspect-ratio:1;background:center/cover;margin-bottom:3px}.tw .chars button.gone{filter:grayscale(1);opacity:.35}
 .tw .th{flex:none;width:58px;height:58px;border-radius:7px;background-color:#0b0908;box-shadow:0 0 0 1.5px #6d4d2a}.tw .ln.pic{display:flex;gap:11px;align-items:center;text-align:left}.tw .ln.pic span{flex:1}
+@media (max-height:600px){body.will .wrap{padding:6px 14px 8px;gap:5px}.tw{gap:7px!important}.tw .hd{font-size:23px!important}.tw .hd.xl{font-size:30px!important}.tw p{font-size:15.5px!important;line-height:1.18!important}.tw button{min-height:44px!important;font-size:17px}.tw .cap2{padding-top:6px;gap:6px}.tw .cap2 button,.tw .pk button{min-height:38px!important}.tw .grid button{min-height:41px!important}}
 @media (max-height:700px){.tw .grid{gap:6px}.tw .grid button{min-height:46px!important;padding:3px 5px}.tw .news{padding:6px 10px;font-size:16px}}
 .tw .pk{display:grid;grid-template-columns:1fr 50px;gap:8px}.tw .pk button{min-height:48px;font-size:17px;padding:4px}
 .tw .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tw .r3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tw .r3 button{font-size:16px;padding:4px;line-height:1.1}.tw .r3 small{display:block;font-weight:500;font-size:13px}.tw .bots{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;font-size:18px}.tw .bots button{min-height:44px;font-size:24px;padding:0}
@@ -43,13 +44,14 @@ body.will .wrap{padding:10px 16px 14px;gap:9px}body.will .who{font-size:19px}bod
     return loading = FILES.reduce((p, f) => p.then(() => one(f)), Promise.resolve()).then(() => { WillGames.base = BASE; ready = true; if (ctx) render(ctx); }).catch(() => { loading = null; setTimeout(() => ctx && load(), 2500); });
   }
   let ready = false;
-  let hereAt = 0;
+  let hereAt = 0, hereT = 0;
   function render(c) {
     ctx = c; document.body.className = "will"; load(); if (!bound) { bound = true; document.addEventListener("click", click); }
     if (!ready) { $("game").innerHTML = '<div class="tw"><div class="sp"></div><p class="hd">Lighting the candles…</p><div class="sp"></div></div>'; key = ""; return; }
     const { S, me } = c, p = S.players.find(x => x.id === me.id), card = S.cards && S.cards[me.id];
     // The relay can report an old, dead link as lost just after this phone has come back on a new one. If the TV thinks we've gone, say we haven't.
-    if (p && !p.on && Date.now() - hereAt > 1500) { hereAt = Date.now(); c.send({ t: "join", name: me.name }); }
+    // The TV may have paused and gone quiet because of it, so keep saying it until it listens.
+    clearTimeout(hereT); if (p && !p.on) { if (Date.now() - hereAt > 1500) { hereAt = Date.now(); c.send({ t: "join", name: me.name }); } hereT = setTimeout(() => ctx && render(ctx), 2000); }
     // Hand the TV the key to lock this phone's secrets with, until they start arriving.
     if (p && (!card || tvKey !== (S.tvKey || {}).x) && Date.now() - lastKeySend > 2000) { lastKeySend = Date.now(); tvKey = (S.tvKey || {}).x; WillSecret.keys(KEY).then(k => ctx && ctx.send({ t: "key", pub: k.pub })).catch(() => {}); }
     if (card && card !== opened && S.tvKey) { const now = card; WillSecret.open(KEY, S.tvKey, card).then(x => { if (!ctx) return; opened = now; X = x; draw(); }).catch(() => { if (Date.now() - lastKeySend > 2000) tvKey = null; }); if (S.screen === "game" && (!X || X.k !== S.k)) return; } // wait the few thousandths of a second it takes, so nothing out of date flashes up
