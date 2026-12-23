@@ -10,7 +10,7 @@ const MAX = 6, PRICE = 15, START = 8, CASH = 20; // CASH: spare tokens that make
 const LENGTHS = { short: { n: 5, name: "Quick go", mins: 15 }, standard: { n: 8, name: "Afternoon out", mins: 25 }, long: { n: 12, name: "All day pass", mins: 40 } };
 // How long each phase lasts, in ms, unless something ends it sooner.
 const T = { intro: 16000, order: 5200, round: 2600, turn: 30000, target: 20000, pickn: 20000, item: 3400, dice: 1700, step: 430, fork: 16000, ticket: 5200, booth: 3400, slip: 2800, land: 2000, slide: 5200, wheel: 6800, stall: 24000, bought: 2300,
-  tent: 2600, event: 4300, versus: 20000, duel: 5200, back: 12000, mgpick: 5200, mghow: 30000, mg: 90000, mgres: 7500, duelres: 6000, award: 5600, cash: 7000, end: 3000 };
+  tent: 2600, event: 4300, versus: 20000, duel: 5200, mgpick: 5200, mghow: 30000, vote: 15000, mg: 90000, mgres: 7500, duelres: 6000, award: 5600, cash: 7000, end: 3000 };
 // What a stall can sell. use: "roll" (before the dice), "target" (pick somebody), "trap" (left behind you), "keep" (works by itself).
 const ITEMS = {
   sauce: { name: "Raspberry Rocket", pic: "sauce", price: 4, use: "roll", what: "Roll two dice this turn." },
@@ -164,8 +164,11 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   function setMini(d, who, isDuel) { S.played.push(d.id); recent.push(d.id); say("used", { id: d.id }); S.mg = { m: S.k + 1, id: d.id, seed: ri(1, 1e9), who, duel: isDuel, ready: {}, live: {}, done: {}, all: null, tab: null, says: {}, beat: {}, skill: Object.fromEntries(who.map(id => [id, (rnd() + rnd()) / 2])) }; }
   const def = () => minis.find(d => d.id === S.mg.id); G.def = () => S.mg && def();
   function miniTime() { const d = choose(false); setMini(d, S.order.filter(by), null); const reel = shuffle(minis.filter(x => x !== d && fits(x, S.players.length))).slice(0, 7).map(x => x.id); reel.splice(5, 0, d.id); enter("mgpick", { reel }); }
-  function duel(p, v) { const d = choose(true) || choose(false); setMini(d, [p.id, v.id], { a: p.id, b: v.id, backs: {} }); enter("duel", { a: p.id, b: v.id }); say("duel", { a: p.id, b: v.id }); }
+  function duel(p, v) { const d = choose(true) || choose(false); setMini(d, [p.id, v.id], { a: p.id, b: v.id, backs: {}, luck: {} }); enter("duel", { a: p.id, b: v.id }); say("duel", { a: p.id, b: v.id }); }
   const needed = () => S.mg.who.filter(id => { const p = by(id); return p && !auto(p); });
+  // People watching a showdown back a winner, against the clock. Whoever hasn't by the end gets one picked for them: a wrong guess costs nothing.
+  const undecided = () => S.mg.duel ? S.players.filter(p => !isBot(p.id) && !S.mg.who.includes(p.id) && !S.mg.duel.backs[p.id]) : [];
+  function pickForThem() { const m = S.mg; undecided().forEach(p => { m.duel.backs[p.id] = pick(m.who); (m.duel.luck = m.duel.luck || {})[p.id] = 1; }); }
   // A phone playing a mini-game reports in about once a second. If it goes quiet (locked, or lost its signal) nobody waits for it.
   const awake = id => S.mg.beat[id] == null || S.clock - S.mg.beat[id] < 7000;
   function startMini() { S.mg.m = S.k + 1; S.mg.beat = Object.fromEntries(needed().map(id => [id, S.clock + 4000])); S.mg.pts = null; const d = def(); enter("mg", {}, ((d.secs > 0 ? d.secs : d.most || 80) + 22) * 1000); }
@@ -220,9 +223,9 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
       case "wheel": { const v = by(d.with); if (v) { const a = p.at; place(p, v.at); place(v, a); say("swap", { a: p.id, b: v.id }); } return nextTurn(); }
       case "tent": return openTent();
       case "event": if (d.run) return walk(d.run); if (d.booth) { moveBooth(near(p.at)); S.d.tent = 1; return; } return nextTurn();
-      case "duel": return enter("mghow", { duel: 1 }, S.players.length > 2 ? T.mghow : 16000);
+      case "duel": return enter("mghow", { duel: 1 }, T.vote);
       case "mgpick": return enter("mghow");
-      case "mghow": return startMini();
+      case "mghow": pickForThem(); return startMini();
       case "mg": return checkMini(true);
       case "duelres": S.mg = null; return nextTurn();
       case "mgres": S.mg = null; return nextRound();
@@ -248,7 +251,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
   G.tick = ms => {
     if (!S || S.paused || S.screen !== "game") return false; const k = S.k; S.clock = (S.clock || 0) + ms; S.rem -= ms;
     if (["turn", "target", "pickn", "fork", "stall", "versus"].includes(S.phase)) { const p = cur(); S.wait -= ms; if (!p || (auto(p) && S.wait <= 0)) { decide(p); return S.k !== k; } }
-    if (S.phase === "mghow") { const n = needed().filter(id => !S.mg.ready[id]); const said = S.mg.duel ? S.players.filter(q => !auto(q) && !S.mg.who.includes(q.id) && !S.mg.duel.backs[q.id]) : []; if (!n.length && !said.length && S.total - S.rem > 4500 && S.rem > 900) S.rem = 900; }
+    if (S.phase === "mghow") { const n = needed().filter(id => !S.mg.ready[id]); if (!n.length && !undecided().some(q => q.on) && S.total - S.rem > 4500 && S.rem > 900) S.rem = 900; }
     if (S.phase === "mg") { if (shareTab()) return true; checkMini(false); if (S.phase === "mg" && !needed().length && S.total - S.rem > (demo ? 2500 : 9000)) checkMini(true); }
     if (S.k === k && S.rem <= 0) { const over = S.rem; next(); if (S.phase === "step" && over > -120) S.rem += over; } // a step starts from where the last one really ended, or they'd hitch at every space
     return S.k !== k;
@@ -277,7 +280,7 @@ function create({ map, minis, say = () => {}, rnd = Math.random, S = null, recen
     return false;
   };
   // The TV menu can throw a mini-game away: a different one takes its place.
-  G.skipMini = () => { const g = S.mg; if (!g || ["mgres", "duelres"].includes(S.phase)) return; const d = choose(!!g.duel); setMini(d, g.who, g.duel); enter("mghow", g.duel ? { duel: 1 } : {}); };
+  G.skipMini = () => { const g = S.mg; if (!g || ["mgres", "duelres"].includes(S.phase)) return; const d = choose(!!g.duel); setMini(d, g.who, g.duel && Object.assign(g.duel, { backs: {}, luck: {} })); enter("mghow", g.duel ? { duel: 1 } : {}, g.duel ? T.vote : 0); };
   G.next = next; return G;
 }
 const api = { create, ITEMS, SPACES, LENGTHS, AWARDS, PRICE, START, CASH, MAX, T, isBot, paths };
