@@ -1,5 +1,5 @@
 /* The rides on the board, going round: big wheel, carousel, waltzer, dodgems and the duck pond.
- *   FairLife.draw(c, t)   c is already scaled to map units (2080 x 1300); t is seconds. Call it straight after the board picture.
+ *   FairLife.draw(c, t, sees)   c is already scaled to map units (2080 x 1300); t is seconds. Call it straight after the board picture. sees(x, y, w, h): is that part of the map on the screen?
  * FairLife.seat(k) is where the big wheel's car k (0 to 9) hangs just now, for anyone riding in it; FairLife.spin = 8 speeds the wheel up.
  * Rides are sheets of patches cut to lie exactly over art/board.webp. The dodgems and ducks are driven from here.
  * Pictures and the RIDES line are made by tools/funfair-art (board.py life, then lifepack.py). */
@@ -10,8 +10,8 @@ const FPS = { wheel: 9, carousel: 15, waltzer: 15 }, SE = Math.sin(50 * Math.PI 
 const base = document.currentScript ? new URL("art/", document.currentScript.src).href : "art/", pics = {};
 function pic(n) { let p = pics[n]; if (!p) { p = pics[n] = { ok: false, im: new Image() }; p.im.onload = () => { p.ok = true; }; p.im.src = `${base}life-${n}.webp`; } return p; }
 
-// at: which drawing, and how far on towards the next one. The next is laid over it part see-through, so a ride with few drawings still turns smoothly.
-function ride(c, k, at) { const r = RIDES[k], i = Math.floor(at) % r.n, f = at % 1; if (!one(c, k, i)) return false; if (f > .06 && r.n > 1) { const a = c.globalAlpha; c.globalAlpha = a * f; one(c, k, (i + 1) % r.n); c.globalAlpha = a; } return true; }
+// at: which drawing, and how far on towards the next one. The next is laid over it part see-through, so a ride with few drawings still turns smoothly (unless the TV is struggling: plain).
+function ride(c, k, at) { const r = RIDES[k], i = Math.floor(at) % r.n, f = at % 1; if (!one(c, k, i)) return false; if (f > .06 && r.n > 1 && !api.plain) { const a = c.globalAlpha; c.globalAlpha = a * f; one(c, k, (i + 1) % r.n); c.globalAlpha = a; } return true; }
 function one(c, k, i) { const r = RIDES[k], p = r && pic(k); if (!p || !p.ok) return false; const w = p.im.width / r.cols, h = p.im.height / Math.ceil(r.n / r.cols); c.drawImage(p.im, i % r.cols * w, Math.floor(i / r.cols) * h, w, h, r.x, r.y, r.w, r.h); return true; }
 // One of a sheet of 24 views, 8 to a row. a is which way it faces: 0 is towards us, a quarter turn is to the right.
 function facing(c, n, a, x, y, s) { const p = pic(n); if (!p.ok) return; const i = ((Math.round(a / TAU * 24) % 24) + 24) % 24, w = p.im.width / 8; c.drawImage(p.im, i % 8 * w, Math.floor(i / 8) * w, w, w, x - s / 2, y - s / 2, s, s); }
@@ -45,15 +45,15 @@ function pond(c, t) {
 
 // The wheel's cars hang the right way up whatever the wheel does, so they are pictures of their own.
 let turn = 0; const seat = k => { const a = k * Math.PI / 5 + turn / 18 * Math.PI / 5; return { x: 560 + Math.cos(a) * 161.2, y: 162.5 - Math.sin(a) * 103.6 }; };
-function wheel(c, dt) {
-  turn = (turn + dt * FPS.wheel * api.spin) % 180;
+function wheel(c) {
   const r = RIDES.wheel, g = pic("gond"); if (!r || !g.ok) return; if (!ride(c, "wheel", turn)) return; const s = g.im.height;
   for (let k = 0; k < 10; k++) { const q = seat(k); c.drawImage(g.im, k % 5 * s, 0, s, s, q.x - 31, q.y - 31, 62, 62); }
 }
 let was = 0;
 const ALL = [...Object.keys(RIDES), "gond", ...cars.map(k => "car_" + k.c), ...new Set(DUCKS.map(d => "duck_" + d[0]))];
-const api = { spin: 1, seat, load(then) { ALL.forEach(n => { const p = pic(n), go = () => then(p); if (p.ok) go(); else p.im.addEventListener("load", go); }); }, draw(c, t) {
-  const dt = Math.max(0, Math.min(.1, t - was)); was = t; wheel(c, dt); ["carousel", "waltzer"].forEach(k => RIDES[k] && ride(c, k, t * FPS[k])); rink(c, dt); pond(c, t);
+const api = { spin: 1, plain: false, seat, load() { ALL.forEach(pic); }, drop() { ALL.forEach(n => delete pics[n]); }, draw(c, t, sees = () => true) {
+  const dt = Math.max(0, Math.min(.1, t - was)); was = t; const on = k => { const r = RIDES[k]; return r && sees(r.x - 30, r.y - 30, r.w + 60, r.h + 60); }; // these are the biggest pictures there are, so one that can't be seen isn't drawn at all
+  turn = (turn + dt * FPS.wheel * api.spin) % 180; if (on("wheel")) wheel(c); ["carousel", "waltzer"].forEach(k => on(k) && ride(c, k, t * FPS[k])); if (on("rink")) rink(c, dt); if (on("pond")) pond(c, t);
 } };
 return api;
 })();

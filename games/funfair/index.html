@@ -26,13 +26,14 @@ button:focus-visible,a:focus-visible{outline:.28rem solid #fff;outline-offset:.2
 button.go{background:var(--red);color:#fff;font:400 1.5rem/1 var(--head);padding:.8rem 1.8rem}
 button:disabled{opacity:.5;cursor:default}
 .hide{display:none!important}
-#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}#cv[hidden]{visibility:hidden}
+#speed{position:fixed;left:1rem;top:1rem;z-index:99;background:#101534;color:#fff;border-radius:.8rem;padding:.7rem 1rem;font-size:1.15rem;line-height:1.35;pointer-events:none;max-width:44rem}#speed b{color:var(--gold)}#speed td,#speed th{padding-right:1.4rem;text-align:left}#speed small{font-size:.95rem}
 .screen{position:fixed;inset:0;display:none}
 .screen.on{display:block}
 .card{background:var(--cream);border:.28rem solid var(--ink);border-radius:1.8rem;box-shadow:0 .5rem 0 rgba(29,42,107,.55)}
 .awn{height:2.6rem;border-radius:1.5rem 1.5rem 0 0;background:repeating-linear-gradient(90deg,var(--red) 0 2.4rem,#fff 2.4rem 4.8rem);border-bottom:.28rem solid var(--ink);flex:none}
 .im{display:inline-block;background-repeat:no-repeat;background-size:auto 100%;width:var(--w);height:var(--w);vertical-align:middle;flex:none}
-.im.loop{animation:loop .62s steps(6) infinite}
+.im.loop{animation:loop .62s steps(6) infinite;will-change:transform}/* a layer of its own: each step then repaints only the character, not the card behind */
 .im.still{background-size:100% 100%;transform-origin:50% 92%;animation:breathe 2.6s ease-in-out infinite}
 @keyframes loop{to{background-position:calc(var(--w)*-6) 0}}
 @keyframes breathe{50%{transform:scale(1.02,.97)}}
@@ -170,7 +171,7 @@ button:disabled{opacity:.5;cursor:default}
 #wipe.go{visibility:visible;animation:wipe .9s ease-in-out}
 @keyframes wipe{0%{clip-path:circle(0)}45%,55%{clip-path:circle(75%)}100%{clip-path:circle(0)}}
 /* a second TV only watches, so everything that runs the game is put away */
-.links{position:relative}.links .quiet{position:absolute;right:0;top:0;font-size:.95rem;min-height:2.1rem;padding:.2rem .8rem;opacity:.85}
+.links{position:relative}.links .quiet{position:absolute;right:0;top:0;font-size:.95rem;min-height:2.1rem;padding:.2rem .8rem;opacity:.85}.links .quiet.left{right:auto;left:0}
 #tvPick .g2>*{white-space:nowrap}a.btn.go2{background:var(--gold);font:400 1.5rem/1 var(--head);padding:.8rem 1.8rem}
 #tvCode{font:400 5rem/1 var(--head);color:var(--red);letter-spacing:.06em}
 body.follow :is(#newRoomBtn,#tvBtn,#startBtn,#hPause,#hNext,#mSkip,#mEnd,#mQuit,#mPlayers,#mPlH,#againBtn,#lobbyBtn,#pGo,
@@ -196,7 +197,7 @@ body.space .links .btn,body.space .links button{background:#fff}
   <div class="card cast"><div class="awn"></div><div class="in">
     <div id="maps" role="group" aria-label="Which map"></div><div id="players"></div><div id="lens" role="group" aria-label="How long a game"></div>
     <div class="startrow"><button type="button" class="go" id="startBtn" data-tvfirst disabled>Open the gates</button><div id="startNote"></div></div></div></div>
-  <div class="links"><a class="btn" href="../../">← All games</a><button type="button" id="newRoomBtn">New room code</button><button type="button" id="lSound">Sound: on</button><button type="button" id="tvBtn" class="quiet">Second TV</button></div>
+  <div class="links"><a class="btn" href="../../">← All games</a><button type="button" id="newRoomBtn">New room code</button><button type="button" id="lSound">Sound: on</button><button type="button" id="lSpeed" class="quiet left">Speed check</button><button type="button" id="tvBtn" class="quiet">Second TV</button></div>
 </div></section>
 <section class="screen" id="game">
   <div id="mg" class="hide"></div>
@@ -214,7 +215,7 @@ body.space .links .btn,body.space .links button{background:#fff}
 <div id="wipe"></div>
 <div class="ov" id="pauseOv" role="dialog" aria-modal="true" aria-label="Paused"><div class="box" style="width:30rem;text-align:center"><h2>Paused</h2><p id="pauseTxt"></p><div><button type="button" class="go" id="pGo" data-tvfirst>Carry on</button></div></div></div>
 <div class="ov" id="menuOv" role="dialog" aria-modal="true" aria-label="Menu"><div class="box"><h2>Menu</h2>
-  <div class="g2"><button type="button" class="go" id="mClose" data-tvfirst>Carry on</button><button type="button" id="mSound">Sound: on</button><button type="button" id="mQr">Show join code</button><button type="button" id="mSkip">Skip this mini-game</button><button type="button" id="mEnd">End game now</button><button type="button" id="mQuit">Quit to the lobby</button><a class="btn fo" id="mLeave" href="../../tv/">Stop following</a></div>
+  <div class="g2"><button type="button" class="go" id="mClose" data-tvfirst>Carry on</button><button type="button" id="mSound">Sound: on</button><button type="button" id="mSpeed">Speed check</button><button type="button" id="mQr">Show join code</button><button type="button" id="mSkip">Skip this mini-game</button><button type="button" id="mEnd">End game now</button><button type="button" id="mQuit">Quit to the lobby</button><a class="btn fo" id="mLeave" href="../../tv/">Stop following</a></div>
   <h3 id="mPlH" style="font-size:1.4rem">Players</h3><div id="mPlayers" style="display:grid;gap:.4rem"></div></div></div>
 <div class="ov" id="qrOv" role="dialog" aria-modal="true" aria-label="Join code"><div class="box" style="text-align:center;justify-items:center;width:30rem"><h2>Join on your phone</h2><div class="qr" id="qr2" style="width:18rem;height:18rem"></div><p id="qrTxt" style="font-size:1.3rem"></p><button type="button" class="go" id="qrClose">Close</button></div></div>
 <div class="ov" id="tvOv" role="dialog" aria-modal="true" aria-label="Second TV"><div class="box" style="text-align:center;width:38rem"><h2>Second TV</h2>
@@ -249,6 +250,7 @@ body.space .links .btn,body.space .links button{background:#fff}
 <script src="board-route.js"></script>
 <script src="board.js"></script>
 <script src="watch.js"></script>
+<script src="speed.js"></script>
 <script src="game.js"></script>
 <!-- Full-screen button: shows on mouse move or tap, fades after 3s. Hidden where the browser can't go full screen (iPhone). -->
 <button id="fsBtn" type="button" aria-label="Full screen" title="Full screen" style="position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:9999;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;display:none;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s;padding:0;min-height:0;-webkit-tap-highlight-color:transparent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fsIcon" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>

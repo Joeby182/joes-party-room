@@ -11,7 +11,7 @@
 window.FairWatch = function () {
   "use strict";
   const LAG = 750, LOST = 3500, MAX = 20000, ms = Object.fromEntries([...Fair.DIGIT].map((d, i) => [d, i])), num = (v, a, b) => Number.isFinite(v) && v >= a && v <= b;
-  let m = null, def = null, seed = 0, tapes = {}, views = {}, main = null, queue = [], tabs = {}, last = 0, tick = 0, slow = 0, every = 1, sharp = 1;
+  let m = null, def = null, seed = 0, tapes = {}, views = {}, main = null, queue = [], tabs = {}, last = 0, tick = 0, slow = 0, every = 1, sharp = 1, waits = 0; // waits: how often a phone's tape ran out, for speed.js
 
   function start(mg) { stop(); m = mg.m; def = Fair.byId[mg.id]; seed = mg.seed; }
   function stop() { Object.values(views).forEach(v => v.run && v.run.stop()); m = def = main = null; tapes = {}; views = {}; queue = []; tabs = {}; tick = 0; }
@@ -40,8 +40,9 @@ window.FairWatch = function () {
     Fair.ready(def, crew).then(() => { if (views[id] !== v) return; v.crew = crew; }); return v;
   }
   // The canvas goes wherever the page has left room for it, as big as fits (or a shade bigger, if that fills the window), and no sharper than it needs to be.
+  // Measuring makes the browser lay the page out again, so it is only done a couple of times a second.
   function place(v, spot) {
-    if (v.el.parentNode !== spot) { spot.prepend(v.el); v.w = 0; } const w = spot.clientWidth, h = spot.clientHeight, key = w + "x" + h + "x" + sharp; if (!w || !h) return false; if (v.key === key && v.w) return true; v.key = key; v.w = w;
+    if (v.el.parentNode !== spot) { spot.prepend(v.el); v.w = 0; } if (v.w && last < v.look && v.sharp === sharp) return true; v.look = last + 400; v.sharp = sharp; const w = spot.clientWidth, h = spot.clientHeight, key = w + "x" + h + "x" + sharp; if (!w || !h) return false; if (v.key === key && v.w) return true; v.key = key; v.w = w;
     let cw = w, ch = h; if (!def.group) { const a = 390 / v.t.h; cw = Math.min(w, h * a); ch = cw / a; const up = Math.min(1.08, Math.max(w / cw, h / ch)); cw *= up; ch *= up; v.el.style.width = cw + "px"; v.el.style.height = ch + "px"; }
     const d = Math.min(devicePixelRatio || 1, 2, 1920 / innerWidth) * sharp; v.el.width = Math.round(cw * d); v.el.height = Math.round(ch * d);
     if (!v.run) { const t = v.t; v.run = Fair.run(v.el, def, { players: v.crew, seat: t.i, seed, music: false, replay: { h: t.h, top: t.top }, wide: !!def.group, net: def.group ? {} : undefined, answers(r) { if (!tabs[r]) throw new Error("answers missing"); return tabs[r]; }, peers: () => Object.values(views).filter(o => o !== v && o.run && !o.t.end && performance.now() - o.t.at < LOST).map(o => o.run.live), onDone() {} }); } else v.run.size();
@@ -51,7 +52,7 @@ window.FairWatch = function () {
   function frameOf(v) { const t = v.t, d = ms[t.f[v.i]] || 0; while (v.e < t.e.length && t.e[v.e][0] <= v.i) v.run.act(...t.e[v.e++].slice(1)); v.i++; v.played += d; v.run.step(d / 1000); }
   function play(v, dt) {
     const t = v.t, b = behind(v); if (!v.going) { if (b < LAG && !t.end) return; v.going = true; v.owed = 0; }
-    if (v.i >= t.f.length) { if (!t.end) v.going = false; return; }
+    if (v.i >= t.f.length) { if (!t.end) { v.going = false; waits++; } return; } // ran dry: that phone's link is uneven
     if (b > 3000) { let n = 2500; while (behind(v) > LAG && n-- && v.i < t.f.length) frameOf(v); return; } // a long way back, after a dropout: skip to now
     v.owed += dt * (b > LAG + 700 ? 1.2 : b < LAG - 500 && !t.end ? .92 : 1);
     while (v.i < t.f.length && v.owed >= (ms[t.f[v.i]] || 0) * .5) { v.owed -= ms[t.f[v.i]] || 0; frameOf(v); }
@@ -80,5 +81,5 @@ window.FairWatch = function () {
     if (d.group) return '<div class="wide"></div>'; const l = g.who.map(byId).filter(Boolean), bg = `url(art/bg-${d.bg || "fair"}.webp)`, bots = l.filter(p => isBot(p.id)).length; // people get the bigger windows
     return `<div class="wins${l.length < 3 ? " few" : ""}" style="--n:${(l.length - bots * .4).toFixed(1)}">${l.map((p, i) => `<div class="win${isBot(p.id) ? " bot" : ""}" style="--c:${p.col};animation-delay:${i * .08}s"><div class="wn">${chr(p.char, "idle")}<b data-t="${esc(p.id)}" style="font-size:${Math.min(1.25, (l.length > 4 ? 11 : 17) / p.name.length).toFixed(2)}rem">${esc(p.name)}</b><div class="sc" data-s="${esc(p.id)}"></div></div><div class="wc" data-win="${esc(p.id)}" style="background-image:${bg}">${chr(p.char, "idle")}</div></div>`).join("")}</div>`;
   }
-  return { feed, again, frame, html, score, unsent: () => queue, sent(n) { queue.splice(0, n); }, get tapes() { return tapes; }, get views() { return views; } };
+  return { feed, again, frame, html, score, unsent: () => queue, sent(n) { queue.splice(0, n); }, get waits() { return waits; }, get tapes() { return tapes; }, get views() { return views; } };
 };

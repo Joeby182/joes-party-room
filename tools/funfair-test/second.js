@@ -1,10 +1,11 @@
 // node second.js [unevenness in ms] [seconds] : the main TV and a second TV on an uneven link. How evenly does whoever is walking move on each?
+// (line: two pieces due in the same millisecond must still arrive in order, or the link breaks and the second TV looks stuck when it isn't.)
 // Needs the site on http://localhost:8123 (SITE=...) and an MQTT broker on port 9001 of this machine (PORT=...).
 const {chromium}=require('playwright'),net=require('net'),fs=require('fs'),path=require('path');
 (async()=>{const [jit='200',secs='60']=process.argv.slice(2);
 const P=+(process.env.PORT||9001),root=path.join(__dirname,'../..');let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const delay=()=>60+rnd()*jit+(rnd()<.06?+jit*2:0);
-const px=net.createServer(a=>{const b=net.connect(P);let t1=0;b.on('data',d=>{const at=Math.max(t1,Date.now()+ +delay());t1=at;setTimeout(()=>a.writable&&a.write(d),at-Date.now())});a.on('data',d=>setTimeout(()=>b.writable&&b.write(d),60));a.on('close',()=>b.destroy());b.on('close',()=>a.destroy());a.on('error',()=>{});b.on('error',()=>{})});await new Promise(r=>px.listen(0,r));
+const px=net.createServer(a=>{const b=net.connect(P);let t1=0;const line=[];b.on('data',d=>{const at=Math.max(t1,Date.now()+ +delay());t1=at;line.push(d);setTimeout(()=>{const q=line.shift();if(a.writable)a.write(q)},at-Date.now())});a.on('data',d=>setTimeout(()=>b.writable&&b.write(d),60));a.on('close',()=>b.destroy());b.on('close',()=>a.destroy());a.on('error',()=>{});b.on('error',()=>{})});await new Promise(r=>px.listen(0,r));
 const s={url:(process.env.SITE||'http://localhost:8123')+'/'},br=await chromium.launch(),errs=[];
 const mk=async(u)=>{const p=await(await br.newContext({viewport:{width:640,height:360}})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.route(/fonts\.g/,r=>r.abort());await p.route(/funfair\/board\.js/,async r=>{let t=fs.readFileSync(root+'/games/funfair/board.js','utf8').replace('const api = {','const api = { get _s() { return spots; }, ');r.fulfill({body:t,contentType:'text/javascript'})});await p.goto(u);return p};
 const B=p=>'broker='+encodeURIComponent('ws://localhost:'+p);

@@ -47,7 +47,7 @@ window.Fair = (function () {
     api.theme = theme; if (theme === "space" && snd) snd.also("galaxy"); for (const d of games) { if (d.plain) { Object.assign(d, d.plain); delete d.plain; } const k = theme && skins[theme] && skins[theme][d.id]; if (!k) continue; d.plain = { pics: d.pics }; Object.keys(k).forEach(q => { d.plain[q] = d[q]; d[q] = k[q]; }); }
   }
   const inTheme = d => d.only ? d.only === api.theme : !api.theme || !!(skins[api.theme] || {})[d.id], skinned = (d, n) => d.pics && d.pics[n] || n;
-  const games = [], byId = {};
+  const games = [], byId = {}, stamps = new Map(); if (document.fonts) document.fonts.addEventListener("loadingdone", () => stamps.clear());
   const add = def => { games.push(def); byId[def.id] = def; };
 
   /* ---------- pictures ---------- */
@@ -60,6 +60,7 @@ window.Fair = (function () {
     im.src = ART + name + ".webp";
     return p;
   }
+  const drop = names => names.forEach(n => delete pics[n]); // finished with: the browser can have the memory back
   const load = names => Promise.all([...new Set(names)].map(n => pic(n).done));
 
   /* ---------- characters in motion ---------- */
@@ -209,6 +210,7 @@ window.Fair = (function () {
       text(s, x, y, size = 24, o = {}) {
         c.font = `${o.body ? 800 : 400} ${size}px ${o.body ? '"Baloo 2"' : "Chango"},system-ui,sans-serif`; c.textAlign = o.align || "center"; c.textBaseline = "middle";
         if (o.max) { const w = c.measureText(s).width; if (w > o.max) return g.text(s, x, y, size * o.max / w, Object.assign({}, o, { max: 0 })); }
+        if (replay && o.line !== 0) return stamp(String(s), x, y, size, o);
         if (o.line !== 0) { c.lineJoin = "round"; c.lineWidth = o.line || size * .24; c.strokeStyle = o.stroke || INK; c.strokeText(s, x, y); if (o.drop !== 0) c.strokeText(s, x, y + size * .07); }
         c.fillStyle = o.col || "#fff"; c.fillText(s, x, y);
       },
@@ -239,6 +241,16 @@ window.Fair = (function () {
     };
     let live = {}; const edge = i => g.watch ? (i ? g.watch.r : g.watch.l) : i ? W : 0, veil = col => { c.fillStyle = col; c.fillRect(edge(0) - 20, -20, edge(1) - edge(0) + 40, H + 40); };
 
+    // On the TV several of these play at once, and outlined words are slow to draw. So each is painted once, at a size near the one wanted, and then used like a picture.
+    function stamp(s, x, y, size, o) {
+      const dots = c.getTransform(), n = Math.max(14, Math.pow(2, Math.ceil(Math.log2(size * Math.hypot(dots.a, dots.b)) * 3) / 3)), r = n / size, line = (o.line || size * .24) * r, drop = o.drop !== 0, font = `${o.body ? 800 : 400} ${n}px ${o.body ? '"Baloo 2"' : "Chango"},system-ui,sans-serif`, id = [s, font, Math.round(line * 2), drop, o.stroke, o.col, c.textAlign].join("|"); let k = stamps.get(id);
+      if (!k) {
+        k = document.createElement("canvas"); let q = k.getContext("2d"); q.font = font; const w = q.measureText(s).width, pad = line + 4; k.width = Math.ceil(w + pad * 2); k.height = Math.ceil(n * 1.5 + pad * 2); k.at = pad + (c.textAlign === "center" ? w / 2 : c.textAlign === "right" ? w : 0);
+        q = k.getContext("2d"); q.font = font; q.textAlign = c.textAlign; q.textBaseline = "middle"; q.lineJoin = "round"; q.lineWidth = line; q.strokeStyle = o.stroke || INK; q.strokeText(s, k.at, k.height / 2); if (drop) q.strokeText(s, k.at, k.height / 2 + n * .07); q.fillStyle = o.col || "#fff"; q.fillText(s, k.at, k.height / 2);
+        if (stamps.size > 120) stamps.delete(stamps.keys().next().value); stamps.set(id, k);
+      }
+      c.drawImage(k, x - k.at / r, y - k.height / 2 / r, k.width / r, k.height / r);
+    }
     const troupe = actors(c, tinted);
     const tints = {};
     function tinted(name, col) {
@@ -355,6 +367,6 @@ window.Fair = (function () {
     const chars = def.poses === 0 ? [] : players.slice(0, def.group || def.cast ? 9 : 1).flatMap(p => [...POSES, ...(def.poses || [])].map(q => `c-${p.char}-${q}`));
     return Promise.all([load([def.icon, ...(def.bg ? ["bg-" + def.bg] : []), ...(def.art || []), ...chars].map(n => skinned(def, n))), document.fonts ? Promise.race([Promise.all([document.fonts.load("20px Chango"), document.fonts.load('800 20px "Baloo 2"')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {}) : 0]);
   }
-  const api = { theme: "", dress, inTheme, skins, add, games, byId, CHARS, LOCALS, ART, run, actors, DIGIT, BEHIND: 1, pic, ready, load, unlock, fx, voice, setSound, get soundOn() { return soundOn; }, music: n => snd && snd.ambience(n && tune(n)), layer: (n, v) => snd && snd.layer(n, v), rng };
+  const api = { theme: "", dress, inTheme, skins, add, games, byId, CHARS, LOCALS, ART, run, actors, DIGIT, BEHIND: 1, pic, ready, load, drop, get weight() { return Object.values(pics).reduce((n, p) => n + (p.ok ? p.im.width * p.im.height * 4 : 0), 0) / 1e6; }, unlock, fx, voice, setSound, get soundOn() { return soundOn; }, music: n => snd && snd.ambience(n && tune(n)), layer: (n, v) => snd && snd.layer(n, v), rng };
   return api;
 })();
