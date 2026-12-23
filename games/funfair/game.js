@@ -5,7 +5,7 @@
 const $ = id => document.getElementById(id), esc = PR.esc, R = FairRules, SAVE = "funfair.v1", PREF = "funfair.prefs", USED = "funfair.used", MAXP = R.MAX, CH = Object.keys(Fair.CHARS);
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (_) { return null; } };
 const prefs = Object.assign({ len: "standard" }, store(PREF)), demo = Math.min(MAXP, +PR.params.get("demo") || 0), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const W = R.WORDS, fx = Fair.fx, voice = Fair.voice;
+const SAY = R.WORDS, fx = Fair.fx, voice = Fair.voice;
 // ?follow=123456: a second TV in another house. It draws whatever the main TV sends and is in charge of nothing.
 const FOLLOW = PR.cleanTvCode(PR.params.get("follow")), WATCH = FOLLOW.length === 6;
 let room = null, G = null, shown = "", lastK = -1;
@@ -17,7 +17,7 @@ const MAPS = { funfair: window.FairMap || window.RoughMap, galaxy: window.Galaxy
 let map = null, B = null, mapId = "";
 function useMap(id) {
   if (!MAPS[id]) id = "funfair"; if (id === mapId) return; mapId = id; map = MAPS[id]; const theme = map.theme || ""; Fair.dress(theme); R.dress(theme); GameTitle.use(ABOUT[id][0]); document.body.classList.toggle("space", theme === "space");
-  if (B) B.on(false); B = boards[id] = boards[id] || FairBoard($("cv"), map); B.on(true); $("joinHd").textContent = W.join; $("startBtn").textContent = W.open;
+  if (B) B.on(false); B = boards[id] = boards[id] || FairBoard($("cv"), map); B.on(true); $("joinHd").textContent = SAY.join; $("startBtn").textContent = SAY.open;
 }
 function pickMap(id) { const s = S(); if (!MAPS[id] || id === mapId || s.screen !== "lobby") return; prefs.map = id; store(PREF, prefs); s.map = id; boot(s); s.players.forEach(p => { p.at = map.start; }); fit(); fx("whoosh"); lastK = -1; sync(); }
 
@@ -51,7 +51,7 @@ function dropBot() { const s = S(), b = lastBot(); if (s.screen !== "lobby" || !
 function addPlayer(m) {
   const s = S(); if (s.players.length >= MAXP && s.screen === "lobby" && lastBot() && !R.isBot(m.id)) { const b = lastBot(); s.players = s.players.filter(p => p !== b); toast(`${b.name} has made room for ${cleanName(m.name)}`); }
   if (s.players.length >= MAXP) return; const ch = CH.includes(m.char) && !s.players.some(p => p.char === m.char) ? m.char : freeChar(), p = G.newPlayer(m.id, uniqueName(cleanName(m.name), m.id), ch, Fair.CHARS[ch].col);
-  if (s.screen === "game") { G.join(p); toast(`${p.name} ${W.joined}`); } else s.players.push(p); heard("joined", { char: ch });
+  if (s.screen === "game") { G.join(p); toast(`${p.name} ${SAY.joined}`); } else s.players.push(p); heard("joined", { char: ch });
 }
 let soonT = 0; // live team games: pass on what the phones said, twice a second at most
 function onPhone(m) {
@@ -150,17 +150,17 @@ function caption() { // the words at the top while the board is showing
   const s = S(), d = s.d, p = G.cur(), n = p && esc(p.name), it = d.item && R.ITEMS[d.item], x = !p;
   if (x) return ""; const bot = R.isBot(p.id) || !p.on, near = G.far(p.at);
   switch (s.phase) {
-    case "intro": { const i = Math.min(4, Math.floor((1 - s.rem / s.total) * 5)); return [cap(W.hello, "Everyone's here for the golden tickets."), cap(W.start, W.startWhat), cap(`Get to a ${W.booth}`, `A golden ticket costs ${R.PRICE} tokens. You buy it ${W.passing}.`), cap("There are always two open", W.moves), cap("Most golden tickets wins!", "Win tokens in the mini-game at the end of every round.")][i]; }
+    case "intro": { const i = Math.min(4, Math.floor((1 - s.rem / s.total) * 5)); return [cap(SAY.hello, "Everyone's here for the golden tickets."), cap(SAY.start, SAY.startWhat), cap(`Get to a ${SAY.booth}`, `A golden ticket costs ${R.PRICE} tokens. You buy it ${SAY.passing}.`), cap("There are always two open", SAY.moves), cap("Most golden tickets wins!", "Win tokens in the mini-game at the end of every round.")][i]; }
     case "turn": return cap(`${n}'s turn`, bot ? "" : d.dice > 1 ? "Tap your phone to stop both dice!" : p.tokens >= G.priceFor(p) ? `${plural(near, "step")} to a golden ticket. Tap your phone to stop the dice!` : "Tap your phone to stop the dice!");
     case "pickn": return cap(n, "Pick any number you like."); case "target": return cap(it.name, `Who is ${n} going to pick?`);
-    case "item": { const v = d.on && byId(d.on); return cap(it.name + "!", d.item === "sauce" ? `${n} gets two dice.` : d.item === "balloon" ? `${W.balloon} ${n} is off to the ${W.booth}.` : d.item === "drum" ? `Everybody else pays ${n} 2 tokens ${W.drum}.` : d.item === "banana" ? `${n} ${W.banana}` : !v ? "" : s.rem > s.total * .56 ? `${n} is after ${esc(v.name)}!` : d.safe ? `${esc(v.name)}'s ${R.ITEMS.duck.name} got in the way!` : d.item === "cups" ? `${n} and ${esc(v.name)} have swapped places!` : d.item === "mallet" ? `${n} bonked ${esc(v.name)}! Their next roll is only 1 to 3.` : `${n} hooked ${plural(d.n, "token")} off ${esc(v.name)}!`); }
-    case "fork": return cap("Which way?", bot ? "" : `${n}, ${W.fork}`);
-    case "ticket": return cap("A golden ticket!", `${n} now has ${p.tickets}.`); case "booth": return cap(W.Booth, "There's a new place to buy tickets.");
-    case "slip": return cap("Whoops!", d.by && byId(d.by) ? `${n} slipped on ${esc(byId(d.by).name)}'s ${W.slip}.` : `${n} slipped on ${W.slip === "banana skin" ? "a " : ""}${W.slip}.`);
-    case "land": return d.type === "bin" ? cap(d.safe ? "Phew!" : W.bin, d.safe ? `${n}'s ${R.ITEMS.duck.name} kept the tokens safe.` : d.n ? `${n} dropped ${plural(-d.n, "token")} ${W.binned}.` : `${n} had nothing to lose.`) : "";
-    case "slide": return cap(W.slide, `${W.slid} ${n}!`); case "wheel": { const v = byId(d.with); return cap(W.wheel, v ? `${n} is swapping places with ${s.rem < s.total * .72 ? esc(v.name) : "…"}` : ""); }
-    case "stall": return cap(W.stall, bot ? `${n} is having a look.` : `${n}, anything take your fancy?`); case "bought": return cap(it.name, `${n} bought one. ${it.what}`);
-    case "tent": return cap(W.tent, `What's in there, ${n}?`); case "versus": return cap("Showdown!", `Who will ${n} challenge?`);
+    case "item": { const v = d.on && byId(d.on); return cap(it.name + "!", d.item === "sauce" ? `${n} gets two dice.` : d.item === "balloon" ? `${SAY.balloon} ${n} is off to the ${SAY.booth}.` : d.item === "drum" ? `Everybody else pays ${n} 2 tokens ${SAY.drum}.` : d.item === "banana" ? `${n} ${SAY.banana}` : !v ? "" : s.rem > s.total * .56 ? `${n} is after ${esc(v.name)}!` : d.safe ? `${esc(v.name)}'s ${R.ITEMS.duck.name} got in the way!` : d.item === "cups" ? `${n} and ${esc(v.name)} have swapped places!` : d.item === "mallet" ? `${n} bonked ${esc(v.name)}! Their next roll is only 1 to 3.` : `${n} hooked ${plural(d.n, "token")} off ${esc(v.name)}!`); }
+    case "fork": return cap("Which way?", bot ? "" : `${n}, ${SAY.fork}`);
+    case "ticket": return cap("A golden ticket!", `${n} now has ${p.tickets}.`); case "booth": return cap(SAY.Booth, "There's a new place to buy tickets.");
+    case "slip": return cap("Whoops!", d.by && byId(d.by) ? `${n} slipped on ${esc(byId(d.by).name)}'s ${SAY.slip}.` : `${n} slipped on ${SAY.slip === "banana skin" ? "a " : ""}${SAY.slip}.`);
+    case "land": return d.type === "bin" ? cap(d.safe ? "Phew!" : SAY.bin, d.safe ? `${n}'s ${R.ITEMS.duck.name} kept the tokens safe.` : d.n ? `${n} dropped ${plural(-d.n, "token")} ${SAY.binned}.` : `${n} had nothing to lose.`) : "";
+    case "slide": return cap(SAY.slide, `${SAY.slid} ${n}!`); case "wheel": { const v = byId(d.with); return cap(SAY.wheel, v ? `${n} is swapping places with ${s.rem < s.total * .72 ? esc(v.name) : "…"}` : ""); }
+    case "stall": return cap(SAY.stall, bot ? `${n} is having a look.` : `${n}, anything take your fancy?`); case "bought": return cap(it.name, `${n} bought one. ${it.what}`);
+    case "tent": return cap(SAY.tent, `What's in there, ${n}?`); case "versus": return cap("Showdown!", `Who will ${n} challenge?`);
   } return "";
 }
 function reel() { const s = S(), l = s.d.reel.map(id => Fair.byId[id]); return `<div class="card"><div class="awn"></div><div class="in"><h2>Time for a mini-game!</h2></div><div class="reel"><div class="strip" id="strip">${l.map(d => `<div class="g">${icon(d)}${esc(d.name)}</div>`).join("")}</div></div><div class="in"><h2 id="won" style="visibility:hidden;color:var(--red);font-size:2.6rem">${esc(G.def().name)}</h2></div></div>`; }
@@ -176,14 +176,14 @@ function drawPanel() {
   if (on) { const bg = `url(art/bg-${{ kiosk: "fair", cab: "bigtop", table: "stallbg" }[df.bg] || df.bg || "fair"}.webp)`; if (mg.dataset.b !== bg) { mg.dataset.b = bg; mg.style.backgroundImage = bg; } if (s.phase === "mg") set(mg, `<div class="veil"></div><div class="row">${g.who.map(byId).filter(Boolean).map(p => `<div class="w" style="--c:${p.col}"><div class="sc" data-s="${esc(p.id)}"></div>${chr(p.char, "idle")}<div class="bx" data-r="${esc(p.id)}"><div class="st" data-t="${esc(p.id)}">${esc(p.name)}</div></div></div>`).join("")}</div>${df.group ? `<div class="pic">${icon(df)}</div>` : ""}`); else set(mg, '<div class="veil"></div>'); }
   switch (s.phase) {
     case "order": h = `<div class="card"><div class="awn"></div><div class="in"><h2 style="margin-bottom:1rem">Here's the running order</h2><div class="line">${s.order.map(byId).filter(Boolean).map((p, i) => `<div class="w" style="animation:in .4s ${i * .45}s backwards"><span class="badge">${ord(i + 1)}</span>${chr(p.char, "happy")}<b>${esc(p.name)}</b></div>`).join("")}</div></div></div>`; break;
-    case "round": dim = false; h = `<div class="big">${s.round === s.rounds ? "Last round!" : `Round ${s.round}`}<small>${d.double ? W.double : `of ${s.rounds}`}</small></div>`; break;
+    case "round": dim = false; h = `<div class="big">${s.round === s.rounds ? "Last round!" : `Round ${s.round}`}<small>${d.double ? SAY.double : `of ${s.rounds}`}</small></div>`; break;
     case "mgpick": h = reel(); break; case "mghow": h = how(); break;
     case "duel": h = `<div class="vs">${[d.a, d.b].map(byId).filter(Boolean).map(p => `<div class="w">${chr(p.char, "go")}<div class="nm">${esc(p.name)}</div></div>`).join('<div class="big">VS<small>Showdown!</small></div>')}</div>`; break;
     case "mgres": if (d.off) { h = `<div class="card"><div class="awn"></div><div class="in"><h2>Called off!</h2><p style="font-size:1.6rem;margin-top:.6rem">Something went wrong with that one. 3 tokens each, and on we go.</p></div></div>`; break; } { const l = Object.keys(d.res).map(byId).filter(Boolean).sort((a, b) => d.at[a.id] - d.at[b.id]).map(p => ({ p, at: d.at[p.id], one: d.at[p.id] === 1, mid: df.noScore && !df.group ? "" : score(d.res[p.id], df), end: `+${d.won[p.id]} ${img("token")}` })), some = l.some(r => !r.one); h = `<div class="card"><div class="awn"></div><div class="in"><h2 style="margin-bottom:.8rem">${esc(df.name)}</h2>${rows(df, l)}${some ? `<p style="margin-top:.7rem">${esc(names(l.filter(r => r.one).map(r => r.p.id)))} ${l.filter(r => r.one).length > 1 ? "get" : "gets"} a bonus dice next turn.</p>` : ""}</div></div>`; break; }
     case "duelres": { const l = [g.duel.a, g.duel.b].map(byId).filter(Boolean).sort((a, b) => d.res[b.id] - d.res[a.id]).map((p, i) => ({ p, at: d.win ? i + 1 : 1, one: d.win === p.id, mid: score(d.res[p.id], df), end: d.win ? (i ? `\u2212${d.n}` : `+${Math.max(5, d.n)}`) + " " + img("token") : `+3 ${img("token")}` })); h = `<div class="card"><div class="awn"></div><div class="in"><h2 style="margin-bottom:.8rem">${d.win ? esc(byId(d.win).name) + " wins the showdown!" : "It's a draw!"}</h2>${rows(df, l)}${d.right.length ? `<p style="margin-top:.7rem">${esc(names(d.right))} backed the winner: 3 tokens each.</p>` : ""}</div></div>`; break; }
     case "stall": dim = false; h = `<div class="card" style="align-self:flex-end"><div class="awn"></div><div class="in"><div class="goods">${d.goods.map(k => { const i = R.ITEMS[k]; return `<div>${img(i.pic)}<b>${i.name}</b>${i.what}<span>${i.price} ${img("token")}</span></div>`; }).join("")}</div></div></div>`; break;
     case "event": { const v = d.on && byId(d.on), l = d.lost && R.ITEMS[d.lost], i = d.item && R.ITEMS[d.item]; dim = false; h = `<div class="card" style="align-self:flex-start;margin-top:3rem"><div class="in evt">${img(d.pic)}<div>${esc(d.t)}${d.safe ? `<small>${v ? esc(v.name) + "'s" : "Your"} ${R.ITEMS.duck.name} stopped it!</small>` : l ? `<small>Lost: ${l.name}</small>` : i ? `<small>You got: ${i.name}. ${i.what}</small>` : v ? `<small>${esc(v.name)}!</small>` : ""}</div></div></div>`; break; }
-    case "cash": h = `<div class="card"><div class="awn"></div><div class="in"><h2>${W.closing}</h2><p style="margin:.4rem 0 .8rem;font-size:1.4rem">Every ${R.CASH} tokens you've kept makes one more golden ticket.</p>${rows(null, G.rich().map(p => ({ p, at: rank(p), one: d.got[p.id] > 0, mid: d.got[p.id] ? "+" + plural(d.got[p.id], "ticket") : "", end: `${p.tickets} ${img("ticket")}` })))}</div></div>`; break;
+    case "cash": h = `<div class="card"><div class="awn"></div><div class="in"><h2>${SAY.closing}</h2><p style="margin:.4rem 0 .8rem;font-size:1.4rem">Every ${R.CASH} tokens you've kept makes one more golden ticket.</p>${rows(null, G.rich().map(p => ({ p, at: rank(p), one: d.got[p.id] > 0, mid: d.got[p.id] ? "+" + plural(d.got[p.id], "ticket") : "", end: `${p.tickets} ${img("ticket")}` })))}</div></div>`; break;
     case "award": { const a = s.awards[d.i], A = R.AWARDS.find(x => x.id === a.id); h = `<div class="card"><div class="awn"></div><div class="in"><p style="font-size:1.5rem">A bonus golden ticket for the</p><h2 style="font-size:3.2rem;color:var(--red);margin:.3rem 0">${A.name}</h2><p style="font-size:1.5rem">who ${A.why}</p><div class="line" style="--w:12rem;margin-top:.8rem">${a.who.map(byId).filter(Boolean).map(p => `<div class="w" style="width:16rem;animation:in .5s 1.7s backwards">${chr(p.char, "happy")}<b style="font:400 2rem/1.1 var(--head)">${esc(p.name)}</b><span>${plural(a.n, A.unit)}</span></div>`).join("")}</div></div></div>`; break; }
   }
   el.classList.toggle("on", !!h); el.classList.toggle("dim", dim && !on); set(el, h);
@@ -202,7 +202,7 @@ function drawFinal() {
 function draw() {
   const s = S(), scr = s.screen; if (shown !== scr) { shown = scr; B.clear();["lobby", "game", "final"].forEach(x => $(x).classList.toggle("on", x === scr)); fit(); if (scr === "final") confetti(140); if (scr !== "game") ["menuOv"].forEach(i => $(i).classList.remove("on")); }
   if (scr === "lobby") drawLobby(); else if (scr === "final") drawFinal(); else {
-    set($("rnd"), s.round > s.rounds ? W.closed : s.round && s.phase !== "intro" ? `Round ${s.round} of ${s.rounds}${G.final() ? "<small>Double tokens!</small>" : ""}` : ""); set($("cap"), ["mg"].includes(s.phase) ? cap(esc(G.def().name), s.mg.duel ? "Showdown! Eyes on your phones." : "Eyes on your phone!") : caption()); drawCards(); drawPanel(); voteClock(); liveScores();
+    set($("rnd"), s.round > s.rounds ? SAY.closed : s.round && s.phase !== "intro" ? `Round ${s.round} of ${s.rounds}${G.final() ? "<small>Double tokens!</small>" : ""}` : ""); set($("cap"), ["mg"].includes(s.phase) ? cap(esc(G.def().name), s.mg.duel ? "Showdown! Eyes on your phones." : "Eyes on your phone!") : caption()); drawCards(); drawPanel(); voteClock(); liveScores();
   }
   if (s.k !== lastK || lastS !== scr) { lastK = s.k; lastS = scr; band(); }
   $("pauseOv").classList.toggle("on", !!s.paused && scr === "game" && !document.querySelector("#menuOv.on,#qrOv.on")); $("pauseTxt").textContent = WATCH ? "The main TV is paused." : s.paused === "nophones" ? "Every phone has gone. Wake one up to carry on." : s.paused === "back" ? "Your game is just as you left it." : "Back in a moment.";
