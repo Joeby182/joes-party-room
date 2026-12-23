@@ -80,7 +80,8 @@ button:disabled{opacity:.5;cursor:default}
 .host{display:flex;gap:.4rem}.host button{width:2.9rem;height:2.9rem;padding:0;border-radius:50%}.host svg{width:1.5rem;height:1.5rem}
 .corner{display:flex;align-items:center;gap:.5rem;padding:.35rem .6rem .35rem .35rem;border-radius:1rem;font-size:.85rem;line-height:1}
 .corner .qr{width:4.6rem;height:4.6rem;padding:.25rem;border-radius:.5rem;border-width:.12rem}.corner b{display:block;font:400 1.35rem/1.1 var(--head);color:var(--red)}
-#cards{position:absolute;left:1rem;right:1rem;bottom:.8rem;display:flex;gap:.7rem;justify-content:center;align-items:flex-end}
+#cards{position:absolute;left:1rem;right:1rem;bottom:.8rem;display:flex;gap:.7rem;justify-content:center;align-items:flex-end;transition:transform .45s ease-in-out}
+#cards.down{transform:translateY(130%)} /* out of the way while the whole map shows */
 .pl{flex:1 1 0;max-width:13rem;position:relative;padding:.35rem .6rem .4rem 4.5rem;height:5.4rem;border-radius:1.2rem;transition:transform .3s,background .3s;--w:5.2rem}
 .pl .im{position:absolute;left:-.3rem;bottom:.1rem}
 .pl b{display:block;padding-right:1.5rem;font-size:1.2rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
