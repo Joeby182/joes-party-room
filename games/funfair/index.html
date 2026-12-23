@@ -85,7 +85,7 @@ button:disabled{opacity:.5;cursor:default}
 #cards.down{transform:translateY(130%)} /* out of the way while the whole map shows */
 .pl{flex:1 1 0;max-width:13rem;position:relative;padding:.35rem .6rem .4rem 4.5rem;height:5.4rem;border-radius:1.2rem;transition:transform .3s,background .3s;--w:5.2rem}
 .pl .im{position:absolute;left:-.3rem;bottom:.1rem}
-.pl b{display:block;padding-right:1.5rem;font-size:1.2rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl b{display:block;padding-right:1.5rem;font-size:1.2rem;line-height:1.1;white-space:nowrap;overflow:hidden}
 .pl .n{display:flex;align-items:center;gap:.25rem;font:400 1.35rem/1.15 var(--head)}.pl .n img{height:1.45rem}.pl .n span{margin-right:.45rem}
 .pl .it{display:flex;gap:.15rem;height:1.5rem}.pl .it img{height:1.5rem;width:1.5rem;object-fit:contain}
 #cards.many .pl{padding-left:3.7rem;--w:4.3rem}#cards.many .pl b{padding-right:.9rem}
@@ -116,6 +116,7 @@ button:disabled{opacity:.5;cursor:default}
 .rdy{display:flex;gap:.6rem;justify-content:center;margin-top:1rem;flex-wrap:wrap}.rdy span{border:.18rem solid var(--ink);border-radius:2rem;padding:.1rem 1rem;background:#fff;font-size:1.2rem}.rdy span.y{background:var(--green);color:#fff}
 .vote{display:flex;align-items:center;gap:1.4rem;margin-top:1rem;padding-top:1rem;border-top:.2rem dashed rgba(29,42,107,.35);text-align:left}.vote>div{flex:1}.vote p{font-size:1.5rem;line-height:1.2}.vote .rdy{justify-content:flex-start;margin-top:.5rem}
 .vote b{flex:none;width:6rem;height:6rem;border-radius:50%;border:.35rem solid var(--ink);background:var(--gold);display:grid;place-items:center;font:400 3rem/1 var(--head)}.vote b.low{background:var(--red);color:#fff}
+#turnN{position:fixed;left:50%;top:.8rem;width:4rem;height:4rem;border-radius:50%;border:.3rem solid var(--ink);background:var(--gold);display:none;place-items:center;font:400 2.1rem/1 var(--head);z-index:4;pointer-events:none}#turnN.on{display:grid;animation:in .3s}#turnN.low{background:var(--red);color:#fff}
 #mg{position:absolute;inset:0;background-size:cover;background-position:50% 80%}
 #mg .veil{position:absolute;inset:0;background:linear-gradient(rgba(29,42,107,.35),rgba(29,42,107,.05) 40%,rgba(29,42,107,.4))}
 #mg .row{position:absolute;left:3rem;right:3rem;bottom:7rem;display:flex;justify-content:center;align-items:flex-end;gap:1rem;--w:min(12rem,15vw)}
@@ -135,7 +136,7 @@ button:disabled{opacity:.5;cursor:default}
 #mg .win.lead{box-shadow:0 0 0 .4rem var(--gold),0 .7rem 0 .3rem rgba(29,42,107,.45)}
 #mg .wn{flex:none;display:flex;align-items:center;gap:.4rem;height:3rem;padding:0 .7rem 0 .2rem;background:var(--cream);border-bottom:.28rem solid var(--ink);--w:2.9rem}
 #mg .win.lead .wn{background:var(--gold)}
-#mg .wn b{flex:1;min-width:0;text-align:left;font-size:1.25rem;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mg .wn b{flex:1;min-width:0;text-align:left;font-size:1.25rem;line-height:1;white-space:nowrap;overflow:hidden}
 #mg .wn .sc{font-size:1.5rem;min-height:0;-webkit-text-stroke-width:.35rem}
 #mg .wc{flex:1;min-height:0;position:relative;display:flex;align-items:flex-end;justify-content:center;background-size:cover;background-position:50% 100%;--w:min(14rem,80%)}
 #mg .wc canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}#mg .wc.on .im{display:none}#mg .wc .im{margin-bottom:12%}
@@ -201,6 +202,7 @@ body.space .links .btn,body.space .links button{background:#fff}
 <section class="screen" id="game">
   <div id="mg" class="hide"></div>
   <div id="panel"></div>
+  <div id="turnN" role="timer"></div>
   <div id="top"><div class="card" id="rnd"></div><div id="cap" aria-live="polite"></div>
     <div class="side"><div class="host" id="host">
       <button type="button" id="hPause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
