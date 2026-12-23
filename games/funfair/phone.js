@@ -33,6 +33,7 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
 .ff .who2{display:grid;gap:9px}.ff .who2 button{display:flex;align-items:center;gap:12px;font-size:23px;padding:2px 14px 2px 8px;min-height:66px}.ff .who2 img.f{width:58px;height:58px}.ff .who2 span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ff .who2 em{font:400 17px/1 Chango,system-ui;display:flex;gap:4px;align-items:center}.ff .who2 em img{height:20px}
 .ff .nums{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.ff .nums button{font:400 27px/1 Chango,system-ui;min-height:64px;padding:0}.ff .nums .hit{background:#ffc42e}
 .ff .ways{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;max-height:340px;min-height:180px}.ff .ways button{color:#fff;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}.ff .ways svg{width:min(26vw,15vh);height:auto}.ff .ways b{font:400 22px/1.05 Chango,system-ui}.ff .ways em{font-style:normal;font-weight:800;font-size:23px;line-height:1.1}.ff .ways small{display:block;font-size:16px}.ff .ways i{display:block;height:48px}.ff .ways i img{height:100%}
+.ff .clk{align-self:center;display:grid;place-items:center;width:92px;height:92px;border-radius:50%;border:5px solid #1d2a6b;background:#ffc42e;font:400 44px/1 Chango,system-ui}.ff .clk.low{background:#e2342d;color:#fff;animation:ffClk 1s infinite}@keyframes ffClk{0%{transform:scale(1.12)}40%{transform:none}}.ff .clk.s{width:58px;height:58px;font-size:27px;border-width:4px}
 .ff .im{align-self:center;justify-self:center;height:min(20vh,150px);max-width:70%;object-fit:contain}
 .ff .im.l{display:inline-block;aspect-ratio:1;background:0 0/auto 100% no-repeat}
 .ff p.hint{font-size:16px;line-height:1.15}.ff p.hint.now{animation:ffHint .9s;background:#ffc42e;border-radius:12px}@keyframes ffHint{0%,60%{transform:none}10%,30%,50%{transform:translateX(-7px)}20%,40%{transform:translateX(7px)}}
@@ -43,7 +44,7 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
 @media (max-height:640px){.ff .me{width:min(46vw,22vh)}.ff .items div.it small{font-size:13.5px}body.fair .wrap{padding:8px 12px 10px;gap:7px}.ff{gap:8px}.ff .hd{font-size:25px}.ff .hd.xl{font-size:34px}.ff p{font-size:17px}.ff button.go{min-height:58px;font-size:23px}.ff .dice{min-height:120px}.ff .items button{min-height:50px}.ff .dice.lo{min-height:84px}.ff .lo:not(.two2) button.die{width:min(44vw,25vh);font-size:min(24vw,13vh)}.ff .items button small{font-size:13px}.ff .items button{padding-top:3px;padding-bottom:3px}.ff .nums button{min-height:54px}.ff .who2 button{min-height:54px;font-size:20px}.ff .who2 img.f{width:46px;height:46px}.ff .chars{gap:6px}.ff .chars img{width:74%;margin:0 auto}.ff .cap button{min-height:46px}.ff .cap button.go{min-height:52px}}
 `;
   const FILES = ["live/audio.js", "games/funfair/engine.js", "games/funfair/minis/1-stalls.js", "games/funfair/minis/2-tents.js", "games/funfair/minis/3-rides.js", "games/funfair/minis/4-big-top.js", "games/funfair/minis/5-late-arrivals.js", "games/funfair/rules.js"];
-  let ctx = null, key = "", loading = null, bound = false, endArmed = false, spin = null, face = [], stopped = [], sent = "", play = null, sure = 0, late = 0, deaf = 0, wasPh = "", turnKey = "", wantTab = null;
+  let ctx = null, key = "", loading = null, bound = false, endArmed = false, spin = null, face = [], stopped = [], sent = "", play = null, sure = 0, late = 0, deaf = 0, wasPh = "", turnKey = "", ticked = "", wantTab = null;
   const $ = id => document.getElementById(id), esc = s => PR.esc(s), buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
   const img = (n, cls = "") => `<img ${cls ? `class="${cls}" ` : ""}src="${BASE}art/${n}.webp" alt="">`, plural = (n, one) => `${n} ${n === 1 ? one : one + "s"}`, ord = n => n + (["th", "st", "nd", "rd"][n > 3 ? 0 : n] || "th");
 
@@ -66,7 +67,13 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
     mini(S, p);
     const mg = S.mg, k = JSON.stringify([S.screen, S.phase, S.k, S.paused, S.captain, endArmed, S.players.map(x => [x.id, x.name, x.char, x.on, x.tokens, x.tickets, x.items]), mg && [mg.id, mg.ready, mg.done, mg.duel], S.len, sent, S.full, sure]);
     if (k === key) return; key = k; if (wasPh !== S.phase) { wasPh = S.phase; deaf = Math.max(deaf, Date.now() + 250); } const now = S.k + S.phase; if (mine && S.phase === "turn" && turnKey !== now && !S.paused) { turnKey = now; buzz([80, 60, 80]); Fair.fx("ff-bell"); }
-    $("who").textContent = p ? p.name : me.name; const h = view(S, p, mine); clearInterval(spin); spin = null; $("game").innerHTML = `<div class="ff">${h}</div>`; if ($("die0")) dice(S);
+    if (S.phase === "mghow" && mg && mg.duel && p && !mg.who.includes(p.id) && !mg.duel.backs[p.id] && turnKey !== now && !S.paused) { turnKey = now; buzz([80, 60, 80]); Fair.fx("ff-bell"); } // time to pick a winner
+    $("who").textContent = p ? p.name : me.name; const h = view(S, p, mine); clearInterval(spin); spin = null; $("game").innerHTML = `<div class="ff">${h}</div>`; if ($("die0")) dice(S); if ($("clk")) { clock(); spin = setInterval(clock, 200); }
+  }
+  // Time left before a showdown starts. Anybody still to pick gets a tick and a buzz for each of the last five seconds.
+  function clock() {
+    const el = $("clk"), { S, me } = ctx; if (!el) return; const n = Math.max(0, Math.ceil((S.rem - (Date.now() - ctx.gotAt)) / 1000)); el.textContent = n; el.classList.toggle("low", n <= 5);
+    const now = S.k + "/" + n; if (n && n <= 5 && ticked !== now && !S.mg.who.includes(me.id)) { ticked = now; Fair.fx("tick"); buzz(40); }
   }
 
   /* ---------- the mini-game itself ---------- */
@@ -137,12 +144,13 @@ body.fair #leaveBtn{background:#fff6e0;border:3px solid #1d2a6b;color:#1d2a6b;fo
     if (g && ["mgpick", "duel"].includes(ph)) return watch(ph === "duel" ? (g.who.includes(p.id) ? "You're in a showdown!" : "Showdown!") : "Mini-game time!");
     if (ph === "mghow") {
       const inIt = g.who.includes(p.id), rules = `<div class="box">${icon(df)}<p class="hd">${esc(df.name)}</p>${df.how.map(t => `<p>${esc(t)}</p>`).join("")}</div>`;
-      if (inIt) return `${rules}<div class="sp"></div>${g.ready[p.id] ? "<p>Waiting for the others…</p>" : '<button type="button" class="go" data-act="ready" style="min-height:84px">I\'m ready</button>'}`;
-      if (g.duel) { const b = g.duel.backs[p.id]; return b ? watch(`You backed ${esc((by(b) || {}).name || "")}`, "3 tokens if they win.") : `<p class="hd">Who's going to win?</p><p>Guess right for 3 tokens.</p>${people(S, g.who.map(by).filter(Boolean), "back")}<div class="sp"></div>`; }
+      const clk = c => `<div class="clk ${c}" id="clk" role="timer"></div>`;
+      if (inIt) return `${rules}<div class="sp"></div>${g.duel ? clk("s") : ""}${g.ready[p.id] ? "<p>Waiting for the others…</p>" : '<button type="button" class="go" data-act="ready" style="min-height:84px">I\'m ready</button>'}`;
+      if (g.duel) { const b = g.duel.backs[p.id]; return b ? watch(`You backed ${esc((by(b) || {}).name || "")}`, "3 tokens if they win.") : `<p class="hd">Who's going to win?</p><p>Guess right for 3 tokens.</p><div class="sp"></div>${people(S, g.who.map(by).filter(Boolean), "back")}<div class="sp"></div>${clk("")}<p>Then we'll pick for you</p><div class="sp"></div>`; }
       return watch("Next one's yours", "You joined part-way through, so sit this one out.");
     }
     if (ph === "mg" && late === g.m && g.who.includes(p.id)) return watch("Back in a moment", "You're back in after this one.");
-    if (ph === "mg") { const inIt = g.who.includes(p.id), sc = play && play.score; return inIt ? mid(`<p class="hd xl">${g.done.includes(p.id) || (play && play.over) ? "All done!" : "Here we go!"}</p>`, face1(p, "happy"), sc != null && !df.noScore ? `<p class="hd">${sc} ${df.unit}</p>` : "", "<p>Waiting for the others…</p>") : watch("Watch the TV", "Who's going to win?"); }
+    if (ph === "mg") { const inIt = g.who.includes(p.id), sc = play && play.score; return inIt ? mid(`<p class="hd xl">${g.done.includes(p.id) || (play && play.over) ? "All done!" : "Here we go!"}</p>`, face1(p, "happy"), sc != null && !df.noScore ? `<p class="hd">${sc} ${df.unit}</p>` : "", "<p>Waiting for the others…</p>") : g.duel && by(g.duel.backs[p.id]) ? watch(`${(g.duel.luck || {})[p.id] ? "We picked" : "You backed"} ${esc(by(g.duel.backs[p.id]).name)}${(g.duel.luck || {})[p.id] ? " for you" : ""}`, "3 tokens if they win.") : watch("Watch the TV", "Who's going to win?"); }
     if (ph === "mgres" && d.off) return watch("Called off!", "3 tokens each, and on we go.");
     if (ph === "mgres" && d.at && d.at[p.id]) { const a = d.at[p.id]; return `<p class="hd xl">${a === 1 ? "You won!" : `You came ${ord(a)}`}</p>${face1(p, a === 1 ? "happy" : a > 2 ? "sad" : "idle")}<p class="hd">+${plural(d.won[p.id], "token")}</p>${purse(p)}${p.dice ? "<p>And a bonus dice on your next turn!</p>" : ""}<div class="sp"></div>${pause}`; }
     if (ph === "duelres" && g) { const inIt = g.who.includes(p.id), ok = (d.right || []).includes(p.id); return watch(inIt ? (!d.win ? "It's a draw!" : d.win === p.id ? "You won!" : "You lost!") : ok ? "Good guess!" : "Showdown over", ok ? "You backed the winner: 3 tokens." : "Watch the TV"); }
