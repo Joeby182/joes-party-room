@@ -8,6 +8,7 @@ const prefs = Object.assign({ len: "standard" }, store(PREF)), demo = Math.min(M
 const map = window.FairMap || window.RoughMap, B = FairBoard($("cv"), map), fx = Fair.fx, voice = Fair.voice;
 // ?follow=123456: a second TV in another house. It draws whatever the main TV sends and is in charge of nothing.
 const FOLLOW = PR.cleanTvCode(PR.params.get("follow")), WATCH = FOLLOW.length === 6;
+const W = FairWatch(); // what the phones are up to in a mini-game
 let room = null, G = null, shown = "", lastK = -1;
 const S = () => G.S, plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
@@ -25,7 +26,7 @@ function publish() {
 }
 const sync = () => { save(); draw(); publish(); };
 // For a second TV: the whole state, and what has just happened so it makes the same noises. Sent once everything in this go is done.
-let news = [], mirroring = false; function mirror(what, d) { if (WATCH || !room || !room.watching) return; if (what) news.push([what, d]); if (mirroring) return; mirroring = true; queueMicrotask(() => { mirroring = false; const ev = news; news = []; room.mirror(ev); }); }
+let news = [], mirroring = false; function mirror(what, d) { if (WATCH || !room || !room.watching) return; if (what) news.push([what, d]); if (mirroring) return; mirroring = true; queueMicrotask(() => { mirroring = false; const ev = news; news = []; const tp = W.unsent(); if (room.mirror(tp.length ? ev.concat([["tape", tp]]) : ev) !== false) W.sent(tp.length); }); }
 
 /* ================= phones ================= */
 const byId = id => S().players.find(p => p.id === id), cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 14) || "Player";
@@ -47,7 +48,7 @@ let soonT = 0; // live team games: pass on what the phones said, twice a second 
 function onPhone(m) {
   const s = S(); if (s.kicked.includes(m.id)) return publish(); const p = byId(m.id);
   if (p && m.t !== "bye" && m.t !== "drop" && !p.on) { p.on = true; if (["live", "act"].includes(m.t)) publish(); }
-  if (m.t === "live" || m.t === "act" || m.t === "tab" || m.t === "done") { const k = s.k; if (m.t === "live") { if (G.act(m.id, m) && !soonT) soonT = setTimeout(() => { soonT = 0; publish(); }, 400); return; } if (G.act(m.id, m) && s.k === k) sync(); else if (S().k !== k) sync(); return; }
+  if (m.t === "live" || m.t === "act" || m.t === "tab" || m.t === "done") { const k = s.k; if (m.t === "live") { if (m.tp && s.phase === "mg" && s.mg && s.mg.m === m.m && s.mg.who.includes(m.id)) W.feed(m.id, m.m, s.mg, m.tp, room && room.watching); if (G.act(m.id, m) && !soonT) soonT = setTimeout(() => { soonT = 0; publish(); }, 400); return; } if (G.act(m.id, m) && s.k === k) sync(); else if (S().k !== k) sync(); return; }
   if (m.t === "join") { if (p) { if (s.screen === "lobby") p.name = uniqueName(cleanName(m.name), p.id); } else if (s.screen !== "game" || !s.players.some(x => !x.on)) addPlayer(m); } // mid-game it may be somebody coming back on another phone, so their phone asks first
   else if (m.t === "new") { if (!p) addPlayer(m); }
   else if (m.t === "claim") { const c = byId(m.pid), bot = c && R.isBot(c.id), was = c && c.name; if (!c || (c.on && !bot) || p) return publish(); if (bot) c.name = uniqueName(cleanName(m.name), c.id); c.on = true; G.S = JSON.parse(JSON.stringify(s).split(JSON.stringify(c.id)).join(JSON.stringify(m.id))); toast(bot ? `${c.name} has taken over from ${was}` : `${c.name} is back`); }
@@ -131,7 +132,7 @@ function drawLobby() {
 }
 function drawCards() {
   const s = S(), c = G.cur(), mini = ["mgpick", "mghow", "mg", "mgres", "order", "round", "cash", "award"].includes(s.phase); if (s.phase === "intro") return set($("cards"), "");
-  $("cards").classList.toggle("many", s.order.length > 4); $("cards").classList.toggle("down", s.phase === "round"); const fitName = (t, n) => Math.min(1.2, (n > 4 ? 11.6 : 12.6) / t.length).toFixed(2); // a long name gets smaller, never cut off
+  $("cards").classList.toggle("many", s.order.length > 4); $("host").parentNode.classList.toggle("busy", s.phase === "mg" && !!G.def().tv); $("cards").classList.toggle("down", s.phase === "round" || (s.phase === "mg" && !!G.def().tv)); const fitName = (t, n) => Math.min(1.2, (n > 4 ? 11.6 : 12.6) / t.length).toFixed(2); // a long name gets smaller, never cut off
   set($("cards"), s.order.map(byId).filter(Boolean).map(p => { const r = rank(p); return `<div class="card pl${!mini && c === p ? " now" : ""}${p.on || R.isBot(p.id) ? "" : " off"}"><i style="--c:${PLACE[r] || "#5a6bb8"}">${r}</i>${chr(p.char, "idle")}<b style="font-size:${fitName(p.name, s.order.length)}rem">${esc(p.name)}</b><div class="n">${img("ticket", "Tickets")}<span>${p.tickets}</span>${img("token", "Tokens")}<span>${p.tokens}</span></div><div class="it">${p.items.map(k => img(R.ITEMS[k].pic, R.ITEMS[k].name)).join("")}${p.half ? '<small>Half price!</small>' : ""}</div></div>`; }).join(""));
 }
 const cap = (h, p) => `<div><h2>${h}</h2>${p ? `<br><p>${p}</p>` : ""}</div>`;
@@ -160,7 +161,7 @@ function how() {
 function rows(d, l) { return `<div class="res${l.length > 4 ? " many" : ""}">${l.map((r, i) => `<div class="r${r.one ? " one" : ""}" style="animation-delay:${.25 + (l.length - i) * .3}s"><span class="badge" style="--c:${PLACE[r.at] || "#5a6bb8"}">${r.lab || ord(r.at)}</span>${chr(r.p.char, r.one ? "happy" : "idle")}<b>${esc(r.p.name)}</b><em>${r.mid || ""}</em><span class="t">${r.end || ""}</span></div>`).join("")}</div>`; }
 function drawPanel() {
   const s = S(), d = s.d, el = $("panel"), g = s.mg, df = g && G.def(); let h = "", dim = true; const mg = $("mg"), on = ["mg", "mgres", "duelres"].includes(s.phase) && g; mg.classList.toggle("hide", !on);
-  if (on) { const bg = `url(art/bg-${{ kiosk: "fair", cab: "bigtop", table: "stallbg" }[df.bg] || df.bg || "fair"}.webp)`; if (mg.dataset.b !== bg) { mg.dataset.b = bg; mg.style.backgroundImage = bg; } if (s.phase === "mg") set(mg, `<div class="veil"></div><div class="row">${g.who.map(byId).filter(Boolean).map(p => `<div class="w" style="--c:${p.col}"><div class="sc" data-s="${esc(p.id)}"></div>${chr(p.char, "idle")}<div class="bx" data-r="${esc(p.id)}"><div class="st" data-t="${esc(p.id)}">${esc(p.name)}</div></div></div>`).join("")}</div>${df.group ? `<div class="pic">${icon(df)}</div>` : ""}`); else set(mg, '<div class="veil"></div>'); }
+  if (on) { const bg = `url(art/bg-${{ kiosk: "fair", cab: "bigtop", table: "stallbg" }[df.bg] || df.bg || "fair"}.webp)`; if (mg.dataset.b !== bg) { mg.dataset.b = bg; mg.style.backgroundImage = bg; } if (s.phase === "mg" && df.tv) set(mg, '<div class="veil"></div>' + W.html(g, df, byId, chr, esc, R.isBot)); else if (s.phase === "mg") set(mg, `<div class="veil"></div><div class="row">${g.who.map(byId).filter(Boolean).map(p => `<div class="w" style="--c:${p.col}"><div class="sc" data-s="${esc(p.id)}"></div>${chr(p.char, "idle")}<div class="bx" data-r="${esc(p.id)}"><div class="st" data-t="${esc(p.id)}">${esc(p.name)}</div></div></div>`).join("")}</div>${df.group ? `<div class="pic">${icon(df)}</div>` : ""}`); else set(mg, '<div class="veil"></div>'); }
   switch (s.phase) {
     case "order": h = `<div class="card"><div class="awn"></div><div class="in"><h2 style="margin-bottom:1rem">Here's the running order</h2><div class="line">${s.order.map(byId).filter(Boolean).map((p, i) => `<div class="w" style="animation:in .4s ${i * .45}s backwards"><span class="badge">${ord(i + 1)}</span>${chr(p.char, "happy")}<b>${esc(p.name)}</b></div>`).join("")}</div></div></div>`; break;
     case "round": dim = false; h = `<div class="big">${s.round === s.rounds ? "Last round!" : `Round ${s.round}`}<small>${d.double ? "Token spaces and litter bins count double" : `of ${s.rounds}`}</small></div>`; break;
@@ -177,8 +178,8 @@ function drawPanel() {
   if (s.phase === "mgpick" && lastK !== s.k) { const st = $("strip"), rem = parseFloat(getComputedStyle(document.documentElement).fontSize); st.style.transform = `translateX(${8 * rem}px)`; requestAnimationFrame(() => requestAnimationFrame(() => { st.style.transform = `translateX(${(14 - 12 * 5) * rem}px)`; })); for (let i = 0; i < 6; i++) setTimeout(() => fx("tick"), 180 + i * i * 85); const k = s.k; setTimeout(() => { if (S().k === k && $("won")) { $("won").style.visibility = ""; $("won").style.animation = "in .4s"; fx("fanfare"); } }, calm ? 0 : 3300); }
 }
 function liveScores() { // while a mini-game is on
-  const s = S(), g = s.mg, d = G.def(); if (s.phase !== "mg" || !g) return; const v = id => g.done[id] != null ? g.done[id] : g.live[id] != null ? g.live[id] : R.isBot(id) && !d.group ? Math.round((d.bot[0] + (d.bot[1] - d.bot[0]) * g.skill[id]) * Math.min(1, (s.total - s.rem) / Math.max(20000, d.secs * 1000 + 6000))) : 0, top = Math.max(1, ...g.who.map(v));
-  g.who.forEach(id => { const q = s => document.querySelector(`#mg [data-${s}="${CSS.escape(id)}"]`), n = v(id), sc = q("s"); if (!sc) return; const t = d.group ? "" : String(n); if (sc.textContent !== t) sc.textContent = t; q("r").style.height = 3.6 + (d.group ? 0 : Math.max(0, n / Math.max(top, d.bot ? d.bot[1] * .7 : 1)) * 12) + "rem"; const p = byId(id), fin = g.done[id] != null; q("t").classList.toggle("y", fin); q("t").textContent = p ? p.name + (fin ? " \u2713" : "") : ""; });
+  const s = S(), g = s.mg, d = G.def(); if (s.phase !== "mg" || !g) return; const v = id => W.score(id) != null ? W.score(id) : g.done[id] != null ? g.done[id] : g.live[id] != null ? g.live[id] : R.isBot(id) && !d.group ? Math.round((d.bot[0] + (d.bot[1] - d.bot[0]) * g.skill[id]) * Math.min(1, (s.total - s.rem) / Math.max(20000, d.secs * 1000 + 6000))) : 0, top = Math.max(1, ...g.who.map(v));
+  g.who.forEach(id => { const q = s => document.querySelector(`#mg [data-${s}="${CSS.escape(id)}"]`), n = v(id), sc = q("s"); if (!sc) return; const t = d.group ? "" : String(n); if (sc.textContent !== t) sc.textContent = t; if (q("r")) q("r").style.height = 3.6 + (d.group ? 0 : Math.max(0, n / Math.max(top, d.bot ? d.bot[1] * .7 : 1)) * 12) + "rem"; if (d.tv && !d.group) sc.closest(".win").classList.toggle("lead", n > 0 && n === Math.max(...g.who.map(v))); const p = byId(id), fin = g.done[id] != null; q("t").classList.toggle("y", fin); q("t").textContent = p ? p.name + (fin ? " \u2713" : "") : ""; });
 }
 function drawFinal() {
   const s = S(), l = G.rich(), w = s.winners, top = l.slice(0, 3), spot = [1, 0, 2].filter(i => top[i]), H = [14, 10.5, 8];
@@ -189,7 +190,7 @@ function drawFinal() {
 function draw() {
   const s = S(), scr = s.screen; if (shown !== scr) { shown = scr; B.clear();["lobby", "game", "final"].forEach(x => $(x).classList.toggle("on", x === scr)); fit(); if (scr === "final") confetti(140); if (scr !== "game") ["menuOv"].forEach(i => $(i).classList.remove("on")); }
   if (scr === "lobby") drawLobby(); else if (scr === "final") drawFinal(); else {
-    set($("rnd"), s.round > s.rounds ? "Closing time" : s.round && s.phase !== "intro" ? `Round ${s.round} of ${s.rounds}${G.final() ? "<small>Double tokens!</small>" : ""}` : ""); set($("cap"), ["mg"].includes(s.phase) ? cap(esc(G.def().name), s.mg.duel ? "Showdown! Eyes on your phones." : "Eyes on your phone!") : caption()); drawCards(); drawPanel(); liveScores();
+    set($("rnd"), s.round > s.rounds ? "Closing time" : s.round && s.phase !== "intro" ? `Round ${s.round} of ${s.rounds}${G.final() ? "<small>Double tokens!</small>" : ""}` : ""); set($("cap"), ["mg"].includes(s.phase) ? (G.def().tv ? h => cap(h).replace("<h2>", `<h2 style="white-space:nowrap;font-size:${Math.min(2.9, 38 / G.def().name.length).toFixed(2)}rem">`) : cap)(esc(G.def().name), s.mg.duel ? "Showdown! Eyes on your phones." : "Eyes on your phone!") : caption()); drawCards(); drawPanel(); liveScores();
   }
   if (s.k !== lastK || lastS !== scr) { lastK = s.k; lastS = scr; band(); }
   $("pauseOv").classList.toggle("on", !!s.paused && scr === "game" && !document.querySelector("#menuOv.on,#qrOv.on")); $("pauseTxt").textContent = WATCH ? "The main TV is paused." : s.paused === "nophones" ? "Every phone has gone. Wake one up to carry on." : s.paused === "back" ? "Your game is just as you left it." : "Back in a moment.";
@@ -204,10 +205,10 @@ function tick(now) {
   const dt = Math.min(250, now - lastT); lastT = now; const s = S(), k = s.k; if (s.screen !== "game" || s.paused) return dt;
   if (WATCH) { if (!live) return 0; s.rem = Math.max(0, s.rem - dt); if (now - capped > 250) { capped = now; if (["intro", "wheel", "item"].includes(s.phase)) set($("cap"), caption()); liveScores(); } return dt; }
   if (G.tick(dt)) { const q = S(); if (q.phase === "step" && q.k !== k) { draw(); } else sync(); } // phones don't need every step
-  else if (now - capped > 250) { capped = now; if (["intro", "wheel", "item"].includes(s.phase)) set($("cap"), caption()); liveScores(); if (s.phase === "mg" && now - scored > 1000) { scored = now; mirror(); } if (now - sent > 5000) { sent = now; save(); if (s.phase === "mghow") publish(); } }
+  else if (now - capped > 250) { capped = now; if (["intro", "wheel", "item"].includes(s.phase)) set($("cap"), caption()); liveScores(); if (s.phase === "mg" && now - scored > (W.unsent().length ? 500 : 1000)) { scored = now; mirror(); } if (now - sent > 5000) { sent = now; save(); if (s.phase === "mghow") publish(); } }
   return dt;
 }
-function frame(now) { requestAnimationFrame(frame); const dt = tick(now); const s = S(); if (s.screen === "game" && ["mg", "mgres", "duelres"].includes(s.phase)) return B.clear(); B.frame(s, s.rem, s.paused ? 0 : Math.min(.06, dt / 1000)); }
+function frame(now) { requestAnimationFrame(frame); const dt = tick(now); const s = S(); W.frame(now, s.screen === "game" && s.phase === "mg" && s.mg, s.paused); if (s.screen === "game" && ["mg", "mgres", "duelres"].includes(s.phase)) return B.clear(); B.frame(s, s.rem, s.paused ? 0 : Math.min(.06, dt / 1000)); }
 setInterval(() => { if (document.hidden && performance.now() - lastT > 200) tick(performance.now()); }, 250);
 
 /* ================= TV buttons ================= */
@@ -248,7 +249,7 @@ function followed(d, late = 0) { // late: ms since this should have shown
   else if (s.screen === "game" && !s.paused) s.rem = Math.max(0, s.rem + Math.min(250, performance.now() - lastT) - late); // the next tick takes off the time since the last one
   G.S = s; if (!was || was.gid !== s.gid) { lastK = -1; B.cut(); }
   const code = PR.cleanCode(d.room); if (!room || room.code !== code) { room = { code, qr(el) { el.innerHTML = PR.qrSVG(PR.joinLink(code, d.b | 0)); } }; drawJoin(); }
-  live = true; if (started) (d.ev || []).forEach(([what, x]) => { if (what === "wipe") wipe(() => {}); else if (what === "toast") toast(x.t); else heard(what, x || {}); }); draw();
+  live = true; (d.ev || []).forEach(([what, x]) => { if (!started && what !== "tape") return; if (what === "tape") x.forEach(([id, m, tp]) => S().mg && W.feed(id, m, S().mg, tp)); else if (what === "wipe") wipe(() => {}); else if (what === "toast") toast(x.t); else heard(what, x || {}); }); draw();
 }
 function followStatus(s) { trouble = s; live = s === "on"; setNet(live ? "on" : "wait", live ? "Following the main TV" : "Not connected"); drawFollow(); if (!live) Fair.music(null); else band(); }
 function drawFollow() { const ok = live && started, t = TROUBLE[trouble]; $("fTitle").textContent = t ? t[0] : "You're in!"; $("fTxt").textContent = t ? t[1] : "This screen now follows the main TV. Join in on your own phones, with the QR code or room code."; $("fGo").classList.toggle("hide", !!t); $("fLeave").classList.toggle("hide", !t); const was = $("followOv").classList.contains("on"); $("followOv").classList.toggle("on", !ok); if (!ok) TVNav.autofocus($("followOv")); else if (was) TVNav.autofocus($(S().screen === "game" ? "host" : S().screen)); }
@@ -263,7 +264,7 @@ else if (old) save(); // a finished game is done with
 soundLabel(); draw(); fit();
 if (WATCH) { document.body.classList.add("follow"); drawFollow(); PR.follow({ code: FOLLOW, onData: followed, onStatus: followStatus }); }
 else if (demo) { for (let i = 0; i < demo; i++) onPhone({ t: "join", id: "bot-" + i, name: ["Barry", "Sheila", "Trev", "Maureen", "Kev", "Doris"][i] }); G.start(PR.params.get("len") || "short"); draw(); }
-else { room = PR.host({ key: PR.params.get("solo") ? "funfair-solo" : "funfair", onMessage: onPhone, peek: S, onStatus: setNet, mirror: () => ({ game: "funfair", S: S() }), onWatch: n => { drawTv(); if (S().screen === "lobby" && n) toast("Second TV connected"); }, onReady: () => { drawJoin(); publish(); } }); drawJoin(); TVNav.autofocus(); }
+else { room = PR.host({ key: PR.params.get("solo") ? "funfair-solo" : "funfair", onMessage: onPhone, peek: S, onStatus: setNet, mirror: () => ({ game: "funfair", S: S() }), onWatch: n => { W.again(); drawTv(); if (S().screen === "lobby" && n) toast("Second TV connected"); }, onReady: () => { drawJoin(); publish(); } }); drawJoin(); TVNav.autofocus(); }
 if (old && S() === old && old.screen === "game") PRResume.ask({ where: old.round ? `round ${old.round} of ${old.rounds}` : "", who: old.players.map(p => p.name), at: old.at,
   look: { bg: "#2f8df5", card: "#fff6e0", ink: "#1d2a6b", go: "#e2342d", goInk: "#fff", font: '"Baloo 2",system-ui,sans-serif' },
   watch: () => [S().gid, S().screen, S().phase, S().paused],
@@ -272,5 +273,5 @@ requestAnimationFrame(frame);
 // solo.html: the TV and a phone together on one phone, with pretend players.
 const soloPage = +PR.params.get("solo") || 0; if (soloPage) { document.body.classList.add("solo"); if (R.LENGTHS[PR.params.get("len")]) S().len = PR.params.get("len"); if (S().screen !== "lobby" || S().players.length) { G.S = lobby(); S().len = PR.params.get("len") || "short"; draw(); } }
 function solo(n) { ["Barry", "Sheila", "Trev", "Maureen", "Kev"].slice(0, n).forEach((name, i) => addPlayer({ id: "bot-" + i, name })); fixCaptain(); sync(); }
-window.__fair = { solo, join: onPhone, sync: draw, get S() { return S(); }, get G() { return G; }, command, B }; // for tests
+window.__fair = { solo, join: onPhone, sync: draw, get S() { return S(); }, get G() { return G; }, command, B, W }; // for tests
 }

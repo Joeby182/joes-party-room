@@ -66,7 +66,7 @@
 
   /* ---------- 19. Human Cannonball: angle, then power ---------- */
   Fair.add({
-    id: "cannon", name: "Human Cannonball", skill: "aim", icon: "barrel", bg: "sky", secs: 0, unit: "points", duel: true, bot: [90, 330], music: "ff-march", poses: ["fly"],
+    id: "cannon", tv: true, name: "Human Cannonball", skill: "aim", icon: "barrel", bg: "sky", secs: 0, unit: "points", duel: true, bot: [90, 330], music: "ff-march", poses: ["fly"],
     how: ["Drag up and down to aim the cannon.", "Hold Fire to build power, then let go. Land in the pool! Four shots."], art: ["barrel", "carriage", "paddling", "tent_blue", "cone"],
     make(g) {
       // Distances are in metres, SC pixels each, measured from the cannon's axle. ALONG is how far down the barrel things sit, in pixels.
@@ -134,7 +134,7 @@
 
   /* ---------- 20. Tug of War: heave on the beat ---------- */
   Fair.add({
-    id: "tug", most: 50, name: "Tug of War", live: true, skill: "rhythm", icon: "c-rat-pull", bg: "fair", secs: 0, unit: "points", group: true, fits: [2, 6], team: true, music: "ff-march", poses: ["pull"],
+    id: "tug", tv: true, most: 50, name: "Tug of War", live: true, skill: "rhythm", icon: "c-rat-pull", bg: "fair", secs: 0, unit: "points", group: true, fits: [2, 6], team: true, music: "ff-march", poses: ["pull"],
     how: ["Tap left and right in turn, as the ball swings to each side.", "Steady rhythm beats mad tapping!"], art: ["woodball", "c-rat-pull"],
     make(g) {
       // Two teams, drawn for the whole room by seat; an odd one out gets a pretend helper. The rope follows how hard each side has pulled so far.
@@ -152,6 +152,14 @@
       return {
         tap(id) { press(id === "R" ? 1 : -1); }, down(p) { press(p.x > 195 ? 1 : -1); },
         step(dt) { lean = Math.max(0, lean - dt * 3.5); st = Math.max(0, st - dt); beat = Math.max(0, beat - dt * 5); if (over) return; const was = Math.floor((ph + Math.PI / 2) / Math.PI); ph += dt * rate() * Math.PI; if (Math.floor((ph + Math.PI / 2) / Math.PI) !== was) { beat = 1; g.note(was % 2 ? 98 : 131, .12, { type: "square", vol: .07 }); } g.clock(LEN - g.t, LEN); if (g.t - told > .5) { told = g.t; g.share(Math.round(good * 10) / 10); } rope += (lead(pulled) - rope) * Math.min(1, dt * 2.2); g.score = Math.round(50 + rope * 50); if (g.t >= LEN) count(); },
+        // On the TV: the whole rope, with everybody's name.
+        watch(c) {
+          const { l, r } = g.watch, y = 590, big = ours.length > 2, room = (r - l) / 2, gap = Math.min(ours.length > 1 ? 215 : 0, (room - 300) / Math.max(1, ours.length - 1)), h = Math.min(330, big ? gap * 1.7 : 330), o = -rope * Math.min(150, room - 165 - gap * (ours.length - 1) - 75), L = .1 + Math.max(0, Math.sin(ph * 2)) * .08, end = over && g.scores, team = T => T.filter(s => s >= 0).map(s => man(s).name), list = T => team(T).join(", ").replace(/, ([^,]*)$/, " and $1");
+          c.strokeStyle = "#fff"; c.lineWidth = 10; c.setLineDash([18, 14]); c.beginPath(); c.moveTo(195, y - 60); c.lineTo(195, y + 70); c.stroke(); c.setLineDash([]); c.lineCap = "round";
+          [[17, "#7a4e22"], [11, "#d9ab63"]].forEach(([w, col]) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(l - 20, y - 62); c.lineTo(r + 20, y - 62); c.stroke(); }); c.fillStyle = g.RED; c.strokeStyle = g.INK; c.lineWidth = 5; c.beginPath(); c.moveTo(195 + o - 26, y - 62); c.lineTo(195 + o + 26, y - 62); c.lineTo(195 + o, y + 8); c.closePath(); c.stroke(); c.fill();
+          [[ours, -1], [theirs, 1]].forEach(([T, d]) => T.map((s, i) => [s, 195 + d * 165 + d * i * gap + o]).reverse().forEach(([s, x]) => { const won = d < 0 ? rope > 0 : rope < 0; g.who(man(s).char, end ? (won ? "happy" : rope ? "sad" : "idle") : "pull", x, y + 48, h, { r: end ? 0 : d * L, fx: d < 0, key: "t" + s }); g.flag(man(s), x, y + 62, { w: Math.min(180, gap || 180) }); }));
+          const up = rope > 0 ? ours : theirs; g.text(end ? (rope ? `${list(up)} ${team(up).length > 1 ? "win" : "wins"}!` : "Dead level!") : g.t < 2 ? "Heave!" : Math.abs(rope) < .06 ? "Neck and neck!" : `${list(up)} ${team(up).length > 1 ? "are" : "is"} winning!`, 195, 100, 40, { max: r - l - 60, col: end && rope ? g.GOLD : "#fff" });
+        },
         draw(c) {
           const y = Math.min(g.by(590), g.H - 226), o = -rope * 105, L0 = ours.length; c.strokeStyle = "#fff"; c.lineWidth = 6; c.setLineDash([12, 10]); c.beginPath(); c.moveTo(195, y - 30); c.lineTo(195, y + 44); c.stroke(); c.setLineDash([]); g.shadow(195, y + 26, 190, .15);
           // you pull to the left, they pull to the right

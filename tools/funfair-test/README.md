@@ -9,5 +9,8 @@
 - `node whole.js <people> [pretend] [length] [chaos]`: a whole game between the TV page and real phone pages; see its first lines.
 - `node cut.js [seconds] [phone]`: a link goes silent, as on weak Wi-Fi: how long until it's back, and was the tap heard?
 - `node second.js [unevenness] [seconds]`: how evenly people walk on a second TV over an uneven link.
+- `node watch-tv.js <game> <people> [pretend] [cut] [second]`: a mini-game on real phone pages, with the TV showing it live: does the TV's copy end the same as the phones? `SHOTS=dir` saves pictures.
+- `node tape.js <ids|all>`: does a solo game played back from its recording come out the same? Try this before marking a game `tv: true`.
+- `node relay.js [port]`: a small relay on this machine for the tests that need one (`npm i aedes ws`).
 - `drivers.js` holds the pretend person for each game. It reads what is drawn on screen, so a big layout change can break it. `CREW=3` to 6 changes how many are playing.
 Playwright must be available to `require`.
