@@ -171,7 +171,28 @@ const LEDGER = {
   nightcap: ["Nightcap. One of these is poisoned. Possibly all of them."], "ring-finger": ["Ring Finger. Pull gently. He can't feel it, but I can."], stitch: ["Stitch Him Up. Neatly, please. It's an open coffin."],
   mgres: ["Seals, for the winner.", "I've seen worse. Not often."], ten: ["Ten seconds."], pause: ["We shall wait."],
 };
+// How to play: one picture (art/how-0 and so on) and one line each. Only ever shown when somebody asks for it.
+const HOWTO = [
+  "Good evening. Mortimer Blackthorn is dead, and one of you killed him.",
+  "Stay until dawn and you may inherit. Whoever has the most money in the morning wins.",
+  "You each start with three wax seals, worth three thousand pounds apiece. Win more. Try not to lose any.",
+  "Your phone holds your dirty secret, and tells you if you are the killer. Pick one of three wishes, and make it come true by dawn.",
+  "Every hour, I roll the die. That is how many doors you may go through.",
+  "Bright rooms hold a prize now. Faint ones will hold the next. Choose yours in secret.",
+  "Alone, you keep the lot. In company, you have forty-five seconds to talk. Out loud. Promise whatever you like.",
+  "Then choose in secret. Share, and you split it. Steal, and you take everything. But if two of you steal, nobody gets a thing.",
+  "Or snoop. Give up the prize, and learn somebody's dirty secret.",
+  "Now you can blackmail them. They may pay, or refuse and be exposed, or guess that it was you. If they guess right, you pay them.",
+  "Every clue names a few people, and one of them is the killer. But beware. One clue may be the killer's own invention.",
+  "Now and then we play a little game, for more wax seals. I shall show you how each one works first.",
+  "When the lights go out, everybody picks a name. Then hold your breath, and keep your finger on the light. A steady hand may save your life.",
+  "If somebody is attacked, I hold an inquest. Anybody who was close enough to do it must explain themselves.",
+  "The dead play on. A ghost can go anywhere, and takes half of whatever its victim makes.",
+  "At dawn, name the killer. If they get the most votes, they are cut out of the will, and you are paid for being right.",
+  "Then I read the will. Cash, seals, heirlooms and wishes. The richest of you wins, breathing or otherwise.",
+  "Never show anybody your phone. Lie as much as you like. Shall we begin?",
+];
 const plain = t => t.replace(/\[[^\]]*\]\s*/g, "").replace(/'/g, "’").trim();
-const api = { LINES, LEDGER, plain };
+const api = { LINES, LEDGER, HOWTO, plain };
 root.WillLines = api;
 })(typeof window === "undefined" ? module.exports : window);

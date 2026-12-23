@@ -23,7 +23,7 @@
     <p class="net"><span class="dot wait" id="netDot"></span> <span id="netTxt">Connecting…</span></p>
   </section>
   <section class="cast"><div id="seats"></div></section>
-  <section class="setup"><div id="lens"></div><div class="startrow"><p id="startNote"></p><button type="button" id="startBtn" class="go" data-tvfirst>Begin the night</button></div></section>
+  <section class="setup"><div id="lens"></div><div class="startrow"><p id="startNote"></p><button type="button" id="howBtn">How to play</button><button type="button" id="startBtn" class="go" data-tvfirst>Begin the night</button></div></section>
   <nav class="links"><a class="btn" href="../../">All games</a><button type="button" id="lSound">Sound: on</button><button type="button" id="tvBtn">Second TV</button><button type="button" id="newRoomBtn">New room code</button></nav>
 </div>
 
@@ -45,6 +45,8 @@
 <div class="ov" id="tvOv"><div class="box"><h2>Second TV</h2><div id="tvPick"><p>For another house that’s playing too. You’ll need a video call running as well, so everybody can hear the lying.</p><div class="btns"><button type="button" class="go" id="tvMake" data-tvfirst>This is the main TV</button><a class="btn" id="tvLink" href="../../tv/">This is the second TV</a><button type="button" id="tvX">Close</button></div></div>
   <div id="tvShow" class="hide"><p>On the other TV, open <b id="tvUrl"></b> and type</p><div id="tvCode"></div><p id="tvNote"></p><button type="button" class="go" id="tvClose" data-tvfirst>Done</button></div></div></div>
 <div class="ov" id="followOv"><div class="box"><h2 id="fTitle">Finding the main TV…</h2><p id="fTxt"></p><div class="btns"><button type="button" class="go" id="fGo" data-tvfirst>Start watching</button><a class="btn" id="fLeave" href="../../tv/">Try another code</a></div></div></div>
+<div id="how" class="ov"><div class="pics"></div><div class="cap"><p></p><div class="btns"><span id="howN"></span><button type="button" id="howBack">Back</button><button type="button" id="howPause">Pause</button><button type="button" id="howNext" class="go" data-tvfirst>Next</button><button type="button" id="howStop">Close</button></div></div></div>
+<div id="line" aria-live="polite"></div>
 <div id="toast" role="status"></div>
 
 <script src="../../live/mqtt.min.js"></script>
@@ -60,6 +62,9 @@
 <script src="minis/nightcap.js"></script>
 <script src="minis/ring-finger.js"></script>
 <script src="minis/stitch.js"></script>
+<script src="lines.js"></script>
+<script src="snd/list.js"></script>
+<script src="sound.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

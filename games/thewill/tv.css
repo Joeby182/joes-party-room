@@ -64,14 +64,16 @@ button:focus-visible,a:focus-visible{outline:.25rem solid var(--gold);outline-of
 #cap>div{display:inline-block;background:linear-gradient(90deg,transparent,rgba(10,6,4,.88) 12%,rgba(10,6,4,.88) 88%,transparent);padding:.3rem 3.4rem .45rem;animation:fade .4s}
 #cap h2{font-size:2.5rem;color:#fff3dc}#cap p{font-size:1.35rem;color:var(--soft);line-height:1.2}
 #cap .clk{font:400 2.1rem/1 var(--head);color:var(--gold);margin-left:.8rem}#cap .clk.low{color:#ff6b55}
-#side{width:11rem;display:flex;flex-direction:column;align-items:flex-end;gap:.4rem}.host{display:flex;gap:.35rem}.host button{width:2.7rem;height:2.7rem;min-height:0;padding:0;font-size:1rem;background:rgba(32,19,11,.9)}
+#side{width:11rem;margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:.4rem}.host{display:flex;gap:.35rem}.host button{width:2.7rem;height:2.7rem;min-height:0;padding:0;font-size:1rem;background:rgba(32,19,11,.9)}
 .corner{display:flex;align-items:center;gap:.5rem;font-size:.9rem;line-height:1;color:var(--soft)}.corner .qr{width:4.2rem;height:4.2rem;padding:.22rem}.corner b{display:block;font:400 1.3rem/1.1 var(--sc);color:var(--gold);letter-spacing:.06em}
 #cards{position:absolute;left:1rem;right:1rem;bottom:.6rem;height:5.1rem;display:flex;gap:.55rem;justify-content:center;z-index:5}
 .pl{flex:1 1 0;max-width:13rem;display:flex;gap:.5rem;align-items:center;background:rgba(27,16,10,.94);border:.1rem solid #6d4d2a;border-radius:.4rem;padding:.3rem .5rem .3rem .3rem;position:relative;transition:opacity .4s}
 .pl .pic{width:3.9rem;height:4.3rem;border-radius:.25rem;background-position:center}.pl>div{flex:1;overflow:hidden}
 .pl b{display:block;font:400 1.35rem/1.05 var(--head);color:#fff3dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl .w{display:flex;align-items:center;flex-wrap:wrap;gap:.1rem;font-size:1.02rem;line-height:1.1;margin-top:.15rem}.pl small{display:block;color:var(--soft);font-size:.95rem;line-height:1.1;white-space:nowrap}
 .pl.dead{border-color:#6f99a8;background:rgba(18,28,34,.94)}.pl.off{opacity:.55}.pl .ok{position:absolute;right:-.3rem;top:-.55rem;background:#7fb069;color:#10200a;border-radius:50%;width:1.5rem;height:1.5rem;text-align:center;font:800 1rem/1.5rem "Alegreya Sans"}
-#cards.many .pl .pic{width:2.9rem;height:3.7rem}#cards.many .pl b{font-size:1.15rem}#cards.many .pl{padding-right:.25rem;gap:.35rem}
+/* seven or eight: the name goes across the top, with the face and the seals under it */
+#cards.many .pl{display:grid;grid-template-columns:2.7rem 1fr;grid-template-rows:1.5rem 1fr;gap:.1rem .4rem;padding:.2rem .35rem .25rem;align-items:center}#cards.many .pl>div{display:contents}#cards.many .pl b{grid-area:1/1/2/3;text-align:center}#cards.many .pl .pic{grid-area:2/1/4/2;width:2.7rem;height:2.9rem}#cards.many .pl .w{grid-area:2/2/3/3;margin:0;font-size:.95rem}#cards.many .pl small{grid-area:3/2/4/3;font-size:.85rem;overflow:hidden;text-overflow:clip}
+#cards.many .pl .w>.wax:nth-child(n+7){display:none}
 
 /* in front of the house */
 #panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:5.4rem 2rem 6.4rem;z-index:4}
@@ -111,7 +113,7 @@ table.wl{border-spacing:0 .35rem;font-size:1.45rem;line-height:1.15;margin-top:.
 .btns{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin-top:.8rem}#mPlayers{display:grid;grid-template-columns:1fr 1fr;gap:.4rem .9rem;width:100%}.prow{display:flex;align-items:center;gap:.6rem;font-size:1.2rem;text-align:left}.prow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prow button{min-height:2.3rem;font-size:1rem;padding:.2rem .7rem}
 #tvCode{font:400 5rem/1.1 var(--sc);color:var(--gold);letter-spacing:.08em}#tvShow,#tvPick{display:grid;gap:.8rem;justify-items:center}
 #toast{position:fixed;left:50%;bottom:7rem;transform:translate(-50%,2rem);background:#22150d;border:.1rem solid var(--gold);border-radius:.4rem;padding:.5rem 1.3rem;font-size:1.3rem;opacity:0;transition:.3s;z-index:30;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
-body.follow #hPause,body.follow #hNext,body.follow .seat .x,body.follow #newRoomBtn,body.follow #tvBtn,body.follow #startBtn,body.follow #mPlayers,body.follow #mEnd,body.follow #mTv,body.follow #mQuit,body.follow #againBtn,body.follow #lobbyBtn,body.follow #pGo{display:none!important}
+body.follow #how .btns,body.follow #howBtn,body.follow #hPause,body.follow #hNext,body.follow .seat .x,body.follow #newRoomBtn,body.follow #tvBtn,body.follow #startBtn,body.follow #mPlayers,body.follow #mEnd,body.follow #mTv,body.follow #mQuit,body.follow #againBtn,body.follow #lobbyBtn,body.follow #pGo{display:none!important}
 
 /* the end */
 #fin{position:absolute;inset:1.2rem 2rem 5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem}#fin h2{font-size:4.6rem;color:var(--gold);text-shadow:0 .2rem 1.4rem #000}#fin .top{display:flex;gap:2rem;align-items:center}#fin .top .pic{width:15rem;height:18.5rem;border-radius:.3rem;box-shadow:0 0 3rem #000}
@@ -119,3 +121,10 @@ body.follow #hPause,body.follow #hNext,body.follow .seat .x,body.follow #newRoom
 
 /* a mini-game has the whole screen: only the buttons stay */
 #game.mini #cards,#game.mini #when,#game.mini .corner,#game.mini #cap,#game.mini #house{display:none}
+
+/* what somebody has just said out loud */
+#line{position:fixed;left:50%;bottom:6.6rem;transform:translate(-50%,1rem);display:flex;align-items:center;gap:.9rem;max-width:46rem;background:rgba(20,12,8,.95);border:.12rem solid var(--gold);border-radius:3rem;padding:.35rem 1.7rem .35rem .4rem;font:italic 400 1.75rem/1.15 var(--head);color:#fff3dc;opacity:0;transition:opacity .25s,transform .25s;z-index:9;pointer-events:none;box-shadow:0 .4rem 1.6rem #000}#line.on{opacity:1;transform:translate(-50%,0)}#line.dead{border-color:var(--ice);color:#dcf0f7}#line i{width:3.6rem;height:3.6rem;border-radius:50%;background:#120c09 center/cover;flex:none}
+
+/* how to play */
+#how{padding:0;background:#080504}#how .pics{position:absolute;inset:0}#how .now{position:absolute;inset:0;background:center 0/cover no-repeat;animation:fade .7s,drift 14s linear forwards;transform-origin:50% 35%}@keyframes drift{to{transform:scale(1.05)}}
+#how .cap{position:absolute;left:0;right:0;bottom:0;padding:5rem 3rem 1.1rem;background:linear-gradient(transparent,rgba(8,5,4,.94) 34%);text-align:center}#how .cap p{font:400 2.5rem/1.2 var(--head);color:#fff3dc;max-width:56rem;margin:0 auto;min-height:6rem;display:grid;place-content:center;text-shadow:0 .1rem .5rem #000}#how .cap p span{animation:in .6s .2s backwards}#how .btns{align-items:center;margin-top:.5rem}#how .btns button{min-width:7rem;font-size:1.2rem;padding:.4rem 1rem;min-height:2.7rem}#howN{color:var(--soft);font-size:1.15rem;min-width:6rem}

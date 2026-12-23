@@ -14,7 +14,7 @@ def people():
     sheet = Image.new('RGB', (1600, 200))
     for i, (n, (x, y, r)) in enumerate(FACE.items()):
         v = n == 'vivienne'
-        save(op('viv_dead' if v else 'dead_' + n).resize((800, 1000), L), 'd-' + n)
+        save(op('viv_dead' if v else 'dead_' + n).resize((800, 1000), L), 'dead-' + n)
         save(op('hurt_' + n).resize((640, 800), L), 'h-' + n)
         g = op('viv_ghost' if v else 'ghost_' + n)
         # Pull the clothes towards the same cold blue, so every ghost belongs to one family.
@@ -77,5 +77,8 @@ def flesh():
     # Only the wound keeps its full strength: the skin round it melts into whatever is underneath.
     rd = np.clip((a[..., 0] / np.maximum(a[..., 1], 1) - 1.35) / .35, 0, 1); rd = np.asarray(Image.fromarray((rd * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(2))).astype(np.float32) / 255; al = np.maximum(rd, .75) * np.clip((1 - y) / .5, 0, 1)[:, None]; save(Image.fromarray(np.dstack([a, al * 255]).astype(np.uint8), 'RGBA'), 'wound', 88)
 
+def how():
+    for i in range(18): save(op(f'how-{i}').resize((1280, 720), L), f'how-{i}', 78)
+
 if __name__ == '__main__':
-    for f in (sys.argv[2:] or ['people', 'things', 'glasses', 'hand', 'flesh']): globals()[f]()
+    for f in (sys.argv[2:] or ['people', 'things', 'glasses', 'hand', 'flesh', 'how']): globals()[f]()
