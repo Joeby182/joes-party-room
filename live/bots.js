@@ -11,7 +11,7 @@ window.PRBots = (function () {
   const NAMES = ['Barry Bot', 'Sheila Bot', 'Trevor Bot', 'Maureen Bot', 'Kev Bot', 'Doris Bot', 'Nigel Bot'];
   const COUNTS = [1, 2, 3, 5, 7];
   // What each game keeps about questions it has already asked.
-  const USED = ['quiznight-used-v1', 'minds.used', 'sayowt.used', 'ci.used', 'light.used', 'moreless.used', 'funfair.used'];
+  const USED = ['quiznight-used-v1', 'minds.used', 'sayowt.used', 'ci.used', 'light.used', 'moreless.used'];
 
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const chance = p => Math.random() < p;
@@ -112,8 +112,7 @@ window.PRBots = (function () {
         });
         if (S.phase === 'decide' && p.st === 'in' && !S.dec[b.id]) act('d' + S.qn, 3, 9, () => ({ t: 'dec', n: S.qn, d: pick(['take', 'play']) }));
       }
-    },
-    funfair: { play() {} } // games/funfair/rules.js makes every choice for a pretend player itself
+    }
   };
 
   /* ---------- things they say ---------- */
