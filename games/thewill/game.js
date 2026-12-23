@@ -144,7 +144,7 @@ const say = (h, p, clk) => `<div><h2>${h}${clk ? '<span class="clk" id="clk"></s
 function caption() {
   const d = V.d, doors = d.doors === 9 ? "Go to any room you like" : `Move up to ${plural(d.doors, "door")}`;
   switch (V.phase) {
-    case "card": return say("Look at your phones", "Find out who you are, and pick your wish. Keep your screen to yourself.", 1); case "where": return say("Where are you going?", `${doors}. Choose in secret on your phone.`, 1); case "move": return say("Everybody creeps through the dark");
+    case "card": return say("Look at your phones", "Find out who you are, and pick your wish. Keep your screen to yourself.", 1); case "where": return say("Where are you going?", `${doors}. Choose in secret on your phone.`, 1); case "move": return say("Off they creep");
     case "talk": return say("Talk", "Out loud. Promise whatever you like. Then you choose."); case "choose": return say("Share, steal or snoop?", "Choose in secret on your phone.", 1); case "took": return "";
     case "post": return say("The post is going", "Know something nasty? You can send one letter.", 1); case "reply": return say("The post has come", "Check your phone, and keep a straight face.", 1); case "inquest": return say("The inquest", `${nm(d.who)} speaks first. Then the suspects explain themselves.`); case "accuse": return say("Last accusations", "It’s nearly dawn. Point the finger, or plead your innocence."); case "vote": return say("Who killed Mortimer?", "Vote in secret. Ghosts vote too.", 1);
   } return "";
@@ -155,7 +155,7 @@ const ledger = p => `<div class="lines"><span class="pic" style="${port("ledger"
 function panel() {
   const d = V.d, all = V.players.map(p => p.id);
   switch (V.phase) {
-    case "intro": { const i = Math.min(2, Math.floor((1 - V.rem / V.total) * 3)); return ledger(`<small>Miss Ledger, solicitor</small>${esc(WillLines.plain(WillLines.LEDGER.intro[i]))}`); }
+    case "intro": { const i = Math.max(0, Math.min(2, Math.floor((1 - V.rem / V.total) * 3) || 0)); return ledger(`<small>Miss Ledger, solicitor</small>${esc(WillLines.plain(WillLines.LEDGER.intro[i]))}`); }
     case "hour": return `<div class="big">${T.L.hour[V.clock]}<small>${V.hour === V.hours ? "The last hour before dawn" : `Hour ${V.hour} of ${V.hours}`}</small></div>`;
     case "die": { const n = d.doors, f = [n, 2, n === 1 ? 3 : 1, 9, 3, 2]; return `<div class="dieBox"><div class="dice"><div class="cube">${f.map(v => v === 9 ? '<i class="any">Any<br>room</i>' : `<i>${v}</i>`).join("")}</div></div><p>${n === 9 ? "Any room you like" : plural(n, "door")}</p></div>`; }
     case "told": return d.named ? `<div class="sheet">${`<h2>${nm(d.who)} knew who sent it</h2><p>It was <b>${nm(d.by)}</b>, who now has to hand over ${T.gbp(d.n)}.</p>`}</div>` : `<div class="lines"><span class="pic" style="${portOf(d.who)}"></span><p><small>${d.wrong ? `${nm(d.who)} blamed ${nm(d.wrong)}. Wrong.` : `${nm(d.who)} wouldn’t pay.`} So here is the secret:</small><i>“${esc(T.PEOPLE[P(d.who).char].secrets[d.s])}”</i><br><small style="margin-top:.8rem">One wax seal lost.</small></p></div>`;
@@ -221,7 +221,8 @@ function tick(now) {
   if (now - capped > 200) { capped = now; if (["intro", "unmask"].includes(V.phase)) drawPanel(); clock(); candle(); }
 }
 let late = false;
-function frame(now) { requestAnimationFrame(frame); tick(now); paintMini(now); }
+let framed = 0; $("lSpeed").onclick = () => WillSpeed.show(); $("mSpeed").onclick = () => { WillSpeed.show(); closeMenu(); };
+function frame(now) { requestAnimationFrame(frame); if (V) WillSpeed.tick(now - framed, V.screen === "lobby" ? V.how ? "How to play" : "Start page" : ["mg", "mghow"].includes(V.phase) ? "Mini-games" : "House"); framed = now; tick(now); paintMini(now); }
 setInterval(() => { if (document.hidden && performance.now() - lastT > 200) tick(performance.now()); }, 250);
 
 /* ================= TV buttons ================= */
