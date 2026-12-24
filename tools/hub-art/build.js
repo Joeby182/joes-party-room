@@ -19,6 +19,16 @@ const W = 1600, H = 1000, CW = 2060, CH = 1120; // the cast picture is wider, an
 const PICTURES = {
   /* A big game gets a wide billboard (feature: true on its shelf). The left third is kept dark for the words and the right
      1350 is what a phone shows. Its name is a separate see-through picture, so it can move about. */
+  "knife": {
+    size: [2080, 900, 1760, 762],
+    draw: () => `<div class="fill" style="background:#120907"></div>
+      <div style="position:absolute;right:0;top:0;width:1600px;height:900px;background:url(../gallowsend/art/k-ivy.webp) center/cover"></div>
+      <div class="fill" style="background:linear-gradient(90deg,#120907 480px,rgba(18,9,7,.75) 700px,rgba(18,9,7,0) 1000px)"></div>`
+  },
+  "knife-logo": {
+    page: "knife", size: [1000, 350, 800, 280], clear: true,
+    draw: () => `<div style="position:absolute;left:14px;top:0;font:400 112px/130px 'IM Fell English',serif;color:#f3e3c3;white-space:nowrap">Who’s Got</div><div style="position:absolute;left:14px;top:116px;font:400 178px/205px 'IM Fell English',serif;color:#e8362c;white-space:nowrap">the Knife?</div>`
+  },
   "donkey-derby": {
     draw: () => {
       const dk = (c, n, x, y, w) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px">${donkeySVG(c, n)}</div>`;
