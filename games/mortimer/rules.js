@@ -65,7 +65,8 @@ function create({ say = () => {}, rnd = Math.random, S = null, busy = () => fals
   /* ---------- moving ---------- */
   const full = char => a => Object.keys(S.pieces).some(c => c !== char && S.pieces[c] === a);
   const reachOf = p => Map_.reach(S.pieces[p.char], full(p.char));
-  function moves(d) { const p = now(), l = Object.keys(reachOf(p)); if (l.length < 2) return enter("stuck", { who: p.id }); enter("move", { who: p.id, dice: d.dice, n: d.dice[0] + d.dice[1] }, { need: p.id }); }
+  // Stuck: every way out has somebody on it, or whoever is in the way leaves no way through to any room.
+  function moves(d) { const p = now(), seen = reachOf(p); if (!WHERE.some(r => seen[r] && seen[r].n)) return enter("stuck", { who: p.id }); enter("move", { who: p.id, dice: d.dice, n: d.dice[0] + d.dice[1] }, { need: p.id }); }
   // to: a room. Gets there if the dice are enough, and otherwise as far along the way as they go.
   function go(to) { const p = now(), seen = reachOf(p); if (!ROOMS[to] || !seen[to] || to === S.pieces[p.char]) return false; const path = Map_.path(seen, to).slice(0, S.d.n + 1); walk(path); return true; }
   function walk(path, secret) { const p = now(); S.pieces[p.char] = path[path.length - 1]; enter("walk", { who: p.id, path, secret: secret ? 1 : 0 }, { ms: secret ? 2600 : 700 + (path.length - 1) * T.step }); }
