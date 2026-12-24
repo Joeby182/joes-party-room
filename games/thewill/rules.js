@@ -31,7 +31,7 @@ const DOORS = {}; // DOORS[a][b]: how many doors from a to b
 PLACES.forEach(a => { const d = DOORS[a] = { [a]: 0 }; let ring = [a], k = 0; while (ring.length) { k++; ring = ring.flatMap(r => ROOMS[r].next.filter(n => d[n] == null && (d[n] = k))); } });
 
 // How long each phase lasts, in ms, unless something ends it sooner.
-const T = { intro: 21000, card: 60000, hour: 4000, die: 5500, where: 35000, move: 7000, talk: 45000, choose: 22000, took: 7000, post: 30000, reply: 32000, told: 12000, dark: 5000, name: 22000, breath: 16000, lights: 11000, inquest: 120000,
+const T = { intro: 21000, card: 75000, hour: 4000, die: 5500, where: 35000, move: 7000, talk: 45000, choose: 22000, took: 7000, post: 30000, reply: 32000, told: 12000, dark: 5000, name: 22000, breath: 16000, lights: 11000, inquest: 120000,
   mgpick: 5800, mghow: 20000, mg: 120000, mgres: 8500, accuse: 150000, vote: 30000, unmask: 16000, wishes: 9000, award: 6000, read: 6500 };
 // Phases where people decide something. Those who don't in time have it decided for them.
 const DECIDE = ["card", "where", "choose", "post", "reply", "name", "vote"], TALK = ["talk", "inquest", "accuse"];
@@ -90,8 +90,8 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
     const L = LENGTHS[len] || LENGTHS.normal, was = S;
     S = Object.assign({}, was, { v: 1, screen: "game", len, hours: L.hours, hour: 0, players: was.players.map(p => Object.assign(newPlayer(p.id, p.name, p.char), { on: p.on })), k: was.k || 0, paused: false, killer: null, planted: null, plantUsed: false, plan: [], deaths: 0, exposed: 0, votes: null, res: null, mg: null, used: [], seen: [], queue: [], got: {}, h: {}, caught: null });
     S.killer = pick(S.players).id;
-    // Dirty secrets get worse as they come out, so each person's are dealt in order from a random place near the top.
-    S.players.forEach(p => { p.deck = Array.from({ length: secrets }, (_, i) => i).filter(i => i < secrets - 5 ? chance(.6) : true); if (chance(.35) && p.deck[0] !== 0) p.deck.unshift(0); p.secret = p.deck.shift(); });
+    // Everybody's dirty secrets come out in a different order every night.
+    S.players.forEach(p => { p.deck = shuffle(Array.from({ length: secrets }, (_, i) => i)); p.secret = p.deck.shift(); });
     // Two different kinds of thing to want, and no two people are offered the same three.
     S.players.forEach(p => { p.offer = shuffle(Object.keys(WISHES)).slice(0, 3).map(id => Object.assign({ id }, WISHES[id].deal(p, G))); });
     for (let h = 0; h < L.hours; h++) S.plan.push(prizes(h));
@@ -155,7 +155,10 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
     const L = length(); if (n > S.hours) return enter("accuse"); if (!played && L.games.includes(n) && minis.length) return pickMini(); begin(n);
   }
   function begin(n) { const L = length(); S.hour = n; const deaths = S.players.length === 4 ? L.deaths.slice(0, 1) : L.deaths; if (deaths.includes(n) && living().length > 2) return enter("dark"); hour(); }
-  function hour() { S.players.forEach(p => { p.made = 0; p.haunt = null; }); enter("hour", {}, S.hour === S.hours ? 7500 : 0); }
+  // What somebody has for certain. Heirlooms and wishes aren't counted until dawn.
+  const has = p => p.cash + p.seals * SEAL;
+  // last: how the hour before went, for the phone to look back on. i: the notes before it are older than that.
+  function hour() { S.players.forEach(p => { p.made = 0; p.haunt = null; if (p.had) p.last = { from: p.had.n, to: has(p), i: p.had.i }; p.had = { n: has(p), i: p.nid }; }); enter("hour", {}, S.hour > 1 ? 7500 : 0); }
   function die() { const f = pick([1, 2, 2, 3, 3, 9]); say("die", { n: f }); enter("die", { doors: f }); }
 
   /* ---------- moving ---------- */
@@ -176,24 +179,24 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
   const choose = () => enter("choose", { rooms: S.d.rooms }, 0, S.h);
   function settle() {
     const got = S.got, prize = now(), out = [], ch = S.h.ch || {};
-    S.players.forEach(p => { if (p.dead) return; if (!prize[p.at]) { gain(p, DARK, "dark"); if (inRoom(p.at).length === 1) p.st.alone++; } });
-    S.players.forEach(p => { if (p.dead && !p.haunt) gain(p, DARK, "dark"); });
+    S.players.forEach(p => { if (p.dead) return; if (!prize[p.at]) { note(p, { t: "dark", n: gain(p, DARK, "dark") }); if (inRoom(p.at).length === 1) p.st.alone++; } });
+    S.players.forEach(p => { if (p.dead && !p.haunt) note(p, { t: "dark", n: gain(p, DARK, "dark") }); });
     Object.keys(prize).forEach(r => {
       const l = claim(r), full = prize[r], z = { kind: full.kind, n: full.n }; if (!l.length) return out.push({ r, z, by: "nobody" }); // z: only what anybody may see
-      if (l.length === 1) { award1(l[0], full, 1); return out.push({ r, z, by: "alone", who: [l[0].id] }); }
+      if (l.length === 1) { award1(l[0], full, 1, false, "alone"); return out.push({ r, z, by: "alone", who: [l[0].id] }); }
       const act = p => (ch[p.id] || { a: "share" }).a, thieves = l.filter(p => act(p) === "steal"), sharers = l.filter(p => act(p) === "share"), snoops = l.filter(p => act(p) === "snoop");
       thieves.forEach(p => p.stole++); snoops.forEach(p => { const q = by(ch[p.id].who) || l.find(x => x !== p); p.st.snoops++; learn(p, q); });
       l.forEach(p => l.forEach(q => { if (p !== q && act(q) !== "steal") p.st.beside[q.id] = (p.st.beside[q.id] || 0) + 1; })); // anybody who didn't steal might have been snooping
-      if (thieves.length === 1) { thieves[0].st.steals++; award1(thieves[0], full, 1); sharers.concat(snoops).forEach(p => note(p, { t: "robbed", who: thieves[0].id })); out.push({ r, z, by: "stolen", who: [thieves[0].id], all: l.map(p => p.id) }); }
+      if (thieves.length === 1) { thieves[0].st.steals++; award1(thieves[0], full, 1, false, "stole"); sharers.concat(snoops).forEach(p => note(p, { t: "robbed", who: thieves[0].id })); out.push({ r, z, by: "stolen", who: [thieves[0].id], all: l.map(p => p.id) }); }
       else if (thieves.length) { thieves.forEach(p => p.st.clashes++); out.push({ r, z, by: "clash", who: thieves.map(p => p.id), all: l.map(p => p.id) }); l.forEach(p => note(p, { t: "clash" })); }
       // Never says who shared, nor how many: that would give away the snoops.
-      else { sharers.forEach(p => { p.st.shares++; award1(p, full, sharers.length, true, sharers); }); out.push({ r, z, by: "quiet", all: l.map(p => p.id) }); }
+      else { sharers.forEach(p => { p.st.shares++; award1(p, full, sharers.length, true); }); out.push({ r, z, by: "quiet", all: l.map(p => p.id) }); }
     });
     enter("took", { out }, 3500 + out.filter(o => o.by !== "nobody").length * 1600); say("took", { out });
   }
   // Somebody gets a prize, or a share of one. A shared seal is sold back to Miss Ledger and the money split, so the seals on the TV don't say who shared.
-  function award1(p, z, of, shared, all) {
-    const tell = o => note(p, Object.assign({ t: "got", kind: z.kind, of }, o));
+  function award1(p, z, of, shared, how) {
+    const tell = o => note(p, Object.assign({ t: "got", kind: z.kind, of, how }, o));
     if (z.kind === "cash") { const n = round(z.n / of); gain(p, n, "prize"); tell({ n }); }
     else if (z.kind === "seal") { if (!shared) { p.seals++; tell({ n: 1 }); } else { const n = round(SEAL / of); gain(p, n, "prize"); tell({ n, sold: 1 }); } }
     else if (z.kind === "heir") { if (z.id == null) { z.id = heirloom(); z.v = worth(); } p.heir.push({ id: z.id, of, v: z.v }); tell({ id: z.id }); }
@@ -204,7 +207,7 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
   function learn(p, q) { if (!p.dirt.some(d => d.who === q.id && d.s === q.secret)) p.dirt.push({ who: q.id, s: q.secret, used: false }); p.st.knew.push(q.id); note(p, { t: "dirt", who: q.id, s: q.secret }); }
   function gain(p, n, why) { n = Math.max(-p.cash, n); p.cash += n; if (n > 0 && why !== "gift" && why !== "haunt") p.made += n; return n; }
   // Something only this player is told. Their phone shows it once.
-  function note(p, n) { n.i = ++p.nid; n.h = S.hour; p.notes.push(n); if (p.notes.length > 8) p.notes.shift(); }
+  function note(p, n) { n.i = ++p.nid; n.h = S.hour; p.notes.push(n); if (p.notes.length > 10) p.notes.shift(); }
 
   /* ---------- the post ---------- */
   const useful = p => p.dirt.filter(d => !d.used && by(d.who) && by(d.who).secret === d.s);
@@ -216,9 +219,9 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
     const L = S.h.letters, r = S.h.r || {}; S.queue = [];
     Object.keys(L).forEach(id => {
       const p = by(id), x = L[id], q = by(x.from), a = r[id] || { a: "no" };
-      if (a.a === "pay") { const n = -gain(p, -LETTER, "letter"); gain(q, n, "letter"); q.st.paid++; return note(q, { t: "paid", who: id, n }); }
-      if (a.a === "name" && a.who === x.from) { const n = -gain(q, -LETTER, "letter"); gain(p, n, "letter"); p.st.named++; S.queue.push({ named: 1, who: id, by: x.from, n }); return; }
-      const s = p.secret; p.seals = Math.max(0, p.seals - 1); p.st.exposed++; S.exposed++; if (p.deck.length) p.secret = p.deck.shift(); else p.secret = (p.secret + 1) % secrets; p.st.beside = {};
+      if (a.a === "pay") { const n = -gain(p, -LETTER, "letter"); gain(q, n, "letter"); q.st.paid++; note(p, { t: "paidup", n }); return note(q, { t: "paid", who: id, n }); }
+      if (a.a === "name" && a.who === x.from) { const n = -gain(q, -LETTER, "letter"); gain(p, n, "letter"); p.st.named++; note(p, { t: "guessed", who: x.from, n }); note(q, { t: "caught", who: id, n }); S.queue.push({ named: 1, who: id, by: x.from, n }); return; }
+      const s = p.secret; if (p.seals) { p.seals--; note(p, { t: "exposed" }); } p.st.exposed++; S.exposed++; if (p.deck.length) p.secret = p.deck.shift(); else p.secret = (p.secret + 1) % secrets; p.st.beside = {};
       S.queue.push({ who: id, s, wrong: a.a === "name" ? a.who : undefined }); note(p, { t: "new", s: p.secret }); note(q, { t: "refused", who: id });
     });
     tell();
@@ -252,7 +255,7 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
   function mini() { const d = def(), gone = S.total - S.rem; if (gone < 3000) return false; const dt = Math.min(250, gone - (S.mg.at || 3000)); S.mg.at = gone; const v = S.mg.v; d.tick(S.mg.M, dt, kit()); if (d.over(S.mg.M)) { over(); return true; } return S.mg.v !== v; }
   function over() {
     const d = def(), sc = d.scores(S.mg.M, kit()), who = S.mg.who, at = sc.map(v => 1 + sc.filter(w => w > v).length), win = {}, worst = Math.max(...at);
-    who.forEach((id, i) => { const p = by(id); if (!p) return; let seals = 0, cash = 0; if (at[i] === 1) { seals = 2; p.st.wins++; } else if (at[i] === 2) { seals = 1; p.st.seconds++; } else if (at[i] === worst) { cash = PITY; gain(p, cash, "gift"); p.st.lasts++; } p.seals += seals; win[id] = { at: at[i], seals, pity: cash, sc: d.score ? d.score(S.mg.M, i) : undefined }; });
+    who.forEach((id, i) => { const p = by(id); if (!p) return; let seals = 0, cash = 0; if (at[i] === 1) { seals = 2; p.st.wins++; } else if (at[i] === 2) { seals = 1; p.st.seconds++; } else if (at[i] === worst) { cash = PITY; gain(p, cash, "gift"); p.st.lasts++; } p.seals += seals; if (seals || cash) note(p, { t: "mg", at: at[i], seals, n: cash }); win[id] = { at: at[i], seals, pity: cash, sc: d.score ? d.score(S.mg.M, i) : undefined }; });
     const end = d.show ? d.show(S.mg.M) : null; S.mg.M = null; enter("mgres", { id: d.id, win, end }); say("mgres", { win });
   }
 
@@ -261,10 +264,11 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
   function dawn() { if (S.screen !== "game" || S.votes) return; S.queue = []; S.players.forEach(p => { if (!p.wish) p.wish = p.offer[0]; }); S.mg = null; enter("accuse"); }
   function unmask() {
     S.votes = S.h.v || {}; const n = {}; S.players.forEach(p => { n[p.id] = 0; }); Object.values(S.votes).forEach(v => { if (v in n) n[v]++; }); const top = Math.max(...Object.values(n)), k = killer(), caught = n[k.id] === top && Object.values(n).filter(v => v === top).length === 1; S.caught = caught;
-    S.players.forEach(p => { p.dawn = {}; if (caught) { if (p !== k && S.votes[p.id] === k.id) p.dawn.right = RIGHT; if (p.dead) p.dawn.revenge = REVENGE; } }); if (!caught) k.seals += AWAY;
-    enter("unmask", { n, killer: k.id, caught }); say("unmask", { caught, id: k.id });
+    S.players.forEach(p => { p.dawn = {}; if (caught) { if (p !== k && S.votes[p.id] === k.id) p.dawn.right = RIGHT; if (p.dead) p.dawn.revenge = REVENGE; } });
+    enter("unmask", { n, killer: k.id, caught }, caught ? 0 : T.unmask + 3000); say("unmask", { caught, id: k.id });
   }
   function wishes() {
+    if (!S.caught) killer().seals += AWAY; // not until the reveal is over, or the seals on the TV would give it away
     const l = S.players.map(p => { const w = p.wish || p.offer[0], ok = wishDone(p, w); if (ok) p.dawn.wish = WISH; return { id: p.id, w, ok }; });
     S.res = S.players.map(p => { const cut = S.caught && p.id === S.killer, seals = cut ? 0 : p.seals * SEAL, heir = p.heir.reduce((a, h) => a + round(h.v / h.of), 0), x = Object.assign({ id: p.id, cash: p.cash, seals, nseals: p.seals, cut, heir, heirs: p.heir }, p.dawn); x.total = x.cash + x.seals + heir + (x.right || 0) + (x.revenge || 0) + (x.wish || 0); return x; }).sort((a, b) => a.total - b.total);
     enter("wishes", { l }, 4000 + S.players.length * 1500);
@@ -361,7 +365,7 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
   function priv(id) {
     const p = by(id), s = S; if (!p || s.screen === "lobby") return null; const o = { k: s.k, kill: s.killer === id ? 1 : 0, cash: p.cash, sec: p.secret, dirt: p.dirt.map(d => [d.who, d.s, +d.used, +(!!by(d.who) && by(d.who).secret === d.s)]), clues: p.clues.map(c => [c.id, c.names.map(n => s.players.findIndex(q => q.id === n)), c.pic, c.hour, c.how, c.from]), heir: p.heir.map(h => [h.id, h.of]), x: p.crossed.map(n => s.players.findIndex(q => q.id === n)), notes: p.notes, got: s.got && s.got[id] != null ? 1 : 0, need: wanted(p) ? 1 : 0 };
     const w = p.wish; if (w) o.wish = Object.assign({}, w, { n: WISHES[w.id].late ? undefined : wishN(p, w), of: wishOf(w) }); else o.offer = p.offer.map(x => Object.assign({}, x, { of: wishOf(x) }));
-    if (s.phase === "where") { o.go = canGo(p); o.to = s.h.to && s.h.to[id]; } if (s.phase === "choose" && s.h.ch) o.ch = s.h.ch[id]; if (p.dead) o.haunt = p.haunt;
+    if (s.phase === "where") { o.go = canGo(p); o.to = s.h.to && s.h.to[id]; } if (s.phase === "choose" && s.h.ch) o.ch = s.h.ch[id]; if (p.dead) o.haunt = p.haunt; if (p.last) o.last = p.last;
     if (s.phase === "reply" && s.h.letters[id]) o.letter = s.h.letters[id].s; if (s.phase === "name") { o.pick = id === s.killer ? s.h.kill : p.guess; if (id === s.killer) o.reach = s.h.reach.map(v => [v, suspects(by(v)).length]); } if (s.phase === "post") { o.can = useful(p).map(d => d.who); if (id === s.killer) o.plant = s.plantUsed ? 0 : 1; } if (s.phase === "vote" && s.h.v) o.pick = s.h.v[id];
     if (s.phase === "mg" && s.mg.M && def().priv) o.mg = def().priv(s.mg.M, s.mg.who.indexOf(id)); return o;
   }

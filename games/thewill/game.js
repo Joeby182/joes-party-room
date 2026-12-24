@@ -6,7 +6,7 @@
 "use strict";
 const $ = id => document.getElementById(id), esc = PR.esc, R = WillRules, T = WillWords, GM = WillGames, SOLO = PR.params.has("solo") /* inside solo.html: the TV and a phone together on one phone */, SAVE = SOLO ? "thewill.solo" : "thewill.v1", PREF = "thewill.prefs", USED = "thewill.used", KEY = "pr.will.tvkey", MAXP = R.MAX, CH = R.PEOPLE;
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (_) { return null; } };
-const prefs = Object.assign({ len: "normal", sound: true }, store(PREF)), FOLLOW = PR.cleanTvCode(PR.params.get("follow")), WATCH = FOLLOW.length === 6, demo = Math.min(MAXP, +PR.params.get("demo") || 0);
+const prefs = Object.assign({ len: "normal", sound: true, explain: true }, store(PREF)), FOLLOW = PR.cleanTvCode(PR.params.get("follow")), WATCH = FOLLOW.length === 6, demo = Math.min(MAXP, +PR.params.get("demo") || 0);
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 let room = null, G = null, V = null, tvPub = null, live = false, started = !WATCH;
 const S = () => G.S;
@@ -15,7 +15,7 @@ const S = () => G.S;
 const lobby = keep => ({ v: 1, gid: Math.random().toString(36).slice(2, 9), screen: "lobby", len: prefs.len, captain: keep ? keep.captain : null, kicked: keep ? keep.kicked : [], k: 0, paused: false, players: keep ? keep.players.filter(p => p.on || R.isBot(p.id)).map(p => Object.assign(G.newPlayer(p.id, p.name, p.char), { on: p.on, pub: p.pub })) : [] });
 function boot(state) { G = R.create({ minis: GM.list, secrets: 12, recent: store(USED) || [], say: happened, S: state }); if (!state) G.S = lobby(); }
 function save() { if (WATCH || demo || PRResume.open) return; S().at = Date.now(); store(SAVE, S()); }
-function view() { const o = G.pub(), s = S(); o.gid = s.gid; o.captain = s.captain; o.why = s.paused; o.how = s.screen === "lobby" ? s.how : null; return o; }
+function view() { const o = G.pub(), s = S(); o.gid = s.gid; o.captain = s.captain; o.why = s.paused; o.tip = s.paused === "tip" ? s.tip : null; o.how = s.screen === "lobby" ? s.how : null; return o; }
 
 // What the phones need. Each player's secrets are locked to their own phone before they leave this page.
 const cards = {}, sentPlain = {}; let dirty = false, busy = false, lastSend = 0;
@@ -51,7 +51,7 @@ function addPlayer(m) {
 function swapId(from, to) { const g = JSON.stringify(from), n = JSON.stringify(to); G.S = JSON.parse(JSON.stringify(S()).split(g).join(n)); delete cards[from]; delete sentPlain[from]; delete sentPlain[to]; }
 function onPhone(m) {
   const s = S(); if (s.kicked.includes(m.id)) return publish(); const p = byId(m.id); let back = false;
-  if (p && m.t !== "bye" && m.t !== "drop" && !p.on) { p.on = true; back = true; }
+  if (p && m.t !== "bye" && m.t !== "drop" && !p.on) { p.on = true; back = true; if (s.paused === "nophones") setPaused(false); } // whatever it said first: a tap or a key must wake the night as well as a "join"
   if (m.t === "act") { const k = s.k, did = G.act(m.id, m); if (S().k !== k || back) return sync(); if (did) { if (s.phase === "mg") { if (m.g != null || m.d != null || m.f) publish(); } else sync(); } return; }
   if (m.t === "key") { if (!p || !WillSecret.goodKey(m.pub)) return; p.pub = { x: m.pub.x, y: m.pub.y }; delete sentPlain[p.id]; return sync(); }
   if (m.t === "join") { if (p) { if (s.screen === "lobby") p.name = uniqueName(cleanName(m.name), p.id); } else if (s.screen === "lobby") addPlayer(m); }
@@ -68,7 +68,7 @@ function onPhone(m) {
 function command(a, m = {}) {
   if (WATCH) return; const s = S();
   if (s.screen === "lobby") { if (a === "len" && R.LENGTHS[m.len]) { s.len = prefs.len = m.len; store(PREF, prefs); sync(); } else if (a === "start") startGame(); else if (a === "bot") addBot(); else if (a === "unbot") dropBot(); else if (a === "how") how(m.i); }
-  else if (s.screen === "game") { if (a === "pause") setPaused("user"); else if (a === "resume") setPaused(false); else if (a === "next") { if (s.paused) return setPaused(false); if (["dark", "name", "breath"].includes(s.phase)) return; if (s.phase === "mg") return; skip(); } else if (a === "end") endNow(); }
+  else if (s.screen === "game") { if (a === "pause") setPaused("user"); else if (a === "resume") setPaused(false); else if (a === "next") { if (s.paused) return setPaused(false); if (["dark", "name", "breath"].includes(s.phase)) return; if (s.phase === "mg") return; skip(); } else if (a === "tipsoff") { setTeach(false); if (s.paused === "tip") setPaused(false); } else if (a === "end") endNow(); }
   else { if (a === "again") startGame(); else if (a === "new") toLobby(); }
 }
 // Skipping never costs anybody their choice: it lets whoever hasn't chosen have one picked for them.
@@ -79,8 +79,18 @@ function kick(id) { const s = S(), p = byId(id); if (!p) return; s.kicked = s.ki
 // How to play, a picture at a time. i: which one, -1 to close it, "hold" to pause it.
 const HOW = WillLines.HOWTO, howMs = i => (window.WillSnd && WillSnd["ledger/how-" + i] || HOW[i].length * 65) + 1500;
 function how(i) { const s = S(), h = s.how; if (s.screen !== "lobby") return; if (i === "hold") { if (h) h.hold = !h.hold; } else if (i === "next" || i === "back") return h && how(h.i + (i === "next" ? 1 : -1)); else { i = i | 0; s.how = i < 0 || i >= HOW.length ? null : { i, rem: howMs(i), hold: false }; } sync(); }
-function startGame() { const s = S(); if (s.players.length < R.MIN || !anyone()) return; s.how = null; G.start(s.len); S().gid = Math.random().toString(36).slice(2, 9); lastK = -1; keepAwake(); sync(); TVNav.autofocus($("host")); }
+function startGame() { const s = S(); if (s.players.length < R.MIN || !anyone()) return; s.how = null; G.start(s.len); S().told = []; S().gid = Math.random().toString(36).slice(2, 9); lastK = -1; keepAwake(); sync(); TVNav.autofocus($("host")); }
 function toLobby() { G.S = lobby(S()); fixCaptain(); lastK = -1; sync(); TVNav.autofocus($("lobby")); }
+
+// The short explanations (tips.js): the night stops the first time each part of it comes up, unless they're switched off.
+const TIP_MS = 26000; let tipRem = 0;
+function setTeach(on) { prefs.explain = on; store(PREF, prefs); teachLabel(); }
+const teachLabel = () => { $("teachBtn").textContent = "Tips: " + (prefs.explain ? "on" : "off"); };
+function explain() {
+  const s = S(), d = s.d || {}, told = s.told || (s.told = []); if (!prefs.explain || demo) return false;
+  let k = s.phase; if (k === "where" && told.includes("where") && s.players.some(p => p.dead)) k = "haunt"; if (k === "inquest" && !(d.near && d.near.length)) return false; if (k === "choose" && !(d.rooms && d.rooms.length)) return false;
+  if (!WillTips.tv[k] || told.includes(k)) return false; told.push(k); s.tip = k; tipRem = TIP_MS; return true;
+}
 
 /* ================= sound ================= */
 // Something happened, in the rules or on this page. d is public, so it can go to the second TV as it is.
@@ -112,7 +122,7 @@ function drawLobby() {
   const n = V.players.length;
   set($("seats"), Array.from({ length: MAXP }, (_, i) => V.players[i]).map(p => p ? `<div class="seat${p.on ? "" : " off"}"><span class="pic" style="${port(p.char)}"></span>${p.id === V.captain ? '<span class="cp">Captain</span>' : ""}<button type="button" class="x" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button><b>${esc(p.name)}</b><small>${esc(T.PEOPLE[p.char].name)}</small></div>` : WATCH ? '<div class="seat none">Free place</div>' : '<button type="button" class="seat none" data-bot="1"><span>Free place</span><em>+ Add a bot</em></button>').join(""));
   set($("lens"), Object.entries(R.LENGTHS).map(([k, l]) => `<button type="button" data-len="${k}" aria-pressed="${V.len === k}">${l.name}<small>${l.hours} hours, about ${l.mins} minutes</small></button>`).join(""));
-  drawHow(); const real = V.players.some(p => !R.isBot(p.id)); $("startBtn").disabled = n < R.MIN || !real; $("startNote").textContent = WATCH ? "The night starts from the main TV, or the captain’s phone." : !real ? "4 to 8 players, adults only. First to join is the captain." : n < R.MIN ? `${plural(R.MIN - n, "more player")} needed. Bots will do.` : "Everybody in? The captain can start from their phone too.";
+  drawHow(); const real = V.players.some(p => !R.isBot(p.id)); $("startBtn").disabled = n < R.MIN || !real; $("startNote").textContent = WATCH ? "The night starts from the main TV, or the captain’s phone." : !real ? "4 to 8 adults. First to join is captain." : n < R.MIN ? `${plural(R.MIN - n, "more player")} needed. Bots will do.` : "The captain can start from their phone too.";
 }
 // Where everybody stands: along the floor of their room, in the order they joined.
 const spots = {}, tokens = {};
@@ -156,12 +166,12 @@ function panel() {
   const d = V.d, all = V.players.map(p => p.id);
   switch (V.phase) {
     case "intro": { const i = Math.max(0, Math.min(2, Math.floor((1 - V.rem / V.total) * 3) || 0)); return ledger(`<small>Miss Ledger, solicitor</small>${esc(WillLines.plain(WillLines.LEDGER.intro[i]))}`); }
-    case "hour": return `<div class="big">${T.L.hour[V.clock]}<small>${V.hour === V.hours ? "The last hour before dawn" : `Hour ${V.hour} of ${V.hours}`}</small></div>`;
+    case "hour": return `<div class="big">${T.L.hour[V.clock]}<small>${V.hour === V.hours ? "The last hour before dawn" : `Hour ${V.hour} of ${V.hours}`}</small><small class="aim">The richest at dawn wins</small></div>`;
     case "die": { const n = d.doors, f = [n, 2, n === 1 ? 3 : 1, 9, 3, 2]; return `<div class="dieBox"><div class="dice"><div class="cube">${f.map(v => v === 9 ? '<i class="any">Any<br>room</i>' : `<i>${v}</i>`).join("")}</div></div><p>${n === 9 ? "Any room you like" : plural(n, "door")}</p></div>`; }
     case "told": return d.named ? `<div class="sheet">${`<h2>${nm(d.who)} knew who sent it</h2><p>It was <b>${nm(d.by)}</b>, who now has to hand over ${T.gbp(d.n)}.</p>`}</div>` : `<div class="lines"><span class="pic" style="${portOf(d.who)}"></span><p><small>${d.wrong ? `${nm(d.who)} blamed ${nm(d.wrong)}. Wrong.` : `${nm(d.who)} wouldn’t pay.`} So here is the secret:</small><i>“${esc(T.PEOPLE[P(d.who).char].secrets[d.s])}”</i><br><small style="margin-top:.8rem">One wax seal lost.</small></p></div>`;
     case "inquest": return `<div><p class="title">These people were close enough to do it</p>${d.near.length ? folk(d.near) : '<p class="under">Nobody. How odd.</p>'}</div>`;
     case "accuse": case "vote": return `<div>${folk(all, id => ["", P(id).dead ? "dead" : P(id).hurt ? "was attacked" : nearBody(V.seen.filter(s => s.near.includes(id)).length)])}</div>`;
-    case "unmask": { const late = V.total - V.rem > 6000, top = all.slice().sort((a, b) => d.n[b] - d.n[a]); return `<div><p class="title">${late ? d.caught ? `It was ${nm(d.killer)}. Cut out of the will!` : `Wrong. It was ${nm(d.killer)}, and they’ve got away with it.` : "The votes are in"}</p>${folk(top, id => [late && id === d.killer ? "kill" : "", plural(d.n[id], "vote")])}${late ? `<p class="under">${d.caught ? `Everybody who got it right makes ${T.gbp(R.RIGHT)}.${V.players.some(p => p.dead) ? ` Every ghost makes ${T.gbp(R.REVENGE)}.` : ""}` : `The killer gets ${plural(R.AWAY, "extra wax seal")}.`}</p>` : ""}</div>`; }
+    case "unmask": { const late = d.caught && V.total - V.rem > 6000, top = all.slice().sort((a, b) => d.n[b] - d.n[a]); return `<div><p class="title">${late ? `It was ${nm(d.killer)}. Cut out of the will!` : "The votes are in"}</p>${folk(top, id => [late && id === d.killer ? "kill" : "", plural(d.n[id], "vote")])}${late ? `<p class="under">Everybody who got it right makes ${T.gbp(R.RIGHT)}.${V.players.some(p => p.dead) ? ` Every ghost makes ${T.gbp(R.REVENGE)}.` : ""}</p>` : ""}</div>`; }
     case "wishes": return `<div class="sheet${V.players.length > 5 ? " tight" : ""}"><h2>What everybody was really up to</h2><table class="wl">${d.l.map((x, i) => `<tr style="animation-delay:${i * .8}s"><td><b>${nm(x.id)}</b></td><td>${esc(wishText(x.w))}</td><td class="${x.ok ? "y" : "n"}">${x.ok ? "+" + T.gbp(R.WISH) : "no"}</td></tr>`).join("")}</table></div>`;
     case "award": return `<div class="lines"><span class="pic" style="${portOf(d.who)}"></span><p><small>And a special mention</small>${esc(d.name)}<br><small style="margin-top:.8rem;color:var(--paper)">${nm(d.who)} ${esc(d.why)}.</small></p></div>`;
     case "read": { const r = d.r, li = [["Cash", r.cash], [r.cut ? "Wax seals, cancelled" : plural(r.nseals, "wax seal"), r.cut ? r.nseals * R.SEAL : r.seals, r.cut]].concat(r.heirs.map(h => [T.HEIRS[h.id] + (h.of > 1 ? ` (1/${h.of})` : ""), Math.round(h.v / h.of / 100) * 100 || "painted tin", 0, h.id]), r.right ? [["Named the killer", r.right]] : [], r.revenge ? [["Revenge", r.revenge]] : [], r.wish ? [["Secret wish", r.wish]] : []); return `<div class="sheet will"><span class="pic" style="${portOf(r.id)}"></span><div><h2>${d.left ? "To" : "And to"} ${nm(r.id)}</h2><ul>${li.slice(0, 9).map((x, i) => `<li class="${x[2] ? "cut" : ""}" style="animation-delay:${.4 + i * .35}s"><span>${x[3] != null ? thing("heirs", x[3], 4) : ""}${esc(x[0])}</span><span>${typeof x[1] === "number" ? T.gbp(x[1]) : x[1]}</span></li>`).join("")}</ul><div class="tot" style="animation-delay:${.6 + li.length * .35}s">${T.gbp(r.total)}</div></div></div>`; }
@@ -171,9 +181,11 @@ function panel() {
 }
 const wishText = w => R.WISHES[w.id].text(w, id => P(id).name, w.of || R.WISHES[w.id].of(w, V));
 function drawPanel() { const h = panel(), e = $("panel"); set(e, h); e.classList.toggle("on", !!h); }
-// Full screen: the scene of the crime, and mini-games.
+// Full screen: the scene of the crime, mini-games, and a killer who gets away with it.
+const escaped = () => V.phase === "unmask" && !V.d.caught && V.total - V.rem > 6000;
 function drawStage() {
-  const d = V.d, e = $("stage"), on = V.phase === "lights" || V.phase === "mg" || V.phase === "mghow"; e.classList.toggle("on", on); $("game").classList.toggle("mini", V.phase === "mg" || V.phase === "mghow"); if (!on) return set(e, "");
+  const d = V.d, e = $("stage"), on = V.phase === "lights" || V.phase === "mg" || V.phase === "mghow" || escaped(); e.classList.toggle("on", on); $("line").classList.toggle("low", escaped()); $("game").classList.toggle("mini", V.phase === "mg" || V.phase === "mghow"); if (!on) return set(e, "");
+  if (escaped()) { const p = P(d.killer); return set(e, `<div class="scene got" style="background-image:url(art/m-deathbed.webp)"><div class="in"><span class="pic" style="${port(p.char)}"></span><div><h2>The killer got away with murder</h2><p><b>It was ${esc(p.name)}.</b> ${who(d.killer)} killed Mortimer, and nobody can prove a thing.</p><p class="bonus">${wax(R.AWAY)}<span>+${T.gbp(R.AWAY * R.SEAL)}</span></p></div></div></div>`); }
   if (V.phase === "lights") { if (!d.who) return set(e, `<div class="scene" style="background-image:url(art/r-hall.webp)"><div class="in"><div><h2>Nothing happened</h2><p>Everybody is still breathing. How disappointing.</p></div></div></div>`); const p = P(d.who), r = R.ROOMS[d.room].name; return set(e, `<div class="scene ${d.away ? "near" : "die"}" style="background-image:url(art/r-${d.room}.webp)"><div class="in"><span class="pic" style="${port(p.char, d.away ? "h" : "dead")}"></span><div><h2>${d.away ? `${esc(p.name)} got away` : `${esc(p.name)} is dead`}</h2><p>${d.away ? `Somebody came for ${esc(p.name)} in the ${r.toLowerCase().replace("mortimer", "Mortimer")}. They held their nerve, and lived.` : `In the ${r.toLowerCase().replace("mortimer", "Mortimer")}, in the dark. They’ll be back, but they won’t be breathing.`}</p></div></div></div>`); }
   const g = GM.byId[V.mg.id]; if (V.phase === "mghow") return set(e, `<canvas></canvas><div style="position:absolute;left:0;right:0;bottom:0;padding:1.2rem 3rem 1.4rem;background:linear-gradient(transparent,rgba(8,5,4,.95) 22%);display:flex;gap:2rem;align-items:end"><div style="flex:1"><h2 style="font-size:3.2rem;color:var(--gold)">${esc(g.name)}</h2>${g.how.map(t => `<p style="font-size:1.7rem">${esc(t)}</p>`).join("")}</div><p style="font-size:1.4rem;text-align:right;flex:0 1 20rem">${V.wait.length && V.wait.length < V.players.length ? `Waiting for ${V.wait.length > 3 ? V.wait.length + " of you" : names(V.wait)}` : "Tap “I’m ready” on your phone"}<br><b class="big" id="clk" style="font-size:3.4rem"></b></p></div><p style="position:absolute;left:11rem;top:.9rem;background:var(--blood);padding:.2rem .9rem;border-radius:.25rem;font-weight:800">Example</p>`);
   set(e, '<canvas></canvas><div class="big" id="go" style="position:absolute;inset:0;display:grid;place-content:center;pointer-events:none"></div>');
@@ -184,14 +196,14 @@ function drawFinal() {
 }
 let shown = "", lastK = -1, hushed = false;
 function draw() {
-  if (!WATCH) V = view(); if (!V) return; if (SOLO && V.k !== lastK && V.screen === "game" && !V.paused && window.__tip && window.__tip(V)) { S().paused = "tip"; V = view(); } // stop to explain, before anything is said
+  if (!WATCH) V = view(); if (!V) return; if (SOLO && V.k !== lastK && V.screen === "game" && !V.paused && window.__tip && window.__tip(V) || !SOLO && !WATCH && V.k !== lastK && V.screen === "game" && !V.paused && explain()) { S().paused = "tip"; V = view(); } // stop to explain, before anything is said
   const scr = V.screen, ph = V.phase; if (shown !== scr) { shown = scr; ["lobby", "game", "final"].forEach(x => $(x).classList.toggle("on", x === scr)); if (scr !== "game") $("menuOv").classList.remove("on"); fit(); }
   if (scr === "lobby") { Object.keys(tokens).forEach(id => { tokens[id].remove(); delete tokens[id]; delete spots[id]; }); drawLobby(); } else if (scr === "final") drawFinal(); else {
     set($("when"), V.hour && !["accuse", "vote", "unmask", "wishes", "award", "read"].includes(ph) ? `${T.hour(V.clock)}<small>Hour ${V.hour} of ${V.hours}</small>` : V.hour ? "Dawn" : ""); set($("cap"), caption()); drawHouse(); drawCards(); drawPanel(); drawStage(); clock();
     const dark = ["dark", "name", "breath"].includes(ph); $("black").classList.toggle("on", dark); if (dark) set($("black"), ph === "dark" ? T.L.dark[0] : ph === "name" ? "Pick a name on your phone." : '<span id="b3"></span>'); candle();
   }
   if (V.k !== lastK) { lastK = V.k; if (window.WillSound && started) WillSound.phase(V); } else if (window.WillSound && started && !!V.paused !== hushed) WillSound.heard("paused", {}, V); hushed = !!V.paused;
-  $("pauseOv").classList.toggle("on", !!V.paused && scr === "game" && !PRResume.open && !document.querySelector("#menuOv.on,#qrOv.on,#tvOv.on")); $("pauseTxt").textContent = WATCH ? "The main TV is paused." : V.why === "nophones" ? "Every phone has gone. Wake one up to carry on." : V.why === "back" ? "The night is just as you left it." : "Nobody move.";
+  $("pauseOv").classList.toggle("on", !!V.paused && scr === "game" && !PRResume.open && !document.querySelector("#menuOv.on,#qrOv.on,#tvOv.on")); const tip = V.why === "tip" && WillTips.tv[V.tip]; $("pauseOv").classList.toggle("tip", !!tip); if (tip) { set($("tipHead"), tip.h); set($("tipTxt"), tip.b.map(t => `<p>${t}</p>`).join("")); $("tipPic").style.backgroundImage = `url(art/how-${tip.pic}.webp)`; } $("pauseTxt").textContent = WATCH ? "The main TV is paused." : V.why === "nophones" ? "Every phone has gone. Wake one up to carry on." : V.why === "back" ? "The night is just as you left it." : "Nobody move.";
 }
 function candle() { const on = R.TALK.includes(V.phase); let c = $("candle"); if (!on) { if (c) c.remove(); return; } if (!c) { c = document.createElement("div"); c.id = "candle"; c.innerHTML = '<div class="c"><b></b></div>'; $("game").appendChild(c); } c.style.setProperty("--p", Math.max(0, V.rem / V.total)); c.querySelector("b").textContent = Math.max(0, Math.ceil(V.rem / 1000)); }
 let saidTen = -1;
@@ -216,10 +228,11 @@ function paintMini(now) {
 /* ================= clock ================= */
 let lastT = performance.now(), capped = 0, saved = 0, told = 0;
 function tick(now) {
-  const dt = Math.min(1000, now - lastT); lastT = now; if (!WATCH && V && V.screen === "lobby" && S().how && !S().how.hold && (S().how.rem -= dt) <= 0) return how("next"); if (!V || V.screen !== "game" || V.paused) return;
+  const dt = Math.min(1000, now - lastT); lastT = now; if (!WATCH && V && V.screen === "lobby" && S().how && !S().how.hold && (S().how.rem -= dt) <= 0) return how("next"); if (!V || V.screen !== "game") return;
+  if (V.paused) { if (!WATCH && !SOLO && S().paused === "tip" && !document.querySelector("#menuOv.on,#qrOv.on,#tvOv.on") && (tipRem -= dt) <= 0) setPaused(anyone() ? false : "nophones"); return; }
   if (WATCH) { if (!live) return; V.rem = Math.max(0, V.rem - dt); }
   else { const s = S(), k = s.k, changed = G.tick(dt); if (S().k !== k) sync(); else if (changed) { if (s.phase === "mg") { if (now - told > 330) { told = now; publish(); mirror(); } else late = true; } else sync(); } V.rem = Math.max(0, S().rem); if (late && now - told > 330) { late = false; told = now; publish(); mirror(); } if (s.phase === "mg" && now - told > 900) { told = now; publish(); mirror(); } if (now - saved > 5000) { saved = now; save(); } }
-  if (now - capped > 200) { capped = now; if (["intro", "unmask"].includes(V.phase)) drawPanel(); clock(); candle(); }
+  if (now - capped > 200) { capped = now; if (["intro", "unmask"].includes(V.phase)) drawPanel(); if (V.phase === "unmask") drawStage(); clock(); candle(); }
 }
 let late = false;
 let framed = 0; $("lSpeed").onclick = () => WillSpeed.show(); $("mSpeed").onclick = () => { WillSpeed.show(); closeMenu(); };
@@ -231,7 +244,7 @@ const openOv = id => { $(id).classList.add("on"); draw(); TVNav.autofocus($(id))
 $("lens").onclick = e => { const b = e.target.closest("[data-len]"), keys = !e.detail; if (!b) return; command("len", { len: b.dataset.len }); if (keys) TVNav.focus(document.querySelector(`#lens [data-len="${b.dataset.len}"]`)); };
 $("seats").onclick = e => { const b = e.target.closest("button"), keys = !e.detail; if (!b) return; if (b.dataset.kick) kick(b.dataset.kick); else addBot(); if (keys && !document.contains(b)) TVNav.focus(document.querySelector("#seats [data-bot]") || $("startBtn")); };
 $("startBtn").onclick = startGame; $("howBtn").onclick = () => how(0); $("howBack").onclick = () => how("back"); $("howNext").onclick = () => how("next"); $("howPause").onclick = () => how("hold"); $("howStop").onclick = () => how(-1); $("newRoomBtn").onclick = () => { const s = S(); s.players = []; s.captain = null; s.kicked = []; room.newRoom(); drawJoin(); drawTv(); sync(); };
-$("hPause").onclick = () => command(S().paused ? "resume" : "pause"); $("hNext").onclick = () => command("next"); $("pGo").onclick = () => command("resume");
+$("hPause").onclick = () => command(S().paused ? "resume" : "pause"); $("hNext").onclick = () => command("next"); $("pGo").onclick = $("tipGo").onclick = () => command("resume"); $("tipOff").onclick = () => command("tipsoff"); $("teachBtn").onclick = () => setTeach(!prefs.explain); teachLabel();
 let menuPaused = false;
 function menu() { menuPaused = !WATCH && !S().paused; if (menuPaused) setPaused("user"); drawMenu(); openOv("menuOv"); } function closeMenu() { $("menuOv").classList.remove("on"); if (menuPaused) setPaused(false); menuPaused = false; closeOv("menuOv"); }
 const drawMenu = () => { $("mPlayers").innerHTML = V.players.map(p => `<div class="prow"><span>${esc(p.name)}${p.on || R.isBot(p.id) ? "" : ", phone offline (a bot is playing)"}</span>${R.isBot(p.id) ? "" : `<button type="button" data-kick="${esc(p.id)}">Remove</button>`}</div>`).join(""); };

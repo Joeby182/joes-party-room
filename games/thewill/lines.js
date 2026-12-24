@@ -185,7 +185,7 @@ const HOWTO = [
   "Then choose in secret. Share, and you split it. Steal, and you take everything. But if two of you steal, nobody gets a thing.",
   "Or snoop. Give up the prize, and learn somebody's dirty secret.",
   "Now you can blackmail them. They may pay, or refuse and be exposed, or guess that it was you. If they guess right, you pay them.",
-  "Every clue names a few people, and one of them is the killer. But beware. One clue may be the killer's own invention.",
+  "Secrets are only good for blackmail. To catch the killer, you need clues. Every clue names a few people, and one of them is the killer. But beware. One clue may be the killer's own invention.",
   "Now and then we play a little game, for more wax seals. I shall show you how each one works first.",
   "When the lights go out, everybody picks a name. Then hold your breath, and keep your finger on the light. A steady hand may save your life.",
   "If somebody is attacked, I hold an inquest. Anybody who was close enough to do it must explain themselves.",
