@@ -135,3 +135,8 @@ body.follow #how .btns,body.follow #howBtn,body.follow #hPause,body.follow #hNex
 #game.mini #side{margin-left:0;margin-right:auto;align-items:flex-start}
 .rm .say.lft{left:0;transform:translate(0,-50%)}.rm .say.rgt{left:auto;right:0;transform:translate(0,-50%)}
 .w b.many{font:400 1.25em/1 var(--head)!important;margin-left:.15rem;display:inline}
+
+/* solo.html: a phone with the TV at the top. The words are written out underneath, big enough to read, so here it's just the picture */
+body.solo #side,body.solo #pauseOv,body.solo #cap,body.solo #line,body.solo .links,body.solo #how .cap,body.solo #lobby .join,body.solo #lobby .setup,body.solo #toast{display:none!important}
+body.solo #lobby .cast{left:2rem;bottom:1.4rem}body.solo #when{font-size:2.6rem;width:16rem}body.solo #when small{font-size:1.7rem}
+body.solo .rm .nm{font-size:1.45rem}body.solo .rm .z{font-size:1.75rem}body.solo .rm.soon .z{font-size:1.2rem;top:auto;bottom:.2rem}

@@ -4,7 +4,7 @@
  * keep it out of everything below "drawing". */
 {
 "use strict";
-const $ = id => document.getElementById(id), esc = PR.esc, R = WillRules, T = WillWords, GM = WillGames, SAVE = "thewill.v1", PREF = "thewill.prefs", USED = "thewill.used", KEY = "pr.will.tvkey", MAXP = R.MAX, CH = R.PEOPLE;
+const $ = id => document.getElementById(id), esc = PR.esc, R = WillRules, T = WillWords, GM = WillGames, SOLO = PR.params.has("solo") /* inside solo.html: the TV and a phone together on one phone */, SAVE = SOLO ? "thewill.solo" : "thewill.v1", PREF = "thewill.prefs", USED = "thewill.used", KEY = "pr.will.tvkey", MAXP = R.MAX, CH = R.PEOPLE;
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (_) { return null; } };
 const prefs = Object.assign({ len: "normal", sound: true }, store(PREF)), FOLLOW = PR.cleanTvCode(PR.params.get("follow")), WATCH = FOLLOW.length === 6, demo = Math.min(MAXP, +PR.params.get("demo") || 0);
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
@@ -74,7 +74,7 @@ function command(a, m = {}) {
 // Skipping never costs anybody their choice: it lets whoever hasn't chosen have one picked for them.
 function skip() { S().rem = 0; G.tick(0); sync(); }
 function endNow() { toLobby(); }
-function setPaused(v) { const s = S(); if (s.screen !== "game" || s.paused === v) return; s.paused = v; if (!v) lastT = performance.now(); sync(); if (!document.querySelector("#menuOv.on,#qrOv.on,#tvOv.on")) TVNav.autofocus(v ? $("pauseOv") : $("host")); }
+function setPaused(v) { const s = S(); if (s.screen !== "game" || s.paused === v) return; if (s.paused === "tip" && !v) lastK = -1; s.paused = v; if (!v) lastT = performance.now(); sync(); if (!document.querySelector("#menuOv.on,#qrOv.on,#tvOv.on")) TVNav.autofocus(v ? $("pauseOv") : $("host")); }
 function kick(id) { const s = S(), p = byId(id); if (!p) return; s.kicked = s.kicked.concat(id).slice(-40); if (s.screen === "game") { const b = botId(); p.name = p.name.slice(0, 10) + " Bot"; swapId(id, b); } else s.players = s.players.filter(x => x.id !== id); fixCaptain(); if (S().screen !== "lobby" && !anyone()) return toLobby(); sync(); }
 // How to play, a picture at a time. i: which one, -1 to close it, "hold" to pause it.
 const HOW = WillLines.HOWTO, howMs = i => (window.WillSnd && WillSnd["ledger/how-" + i] || HOW[i].length * 65) + 1500;
@@ -184,7 +184,8 @@ function drawFinal() {
 }
 let shown = "", lastK = -1, hushed = false;
 function draw() {
-  if (!WATCH) V = view(); if (!V) return; const scr = V.screen, ph = V.phase; if (shown !== scr) { shown = scr; ["lobby", "game", "final"].forEach(x => $(x).classList.toggle("on", x === scr)); if (scr !== "game") $("menuOv").classList.remove("on"); fit(); }
+  if (!WATCH) V = view(); if (!V) return; if (SOLO && V.k !== lastK && V.screen === "game" && !V.paused && window.__tip && window.__tip(V)) { S().paused = "tip"; V = view(); } // stop to explain, before anything is said
+  const scr = V.screen, ph = V.phase; if (shown !== scr) { shown = scr; ["lobby", "game", "final"].forEach(x => $(x).classList.toggle("on", x === scr)); if (scr !== "game") $("menuOv").classList.remove("on"); fit(); }
   if (scr === "lobby") { Object.keys(tokens).forEach(id => { tokens[id].remove(); delete tokens[id]; delete spots[id]; }); drawLobby(); } else if (scr === "final") drawFinal(); else {
     set($("when"), V.hour && !["accuse", "vote", "unmask", "wishes", "award", "read"].includes(ph) ? `${T.hour(V.clock)}<small>Hour ${V.hour} of ${V.hours}</small>` : V.hour ? "Dawn" : ""); set($("cap"), caption()); drawHouse(); drawCards(); drawPanel(); drawStage(); clock();
     const dark = ["dark", "name", "breath"].includes(ph); $("black").classList.toggle("on", dark); if (dark) set($("black"), ph === "dark" ? T.L.dark[0] : ph === "name" ? "Pick a name on your phone." : '<span id="b3"></span>'); candle();
@@ -267,9 +268,9 @@ soundLabel(); fit();
 if (WATCH) { document.body.classList.add("follow"); drawFollow(); PR.follow({ code: FOLLOW, onData: followed, onStatus: followStatus }); }
 else {
   draw(); if (demo) { for (let i = 0; i < demo; i++) addPlayer({ id: "bot-" + i, name: BOTS[i] }); G.start(PR.params.get("len") || "short"); draw(); }
-  else WillSecret.keys(KEY).then(k => { tvPub = k.pub; room = PR.host({ key: "thewill", onMessage: onPhone, onStatus(s, t) { $("netDot").className = "dot " + s; $("netTxt").textContent = t; }, mirror: () => ({ game: "thewill", V: view() }), onWatch(n) { drawTv(); if (S().screen === "lobby" && n) toast("Second TV connected"); }, onReady() { drawJoin(); publish(); } }); drawJoin(); TVNav.autofocus(); });
+  else WillSecret.keys(KEY).then(k => { tvPub = k.pub; room = PR.host({ key: SOLO ? "thewill-solo" : "thewill", onMessage: onPhone, onStatus(s, t) { $("netDot").className = "dot " + s; $("netTxt").textContent = t; }, mirror: () => ({ game: "thewill", V: view() }), onWatch(n) { drawTv(); if (S().screen === "lobby" && n) toast("Second TV connected"); }, onReady() { drawJoin(); publish(); } }); drawJoin(); TVNav.autofocus(); });
 }
-if (old && S() === old && old.screen === "game") PRResume.ask({ what: "night", where: old.hour ? `hour ${old.hour} of ${old.hours}` : "the start", who: old.players.map(p => p.name), at: old.at, look: { bg: "#0d0806", card: "#ead9b4", ink: "#2a1a10", go: "#a8131b", goInk: "#fff3dc", font: '"EB Garamond","IM Fell English",Georgia,serif' }, watch: () => [S().gid, S().screen, S().phase, S().paused], carry() { keepAwake(); command("resume"); }, fresh() { S().players = S().players.filter(p => p.on && !R.isBot(p.id)); toLobby(); } });
+if (SOLO) document.body.classList.add("solo"); else if (old && S() === old && old.screen === "game") PRResume.ask({ what: "night", where: old.hour ? `hour ${old.hour} of ${old.hours}` : "the start", who: old.players.map(p => p.name), at: old.at, look: { bg: "#0d0806", card: "#ead9b4", ink: "#2a1a10", go: "#a8131b", goInk: "#fff3dc", font: '"EB Garamond","IM Fell English",Georgia,serif' }, watch: () => [S().gid, S().screen, S().phase, S().paused], carry() { keepAwake(); command("resume"); }, fresh() { S().players = S().players.filter(p => p.on && !R.isBot(p.id)); toLobby(); } });
 requestAnimationFrame(frame);
-window.__will = { join: onPhone, command, get S() { return S(); }, get G() { return G; }, get V() { return V; }, draw: sync, view }; // for tests
+window.__will = { join: onPhone, command, reset() { S().players = []; toLobby(); }, get room() { return room && room.code; }, get S() { return S(); }, get G() { return G; }, get V() { return V; }, draw: sync, view }; // for tests
 }
