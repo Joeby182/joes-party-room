@@ -90,8 +90,8 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
     const L = LENGTHS[len] || LENGTHS.normal, was = S;
     S = Object.assign({}, was, { v: 1, screen: "game", len, hours: L.hours, hour: 0, players: was.players.map(p => Object.assign(newPlayer(p.id, p.name, p.char), { on: p.on })), k: was.k || 0, paused: false, killer: null, planted: null, plantUsed: false, plan: [], deaths: 0, exposed: 0, votes: null, res: null, mg: null, used: [], seen: [], queue: [], got: {}, h: {}, caught: null });
     S.killer = pick(S.players).id;
-    // Dirty secrets get worse as they come out, so each person's are dealt in order from a random place near the top.
-    S.players.forEach(p => { p.deck = Array.from({ length: secrets }, (_, i) => i).filter(i => i < secrets - 5 ? chance(.6) : true); if (chance(.35) && p.deck[0] !== 0) p.deck.unshift(0); p.secret = p.deck.shift(); });
+    // Everybody's dirty secrets come out in a different order every night.
+    S.players.forEach(p => { p.deck = shuffle(Array.from({ length: secrets }, (_, i) => i)); p.secret = p.deck.shift(); });
     // Two different kinds of thing to want, and no two people are offered the same three.
     S.players.forEach(p => { p.offer = shuffle(Object.keys(WISHES)).slice(0, 3).map(id => Object.assign({ id }, WISHES[id].deal(p, G))); });
     for (let h = 0; h < L.hours; h++) S.plan.push(prizes(h));
