@@ -35,6 +35,7 @@ Family party games for the TV. Live at https://joeby182.github.io/joes-party-roo
 - `live/audio.js` – the shared sound player: recorded effects, announcer lines and background ambience, with each game's simple tones as a fallback.
 - `live/resume.js` – the "Carry on or start fresh?" question. Every game asks it when it opens and finds one left part way through. A new game that saves itself must use it (explained at its top).
 - `live/tvnav.js` – arrow keys and OK for the TV remote (or a keyboard), on every TV page. It does nothing until an arrow is pressed, and a tap or click switches it off again. A new game must load it (the marks it understands are explained at its top).
+- `live/fullscreen.js` – the full-screen button in the bottom-left corner of every TV page, bigger and labelled on a TV browser. A new game must load it, after `tvnav.js`. `tools/tv-test/fullscreen.js` checks it on every game.
 - `tools/tv-test/arrows.js` – checks every TV page with arrows, clicks and taps.
 - `live/fit.js` – keeps every player screen on the screen on tablets: it spreads out when held sideways, then shrinks if it still has to. Phones are left alone. `tools/tablet-test/fit.js` plays a game on four tablet shapes and lists anything past the bottom.
 - `live/cards.js` – the playing card faces used by both card games, on the TV and on phones.
