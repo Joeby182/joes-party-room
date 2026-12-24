@@ -51,6 +51,12 @@ const GAMES = {
     end: async (tv, ph) => { await S(tv, 's => { s.players.forEach((p, i) => { p.lives = i ? 1 : 3; }); }'); const t = Date.now(); while (Date.now() - t < 150000 && await S(tv, 's => s.phase') !== 'over') { await all(ph, p => p.evaluate(() => { const b = document.querySelector('[data-ca]'); if (b && !b.disabled) b.click(); })); await tv.mouse.click(5, 5); await wait(250); } },
     again: async (tv, ph) => { await tv.click('#wagain'); await wait(500); await GAMES['chase-the-ace'].start(tv); }, lobby: async tv => { await tv.click('#wagain'); } },
   'funfair': simple(2, acts(['act'])),
+  // Only one phone has anything to do at a time, so this checks that every phone has the cards the TV dealt it, then that the one whose turn it is can play.
+  'mortimer': menu(3, async (tv, ph) => {
+    if (!await toPhase(tv, 'turn')) return 'never got to a turn'; await wait(500);
+    const real = await S(tv, 's => s.players.map(p => p.hand.join())'), got = await all(ph, p => p.evaluate(() => Mortimer.X && Mortimer.X.hand.join())), wrong = got.filter(h => !real.includes(h)).length; if (wrong) return `${wrong} phones have the wrong cards`;
+    const n = await S(tv, 's => s.players.findIndex(p => p.id === s.turn)'), was = await S(tv, 's => s.k'); await all(ph, p => tap(p, '.mz [data-v=roll]').catch(() => {})); await wait(500); if (await S(tv, 's => s.k') === was) return `player ${n + 1} couldn't roll`;
+  }),
   // Ending this one early goes straight to the lobby, so its last screen is put up by hand.
   // put away on 24 December, see README.md:   'knife': Object.assign(simple(4, acts(['act'])), { end: tv => tv.evaluate(() => { const s = __knife.S; s.d = { saved: 0, dead: 0, caught: 0, l: s.players.map((p, i) => ({ id: p.id, n: 9 - i, parts: [] })) }; s.screen = 'final'; __knife.draw(); }) })
 };

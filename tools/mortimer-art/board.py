@@ -22,7 +22,7 @@ floor = lambda x, y: 0 <= x < B["W"] and 0 <= y < B["H"] and not any(inside(x, y
 wood = cover(pic("wood"), W, H)
 board = ImageEnhance.Brightness(wood).enhance(.75)
 # ---- the squares: each one cut from a different bit of the same old stone
-FLOOR = {"slate": ((64, 68, 78), (47, 50, 59)), "wine": ((112, 44, 46), (90, 33, 37)), "walnut": ((118, 78, 48), (94, 60, 36))}[os.environ.get("FLOOR", "slate")]  # the two colours of the hallway squares
+FLOOR = {"slate": ((64, 68, 78), (47, 50, 59)), "wine": ((112, 44, 46), (90, 33, 37)), "oxblood": ((72, 27, 25), (51, 18, 18)), "walnut": ((118, 78, 48), (94, 60, 36))}[os.environ.get("FLOOR", "oxblood")]  # the two colours of the hallway squares
 stone = ImageOps.grayscale(pic("tile")).resize((1400, 1400), Image.LANCZOS)
 starts = {tuple(s["start"]): s["col"] for s in B["SUSPECTS"].values()}
 bevel = Image.new("L", (C, C), 0); d = ImageDraw.Draw(bevel); d.rounded_rectangle((2, 2, C - 3, C - 3), 5, fill=255)

@@ -1,0 +1,19 @@
+// node late.js : once a game has started nobody new can join and the TV shows no way to, but a player can come back, on the same phone or another.
+// Needs the site on http://localhost:8123 and the relay: node ../funfair-test/relay.js 9001. Playwright must be available to `require`.
+const { chromium } = require("playwright"), SITE = process.env.SITE || "http://localhost:8123/", BR = encodeURIComponent(process.env.BROKER || "ws://localhost:9001"), wait = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const b = await chromium.launch(); let bad = 0; const ok = (what, yes, more) => { if (!yes) bad++; console.log(yes ? "ok  " : "BAD ", what, yes ? "" : JSON.stringify(more ?? "")); };
+  const tv = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); await tv.goto(`${SITE}games/mortimer/?broker=${BR}`); await tv.waitForFunction(() => window.__mortimer && __mortimer.room && /Live/.test(document.getElementById("netTxt").textContent)); const code = await tv.evaluate(() => __mortimer.room);
+  const phone = async name => { const p = await (await b.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true })).newPage(); await p.goto(`${SITE}play/?r=${code}&broker=${BR}`); await p.fill("#nameIn", name); await p.click("#joinBtn"); await wait(1200); return p; };
+  const words = p => p.evaluate(() => document.getElementById("game").innerText), seats = () => tv.evaluate(() => __mortimer.S.players.map(p => [p.name, p.on, p.hand.join()])), hand = p => p.evaluate(() => Mortimer.X && Mortimer.X.hand.join());
+  const one = await phone("Ann"), two = await phone("Bill"); await one.click('[data-v="bot"]'); await wait(400); await one.click('[data-v="start"]'); await wait(900); const before = await seats();
+  ok("no code or QR on the TV", await tv.evaluate(c => !document.querySelector("#game svg") && [...document.querySelectorAll("body *")].every(e => e.children.length || !e.textContent.includes(c) || !e.getClientRects().length), code)); await tv.keyboard.press("m"); await wait(300);
+  ok("none in its menu either", !/code|join|second tv/i.test(await tv.evaluate(() => document.getElementById("menuOv").innerText))); await tv.click("#mClose");
+  const late = await phone("Late Larry"); ok("somebody new is told to wait for the next one", /game has started/i.test(await words(late)) && /next one/.test(await words(late)), await words(late)); ok("and isn't in the game", JSON.stringify(await seats()) === JSON.stringify(before), await seats());
+  await tv.evaluate(() => { const bot = __mortimer.S.players.find(p => /^bot-/.test(p.id)); __mortimer.join({ t: "claim", pid: bot.id, id: "sneaky", name: "Sneak" }); }); ok("a bot's seat can't be taken", !JSON.stringify(await seats()).includes("Sneak") && !(await tv.evaluate(() => __mortimer.S.players.some(p => p.id === "sneaky"))));
+  await two.reload(); await wait(2000); ok("a refreshed phone still has its cards", await hand(two) === before[1][2], await hand(two));
+  await two.context().close(); await tv.evaluate(() => { __mortimer.join({ t: "drop", id: __mortimer.S.players[1].id }); }); await wait(900); ok("a new phone is offered the lost player's name", /Bill/.test(await words(late)) && !/Bot/.test(await words(late)), await words(late));
+  await late.click('[data-a="claim"]'); await wait(1800); ok("and gets their cards", await hand(late) === before[1][2], [await hand(late), before[1][2]]);
+  await tv.evaluate(() => __mortimer.command("end")); await wait(500); ok("the code is back on the opening screen", await tv.evaluate(c => document.getElementById("roomCode").textContent === c && !!document.getElementById("roomCode").getClientRects().length, code));
+  console.log(bad ? bad + " BAD" : "all good"); await b.close(); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

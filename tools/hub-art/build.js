@@ -19,6 +19,19 @@ const W = 1600, H = 1000, CW = 2060, CH = 1120; // the cast picture is wider, an
 const PICTURES = {
   /* A big game gets a wide billboard (feature: true on its shelf). The left third is kept dark for the words and the right
      1350 is what a phone shows. Its name is a separate see-through picture, so it can move about. */
+  "mortimer": {
+    size: [2080, 900, 1760, 762],
+    draw: () => {
+      const cd = (c, x, y, r, h) => `<img src="art/c-${c}.webp" style="position:absolute;left:${x}px;top:${y}px;height:${h}px;transform:rotate(${r}deg);filter:drop-shadow(0 22px 26px rgba(0,0,0,.75))">`;
+      return `<div class="fill" style="background:#120a07"></div><div style="position:absolute;left:640px;top:-60px;width:1440px;height:1048px;background:url(art/board.webp) center/cover"></div>
+        <div class="fill" style="background:linear-gradient(90deg,#120a07 660px,rgba(18,10,7,.86) 800px,rgba(18,10,7,.12) 1120px)"></div>
+        ${cd("shears", 845, 215, -12, 500)}${cd("library", 1610, 215, 12, 500)}${cd("vivienne", 1185, 140, 0, 640)}`;
+    }
+  },
+  "mortimer-logo": {
+    page: "mortimer", size: [1000, 350, 800, 280], clear: true,
+    draw: () => `<div style="position:absolute;left:14px;top:0;font:400 122px/140px 'IM Fell English SC',serif;color:#f3e3c3;white-space:nowrap">Who Killed</div><div style="position:absolute;left:14px;top:130px;font:400 122px/160px 'IM Fell English SC',serif;color:#efb94f;white-space:nowrap">Uncle Mortimer?</div>`
+  },
   "donkey-derby": {
     draw: () => {
       const dk = (c, n, x, y, w) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px">${donkeySVG(c, n)}</div>`;

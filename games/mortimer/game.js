@@ -55,7 +55,8 @@ function onPhone(m) {
   if (m.t === "act") { if ((m.gid === s.gid && G.act(m.id, m)) || back) sync(); else publish(); return; }
   if (m.t === "key") { if (!p || !PRSecret.goodKey(m.pub)) return; p.pub = { x: m.pub.x, y: m.pub.y }; delete sentPlain[p.id]; return sync(); }
   if (m.t === "join") { if (p) { if (s.screen === "lobby") p.name = uniqueName(cleanName(m.name), p.id); } else if (s.screen === "lobby") addPlayer(m); }
-  else if (m.t === "claim") { const c = byId(m.pid), bot = c && R.isBot(c.id), was = c && c.name; if (!c || (c.on && !bot) || p || typeof m.id !== "string") return publish(); if (bot) c.name = uniqueName(cleanName(m.name), c.id); c.on = true; delete c.pub; swapId(c.id, m.id); toast(bot ? `${cleanName(m.name)} has taken over from ${was}` : `${was} is back`); }
+  else if (m.t === "claim") { // nobody new joins once a game has started, but a player whose phone has died can carry on from another
+    const c = byId(m.pid); if (!c || c.on || R.isBot(c.id) || p || typeof m.id !== "string") return publish(); c.on = true; delete c.pub; swapId(c.id, m.id); toast(`${c.name} is back`); }
   else if (m.t === "char") { if (!p || s.screen !== "lobby" || !CH.includes(m.c)) return publish(); const q = s.players.find(x => x.char === m.c); if (q && !R.isBot(q.id)) return publish(); if (q) q.char = p.char; p.char = m.c; happened("char", {}); }
   else if (m.t === "bye") { if (!p) return; if (s.screen === "lobby") s.players = s.players.filter(x => x !== p); else p.on = false; }
   else if (m.t === "drop") { if (!p) return; p.on = false; }
@@ -71,7 +72,7 @@ function command(a) {
   else if (s.screen === "game") { if (a === "pause") setPaused("user"); else if (a === "resume") setPaused(false); else if (a === "next") { if (s.paused) return setPaused(false); Snd.hush(); G.skip(); sync(); } else if (a === "end") toLobby(); }
   else if (a === "again") startGame(); else if (a === "new") toLobby();
 }
-function setPaused(v) { const s = S(); if (s.screen !== "game" || s.paused === v) return; s.paused = v; if (!v) lastT = performance.now(); sync(); if (!document.querySelector("#menuOv.on,#qrOv.on,#tvOv.on")) TVNav.autofocus(v ? $("pauseOv") : $("host")); }
+function setPaused(v) { const s = S(); if (s.screen !== "game" || s.paused === v) return; s.paused = v; if (!v) lastT = performance.now(); sync(); if (!document.querySelector("#menuOv.on")) TVNav.autofocus(v ? $("pauseOv") : $("host")); }
 function kick(id) { const s = S(), p = byId(id); if (!p) return; s.kicked = s.kicked.concat(id).slice(-40); if (s.screen === "game") { const b = botId(); p.name = p.name.slice(0, 10) + " Bot"; swapId(id, b); } else s.players = s.players.filter(x => x.id !== id); fixCaptain(); if (S().screen !== "lobby" && !anyone()) return toLobby(); sync(); }
 // gid is new every time, so nothing a phone remembers from the last game can get into this one.
 function startGame() { const s = S(); if (s.players.length < R.MIN || !anyone()) return; s.gid = newGid(); G.start(); S().shown = null; S().show = null; lastK = ""; keepAwake(); sync(); TVNav.autofocus($("host")); }
@@ -166,7 +167,7 @@ let lastK = "";
 function draw() {
   if (!WATCH) V = view(); if (!V) return; ["lobby", "game", "final"].forEach(s => $(s).classList.toggle("on", V.screen === s));
   const key = V.gid + "/" + V.screen + "/" + V.k; if (V.screen === "lobby") drawLobby(); else if (V.screen === "game") { drawBoard(); drawPanel(); drawStage(); } else drawFinal();
-  $("pauseOv").classList.toggle("on", V.screen === "game" && !!V.paused && !document.querySelector("#menuOv.on,#qrOv.on,#tvOv.on")); $("pauseTxt").textContent = V.paused === "nophones" ? "Every phone has gone. Wake one up to carry on." : V.paused === "back" ? "The game is just as you left it." : "Nobody look at anybody’s phone.";
+  $("pauseOv").classList.toggle("on", V.screen === "game" && !!V.paused && !document.querySelector("#menuOv.on")); $("pauseTxt").textContent = V.paused === "nophones" ? "Every phone has gone. Wake one up to carry on." : V.paused === "back" ? "The game is just as you left it." : "Nobody look at anybody’s phone.";
   if (key !== lastK || V.paused !== draw.p) { const same = key === lastK; lastK = key; draw.p = V.paused; if (started) Snd.phase(V, same); if (V.screen === "final" && !same && !WATCH) TVNav.autofocus($("final")); }
 }
 function toast(t) { mirror("toast", { t }); const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2800); }
@@ -192,13 +193,15 @@ function menu() { menuPaused = !S().paused; if (menuPaused) setPaused("user"); d
 const drawMenu = () => { $("mPlayers").innerHTML = V.players.map(p => `<div class="prow"><span>${esc(p.name)}${p.on || R.isBot(p.id) ? "" : ", phone off (a bot is playing)"}</span>${R.isBot(p.id) ? "" : `<button type="button" data-kick="${esc(p.id)}">Remove</button>`}</div>`).join(""); };
 $("hMenu").onclick = menu; $("mClose").onclick = closeMenu; $("mPlayers").onclick = e => { const b = e.target.closest("[data-kick]"); if (!b) return; kick(b.dataset.kick); if (S().screen === "game") drawMenu(); else $("menuOv").classList.remove("on"); };
 $("mEnd").onclick = () => { menuPaused = false; $("menuOv").classList.remove("on"); openEnvelope(); }; $("mQuit").onclick = () => { menuPaused = false; $("menuOv").classList.remove("on"); toLobby(); };
-$("mTv").onclick = () => { $("menuOv").classList.remove("on"); $("tvBtn").onclick(); }; $("mQr").onclick = () => { $("menuOv").classList.remove("on"); room.qr($("qr2")); $("qrTxt").textContent = `${PR.joinText()}, code ${room.code}`; openOv("qrOv"); }; $("qrClose").onclick = () => { closeOv("qrOv"); unpause(); };
 $("againBtn").onclick = startGame; $("lobbyBtn").onclick = toLobby;
-addEventListener("tvback", e => { const on = id => $(id).classList.contains("on"); if (on("menuOv")) closeMenu(); else if (on("qrOv")) $("qrClose").click(); else if (on("howOv")) $("howClose").click(); else if (on("tvOv")) $("tvClose").click(); else if (V && V.screen === "game" && !WATCH) menu(); else return; e.preventDefault(); });
+addEventListener("tvback", e => { const on = id => $(id).classList.contains("on"); if (on("menuOv")) closeMenu(); else if (on("howOv")) $("howClose").click(); else if (on("tvOv")) $("tvClose").click(); else if (V && V.screen === "game" && !WATCH) menu(); else return; e.preventDefault(); });
 addEventListener("keydown", e => { if (WATCH || !V || V.screen !== "game" || document.querySelector(".ov.on:not(#pauseOv)")) return; const k = e.key.toLowerCase(); if (k === "p") command(S().paused ? "resume" : "pause"); else if (k === "n") command("next"); else if (k === "m") menu(); });
 let wake = null; async function keepAwake() { try { if (navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } } catch (_) {} }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && V && V.screen === "game") keepAwake(); });
 ["pointerdown", "keydown"].forEach(n => addEventListener(n, () => Snd.unlock(), { passive: true }));
+
+// While a game is on the TV is just the board. The three buttons only show when somebody moves a mouse, touches the screen or uses the remote.
+let stir = 0; ["pointermove", "pointerdown"].forEach(n => addEventListener(n, () => { $("host").classList.add("up"); clearTimeout(stir); stir = setTimeout(() => $("host").classList.remove("up"), 4000); }, { passive: true }));
 
 /* ================= a second TV ================= */
 let tvStep = 0; function drawTv() { if (!room || WATCH) return; const c = room.tvCode, n = room.watching; $("tvPick").classList.toggle("hide", tvStep > 0); $("tvShow").classList.toggle("hide", !tvStep); $("tvCode").textContent = c.slice(0, 3) + " " + c.slice(3); $("tvUrl").textContent = PR.tvText(); $("tvNote").textContent = n ? `Connected: ${plural(n, "other TV")}.` : "Nobody has typed it in yet."; $("tvBtn").textContent = n ? "Second TV: on" : "Second TV"; }
