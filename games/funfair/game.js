@@ -83,7 +83,7 @@ function command(a, m = {}) {
 }
 function setPaused(v) { const s = S(); if (s.screen !== "game" || s.paused === v) return; s.paused = v; if (!v) { lastT = performance.now(); G.redo(); } band(); sync(); if (!document.querySelector("#menuOv.on,#qrOv.on")) TVNav.autofocus(v ? $("pauseOv") : $("host")); }
 function kick(id) { const s = S(); s.kicked = s.kicked.concat(id).slice(-40); if (s.screen === "game") G.leave(id); else s.players = s.players.filter(p => p.id !== id); fixCaptain(); if (S().screen !== "lobby" && !anyone()) return toLobby(); sync(); }
-function startGame() { const s = S(); if (s.players.length < 2 || !anyone()) return; wipe(() => { G.start(s.len); lastK = -1; B.cut(); keepAwake(); sync(); TVNav.autofocus($("host")); }); }
+function startGame() { const s = S(); if (s.players.length < 2 || !anyone()) return; wipe(() => { G.start(s.len); S().gid = Math.random().toString(36).slice(2, 9); lastK = -1; B.cut(); keepAwake(); sync(); TVNav.autofocus($("host")); }); }
 function toLobby() { wipe(() => { G.S = lobby(S()); fixCaptain(); lastK = -1; B.cut(); sync(); TVNav.autofocus($("lobby")); }); }
 // A big top opens and closes between one place and another.
 let wiping = 0; function wipe(then) { mirror("wipe"); if (calm) return then(); if (wiping) return; wiping = 1; const w = $("wipe"); w.classList.add("go"); fx("whoosh"); setTimeout(then, 440); setTimeout(() => { w.classList.remove("go"); wiping = 0; }, 920); }

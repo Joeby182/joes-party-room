@@ -157,6 +157,21 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
   function setNet(state, txt) { $('netDot').className = 'dot ' + state; $('netTxt').textContent = txt; }
   function send(m) { if (client && me) client.publish(PR.topic(me.room, 'in'), JSON.stringify(Object.assign({ id: me.id }, m)), { qos: 1 }); }
 
+  // An old connection of this phone can be noticed dying after the new one is up, and then the TV thinks the phone
+  // has gone. Some games leave such a phone out of the next game. So if the TV has lost us, say hello again.
+  let helloAt = 0, helloT = null;
+  function sayHello() { helloAt = Date.now(); send({ t: 'join', name: me.name }); }
+  function checkIn() {
+    clearTimeout(helloT);
+    if (!S || !me || !client || !hostOn) return;
+    const list = S.game === 'derby' ? S.teams : S.players;
+    if (!list) return;
+    const mine = list.find(p => p.id === me.id), lobby = S.screen === 'lobby' || S.screen === 'setup';
+    if (mine ? mine.on !== false : !lobby || S.full || S.locked) return;
+    const wait = helloAt + 3000 - Date.now();
+    if (wait > 0) helloT = setTimeout(checkIn, wait); else sayHello();
+  }
+
   // Find which relay has this room's TV on it. Tries them all at once.
   function findRoom(room, will) {
     const b = PR.params.get('b');
@@ -210,7 +225,7 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
     const c = client;
     const hello = () => {
       c.subscribe([PR.topic(me.room, 'host'), PR.topic(me.room, 'state')], { qos: 1 });
-      send({ t: 'join', name: me.name });
+      sayHello();
       setNet('on', 'Connected');
     };
     c.on('connect', hello);
@@ -221,11 +236,11 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
       const m = PR.parse(buf);
       if (t === PR.topic(me.room, 'host')) {
         hostOn = !!(m && m.on === 1);
-        if (hostOn && m.ts !== lastHostTs) { send({ t: 'join', name: me.name }); lastHostTs = m.ts; }
+        if (hostOn && m.ts !== lastHostTs) { sayHello(); lastHostTs = m.ts; }
         render();
       } else if (t === PR.topic(me.room, 'state')) {
         if (!m) return;
-        S = m; gotAt = Date.now(); render();
+        S = m; gotAt = Date.now(); render(); checkIn();
       }
     });
     hello();
@@ -312,6 +327,8 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
 
   // Donkey Derby: answer on the phone.
   // "Next question in 5": the TV sends how long is left; count down from when it arrived.
+  // What was tapped is kept by question, not just its number: the numbers start again at 1 in every new race.
+  const qKey = q => q.n + '|' + q.text;
   function autoLeft() { return S && S.auto ? Math.max(0, Math.ceil((S.auto.in - (Date.now() - gotAt)) / 1000)) : null; }
   setInterval(() => { const n = autoLeft(); document.querySelectorAll('[data-pauto]').forEach(el => { el.textContent = n == null ? '' : n; }); }, 250);
   let endArmed = false;
@@ -386,7 +403,7 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
       return;
     }
     const answered = (S.answered || []).includes(me.id);
-    const mine = S.phase === 'reveal' ? S.res?.[me.id]?.o ?? -1 : answered ? local.picked[q.n] ?? -1 : -1;
+    const mine = S.phase === 'reveal' ? S.res?.[me.id]?.o ?? -1 : answered ? local.picked[qKey(q)] ?? -1 : -1;
     const opts = q.opts.map((o, i) => {
       const cls = [S.phase === 'reveal' && i === S.correct ? 'right' : '', i === mine ? 'mine' : ''].join(' ');
       return `<button type="button" data-o="${i}" class="${cls}"><i>${'ABCD'[i]}</i><span>${esc(o)}</span></button>`;
@@ -435,8 +452,8 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
     if (c) { send({ t: 'claim', team: +c.dataset.claim, name: me.name }); return; }
     const b = e.target.closest('[data-o]');
     if (!b || !S || S.game !== 'derby' || S.phase !== 'live' || !S.q) return;
-    if ((S.answered || []).includes(me.id) || local.picked[S.q.n] !== undefined) return;
-    local.picked[S.q.n] = +b.dataset.o;
+    if ((S.answered || []).includes(me.id) || local.picked[qKey(S.q)] !== undefined) return;
+    local.picked[qKey(S.q)] = +b.dataset.o;
     try { navigator.vibrate && navigator.vibrate(40); } catch (e2) {}
     send({ t: 'ans', n: S.q.n, o: +b.dataset.o });
     // Show it as locked straight away; the TV confirms a moment later.
