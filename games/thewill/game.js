@@ -51,7 +51,7 @@ function addPlayer(m) {
 function swapId(from, to) { const g = JSON.stringify(from), n = JSON.stringify(to); G.S = JSON.parse(JSON.stringify(S()).split(g).join(n)); delete cards[from]; delete sentPlain[from]; delete sentPlain[to]; }
 function onPhone(m) {
   const s = S(); if (s.kicked.includes(m.id)) return publish(); const p = byId(m.id); let back = false;
-  if (p && m.t !== "bye" && m.t !== "drop" && !p.on) { p.on = true; back = true; }
+  if (p && m.t !== "bye" && m.t !== "drop" && !p.on) { p.on = true; back = true; if (s.paused === "nophones") setPaused(false); } // whatever it said first: a tap or a key must wake the night as well as a "join"
   if (m.t === "act") { const k = s.k, did = G.act(m.id, m); if (S().k !== k || back) return sync(); if (did) { if (s.phase === "mg") { if (m.g != null || m.d != null || m.f) publish(); } else sync(); } return; }
   if (m.t === "key") { if (!p || !WillSecret.goodKey(m.pub)) return; p.pub = { x: m.pub.x, y: m.pub.y }; delete sentPlain[p.id]; return sync(); }
   if (m.t === "join") { if (p) { if (s.screen === "lobby") p.name = uniqueName(cleanName(m.name), p.id); } else if (s.screen === "lobby") addPlayer(m); }
@@ -227,7 +227,7 @@ function paintMini(now) {
 let lastT = performance.now(), capped = 0, saved = 0, told = 0;
 function tick(now) {
   const dt = Math.min(1000, now - lastT); lastT = now; if (!WATCH && V && V.screen === "lobby" && S().how && !S().how.hold && (S().how.rem -= dt) <= 0) return how("next"); if (!V || V.screen !== "game") return;
-  if (V.paused) { if (!WATCH && !SOLO && S().paused === "tip" && !document.querySelector("#menuOv.on,#qrOv.on,#tvOv.on") && (tipRem -= dt) <= 0) setPaused(false); return; }
+  if (V.paused) { if (!WATCH && !SOLO && S().paused === "tip" && !document.querySelector("#menuOv.on,#qrOv.on,#tvOv.on") && (tipRem -= dt) <= 0) setPaused(anyone() ? false : "nophones"); return; }
   if (WATCH) { if (!live) return; V.rem = Math.max(0, V.rem - dt); }
   else { const s = S(), k = s.k, changed = G.tick(dt); if (S().k !== k) sync(); else if (changed) { if (s.phase === "mg") { if (now - told > 330) { told = now; publish(); mirror(); } else late = true; } else sync(); } V.rem = Math.max(0, S().rem); if (late && now - told > 330) { late = false; told = now; publish(); mirror(); } if (s.phase === "mg" && now - told > 900) { told = now; publish(); mirror(); } if (now - saved > 5000) { saved = now; save(); } }
   if (now - capped > 200) { capped = now; if (["intro", "unmask"].includes(V.phase)) drawPanel(); clock(); candle(); }
