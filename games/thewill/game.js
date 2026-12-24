@@ -264,7 +264,7 @@ $("fGo").onclick = () => { started = true; keepAwake(); drawFollow(); lastK = -1
 /* ================= start ================= */
 const old = WATCH || demo ? null : store(SAVE); boot(null);
 if (old && old.v === 1 && (old.screen === "game" || (Date.now() - (old.at || 0) < 6 * 3600e3 && (old.screen === "lobby" || PRResume.reloaded)))) { old.players.forEach(p => { p.on = R.isBot(p.id); }); if (old.screen === "game") old.paused = "back"; boot(old); }
-soundLabel(); fit();
+soundLabel(); fit(); $("onPhone").querySelector("button").onclick = () => $("onPhone").remove(); if (SOLO || WATCH) $("onPhone").remove();
 if (WATCH) { document.body.classList.add("follow"); drawFollow(); PR.follow({ code: FOLLOW, onData: followed, onStatus: followStatus }); }
 else {
   draw(); if (demo) { for (let i = 0; i < demo; i++) addPlayer({ id: "bot-" + i, name: BOTS[i] }); G.start(PR.params.get("len") || "short"); draw(); }

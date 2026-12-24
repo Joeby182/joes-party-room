@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d0806">
-<meta name="robots" content="noindex">
 <title>The Will – Joe's Party Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +23,7 @@
   </section>
   <section class="cast"><div id="seats"></div></section>
   <section class="setup"><div id="lens"></div><div class="startrow"><p id="startNote"></p><button type="button" id="howBtn">How to play</button><button type="button" id="startBtn" class="go" data-tvfirst>Begin the night</button></div></section>
-  <nav class="links"><a class="btn" href="../../">All games</a><button type="button" id="lSound">Sound: on</button><button type="button" id="tvBtn">Second TV</button><button type="button" id="lSpeed">Speed check</button><button type="button" id="newRoomBtn">New room code</button></nav>
+  <nav class="links"><a class="btn" href="../../">All games</a><a class="btn" href="solo.html">Play alone on a phone</a><button type="button" id="lSound">Sound: on</button><button type="button" id="tvBtn">Second TV</button><button type="button" id="lSpeed">Speed check</button><button type="button" id="newRoomBtn">New room code</button></nav>
 </div>
 
 <div class="screen" id="game">
@@ -46,6 +45,7 @@
   <div id="tvShow" class="hide"><p>On the other TV, open <b id="tvUrl"></b> and type</p><div id="tvCode"></div><p id="tvNote"></p><button type="button" class="go" id="tvClose" data-tvfirst>Done</button></div></div></div>
 <div class="ov" id="followOv"><div class="box"><h2 id="fTitle">Finding the main TV…</h2><p id="fTxt"></p><div class="btns"><button type="button" class="go" id="fGo" data-tvfirst>Start watching</button><a class="btn" id="fLeave" href="../../tv/">Try another code</a></div></div></div>
 <div id="how" class="ov"><div class="pics"></div><div class="cap"><p></p><div class="btns"><span id="howN"></span><button type="button" id="howBack">Back</button><button type="button" id="howPause">Pause</button><button type="button" id="howNext" class="go" data-tvfirst>Next</button><button type="button" id="howStop">Close</button></div></div></div>
+<div id="onPhone"><div><h2>The Will</h2><p>This page is meant for a TV, with everybody joining on their phones.</p><a class="btn" href="solo.html">Play alone on this phone</a><button type="button">Use this as the TV</button><a class="btn" href="../../">All games</a></div></div>
 <div id="line" aria-live="polite"></div>
 <div id="toast" role="status"></div>
 

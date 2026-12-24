@@ -17,6 +17,14 @@ const W = 1600, H = 1000, CW = 2060, CH = 900; // the cast picture is wider
 
 /* page: which game to open. steps: buttons to press first. draw: runs in that page and returns the picture. */
 const PICTURES = {
+  "thewill": {
+    draw: () => {
+      const f = (c, x, y, w, r) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w * 1.25}px;transform:rotate(${r}deg);border:10px solid #8a6335;outline:3px solid #2a1a10;box-shadow:0 26px 60px #000c;background:url(art/p-${c}.webp) 50% 12%/cover"></div>`;
+      return `<div class="fill" style="background:url(art/house.webp) 50% 30%/1900px auto"></div><div class="fill" style="background:linear-gradient(rgba(8,5,8,.5),rgba(8,5,8,.1) 45%,rgba(8,5,8,.75))"></div>
+        ${f("gideon", 70, 420, 370, -5)}${f("vivienne", 1160, 420, 370, 5)}${f("ivy", 345, 465, 380, -2)}${f("rupert", 875, 465, 380, 2)}${f("hester", 595, 415, 410, 0)}
+        <div style="position:absolute;left:0;right:0;top:52px;text-align:center;font:400 300px/1 'EB Garamond','IM Fell English',serif;color:#efb94f;text-shadow:0 8px 40px #000,0 0 90px #000">The Will</div>`;
+    }
+  },
   "donkey-derby": {
     draw: () => {
       const dk = (c, n, x, y, w) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px">${donkeySVG(c, n)}</div>`;
