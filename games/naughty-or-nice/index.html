@@ -67,6 +67,7 @@ h1{text-shadow:0 .5rem 0 #0004}
 .candy{position:absolute;left:50%;top:0;bottom:0;width:2.4rem;margin-left:-1.2rem;background:repeating-linear-gradient(135deg,#D62B3A 0 1.2rem,#FFFDFB 1.2rem 2.4rem)}
 </style>
 <style>.head span{background:#14274A;border-radius:5rem;padding:.6rem 2.6rem;display:inline-block}.blend .half .photo{width:38rem;margin:4.6rem auto 5.4rem}.blend .half h1{font-size:10rem}.blend .pickr{padding:0 7rem}.blend>.res h1{font-size:17rem}</style>
+<style>.hpcol{flex-direction:column;justify-content:center;gap:4rem;align-items:center}.hpcol .photo{width:30rem;margin:0 auto;flex:none}[data-hpcard]{--hp:2.25rem;z-index:3;max-width:52rem}.hpon .hpcol .photo{width:min(82%,42rem)}.hpon .hpcol{gap:7rem}.port [data-hpcard]{display:none}.l.hpcol{display:flex}.hpcol .duo{width:34rem;flex:none}.hpcol .duo .photo{width:50%}.hpon .hpcol .duo{width:100%}.hpon .hpcol .duo .photo{width:50%}</style>
 <div id="bg" aria-hidden="true"><i class="pp"></i><i class="vl"></i><i class="sn s1"></i><i class="sn s2"></i><i class="ga"></i><i class="ga la"></i><i class="ga lb"></i></div>
 <main id="app"></main>
 <script src="../../live/audio.js"></script>
@@ -92,8 +93,8 @@ const port=()=>innerHeight>innerWidth;
 const squarish=()=>!port()&&innerWidth/innerHeight<1.6;
 const bgEl=document.getElementById('bg');const paint=()=>{const f=app.firstElementChild;if(!f)return;const c=getComputedStyle(f).getPropertyValue('--bg').trim()||'#14274A',bg=app.classList.contains('blend')?'#000':c;bgEl.style.backgroundColor=c;bgEl.className=f.classList.contains('pickr')?'tight pickr':/board|play/.test(f.className)?'tight':'';document.documentElement.style.background=document.body.style.background=bg;document.querySelector('meta[name=theme-color]').content=bg};
 function fit(){const p=port(),bl=squarish();app.classList.toggle('blend',bl);app.classList.toggle('port',p);document.documentElement.style.fontSize=Math.min(innerWidth/(p?92:bl?170:160),innerHeight/(p?160:76))+'px'}
-const two=(bg,r,c='',p=duo())=>`<section class="scr two ${c}" style="--bg:${bg}"><div class="l pop">${p}</div><div class="r">${r}</div></section>`;
-const halves=(roll)=>`<section class="scr pickr ${roll?'roll':''}"><div class="candy"></div><div class="head"><span>${roll?'No more changing!':'Round '+S.r+(S.back?', everyone’s back in':'')}</span></div><div class="half" id="hN">${photo(0)}<h1>Naughty</h1><div class="do">${NAUGHTY}<p>Arms folded</p></div></div><div class="half n2" id="hY">${photo(1)}<h1>Nice</h1><div class="do">${NICE}<p>Hands on head</p></div></div><div class="foot">${roll?'':btn('roll','Start the drum roll')+btn('snd',snd?'Mute':'Unmute','ghost')+btn('home','Restart','ghost')}</div></section>`;
+const two=(bg,r,c='',p=duo())=>`<section class="scr two ${c}" style="--bg:${bg}"><div class="l pop ${S.v==='home'?'hpcol':''}">${p}${S.v==='home'?'<div data-hpcard></div>':''}</div><div class="r">${r}</div></section>`;
+const halves=(roll)=>`<section class="scr pickr ${roll?'roll':''}"><div class="candy"></div><div class="head"><span>${roll?'No more changing!':'Round '+S.r+(S.back?', everyone’s back in':'')}</span></div><div class="half" id="hN">${photo(0)}<h1>Naughty</h1><div class="do">${NAUGHTY}<p>Arms folded</p></div></div><div class="half n2" id="hY">${photo(1)}<h1>Nice</h1><div class="do">${NICE}<p>Hands on head</p></div></div><div class="foot">${roll?'':btn('roll','Start the drum roll')+btn('phone','Phone','ghost" data-hpshow="')+btn('snd',snd?'Mute':'Unmute','ghost')+btn('home','Restart','ghost')}</div></section>`;
 function draw(){const v=S.v;let h='';
  if(v==='home')h=two('#14274A',`<h1>Sophia’s Naughty or Nice</h1><p>Stay in your seat and pick a side.<br>Last one left wins!</p><p class="tip">Turn your phone sideways for the TV.</p><div class="row">${btn('rules','Start the game')}${document.fullscreenEnabled?btn('full','Full screen','ghost'):''}${btn('hub','All games','ghost')}</div>`);
  if(v==='rules')h=two('#1F3A68',`<h1 style="font-size:7.8rem">How to play</h1><p>Fold your arms for <b>naughty</b>.<br>Hands on your head for <b>nice</b>.<br>No changing once the drum roll starts!<br>If Sophia picks the other one, you’re out.<br>Last one still in wins!</p>${btn('go','Let’s go')}`);
@@ -109,7 +110,7 @@ const A={
  roll:()=>{S.v='roll'},next:()=>{S.r++;S.back=false;S.v='pick';beep(587,.15)},
  all:()=>{S.r++;S.back=true;S.v='pick';beep(587,.15);beep(784,.2,.12)},
  win:()=>{S.v='win';good()},again:()=>A.go(),home:()=>{S.v='home'},snd:()=>{snd=!snd;beep(660)},
- hub:()=>{location.href='../../'},
+ hub:()=>{location.href='../../'},phone:()=>window.HostPhone?.show(),
  full:()=>{document.documentElement.requestFullscreen?.().catch(()=>{})}};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;A[a]();if(a!=='full')draw();try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(x){}});
 addEventListener('resize',()=>{fit();paint()});
@@ -122,6 +123,19 @@ function start(d){if(d&&d.s)return begin(d);let o=null;try{o=JSON.parse(localSto
 function begin(d){let o=d.s;S=o&&o.v?o:{v:'home',r:1,ph:0};if(S.v==='roll')S.v='pick';draw()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:S}));hot?.ready?hot.ready(start):start(hot?.data??{});
 }
+</script>
+<script src="../../live/mqtt.min.js"></script>
+<script src="../../live/qrcode.js"></script>
+<script src="../../live/live.js"></script>
+<script src="../../live/hostphone.js"></script>
+<script>
+HostPhone.start({
+  name: "Naughty or Nice", look: { bg: "#14274A", card: "#1F3A68", ink: "#FFFDFB", go: "#F2B632", goInk: "#222B33" },
+  say: "Scan to press the buttons from your phone.",
+  kind: el => ({ full: "skip", hub: "small", snd: "small", home: "small", rules: "go", go: "go", roll: "go", next: "go", again: "go" })[el.dataset.a],
+  title: () => document.querySelector(".pickr .head")?.textContent || "",
+  sub: () => document.querySelector(".pickr") ? (document.querySelector(".pickr.roll") ? "Watch the TV" : "Arms folded for naughty, hands on head for nice") : [...document.querySelectorAll("#app .r p:not(.tip)")].pop()?.innerText
+});
 </script>
 <script src="../../live/fullscreen.js"></script>
 </body>
