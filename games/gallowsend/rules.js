@@ -2,8 +2,8 @@
  * tools/gallowsend-test/sim.js plays whole games with them in a moment.
  *
  * One player is the killer. Every round somebody is murdered, everybody plays a mini-game, and the winner privately reads a clue
- * that rules out two people, then tells the room what it said. They may lie. If the killer came second they wrote the clue themselves,
- * and once a night they get to do that wherever they came (S.trick), so a killer who is hopeless at the games still has a chance. The room argues and locks somebody in the cellar, who can't touch the next clue. After
+ * that rules out two people, then tells the room what it said. They may lie. If the killer came second (or third, with six or more
+ * playing) they wrote the clue themselves. The room argues and locks somebody in the cellar, who can't touch the next clue. After
  * the last round there is one vote: at least half of the living must name the killer, and a tie lets them go.
  *
  * The game is a list of phases on one clock. tick(ms) runs it, act(id, message) is something a player did, and say(what, data)
@@ -19,18 +19,14 @@ const MIN = 4, MAX = 8, PEOPLE = ["vivienne", "gideon", "hester", "rupert", "cas
 // By how many are playing. rounds; deaths: how many players are murdered, one a night, on the last nights. Before that it's
 // Blackthorns nobody is playing, then the staff. mins: a guess at the whole game.
 const PLAN = { 4: { rounds: 5, deaths: 0, mins: 35 }, 5: { rounds: 5, deaths: 1, mins: 38 }, 6: { rounds: 6, deaths: 2, mins: 45 }, 7: { rounds: 6, deaths: 2, mins: 48 }, 8: { rounds: 6, deaths: 3, mins: 50 } };
-const OUT = 2, PODIUM = 1; // how many a clue rules out, and how many behind the winner could have got at the envelope
+const OUT = 2, PODIUM = n => n >= 6 ? 2 : 1; // how many a clue rules out, and how many behind the winner could have got at the envelope
 // How long each phase lasts, in ms, unless everybody finishes sooner. talk and plead depend on how many are left.
 const T = { intro: 21000, card: 60000, hour: 4200, dark: 5200, name: 20000, body: 11500, mgpick: 5800, mghow: 20000, mg: 120000, mgres: 8500, guess: 22000, read: 40000, claim: 9500, talk: 90000, vote: 28000, cellar: 9000, plead: 18000, final: 32000, unmask: 19000, truth: 9000 };
 const DECIDE = ["card", "name", "guess", "read", "vote", "final"], TALK = ["talk", "plead"], HUSH = ["dark", "name"];
 const isBot = id => String(id).startsWith("bot-"), clamp = (n, a, b) => Math.max(a, Math.min(b, n)), half = n => Math.ceil(n / 2);
-// How the computer plays people. Left to do the sums, bots point at the killer long before a person would, and say so out loud. So they
-// mostly go on hunches. hunch: how often a vote ignores the clues. talk: the same for what they say. fresh: a clue that clears somebody
-// new is this much less likely, for each of them, than one that clears people already in the clear. self: how often a bot killer’s false clue clears the killer.
-const WITS = { hunch: .65, last: .5, talk: .8, fresh: .4, self: .5 };
 const choose = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
 
-function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recent = [], busy = () => false, wits = WITS }) {
+function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recent = [], busy = () => false }) {
   const pick = a => a[Math.floor(rnd() * a.length)], ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), chance = p => rnd() < p, norm = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(6.28318 * rnd());
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const best = (l, f) => l.map(x => [x, f(x) + rnd() * 1e-6]).sort((a, b) => b[1] - a[1])[0][0];
@@ -41,7 +37,7 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
   function start() {
     const was = S, n = was.players.length, P = PLAN[n];
     S = Object.assign({}, was, { v: 1, screen: "game", rounds: P.rounds, round: 0, players: was.players.map(p => Object.assign(newPlayer(p.id, p.name, p.char), { on: p.on, pub: p.pub })), k: was.k || 0, paused: false, killer: null, claims: [], truth: [], locked: null, winner: null, votes: null, caught: null, need: 0, mg: null, used: [], kinds: [], got: {}, h: {}, d: {} });
-    S.killer = pick(S.players).id; S.trick = ri(2, P.rounds - 2); /* the first round it can happen. 0 once it has */ const free = PEOPLE.filter(c => !S.players.some(p => p.char === c)), staff = Math.min(STAFF.length, P.rounds - P.deaths - free.length); // one more than will die, so there is always a choice
+    S.killer = pick(S.players).id; const free = PEOPLE.filter(c => !S.players.some(p => p.char === c)), staff = Math.min(STAFF.length, P.rounds - P.deaths - free.length); // one more than will die, so there is always a choice
     S.spare = free.map(char => ({ id: "x-" + char, char, dead: 0 })).concat(shuffle(STAFF).slice(0, Math.max(0, staff)).map(char => ({ id: "x-" + char, char, dead: 0, staff: 1 })));
     // A bot's hunches: how shifty each of the others looks to it, for the whole game. Pure guesswork.
     S.players.forEach(p => S.players.forEach(q => { if (q !== p) p.feel[q.id] = norm(); }));
@@ -109,18 +105,12 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
   /* ---------- the clue ---------- */
   // The best placed who isn't in the cellar opens the envelope. Whoever came next could have got to it first.
   function envelope() {
-    const l = S.d.l.map(x => x.id).filter(id => id !== S.locked), win = l[0], pod = l.slice(1, 1 + PODIUM); S.winner = S.d.l[0].id;
-    enter("guess", { by: win, pod, can: alive(), locked: S.locked }, 0, { real: deal(), trick: S.trick && S.round >= S.trick && win !== S.killer && !pod.includes(S.killer) && S.locked !== S.killer ? 1 : 0 });
+    const l = S.d.l.map(x => x.id).filter(id => id !== S.locked), win = l[0], pod = l.slice(1, 1 + PODIUM(S.players.length)); S.winner = S.d.l[0].id;
+    enter("guess", { by: win, pod, can: alive(), locked: S.locked }, 0, { real: shuffle(alive().filter(id => id !== S.killer)).slice(0, OUT) });
   }
-  const forger = () => S.d.pod.includes(S.killer) || !!S.h.trick, pair = (v, can) => Array.isArray(v) && v.length === OUT && v[0] !== v[1] && v.every(id => can.includes(id));
-  // The real clue: two innocent people, more often than not ones an earlier clue has cleared.
-  function deal() {
-    const done = S.truth.flatMap(t => t.real), good = shuffle(alive().filter(id => id !== S.killer)), left = x => good.some(id => !done.includes(id) && !x.includes(id)); let l = pairs(good);
-    if ((S.players.length > MIN || S.round <= 2) && l.some(left)) l = l.filter(left); /* the true clues never clear everybody but the killer. Four players would see the same clue all night, so there it's only for the start */ const w = l.map(x => Math.pow(wits.fresh, x.filter(id => !done.includes(id)).length)); let r = rnd() * w.reduce((a, b) => a + b, 0);
-    return l[Math.max(0, w.findIndex(x => (r -= x) <= 0))];
-  }
+  const forger = () => S.d.pod.includes(S.killer), pair = (v, can) => Array.isArray(v) && v.length === OUT && v[0] !== v[1] && v.every(id => can.includes(id));
   function open() {
-    const { by: id, pod } = S.d, forged = forger(); if (S.h.trick) S.trick = 0; const real = S.h.real, shown = forged ? S.h.forge || story(id, pod) : real; by(id).saw.push({ r: S.round, out: shown }); if (forged) killer().saw.push({ r: S.round, out: shown, mine: 1 });
+    const { by: id, pod } = S.d, forged = forger(), real = S.h.real, shown = forged ? S.h.forge || story(id, pod) : real; by(id).saw.push({ r: S.round, out: shown }); if (forged) killer().saw.push({ r: S.round, out: shown, mine: 1 });
     enter("read", { by: id, pod, can: alive() }, 0, { real, shown, forged });
   }
   function tell() {
@@ -168,19 +158,18 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
   // How likely each of the living is to be the killer, going only by what everybody has been told. me: they know it wasn't them.
   // A clue read out by an innocent is right, unless the killer was close enough behind to swap it.
   function odds(me, all = alive(), claims = S.claims) {
-    const o = {}, luck = 1 / Math.max(1, S.rounds - 2); let sum = 0; all.forEach(j => { // w: they haven't used their one free swap yet. u: they have
-      if (j === me) return; let w = 1, u = 0; for (const c of claims) { const n = c.all.length, says = c.out.includes(j), others = choose(n, OUT), fake = says ? wits.self / choose(n - 1, OUT - 1) : (1 - wits.self) / choose(n - 1, OUT), near = c.by === j || c.pod.includes(j), h = c.by === j ? 1 / others : near ? fake : says ? 0 : 1 / choose(n - 1, OUT), p = near || c.r < 2 ? 0 : luck; u = u * h + w * p * fake; w *= h * (1 - p); }
-      o[j] = w + u; sum += w + u; }); if (!sum) Object.keys(o).forEach(j => { o[j] = 1; sum++; }); Object.keys(o).forEach(j => { o[j] /= sum; }); return o;
+    const o = {}; let sum = 0; all.forEach(j => {
+      if (j === me) return; let w = 1; for (const c of claims) { const n = c.all.length, says = c.out.includes(j), others = choose(n, OUT); w *= c.by === j ? 1 / others : c.pod.includes(j) ? (says ? 1 / choose(n - 1, OUT - 1) : 0) : says ? 0 : 1 / choose(n - 1, OUT); }
+      o[j] = w; sum += w; }); if (!sum) Object.keys(o).forEach(j => { o[j] = 1; sum++; }); Object.keys(o).forEach(j => { o[j] /= sum; }); return o;
   }
   // The same, with a hunch mixed in, so that bots don't all think alike or work it out like a computer.
   const belief = p => { const o = odds(p.id === S.killer ? null : p.id); delete o[p.id]; Object.keys(o).forEach(j => { o[j] = (o[j] + .03) * Math.exp(.75 * (p.feel[j] || 0)); }); return o; };
-  // Who a bot votes for: sometimes what the clues say, and more often its hunch.
-  function accuse(p) { const b = belief(p), l = Object.keys(b); return p.id !== S.killer && chance(S.phase === "final" ? wits.last : wits.hunch) ? best(l, id => p.feel[id]) : best(l, id => b[id]); }
+  // Who a bot votes for. Four times in ten it ignores the clues and goes on its hunch, as people do.
+  function accuse(p) { const b = belief(p), l = Object.keys(b); return p.id !== S.killer && chance(.4) ? best(l, id => p.feel[id]) : best(l, id => b[id]); }
   const pairs = l => l.flatMap((a, i) => l.slice(i + 1).map(b => [a, b]));
-  // What a bot killer wants everybody to believe a clue said. Clearing themselves every time would give them away to anybody keeping count,
-  // so about half the time they clear two others and look honest.
-  function story(reader, pod) {
-    const all = alive(), self = chance(wits.self), l = pairs(all).filter(x => x.includes(S.killer) === self); if (chance(.5)) return pick(l);
+  // What a bot killer wants everybody to believe a clue said. forged: written for somebody else to read out, so it must clear the killer.
+  function story(reader, pod, forged = true) {
+    const all = alive(), l = pairs(all).filter(x => !forged || x.includes(S.killer)), safe = l.filter(x => x.includes(S.killer)); if (chance(.5)) return pick(safe);
     return best(l, out => -(odds(null, all, S.claims.concat({ r: S.round, by: reader, pod, out, all }))[S.killer] || 0));
   }
   function bot(p) {
@@ -188,7 +177,7 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
     switch (S.phase) {
       case "name": { const l = d.can.filter(id => id !== p.id); go({ who: k && d.last && chance(.6) ? best(l, id => -(odds(null, alive().filter(x => x !== id))[p.id] || 0)) : pick(l) }); break; }
       case "guess": go({ v: k && forger() ? story(d.by, d.pod) : shuffle(d.can).slice(0, OUT) }); break;
-      case "read": go({ v: k ? story(p.id, d.pod) : S.h.shown }); break;
+      case "read": go({ v: k ? story(p.id, d.pod, false) : S.h.shown }); break;
       case "vote": case "final": go({ who: accuse(p) }); break;
       default: go({});
     }
@@ -200,7 +189,7 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
   // What the bots say while everybody argues, up to three of them. why: something anybody could have noticed (words.js has the words).
   function chat() {
     const o = [], done = []; shuffle(living().filter(auto)).forEach(p => {
-      if (o.length >= 3) return; const b = belief(p), gut = chance(wits.talk), t = best(Object.keys(b), id => (gut ? Math.exp(p.feel[id] || 0) : b[id]) * (done.includes(id) ? .3 : 1)), mine = S.claims.filter(c => c.by === t), why = [];
+      if (o.length >= 3) return; const b = belief(p), t = best(Object.keys(b), id => b[id] * (done.includes(id) ? .3 : 1)), mine = S.claims.filter(c => c.by === t), why = [];
       if (mine.some(c => c.out.includes(t))) why.push("self", "self"); if (S.claims.filter(c => c.pod.includes(t)).length > 1) why.push("near"); if (S.locked === t) why.push("again"); if (S.claims.length > 1 && !S.claims.some(c => c.out.includes(t))) why.push("uncleared"); if (mine.length > 1) why.push("wins");
       const last = S.claims[S.claims.length - 1]; if (last && last.by !== t && last.pod.includes(t) && last.out.includes(t)) why.push("handy", "handy"); done.push(t); o.push({ who: p.id, at: t, why: why.length ? pick(why) : "gut", i: ri(0, 99) }); }); return o;
   }
@@ -220,5 +209,5 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
   }
   return Object.assign(G, { newPlayer, start, dawn, tick, act, next, by, auto, def, pub, priv, waiting, wanted, odds, belief, story, clock, living, bot });
 }
-root.GallowsRules = { create, PLAN, PEOPLE, STAFF, MIN, MAX, OUT, PODIUM, DECIDE, TALK, HUSH, WITS, isBot, T };
+root.GallowsRules = { create, PLAN, PEOPLE, STAFF, MIN, MAX, OUT, PODIUM, DECIDE, TALK, HUSH, isBot, T };
 })(typeof window === "undefined" ? module.exports : window);
