@@ -143,7 +143,7 @@ html.tv .pic{transition:none}html.tv .cast{animation:none}
       <div><h3>Full screen</h3><p>Open a game and press the full screen button in the bottom-left corner. If it has faded, move the mouse or remote, or tap the screen, to bring it back. To leave, press Esc on a laptop or Back on a TV remote.</p></div>
       <div><h3>Fire TV Stick</h3><p>Open this site in the Silk browser. The arrows on the remote move the cursor, and the middle button presses what it’s on. If a yellow outline appears instead, the arrows move that from button to button. In phone games, the first phone to join is the captain and runs the game.</p></div>
       <div><h3>Lost connection</h3><p>If a phone drops out, open the page again on that phone and it rejoins the game.</p></div>
-      <div><h3>Playing from two houses</h3><p>In Jammy Bugger, press “Second TV” on the opening screen to get a code. The other house enters it at <a href="tv/">Second TV</a>.</p></div>
+      <div><h3>Playing from two houses</h3><p>In Jammy Bugger or Who’s Got the Knife?, press “Second TV” on the opening screen to get a code. The other house enters it at <a href="tv/">Second TV</a>.</p></div>
       <div><h3>Before the party</h3><p>Open the <a href="test/">phone test room</a> and join from two phones, one on the Wi-Fi and one on mobile data.</p></div>
       <div><h3>Quiz slides</h3><p>Use the arrow keys, Space or a click to move on. On an iPad, swipe, or tap the right side to go on and the left side to go back.</p></div>
     </div>
@@ -161,7 +161,7 @@ html.tv .pic{transition:none}html.tv .cast{animation:none}
      Phone games go on the "phones" shelf with phones: true and who: "family" or "adults" (the tag under the name).
      Each game's picture is art/<folder name>.webp, made from the game itself by tools/hub-art/build.js. */
   const SHELVES = [
-    { id: "boards", name: "The Big Game", note: "A whole evening, with a board on the TV and everyone on their phones", feature: true },
+    { id: "boards", name: "The Big Games", note: "A whole evening each, on the TV and everyone’s phones", feature: true },
     { id: "phones", name: "Phone Games", note: "Everyone plays on their own phone" },
     { id: "teams", name: "Team Games", note: "Shout at the TV, one person keeps score" },
     { id: "quiz", name: "Quiz Night", note: "Everyone answers on their phone" },
@@ -177,6 +177,7 @@ html.tv .pic{transition:none}html.tv .cast{animation:none}
     { shelf: "phones", name: "Celebrity Imposter",     url: "games/celebrity-imposter/", phones: true, who: "family", blurb: "Everyone gets the same secret celebrity on their phone, except the Imposter. Give a clue each, then vote out the faker before they guess who it is.", tag: "3 to 12 players" },
     { shelf: "phones", name: "Say Owt!",               url: "games/say-owt/", phones: true, who: "adults", blurb: "Fill in the blanks on your phone, then everyone votes for the funniest. Answers stay anonymous until the winner is revealed. Anything goes.", tag: "3 to 12 players" },
     { shelf: "boards", name: "Jammy Bugger",  url: "games/funfair/", bg: "#16205a", logo: 360, phones: true, who: "family", blurb: "Pick your map: a day at the Funfair, or four little worlds in the Galaxy. Everybody’s after the golden tickets. Roll the dice, pinch each other’s tokens and battle it out in 49 mini-games on your phones.", tag: "2 to 6 players" },
+    { shelf: "boards", name: "Who’s Got the Knife?",   url: "games/knife/", bg: "#120907", logo: 280, phones: true, who: "adults", blurb: "One of you is secretly the killer, and ruins the games you all play together. Was that sabotage, or is Grandad just bad at it? Argue it out, and vote.", tag: "4 to 8 players, or alone" },
     { shelf: "teams",  name: "Reel It Off",            url: "games/reel-it-off/", who: "family", blurb: "A category flips over and your team shouts out as many as it can in 30 seconds. The crowd goes wilder with every one. Then it’s Double or Bust.", tag: "2 to 6 teams" },
     { shelf: "cards",  name: "Chase the Ace",          url: "games/chase-the-ace/", blurb: "Play with real cards and it tracks lives and the dealer, or deal everyone's card straight to their phone.", tag: "Phones optional" },
     { shelf: "cards",  name: "Higher or Lower",        url: "games/higher-or-lower/", blurb: "Call higher or lower on the next card. Wrong calls cost a life, last one standing wins. Real deck or virtual.", tag: "Players or teams" },
