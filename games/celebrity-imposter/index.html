@@ -506,14 +506,14 @@ async function aesFor(pub) {
 }
 async function makeCard(p) {
   if (!p || !p.pub || !S.celeb || !S.inRound.includes(p.id)) return;
-  if (cards[p.id] && cards[p.id].kf === p.kf && cards[p.id].r === S.round) return;
+  if (cards[p.id] && cards[p.id].kf === p.kf && cards[p.id].r === S.round && cards[p.id].g === S.gid) return; // round numbers start again in every new game
   try {
     const imp = p.id === S.imp;
     let txt = JSON.stringify({ r: S.round, g: S.gid, imp, name: imp ? "" : S.celeb.n, cat: S.catLabel });
     txt = txt.padEnd(160, " "); // every card is the same size, so nobody can tell the Imposter's apart
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aesFor(p.pub), new TextEncoder().encode(txt));
-    cards[p.id] = { kf: p.kf, r: S.round, iv: b64(iv), ct: b64(ct) };
+    cards[p.id] = { kf: p.kf, r: S.round, g: S.gid, iv: b64(iv), ct: b64(ct) };
   } catch (e) { console.warn("card", e); }
 }
 async function makeAllCards() { for (const id of S.inRound) await makeCard(pl(id)); }
@@ -546,7 +546,7 @@ function publish() {
     clueErr: S.clueErr,
     res: S.phase === "results" ? S.res : null,
     tvKey: tvKey ? tvKey.pub : null,
-    cards: showCards ? Object.fromEntries(S.inRound.filter(id => cards[id] && cards[id].r === S.round).map(id => [id, { iv: cards[id].iv, ct: cards[id].ct }])) : null
+    cards: showCards ? Object.fromEntries(S.inRound.filter(id => cards[id] && cards[id].r === S.round && cards[id].g === S.gid).map(id => [id, { iv: cards[id].iv, ct: cards[id].ct }])) : null
   });
 }
 const commit = () => { save(); draw(); publish(); };
