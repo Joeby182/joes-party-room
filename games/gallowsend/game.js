@@ -13,7 +13,7 @@ const S = () => G.S;
 
 /* ================= state ================= */
 const lobby = keep => ({ v: 1, gid: Math.random().toString(36).slice(2, 9), screen: "lobby", captain: keep ? keep.captain : null, kicked: keep ? keep.kicked : [], k: 0, paused: false, players: keep ? keep.players.filter(p => p.on || R.isBot(p.id)).map(p => Object.assign(G.newPlayer(p.id, p.name, p.char), { on: p.on, pub: p.pub })) : [] });
-function boot(state) { G = R.create({ minis: GM.list, recent: store(USED) || [], say: happened, S: state }); if (!state) G.S = lobby(); }
+function boot(state) { G = R.create({ minis: GM.list, recent: store(USED) || [], say: happened, S: state, busy: () => started && GallowsSound.busy(room && room.watching ? 1500 : 500) /* a second TV hears it about a second later */ }); if (!state) G.S = lobby(); }
 function save() { if (WATCH || demo || PRResume.open) return; S().at = Date.now(); store(SAVE, S()); }
 function view() { const o = G.pub(), s = S(); o.gid = s.gid; o.captain = s.captain; o.why = s.paused; o.how = s.screen === "lobby" ? s.how : null; return o; }
 
@@ -146,14 +146,14 @@ const ledger = p => `<div class="lines"><span class="pic" style="${port("ledger"
 function panel() {
   const d = V.d;
   switch (V.phase) {
-    case "intro": { const i = Math.max(0, Math.min(2, Math.floor(gone() / V.total * 3) || 0)); return ledger(`<small>Miss Ledger, solicitor</small><span class="sy">${esc(WillLines.plain(i ? GallowsLines.LEDGER["g-intro"][i - 1] : WillLines.LEDGER.intro[0]))}</span>`); }
+    case "intro": { const at = GallowsSound.saying(), i = Math.max(0, Math.min(2, at < 0 ? Math.floor(gone() / V.total * 3) || 0 : at)); return ledger(`<small>Miss Ledger, solicitor</small><span class="sy">${esc(WillLines.plain(i ? GallowsLines.LEDGER["g-intro"][i - 1] : WillLines.LEDGER.intro[0]))}</span>`); }
     case "card": return `<div class="whos n${V.players.length}">${V.players.map(p => `<div><span class="pic" style="${small(p.char)}"></span><b>${esc(p.name)}</b><em>${esc(title(p.char))}</em>${T.FACTS[p.char].l.map(t => `<small>${esc(t)}</small>`).join("")}</div>`).join("")}</div>`;
     case "hour": return `<div class="big"><span class="sy">${WillWords.L.hour[V.clock]}</span><small class="sy">${V.round === V.rounds ? "The last round before dawn" : `Round ${V.round} of ${V.rounds}`}</small></div>`;
     case "mgpick": return `<div class="big"><span class="sy">${esc(GM.byId[V.mg.id].name)}</span><small class="sy">Win it, and you open the envelope.</small></div>`;
     case "mgres": return `<div class="sheet${d.l.length > 5 ? " tight" : ""}"><h2 class="sy">${nm(d.l[0].id)} won</h2><table class="wl">${d.l.map((w, i, l) => `<tr style="animation-delay:${(l.length - i) * .3}s"><td><b>${i + 1}</b></td><td><span class="pic" style="width:2.6rem;height:2.6rem;border-radius:50%;${face(P(w.id).char)}"></span></td><td><b>${nm(w.id)}</b></td><td>${esc(w.sc || "")}</td></tr>`).join("")}</table></div>`;
   } return "";
 }
-function drawPanel() { if (V.screen !== "game") return; const h = panel(), e = $("panel"); set(e, h); e.classList.toggle("on", !!h); }
+function drawPanel() { if (V.screen !== "game") return; const h = panel(), e = $("panel"), p = V.phase === "intro" && e.querySelector(".lines p"); if (p) { if (e._h !== h) { e._h = h; p.innerHTML = h.slice(h.indexOf("<p>") + 3, h.lastIndexOf("</p>")); } } else set(e, h); /* her next line changes the words and leaves her picture alone */ e.classList.toggle("on", !!h); }
 
 /* ---------- the evidence wall ---------- */
 // A box 64rem by 36rem. Everybody's picture is along the top. Every claim is a note at the bottom, with red string to the two people it lets off.
@@ -227,7 +227,7 @@ function paintMini(now) {
 /* ================= clock ================= */
 let lastT = performance.now(), capped = 0, saved = 0, told = 0;
 function tick(now) {
-  const dt = Math.min(1000, now - lastT); lastT = now; if (!WATCH && V && V.screen === "lobby" && S().how && !S().how.hold && (S().how.rem -= dt) <= 0) return how("next"); if (!V || V.screen !== "game") return;
+  const dt = Math.min(1000, now - lastT); lastT = now; if (!WATCH && V && V.screen === "lobby" && S().how && !S().how.hold && (S().how.rem -= dt) <= 0 && (S().how.rem < -8000 || !GallowsSound.busy())) return how("next"); if (!V || V.screen !== "game") return;
   if (V.paused) { return; }
   if (WATCH) { if (!live) return; V.rem = Math.max(0, V.rem - dt); }
   else { const s = S(), k = s.k, changed = G.tick(dt); if (S().k !== k) sync(); else if (changed) { if (s.phase === "mg") { if (now - told > 330) { told = now; publish(); mirror(); } else late = true; } else sync(); } V.rem = Math.max(0, S().rem); if (late && now - told > 330) { late = false; told = now; publish(); mirror(); } if (s.phase === "mg" && now - told > 900) { told = now; publish(); mirror(); } if (now - saved > 5000) { saved = now; save(); } }

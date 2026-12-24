@@ -31,7 +31,7 @@ const BED = { // music, how loud, loop, how loud
 function setBed() { if (!V) return; if (!on || V.paused) { music(""); bed(""); return; } const b = BED[V.screen !== "game" ? V.screen : V.phase === "final" ? "final_" : V.phase] || ["creep", .9, "house", .55]; music(b[0], b[1]); bed(b[2], b[3]); }
 
 /* ---------- voices ---------- */
-const queue = []; let now = null, last = {};
+const queue = []; let now = null, last = {}, step = 0, ended = -1e9;
 const text = (who, cue, i) => { const l = lines(who, cue); return l && l[i] ? Ln.plain(l[i]) : ""; };
 // One of the lines for a cue, never the same one twice running.
 function pick(who, cue, salt = 0) { const l = lines(who, cue); if (!l) return null; const key = who + cue; let i = ((V ? V.k : 0) * 7 + salt * 3 + key.length) % l.length; if (l.length > 1 && last[key] === i) i = (i + 1) % l.length; last[key] = i; return i; }
@@ -41,13 +41,19 @@ const led = (cue, o) => say("ledger", cue, o);
 let timer = 0;
 async function next() {
   if (now || !queue.length) return; const j = queue[0], hold = j.at - performance.now(); clearTimeout(timer); if (hold > 5) { timer = setTimeout(next, hold); return; } queue.shift(); const me = now = { j }; const b = has(j.n) && ready() ? await buffer(j.n) : null; if (now !== me) return;
-  let ms = Math.max(1600, j.t.length * 62); if (b && ready()) { const s = me.s = ac.createBufferSource(), g = me.g = ac.createGain(); s.buffer = b; s.connect(g); g.connect(bus.voice); s.start(); ms = b.duration * 1000; ramp(bus.bed.gain, .4, .2); ramp(bus.fx.gain, .6, .2); } else if (!j.t) ms = 0; // nobody hears it, so nobody waits for it
-  bubble(j); me.t = setTimeout(() => { if (now === me) { now = null; quiet(j); if (!queue.length) loud(); next(); } }, ms + (ms ? 180 : 0));
+  let ms = Math.max(1600, j.t.length * 62); if (b && ready()) { const s = me.s = ac.createBufferSource(), g = me.g = ac.createGain(); s.buffer = b; s.connect(g); g.connect(bus.voice); s.start(); step++; ms = b.duration * 1000; ramp(bus.bed.gain, .4, .2); ramp(bus.fx.gain, .6, .2); } else if (!j.t) ms = 0; // nobody hears it, so nobody waits for it
+  bubble(j); me.t = setTimeout(() => { if (now === me) { now = null; if (ms) ended = performance.now(); quiet(j); if (!queue.length) loud(); next(); } }, ms + (ms ? 180 : 0));
 }
 const loud = () => { if (ac && bus) { ramp(bus.bed.gain, 1, .8); ramp(bus.fx.gain, .9, .4); } };
-function hush() { queue.length = 0; clearTimeout(timer); if (!now) return; const m = now; now = null; clearTimeout(m.t); if (m.g) { ramp(m.g.gain, 0, .1); try { m.s.stop(ac.currentTime + .15); } catch (_) {} } quiet(m.j); loud(); }
+// Is a voice still going? Then the night waits for it (rules.js). Where people are tapping, only the line being said counts, so a quick
+// table isn't kept waiting for the next one. tail: how long to leave after the last word.
+const ASKS = ["card", "name", "guess", "read", "vote", "final", "mghow", "talk", "plead"];
+const busy = (tail = 500) => !!now || (!!queue.length && !ASKS.includes(V && V.phase)) || performance.now() - ended < tail;
+// Which of this phase's lines is being said, from 0. -1: nothing can be heard, so go by the clock.
+const saying = () => !ready() ? -1 : step ? step - 1 : now || queue.length ? 0 : -1;
+function hush() { queue.length = 0; step = 0; ended = -1e9; clearTimeout(timer); if (!now) return; const m = now; now = null; clearTimeout(m.t); if (m.g) { ramp(m.g.gain, 0, .1); try { m.s.stop(ac.currentTime + .15); } catch (_) {} } quiet(m.j); loud(); }
 let gone = 0;
-function bubble(j) { const e = document.getElementById("line"); if (!e || !j.t) return; clearTimeout(gone); e.innerHTML = `<i style="background-image:url(../thewill/art/f-${j.who}.webp)"></i><span></span>`; e.lastChild.textContent = j.t; e.className = "on"; }
+function bubble(j) { const e = document.getElementById("line"); if (!e || !j.t) return; clearTimeout(gone); if (e._who !== j.who || !e.lastChild) { e._who = j.who; e.innerHTML = `<i style="background-image:url(../thewill/art/f-${j.who}.webp)"></i><span></span>`; } e.lastChild.textContent = j.t; e.className = "on"; }
 function quiet(j) { if (!j.t) return; clearTimeout(gone); gone = setTimeout(() => { const e = document.getElementById("line"); if (e) e.className = ""; }, 500); }
 
 /* ---------- the night ---------- */
@@ -81,5 +87,5 @@ function heard(what, d, v) {
   if (what === "joined" && V.screen === "lobby") { fx("bell", .35); led("lobby", { chat: 1, salt: V.players.length, wait: 400 }); } else if (what === "char" && d.char) { hush(); fx("ready"); say(d.char, "pick", { salt: V.players.length }); } else if (what === "paused") setBed();
 }
 function how(i) { hush(); if (i >= 0) { fx("paper", .6); led("g-how", { i, wait: 300 }); } }
-window.GallowsSound = { SHOW, phase, how, heard, tick: n => { fx("tick", n < 4 ? 1 : .7); }, ten: () => led("ten", { chat: 1 }), set(v) { on = v; if (!on) hush(); if (ctx()) { setBed(); } }, unlock() { if (!ctx()) return; const go = () => { setBed(); ["tick", "ready", "stab", "thunder"].forEach(n => has("fx/" + n) && buffer("fx/" + n)); }; if (ac.state !== "running") ac.resume().then(go).catch(() => {}); else if (!tune && !loop) go(); }, bed: setBed, get state() { return { on, ac: ac && ac.state, tune: tune && tune.name, loop: loop && loop.name, now: now && now.j.n, queue: queue.length }; } };
+window.GallowsSound = { SHOW, phase, busy, saying, how, heard, tick: n => { fx("tick", n < 4 ? 1 : .7); }, ten: () => led("ten", { chat: 1 }), set(v) { on = v; if (!on) hush(); if (ctx()) { setBed(); } }, unlock() { if (!ctx()) return; const go = () => { setBed(); ["tick", "ready", "stab", "thunder"].forEach(n => has("fx/" + n) && buffer("fx/" + n)); }; if (ac.state !== "running") ac.resume().then(go).catch(() => {}); else if (!tune && !loop) go(); }, bed: setBed, get state() { return { on, ac: ac && ac.state, tune: tune && tune.name, loop: loop && loop.name, now: now && now.j.n, queue: queue.length }; } };
 })();
