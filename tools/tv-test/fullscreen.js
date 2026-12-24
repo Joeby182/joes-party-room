@@ -1,8 +1,8 @@
 // node fullscreen.js [picture folder] : the full-screen button on every game, on a Samsung TV (cursor and arrows), a laptop, an iPad and a phone-like browser without full screen.
 // Needs the site on http://localhost:8123 (SITE=...) and an MQTT broker on ws://localhost:9001 (BROKER=...).
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), SITE = process.env.SITE || "http://localhost:8123", BR = "broker=" + encodeURIComponent(process.env.BROKER || "ws://localhost:9001"), OUT = process.argv[2];
-// ONLY=knife runs one game.
-const ROOT = path.join(__dirname, "../../games"), GAMES = fs.readdirSync(ROOT).filter(g => fs.existsSync(`${ROOT}/${g}/index.html`) && (!process.env.ONLY || g.includes(process.env.ONLY)) && !["thewill", "gallowsend"].includes(g)); // those two are put away
+// ONLY=funfair runs one game.
+const ROOT = path.join(__dirname, "../../games"), GAMES = fs.readdirSync(ROOT).filter(g => fs.existsSync(`${ROOT}/${g}/index.html`) && (!process.env.ONLY || g.includes(process.env.ONLY)) && !["thewill", "gallowsend", "knife"].includes(g)); // those two are put away
 const SAMSUNG = "Mozilla/5.0 (SMART-TV; LINUX; Tizen 7.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/5.0 Chrome/94.0.4606.31 TV Safari/537.36";
 (async () => {
   const b = await chromium.launch(); let bad = 0; const errs = [];
