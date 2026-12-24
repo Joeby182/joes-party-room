@@ -52,7 +52,7 @@ const GAMES = {
     again: async (tv, ph) => { await tv.click('#wagain'); await wait(500); await GAMES['chase-the-ace'].start(tv); }, lobby: async tv => { await tv.click('#wagain'); } },
   'funfair': simple(2, acts(['act'])),
   // Ending this one early goes straight to the lobby, so its last screen is put up by hand.
-  'knife': Object.assign(simple(4, acts(['act'])), { end: tv => tv.evaluate(() => { const s = __knife.S; s.d = { saved: 0, dead: 0, caught: 0, l: s.players.map((p, i) => ({ id: p.id, n: 9 - i, parts: [] })) }; s.screen = 'final'; __knife.draw(); }) })
+  // put away on 24 December, see README.md:   'knife': Object.assign(simple(4, acts(['act'])), { end: tv => tv.evaluate(() => { const s = __knife.S; s.d = { saved: 0, dead: 0, caught: 0, l: s.players.map((p, i) => ({ id: p.id, n: 9 - i, parts: [] })) }; s.screen = 'final'; __knife.draw(); }) })
 };
 (async () => {
   const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream' }); r.end(e ? '' : b); }); });
