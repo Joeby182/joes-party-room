@@ -26,7 +26,7 @@ const DECIDE = ["card", "name", "guess", "read", "vote", "final"], TALK = ["talk
 const isBot = id => String(id).startsWith("bot-"), clamp = (n, a, b) => Math.max(a, Math.min(b, n)), half = n => Math.ceil(n / 2);
 const choose = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
 
-function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recent = [] }) {
+function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recent = [], busy = () => false }) {
   const pick = a => a[Math.floor(rnd() * a.length)], ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), chance = p => rnd() < p, norm = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(6.28318 * rnd());
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const best = (l, f) => l.map(x => [x, f(x) + rnd() * 1e-6]).sort((a, b) => b[1] - a[1])[0][0];
@@ -46,19 +46,22 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
   const clock = (r = S.round) => (22 - (S.rounds - 5) + r - 1) % 24;
 
   /* ---------- running the clock ---------- */
-  function enter(phase, d = {}, ms, h = {}) { S.k++; S.phase = phase; S.d = d; S.h = h; S.got = {}; S.total = S.rem = ms || T[phase]; S.plans = {}; say("phase", { phase }); }
+  function enter(phase, d = {}, ms, h = {}) { S.k++; S.phase = phase; S.d = d; S.h = h; S.got = {}; S.total = S.rem = ms || T[phase]; S.over = 0; S.plans = {}; say("phase", { phase }); }
   // Who still has something to do in this phase.
   function wanted(p) {
     if (p.dead) return false;
     switch (S.phase) { case "card": case "name": case "guess": case "vote": case "final": case "mghow": return true; case "read": return S.d.by === p.id; case "talk": return !auto(p); case "plead": return S.d.who === p.id && !auto(p); default: return false; }
   }
   const waiting = () => S.players.filter(p => wanted(p) && S.got[p.id] == null);
+  // The night never moves on in the middle of somebody's sentence: busy() says a voice is still going. Never held for more than 12 seconds,
+  // and never when somebody has pressed Next, which arrives as tick(0).
+  const held = ms => ms > 0 && (S.over = (S.over || 0) + ms) < 12000 && busy();
   function tick(ms) {
     if (S.screen !== "game" || S.paused) return false; const k = S.k; S.rem -= ms; const gone = S.total - S.rem, asks = DECIDE.includes(S.phase) || S.phase === "mghow";
     if (S.phase === "mg") { if (mini()) return true; if (S.k !== k) return true; }
     else if (asks) for (const p of S.players) if (auto(p) && wanted(p) && S.got[p.id] == null) { const at = S.plans[p.id] = S.plans[p.id] || 1800 + rnd() * Math.min(8000, S.total * .4); if (gone > at) { bot(p); if (S.k !== k) return true; } }
-    if (S.rem <= 0) { S.players.forEach(p => { if (S.k === k && DECIDE.includes(S.phase) && wanted(p) && S.got[p.id] == null) idle(p); }); if (S.k === k) next(); return true; }
-    if ((asks || TALK.includes(S.phase)) && !waiting().length && gone > (TALK.includes(S.phase) ? quiet() : S.phase === "name" ? 7000 : 1500)) { next(); return true; }
+    if (S.rem <= 0) { if (held(ms)) { S.rem = 0; return false; } S.players.forEach(p => { if (S.k === k && DECIDE.includes(S.phase) && wanted(p) && S.got[p.id] == null) idle(p); }); if (S.k === k) next(); return true; }
+    if ((asks || TALK.includes(S.phase)) && !waiting().length && gone > (TALK.includes(S.phase) ? quiet() : S.phase === "name" ? 7000 : 1500) && !held(ms)) { next(); return true; }
     return S.k !== k;
   }
   // With only bots left to talk, their lines still need reading.
