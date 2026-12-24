@@ -17,28 +17,8 @@ const W = 1600, H = 1000, CW = 2060, CH = 1120; // the cast picture is wider, an
 
 /* page: which game to open. steps: buttons to press first. draw: runs in that page and returns the picture. */
 const PICTURES = {
-  /* The two big games get a wide billboard each (feature: true on their shelf). The left third is kept dark for the words
-     and the right 1350 is what a phone shows. Their names are separate see-through pictures, so they can move about. */
-  "thewill": {
-    size: [2080, 900, 1760, 762],
-    draw: () => `<div class="fill" style="background:#0a0e15"></div>
-      <div style="position:absolute;right:0;top:0;width:1600px;height:900px;background:url(art/how-1.webp) center/cover"></div>
-      <div class="fill" style="background:linear-gradient(90deg,#0a0e15 480px,rgba(10,14,21,.62) 640px,rgba(10,14,21,0) 900px)"></div>`
-  },
-  "thewill-logo": {
-    page: "thewill", size: [1000, 300, 800, 240], clear: true,
-    draw: () => `<div style="position:absolute;left:14px;top:0;font:400 262px/290px 'IM Fell English',serif;color:#efb94f;white-space:nowrap">The Will</div>`
-  },
-  "gallowsend": {
-    size: [2080, 900, 1760, 762],
-    draw: () => `<div class="fill" style="background:#140a07"></div>
-      <div style="position:absolute;right:-110px;top:0;width:1600px;height:900px;background:url(art/envelope.webp) center/cover"></div>
-      <div class="fill" style="background:linear-gradient(90deg,#140a07 700px,rgba(20,10,7,.88) 830px,rgba(20,10,7,0) 1010px)"></div>`
-  },
-  "gallowsend-logo": {
-    page: "gallowsend", size: [1000, 350, 800, 280], clear: true,
-    draw: () => `<div style="position:absolute;left:14px;top:0;font:400 104px/130px 'IM Fell English',serif;color:#f3e3c3;white-space:nowrap">Murder at</div><div style="position:absolute;left:14px;top:112px;font:400 180px/215px 'IM Fell English',serif;color:#efb94f;white-space:nowrap">Gallows End</div>`
-  },
+  /* A big game gets a wide billboard (feature: true on its shelf). The left third is kept dark for the words and the right
+     1350 is what a phone shows. Its name is a separate see-through picture, so it can move about. */
   "donkey-derby": {
     draw: () => {
       const dk = (c, n, x, y, w) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px">${donkeySVG(c, n)}</div>`;
@@ -154,21 +134,19 @@ function helpers() {
   window.quiz = (name, slide) => `<style>#KA .photo{position:absolute!important;margin:0!important;right:110px;top:190px;width:560px!important;background:#dbe7f5}#KA .photo b{position:absolute;inset:7%;border-radius:50%;background:url(${slide}) 86.500% 40%/ 1950px auto}#KA h1{position:absolute;left:90px;top:215px;width:820px;font-size:132px}</style><h1>${name}</h1><div class="photo"><b></b></div>`;
 }
 
-/* The top of the page: four lit doorways, each into a different kind of night in. */
+/* The top of the page: three lit doorways, each into a different kind of night in. */
 const CAST = () => {
-  const F = "../funfair/art/", T = "../thewill/art/";
+  const F = "../funfair/art/";
   const door = (x, w, h, inside) => `<div style="position:absolute;left:${x}px;bottom:0;width:${w}px;height:${h}px;border-radius:999px 999px 0 0;overflow:hidden;box-shadow:0 0 0 12px #7d2233,0 0 0 16px #e0897a,0 0 34px 14px rgba(255,178,110,.3)">${inside}<div style="position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 50px rgba(44,7,16,.55)"></div></div>`;
   const pic = (src, h, x, b, z = 3) => `<img src="${src}.webp" style="position:absolute;height:${h}px;left:${x}px;bottom:${b}px;z-index:${z};filter:drop-shadow(0 10px 12px rgba(20,4,10,.5))">`;
   const at = (h, l, b, html, z = 1) => `<div style="position:absolute;left:${l}px;bottom:${b}px;height:${h}px;z-index:${z}">${html}</div>`;
   return `<style>#KA .v>svg{height:100%;width:auto;display:block;overflow:visible}#KA .st svg{position:absolute;height:100%;width:auto;left:50%;transform:translateX(-50%)}.mo-open{display:none}</style>
-    ${door(50, 430, 820, `<div class="fill st">${MindsArt.stage()}</div><div class="v" style="position:absolute;left:-32px;bottom:0;height:640px">${MindsArt.host()}</div>`)}
-    ${door(545, 450, 1010, `<div class="fill" style="background:url(${F}bg-fair.webp) 50% 22%/cover"></div>`)}
-    ${door(1060, 450, 1010, `<div class="fill" style="background:url(${T}how-1.webp) 68% 0/auto 1010px"></div>`)}
-    ${door(1575, 430, 820, `<div class="fill" style="background:url(${F}bg-xspace.webp) 50% 30%/cover"></div>`)}
-    ${at(250, -6, -14, `<div class="v" style="height:100%">${donkeySVG("#ff2d87", 7)}</div>`, 5)}
-    ${pic(F + "c-floss-happy", 390, 580, 130, 3)}${pic(F + "c-teddy-happy", 390, 475, -14, 5)}${pic(F + "c-duck-happy", 400, 690, -16, 5)}
-    ${pic(T + "c-hester", 480, 990, 0, 4)}${pic(T + "c-rupert", 550, 1270, 0, 5)}
-    ${pic(F + "c-moon-happy", 380, 1600, 130, 3)}${pic(F + "c-alien-happy", 390, 1505, -14, 5)}${pic(F + "c-cow-happy", 390, 1720, -14, 5)}`;
+    ${door(60, 540, 860, `<div class="fill st">${MindsArt.stage()}</div><div class="v" style="position:absolute;left:0;bottom:0;height:690px">${MindsArt.host()}</div>`)}
+    ${door(720, 620, 1040, `<div class="fill" style="background:url(${F}bg-fair.webp) 50% 22%/cover"></div>`)}
+    ${door(1460, 540, 860, `<div class="fill" style="background:url(${F}bg-xspace.webp) 50% 30%/cover"></div>`)}
+    ${at(270, 0, -14, `<div class="v" style="height:100%">${donkeySVG("#ff2d87", 7)}</div>`, 5)}
+    ${pic(F + "c-floss-happy", 480, 800, 150, 3)}${pic(F + "c-teddy-happy", 470, 660, -14, 5)}${pic(F + "c-duck-happy", 480, 950, -16, 5)}
+    ${pic(F + "c-moon-happy", 430, 1530, 150, 3)}${pic(F + "c-alien-happy", 430, 1400, -14, 5)}${pic(F + "c-cow-happy", 430, 1665, -14, 5)}`;
 };
 
 (async () => {

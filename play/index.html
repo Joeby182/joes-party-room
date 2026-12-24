@@ -140,8 +140,6 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
 <script src="../games/more-or-less/art.js"></script>
 <script src="../games/more-or-less/phone.js"></script>
 <script src="../games/funfair/phone.js"></script>
-<script src="../games/thewill/phone.js"></script>
-<script src="../games/gallowsend/phone.js"></script>
 <script src="../games/knife/phone.js"></script>
 <script>
 {
@@ -249,7 +247,7 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
     LastLight.reset();
     MoreLess.reset();
     Funfair.reset();
-    TheWill.reset(); Gallows.reset(); Knife.reset();
+    Knife.reset();
     clearInterval(timer);
     document.body.className = '';
     PR.store('me', null);
@@ -274,8 +272,6 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
     else if (S.game === 'light') LastLight.render({ S, me, send, gotAt, esc, $ });
     else if (S.game === 'moreless') MoreLess.render({ S, me, send, gotAt, esc, $ });
     else if (S.game === 'funfair') Funfair.render({ S, me, send, gotAt, esc, $ });
-    else if (S.game === 'thewill') TheWill.render({ S, me, send, gotAt, esc, $ });
-    else if (S.game === 'gallowsend') Gallows.render({ S, me, send, gotAt, esc, $ });
     else if (S.game === 'knife') Knife.render({ S, me, send, gotAt, esc, $ });
     else buzzer();
   }
