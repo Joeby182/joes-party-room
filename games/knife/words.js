@@ -15,7 +15,7 @@ const STAFF = {
 // Bots, arguing. n is who they mean. Only ever things that everybody could have seen.
 const WHY = {
   floorboards: n => [`${n} was creeping about every time he woke up.`, `Did ${n} even try to stop?`, `Heavy feet, ${n}. Very heavy feet.`],
-  bury: n => [`${n}’s lantern was wrong. Fog, was it?`, `${n} sent us the wrong way.`, `I dug where I did because of ${n}.`],
+  bury: n => [`${n} and that lantern. Fog, was it?`, `${n} sent us the wrong way.`, `I dug where I did because of ${n}.`],
   carving: n => [`Look at the size of what ${n} cut.`, `Has ${n} ever seen an ounce?`, `${n} had one job and a knife.`],
   gut: n => [`I don’t like the look of ${n}.`, `${n} has gone very quiet.`, `It’s ${n}. I can feel it.`, `I wouldn’t turn my back on ${n}.`, `Look at ${n}. That’s a guilty face.`] };
 const said = (s, name) => { const l = (WHY[s.why] || WHY.gut)(name); return l[s.i % l.length]; };
