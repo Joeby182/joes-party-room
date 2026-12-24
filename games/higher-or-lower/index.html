@@ -262,6 +262,7 @@ box-shadow:0 0 0 clamp(8px,1.4vw,14px) var(--wood),0 0 0 calc(clamp(8px,1.4vw,14
         <button class="gold" type="submit">Add</button>
       </form>
       <ul id="plist"></ul>
+      <div data-hpcard style="--hp:clamp(13px,2.3vh,30px)"></div>
     </div>
   </div>
   <div class="startrow">
@@ -277,6 +278,7 @@ box-shadow:0 0 0 clamp(8px,1.4vw,14px) var(--wood),0 0 0 calc(clamp(8px,1.4vw,14
     <div class="rd" id="rd"></div>
     <div class="sp"></div>
     <button id="undob" class="ghost">Undo</button>
+    <button id="phoneb" class="ghost" data-hpshow>Phone</button>
     <button id="muteb" class="ghost">Sound</button>
     <button id="menub" class="ghost">Menu</button>
   </header>
@@ -781,6 +783,7 @@ $('#hib').onclick = () => guess('hi');
 $('#lob').onclick = () => guess('lo');
 $('#undob').onclick = undo;
 $('#menub').onclick = menuSheet;
+$('#phoneb').onclick = () => window.HostPhone?.show();
 $('#muteb').onclick = () => { snd.cycle(v => S.muted = !v); save(); render(); play('chip'); };
 $('#order').addEventListener('click', e => { const li = e.target.closest('li[data-id]'); if (li && S.phase === 'playing') playerSheet(li.dataset.id); });
 $('#lastsub').addEventListener('click', e => { if (e.target.closest('#chgb')) changeCardSheet(); });
@@ -812,6 +815,21 @@ const h = window.claude?.hot;
 h?.ready ? h.ready(boot) : boot(h?.data ?? {});
 window.__hol = { get S() { return S; }, get busy() { return busy; }, guess, resolve, removePlayer, startGame, undo };
 }
+</script>
+<script src="../../live/mqtt.min.js"></script>
+<script src="../../live/qrcode.js"></script>
+<script src="../../live/live.js"></script>
+<script src="../../live/hostphone.js"></script>
+<script>
+HostPhone.start({
+  name: "Higher or Lower", look: { bg: "#05130d", card: "#0f3324", ink: "#f7efd9", go: "#d9ab45", goInk: "#2a1a05" },
+  kind: el => el.dataset.v || el.dataset.s ? "grid" : el.matches("[data-tv]") ? "more" : /^(undob|muteb|menub|chgb|wundo)$/.test(el.id) ? "small" : el.matches("#hib,#lob") ? "go" : undefined,
+  label: el => el.dataset.m ? el.querySelector("b").textContent : el.closest("#plist") ? "✕" : el.matches("[data-tv]") ? "Remove " + el.querySelector(".nm").textContent : "",
+  row: el => el.closest("#plist") ? el.closest("li").querySelector(".nm").textContent : "",
+  group: el => el.dataset.s ? "Suit (optional)" : el.dataset.v ? "Card" : el.dataset.m ? "Cards" : /^l[mp]$/.test(el.id) ? "Lives each: " + document.getElementById("lv").textContent : "",
+  title: () => document.getElementById("setup").hidden ? document.getElementById("nowname").textContent + ", higher or lower?" : "Higher or Lower",
+  sub: () => document.getElementById("setup").hidden ? "Last card: " + (document.getElementById("lastsub").querySelector("button") ? document.querySelector("#lastc .pc")?.getAttribute("aria-label") || "on the TV" : document.getElementById("lastsub").textContent || "coming up") : document.getElementById("shint").textContent
+});
 </script>
 <script src="../../live/fullscreen.js"></script>
 </body>

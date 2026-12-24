@@ -110,6 +110,7 @@ h1{text-shadow:0 .5rem 0 #0004}
 .pz{font-style:normal;display:inline-flex;align-items:center;gap:.5rem;background:#FFFDFB;border-radius:5rem;padding:.2rem 1.2rem .2rem .6rem;font-weight:800;font-size:2.6rem;flex:none}.pz svg{width:3.2rem!important;height:3.2rem!important;position:static!important}.line .pz{font-size:3.4rem;margin-right:2rem}
 .fin+.row{flex:none}.bar{position:relative;z-index:2}.team{position:relative}.bar .pz{position:absolute;right:1.4rem;top:-1.9rem;z-index:3;font-size:2.2rem;padding:.1rem 1rem .1rem .5rem;box-shadow:0 .2rem .6rem #0006}.bar .pz svg{width:2.6rem!important;height:2.6rem!important}.wp{font-size:3.4rem;font-weight:700;position:relative;line-height:1.3}
 .clockw{position:relative;width:100%}.clockw .photo{position:absolute;right:-1rem;bottom:-1rem;width:20rem;margin:0}</style>
+<style>.hpcol{flex-direction:column;justify-content:center;gap:4rem;align-items:center}.hpcol .photo{width:30rem;margin:0 auto;flex:none}[data-hpcard]{--hp:2.25rem;z-index:3;max-width:52rem}.hpon .hpcol .photo{width:min(82%,42rem)}.hpon .hpcol{gap:7rem}.port [data-hpcard]{display:none}</style>
 <div id="bg" aria-hidden="true"><i class="pp"></i><i class="vl"></i><i class="sn s1"></i><i class="sn s2"></i><i class="ga"></i><i class="ga la"></i><i class="ga lb"></i></div>
 <main id="app"></main>
 <script src="../../live/audio.js"></script>
@@ -163,10 +164,10 @@ const bgEl=document.getElementById('bg');const paint=()=>{const f=app.firstEleme
 function fit(){const bl=squarish();app.classList.toggle('blend',bl);const p=port(),st=window.TESTTOP||probe.offsetHeight;app.style.setProperty('--st',st+'px');app.classList.toggle('under',!p&&st>40);document.documentElement.style.fontSize=Math.min(innerWidth/(p?92:bl?170:160),innerHeight/(p?160:76))+'px';if(p!==app.classList.contains('port')){app.classList.toggle('port',p);if(S&&S.v==='board')draw()}}
 function draw(){
  const v=S.v,T=S.teams[S.turn],c=S.cur;let h='';
- if(v==='home')h=`<section class="scr home"><div class="left"><h1 style="font-size:8.2rem">Sophia’s Christmas Heist Game</h1><p class="lead">Open presents, grab the cash and rob your rivals. The richest team at the end wins.</p><p class="tip">Turn your phone sideways for the TV.</p><div class="names">${Array.from({length:4},(_,i)=>`<input id="name${i}" data-n="${i}" maxlength="16" autocomplete="off" aria-label="Name of team ${i+1}" value="${esc(S.names[i])}" style="background:${C[i]}">`).join('')}</div><div class="row">${btn('rules','Start the heist')}${document.fullscreenEnabled?btn('full','Full screen','ghost'):''}${btn('hub','All games','ghost')}</div></div><div class="hero">${SHOT.santa}</div></section>`;
+ if(v==='home')h=`<section class="scr home"><div class="left"><h1 style="font-size:8.2rem">Sophia’s Christmas Heist Game</h1><p class="lead">Open presents, grab the cash and rob your rivals. The richest team at the end wins.</p><p class="tip">Turn your phone sideways for the TV.</p><div class="names">${Array.from({length:4},(_,i)=>`<input id="name${i}" data-n="${i}" maxlength="16" autocomplete="off" aria-label="Name of team ${i+1}" value="${esc(S.names[i])}" style="background:${C[i]}">`).join('')}</div><div class="row">${btn('rules','Start the heist')}${document.fullscreenEnabled?btn('full','Full screen','ghost'):''}${btn('hub','All games','ghost')}</div></div><div class="hero hpcol">${SHOT.santa}<div data-hpcard></div></div></section>`;
  if(v==='rules')h=scr('','#1C6847',SHOT.santa,`<h1 style="font-size:7.6rem">How to play</h1><p class="d">Every team starts with £500.<br>Take turns to pick a present, then do what it says.<br>For a challenge, choose who’s playing from your team.<br>Four presents hide real prizes!<br>Once every present is open, the team with the most money wins.</p>${btn('go','Let’s go')}`);
  if(v==='board'){const N=S.deck.length,per=port()?5:Math.ceil(N/3),rows=[];for(let i=0;i<N;i+=per)rows.push([...Array(Math.min(per,N-i)).keys()].map(j=>i+j));
-  h=`<section class="scr board"><div class="top"><h2>${esc(T.name)}, pick a present</h2>${undo.length?btn('undo','Undo','ghost'):''}${btn('snd',snd?'Sound on':'Sound off','ghost')}${btn('home','Restart','ghost')}</div><div class="shelves">${rows.map(r=>`<div class="shelf">${r.map(i=>S.open[i]!=null?`<div class="gone"><i style="background:${C[S.open[i]]}">${i+1}</i></div>`:`<button data-a="open" data-i="${i}" data-tvfirst aria-label="Present ${i+1}">${box(i)}</button>`).join('')}</div>`).join('')}</div>${bar()}</section>`}
+  h=`<section class="scr board"><div class="top"><h2>${esc(T.name)}, pick a present</h2>${undo.length?btn('undo','Undo','ghost'):''}${btn('phone','Phone','ghost','data-hpshow')}${btn('snd',snd?'Sound on':'Sound off','ghost')}${btn('home','Restart','ghost')}</div><div class="shelves">${rows.map(r=>`<div class="shelf">${r.map(i=>S.open[i]!=null?`<div class="gone"><i style="background:${C[S.open[i]]}">${i+1}</i></div>`:`<button data-a="open" data-i="${i}" data-tvfirst aria-label="Present ${i+1}">${box(i)}</button>`).join('')}</div>`).join('')}</div>${bar()}</section>`}
  if(v==='sure')h=scr('','#14274A',SHOT.sure,`<h1>Start again?</h1><p class="d">This ends the game and clears the scores.</p><div class="row">${btn('back','Keep playing')}${btn('wipe','Start again','alt')}</div>`);
  if(v==='card'){const w=tag(S.turn);
   if(c.msg)h=scr('',c.bg,SHOT[c.pic]||SHOT.sophia,`${w}<h1>${c.msg}</h1><p class="d">${c.sub}</p>${btn('next','Carry on')}`);
@@ -186,7 +187,7 @@ function draw(){
 const say=(msg,sub,pic,bg)=>{S.cur={k:S.cur.k,msg,sub,pic,bg}};
 const A={
  rules:()=>{S.names.forEach((n,i)=>{if(!n.trim())S.names[i]=DEF[i]});S.v='rules';beep(660)},
- hub:()=>{location.href='../../'},
+ hub:()=>{location.href='../../'},phone:()=>window.HostPhone?.show(),
  full:()=>{document.documentElement.requestFullscreen?.().catch(()=>{})},
  go:()=>{undo=[];S.teams=S.names.slice(0,4).map(n=>({name:n.trim(),cash:500,shield:false}));S.deck=deal();S.open={};S.turn=0;S.v='board';good()},
  open:i=>{mark();S.cur={...S.deck[i]};S.open[i]=S.turn;S.v='card';S.cur.k==='coal'?bad():S.cur.k==='prize'?good():[392,523,659].forEach((f,j)=>beep(f,.16,j*.08))},
@@ -221,6 +222,19 @@ function begin(d){let o=d.s;
  S=o&&o.v?o:fresh();{const n=S.names.slice(0,4);if(S.teams.length&&S.teams.length!==4)S=fresh();S.names=n;delete S.n}for(const d of[...(S.deck||[]),S.cur||{}])if(d.k==='mix'){d.k='coal';delete d.msg}if(['bet','ask','ans','mark'].includes(S.v))S.v='done';if(S.cur&&S.cur.pic==='robin')S.cur.pic='sophia';for(const d of S.deck||[])if(d.k==='task'&&!CH.includes(d.t)){const was=d.t;d.t=shuf(CH.filter(t=>!S.deck.some(x=>x.t===t)))[0]||CH[0];if(S.cur&&S.cur.t===was)S.cur.t=d.t}try{undo=d&&d.u||JSON.parse(localStorage.getItem(KEY+'-undo'))||[]}catch(e){}if(S.v==='home')undo=[];fit();draw()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:S,u:undo.slice(-10)}));hot?.ready?hot.ready(start):start(hot?.data??{});
 }
+</script>
+<script src="../../live/mqtt.min.js"></script>
+<script src="../../live/qrcode.js"></script>
+<script src="../../live/live.js"></script>
+<script src="../../live/hostphone.js"></script>
+<script>
+HostPhone.start({
+  name: "Christmas Heist", look: { bg: "#14274A", card: "#1F3A68", ink: "#FFFDFB", go: "#F2B632", goInk: "#222B33" },
+  kind: el => ({ open: "grid", full: "skip", hub: "small", undo: "small", snd: "small", home: "small", rules: "go", go: "go", bank: "go", next: "go", time: "go", end: "go", back: "go", fail: "no", wipe: "no" })[el.dataset.a],
+  label: el => el.dataset.a === "open" ? String(+el.dataset.i + 1) : "",
+  sub: () => document.querySelector(".names") ? "Type the team names, then start." : document.querySelector("#app p.d, #app p.wp")?.innerText,
+  group: el => el.dataset.a === "open" ? "Which present?" : ""
+});
 </script>
 <script src="../../live/fullscreen.js"></script>
 </body>

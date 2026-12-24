@@ -256,6 +256,7 @@ box-shadow:0 0 0 clamp(8px,1.6vw,16px) var(--wood),0 0 0 calc(clamp(8px,1.6vw,16
       <a class="allgames" href="../../">← All games</a>
     </div>
     <div class="tablewrap" id="ptbl"></div>
+    <div data-hpcard style="--hp:clamp(12px,2vh,28px);position:fixed;right:max(16px,env(safe-area-inset-right));bottom:16px;max-width:19em;z-index:5"></div>
   </div>
 </section>
 
@@ -266,6 +267,7 @@ box-shadow:0 0 0 clamp(8px,1.6vw,16px) var(--wood),0 0 0 calc(clamp(8px,1.6vw,16
     <div class="rcode" id="rcode" hidden></div>
     <div class="sp"></div>
     <button id="undob" class="ghost">Undo</button>
+    <button id="phoneb" class="ghost" data-hpshow>Phone</button>
     <button id="muteb" class="ghost">Sound on</button>
     <button id="menub" class="ghost">Menu</button>
   </header>
@@ -428,6 +430,7 @@ function render() {
 }
 function renderSetup() {
   document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode));
+  document.querySelector('[data-hpcard]').hidden = virt(); // one code at a time: this one is for real cards
   $('#joinbox').hidden = !virt(); $('#addf').hidden = virt();
   $('#lv').textContent = S.lives;
   $('#lm').disabled = S.lives <= 1; $('#lp').disabled = S.lives >= 10;
@@ -745,6 +748,7 @@ function confirmNew(same) {
 $('#resb').onclick = loserSheet;
 $('#undob').onclick = undo;
 $('#menub').onclick = menuSheet;
+$('#phoneb').onclick = () => window.HostPhone?.show();
 $('#muteb').onclick = () => { snd.cycle(v => S.muted = !v); save(); render(); play('chip'); };
 addEventListener('tvback', e => { if (!sh.hidden) { e.preventDefault(); closeSheet(); } });
 $('#gtbl').addEventListener('click', e => { const s = e.target.closest('.seat'); if (s && S.phase === 'playing') seatSheet(s.dataset.id); });
@@ -1069,6 +1073,23 @@ const h = window.claude?.hot;
 h?.ready ? h.ready(boot) : boot(h?.data ?? {});
 window.__cta = { get S() { return S; }, get busy() { return busy; }, roundResult, removePlayer, startGame, undo, nextActive, playOrder, vAct, vDealer, setMode, get room() { return room; } };
 }
+</script>
+<script src="../../live/mqtt.min.js"></script>
+<script src="../../live/qrcode.js"></script>
+<script src="../../live/live.js"></script>
+<script src="../../live/hostphone.js"></script>
+<script>
+HostPhone.start({
+  name: "Chase the Ace", look: { bg: "#05130d", card: "#0f3324", ink: "#f7efd9", go: "#d9ab45", goInk: "#2a1a05" },
+  kind: el => el.dataset.v ? "grid" : el.matches("[data-tv]") ? "more" : /^(undob|muteb|menub|wundo)$/.test(el.id) ? "small" : el.id === "lok" ? "go" : undefined,
+  label: el => ({ up: "↑", dn: "↓", del: "✕" })[el.dataset.a] || (el.matches("[data-tv]") ? "Remove " + (__cta.S.players.find(p => p.id === el.dataset.id) || {}).name : ""),
+  off: el => el.id === "resb" && __cta.busy,
+  row: el => el.closest("#plist") ? __cta.S.players.find(p => p.id === el.closest("li").dataset.id)?.name : "",
+  group: el => el.dataset.v ? "Losing card" : el.closest("#sheet .who") ? "Who had it?" : el.dataset.m ? "Cards" : /^l[mp]$/.test(el.id) ? "Lives each: " + __cta.S.lives : "",
+  title: () => __cta.S.phase === "setup" ? "Chase the Ace" : `Round ${__cta.S.round}`,
+  sub: () => __cta.S.phase === "setup" ? document.getElementById("shint").textContent : document.getElementById("dname").textContent + " is dealing",
+  link: () => __cta.S.mode === "virtual" && __cta.room ? { href: __cta.room.link, label: "Play on this phone instead" } : null
+});
 </script>
 <script src="../../live/fullscreen.js"></script>
 </body>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a0b3d">
+<title>Host phone – Joe's Party Room</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%23ff3b30%22/%3E%3C/svg%3E">
+<style>
+/* The host's phone (see live/hostphone.js). It draws whatever buttons the TV has on screen, in the game's own colours. */
+:root{--bg:#2a0b3d;--card:#4a1f66;--ink:#fff7e8;--go:#ffc83d;--goInk:#2a0b3d;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:18px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;touch-action:manipulation}
+#wrap{max-width:560px;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:max(12px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+#top{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;opacity:.85}
+#top b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:11px;height:11px;border-radius:50%;background:#ffc83d;flex:none}.dot.on{background:#3ee07a}
+h1{margin:0;font-size:27px;line-height:1.15;font-weight:800;overflow-wrap:anywhere}
+#sub{margin:-6px 0 0;font-size:18px;opacity:.9}#sub:empty{display:none}
+#list{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#list.wait{pointer-events:none}
+button,.link{font:700 21px/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:66px;padding:10px 18px;border:2px solid rgba(255,255,255,.22);border-radius:18px;background:var(--card);color:var(--ink);text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
+button:active{transform:scale(.97);filter:brightness(1.15)}
+button:disabled{opacity:.4}
+button small{display:block;font-size:14px;font-weight:500;opacity:.85;margin-top:3px}
+button.go{background:var(--go);border-color:var(--go);color:var(--goInk);min-height:78px;font-size:24px}
+button.no{background:transparent;border-color:rgba(255,255,255,.5)}
+button.on{outline:4px solid #fff;outline-offset:-1px}
+button.tint{color:#222b33;border-color:transparent}
+.g{font-weight:700;font-size:17px;margin:2px 0 -4px}
+.grid{display:grid;gap:9px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.grid button{min-height:58px;padding:4px;font-size:24px;border-radius:14px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.three button{min-height:84px;font-size:32px}
+.grid.long button{font-size:18px}
+.pair{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.row{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;border-radius:14px;background:var(--card)}
+.row span{flex:1;font-weight:700;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row button{flex:none;width:54px;min-height:50px;padding:0;border:0;background:rgba(255,255,255,.12)}
+form{display:flex;gap:10px}
+form button{flex:none;width:auto;min-width:92px;min-height:62px;background:var(--go);border-color:var(--go);color:var(--goInk)}
+label{display:block;font-weight:600;font-size:16px}
+input{font:700 21px/1 system-ui,-apple-system,"Segoe UI",sans-serif;width:100%;height:62px;margin-top:5px;padding:0 16px;border:2px solid rgba(255,255,255,.3);border-radius:16px;background:#fff;color:#1b1b1f}
+form label{flex:1}form button{align-self:flex-end}
+#small{margin-top:auto;display:grid;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr));padding-top:14px}
+#small:empty{display:none}
+#small button,#small .link{min-height:50px;font-size:16px;border-radius:14px;background:transparent}
+#small .link{grid-column:1/-1;display:grid;place-items:center}
+details{grid-column:1/-1}summary{padding:10px;text-align:center;font-weight:600;font-size:16px;opacity:.85;cursor:pointer}details button{margin-top:8px}
+#code input{text-align:center;text-transform:uppercase;letter-spacing:.3em;font-size:30px}
+#err:empty{display:none}
+[hidden]{display:none!important}
+button:focus-visible,input:focus-visible{outline:4px solid #7cc4ff;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="top"><span class="dot" id="dot"></span><b id="name">Host phone</b><span id="room"></span></div>
+  <h1 id="title" aria-live="polite">Finding the TV…</h1>
+  <p id="sub"></p>
+  <form id="code" hidden autocomplete="off"><label>Room code on the TV<input id="codeIn" maxlength="4" autocapitalize="characters" autocorrect="off" placeholder="ABCD"></label><button type="submit">Go</button></form>
+  <div id="list"></div>
+  <div id="small"></div>
+</div>
+<script src="../live/mqtt.min.js"></script>
+<script src="../live/live.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id), list = $('list'), small = $('small');
+  const id = PR.store('hpid') || PR.newId(); PR.store('hpid', id);
+  let room = '', client = null, S = null, hostOn = false, hostTs = null, clients = [], search = 0, lostAt = 0, wait = 0, num = Date.now();
+
+  /* ---------- finding the TV ----------
+     Listens on every relay until the TV's room answers on one, then keeps that one. If the TV goes quiet (it's on another
+     page, or its next game picked a different relay) it looks again, so the phone carries on without another scan. */
+  function drop(keep) { clients.forEach(c => { if (c !== keep) c.end(true); }); clients = keep ? [keep] : []; if (client !== keep) client = null; }
+  function find() {
+    const me = ++search; drop(null); lostAt = Date.now();
+    const b = PR.params.get('broker') ? [PR.params.get('broker')] : PR.BROKERS;
+    const will = { topic: PR.topic(room, 'in'), payload: JSON.stringify({ t: 'drop', id }), qos: 1, retain: false };
+    b.forEach(url => PR.connect(url, { will }).then(c => {
+      if (me !== search || client) return c.end(true);
+      clients.push(c);
+      const hear = () => c.subscribe([PR.topic(room, 'host'), PR.topic(room, 'state')], { qos: 1 });
+      c.on('connect', () => { hear(); if (client === c && hostOn) say({ t: 'join' }); });
+      ['offline', 'reconnect'].forEach(n => c.on(n, net));
+      c.on('message', (t, buf) => {
+        if (me !== search || (client && client !== c)) return;
+        const m = PR.parse(buf);
+        if (t === PR.topic(room, 'host')) {
+          const on = !!(m && m.on === 1);
+          if (on && client !== c) { client = c; drop(c); }
+          if (client !== c) return;
+          if (on && (!hostOn || m.ts !== hostTs)) { hostTs = m.ts; S = null; say({ t: 'join' }); } // a TV page just opened: wait for what it's showing
+          if (hostOn && !on) lostAt = Date.now();
+          hostOn = on; draw();
+        } else if (m && client === c && hostOn && m.ts) {
+          if (m.ts < hostTs) return; // left over from the page before
+          if (m.game && m.game !== 'hp') { location.replace(PR.joinLink(room, 0)); return; } // a code for playing, not hosting
+          S = m; draw();
+        }
+      });
+      hear(); net();
+    }).catch(() => {}));
+  }
+  function say(m) { if (client) client.publish(PR.topic(room, 'in'), JSON.stringify(Object.assign({ id, n: num = Math.max(num + 1, Date.now()), v: S ? S.v : 0 }, m)), { qos: 1 }); }
+  function net() { $('dot').classList.toggle('on', !!(client && client.connected && hostOn)); }
+  setInterval(() => { net(); if (!room || (hostOn && client)) return; if (Date.now() - lostAt > 15000) find(); draw(); }, 3000);
+
+  /* ---------- drawing ---------- */
+  const esc = PR.esc, nodes = new Map();
+  // Colours come over the relay, so only let plain ones through.
+  const colour = c => typeof c === 'string' && /^(#[0-9a-f]{3,8}|rgba?\([\d., %]+\))$/i.test(c) ? c : '';
+  function btn(i) { return `<button type="button" data-k="${esc(i.k)}" class="${['go', 'no'].includes(i.c) ? i.c : ''}${i.on ? ' on' : ''}${colour(i.bg) ? ' tint' : ''}"${colour(i.bg) ? ` style="background:${colour(i.bg)}"` : ''}${i.off ? ' disabled' : ''}>${esc(i.t)}${i.n ? `<small>${esc(i.n)}</small>` : ''}</button>`; }
+  function blocks(items) {
+    const out = []; let g = '', cur = null;
+    const add = (type, head, i) => { if (cur && cur.type === type && cur.head === head) cur.items.push(i); else out.push(cur = { type, head, items: [i] }); };
+    items.forEach(i => {
+      if (i.g && i.g !== g) { cur = null; out.push({ type: 'g', key: 'g/' + i.g.replace(/\d+$/, ''), html: `<div class="g">${esc(i.g)}</div>` }); }
+      g = i.g || '';
+      if (i.c === 'text') { cur = null; out.push({ type: 'text', key: 't/' + i.k, i, html: i.add ? `<form data-k="${esc(i.k)}"><label>${esc(i.t)}<input maxlength="${+i.max || 40}" autocomplete="off" autocorrect="off" autocapitalize="words" enterkeyhint="done"></label><button type="submit">${esc(i.add)}</button></form>` : `<label><input aria-label="${esc(i.t)}" data-k="${esc(i.k)}" maxlength="${+i.max || 40}" autocomplete="off" autocorrect="off" autocapitalize="words" enterkeyhint="done"${colour(i.bg) ? ` style="background:${colour(i.bg)}"` : ''}></label>` }); }
+      else if (i.r) add('row', i.r, i);
+      else if (i.c === 'grid') add('grid', i.g, i);
+      else if (i.g) add('pair', i.g, i);
+      else { cur = null; out.push({ type: 'one', key: 'b/' + i.k, html: btn(i) }); }
+    });
+    return out.map((b, n) => {
+      if (b.html) return b;
+      const inner = b.items.map(btn).join('');
+      b.key = b.type + '/' + (b.type === 'row' ? b.items[0].k : b.items[0].g);
+      b.html = b.type === 'row' ? `<div class="row"><span>${esc(b.head)}</span>${b.items.map(i => btn(Object.assign({}, i, { c: 'btn' }))).join('')}</div>`
+        : b.type === 'grid' ? `<div class="grid${b.items.length <= 9 && /tile/i.test(b.head || '') ? ' three' : b.items.some(i => i.t.length > 3) ? ' long' : ''}">${inner}</div>`
+        : `<div class="pair">${inner}</div>`;
+      return b;
+    });
+  }
+  // Only the parts that changed are redrawn, so a name being typed is never lost.
+  function put(want) {
+    const keys = new Set(want.map(b => b.key));
+    nodes.forEach((n, k) => { if (!keys.has(k)) { n.el.remove(); nodes.delete(k); } });
+    want.forEach((b, at) => {
+      let n = nodes.get(b.key);
+      if (!n || n.html !== b.html) { const t = document.createElement('template'); t.innerHTML = b.html; const el = t.content.firstChild; if (n) n.el.replaceWith(el); nodes.set(b.key, n = { el, html: b.html }); }
+      if (list.children[at] !== n.el) list.insertBefore(n.el, list.children[at] || null);
+      const box = b.i && !b.i.add && n.el.querySelector('input');
+      if (box && box !== document.activeElement && !box.timer) box.value = b.i.val || '';
+    });
+  }
+  let shown = '';
+  function draw() {
+    net();
+    $('room').textContent = room ? 'Room ' + room : '';
+    if (!room) return;
+    const live = hostOn && S;
+    $('code').hidden = !!live || hostOn || Date.now() - lostAt < 9000 || !!S;
+    if (!live) {
+      put([]); small.innerHTML = ''; shown = '';
+      $('title').textContent = hostOn ? 'Connecting…' : S ? 'The TV has left that game' : $('code').hidden ? 'Finding the TV…' : 'Can’t find the TV';
+      $('sub').textContent = hostOn ? '' : S ? 'Pick the next game on the TV. If it shows a “Host phone” code, this phone joins in by itself. If everyone plays on their phone, scan the code for that game.' : $('code').hidden ? '' : 'Check the game is open on the TV, or type the code it shows.';
+      return;
+    }
+    const r = document.documentElement.style, k = S.look || {};
+    ['bg', 'card', 'ink', 'go', 'goInk'].forEach(n => { if (colour(k[n])) r.setProperty('--' + n, k[n]); });
+    if (colour(k.bg)) document.querySelector('meta[name=theme-color]').content = k.bg;
+    $('name').textContent = S.name || 'Host phone';
+    $('title').textContent = S.title || ''; $('sub').textContent = S.sub || '';
+    const items = Array.isArray(S.items) ? S.items : [], main = items.filter(i => !['small', 'more'].includes(i.c)), sm = items.filter(i => i.c === 'small'), more = items.filter(i => i.c === 'more');
+    put(blocks(main));
+    if (!items.length) $('sub').textContent = S.sub || 'Watch the TV';
+    let go = ''; try { const u = new URL(S.link.href); if (u.href.startsWith(PR.ROOT.href)) go = u.href; } catch (e) {}
+    const html = (go ? `<a class="link" href="${esc(go)}">${esc(S.link.label)}</a>` : '') + sm.map(btn).join('') + (more.length ? `<details><summary>Take somebody out</summary>${more.map(btn).join('')}</details>` : '');
+    if (small.dataset.was !== html || !small.innerHTML) { const open = !!small.querySelector('details[open]'); small.innerHTML = html; small.dataset.was = html; if (open && more.length) small.querySelector('details').open = true; }
+    // New buttons have to be on the screen a moment before they work, so a second tap can't land on something that just appeared.
+    const sig = S.title + main.map(i => i.k).join();
+    if (sig !== shown) { shown = sig; if (!document.activeElement.matches('input')) scrollTo(0, 0); hold(350); }
+  }
+  function hold(ms) { [list, small].forEach(e => { e.style.pointerEvents = 'none'; }); clearTimeout(wait); wait = setTimeout(() => [list, small].forEach(e => { e.style.pointerEvents = ''; }), ms); }
+
+  /* ---------- pressing ---------- */
+  function flush() { document.querySelectorAll('#list input[data-k]').forEach(i => { if (i.timer) { clearTimeout(i.timer); i.timer = 0; say({ t: 'text', k: i.dataset.k, val: i.value }); } }); }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button[data-k]'); if (!b || !S) return;
+    flush(); say({ t: 'tap', k: b.dataset.k }); hold(300);
+    try { navigator.vibrate && navigator.vibrate(30); } catch (e2) {}
+  });
+  list.addEventListener('focusin', e => { if (e.target.matches('input[data-k]')) e.target.select(); });
+  list.addEventListener('input', e => { const i = e.target; if (!i.matches('input[data-k]')) return; clearTimeout(i.timer); i.timer = setTimeout(flush, 350); });
+  list.addEventListener('focusout', flush);
+  list.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[data-k]')) { const all = [...list.querySelectorAll('input[data-k]')], n = all[all.indexOf(e.target) + 1]; if (n) n.focus(); else e.target.blur(); } });
+  list.addEventListener('submit', e => {
+    e.preventDefault(); const f = e.target, i = f.querySelector('input'), val = i.value.trim(); if (!val) return i.focus();
+    say({ t: 'text', k: f.dataset.k, val, go: 1 }); i.value = ''; i.focus();
+  });
+
+  $('codeIn').addEventListener('input', e => { e.target.value = PR.cleanCode(e.target.value); });
+  $('code').addEventListener('submit', e => { e.preventDefault(); const c = PR.cleanCode($('codeIn').value); if (c.length === 4) { $('codeIn').blur(); use(c); } });
+  function use(c) { room = c; PR.store('hproom', c); S = null; hostOn = false; hostTs = null; find(); draw(); }
+
+  async function awake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; awake(); if (client && !client.connected) client.reconnect(); });
+  document.addEventListener('pointerdown', awake, { once: true }); awake();
+
+  const first = PR.cleanCode(PR.params.get('r')) || PR.store('hproom') || '';
+  if (first.length === 4) use(first); else { $('title').textContent = 'Host phone'; $('sub').textContent = 'Scan the “Host phone” code on the TV, or type it here.'; $('code').hidden = false; }
+}
+</script>
+</body>
+</html>

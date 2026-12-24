@@ -96,8 +96,8 @@ window.PR = (function () {
   }
 
   // Link a phone opens to join a room.
-  function joinLink(room, brokerIdx) {
-    const u = new URL('play/', ROOT);
+  function joinLink(room, brokerIdx, path) {
+    const u = new URL(path || 'play/', ROOT);
     u.searchParams.set('r', room);
     if (override) u.searchParams.set('broker', override);
     else if (brokerIdx > 0) u.searchParams.set('b', brokerIdx);
@@ -116,7 +116,7 @@ window.PR = (function () {
   /* ---------- Host (TV) side ----------
      const room = PR.host({ key: 'derby', onMessage(m){}, onStatus(state, text){}, onReady(){} });
      room.code, room.send(stateObject), room.qr(el), room.newRoom(), room.end()
-     The room code is remembered per game (key), so a refresh keeps the same room.
+     The room code is remembered per game (key), so a refresh keeps the same room. path: the page its QR code opens, if not play/.
      Second TV: pass mirror() (returns everything a copy of this page needs) and onWatch(howMany). room.makeTvCode()
      gives the code to show (room.tvCode is '' until then); call room.mirror(events) whenever the picture changes. It does nothing until a second TV is watching. */
   function host(opts) {
@@ -127,7 +127,7 @@ window.PR = (function () {
     const status = (s, t) => opts.onStatus && opts.onStatus(s, t);
     const api = {
       get code() { return code; },
-      get link() { return joinLink(code, brokerIdx); },
+      get link() { return joinLink(code, brokerIdx, opts.path); },
       get live() { return !!(client && client.connected); },
       text: joinText,
       get tvCode() { return tv; },

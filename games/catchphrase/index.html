@@ -101,6 +101,7 @@ h1{text-shadow:0 .5rem 0 #0004}
 .fin+.row{flex:none}.team{position:relative}.bar .pz{position:absolute;right:1.4rem;bottom:-1.9rem;z-index:3;font-size:2.2rem;padding:.1rem 1rem .1rem .5rem;box-shadow:0 .2rem .6rem #0006}.bar .pz svg{width:2.6rem!important;height:2.6rem!important}.wp{font-size:3.4rem;font-weight:700;position:relative;line-height:1.3}
 .splash .photo+span{font-size:5rem}.splash small{font-size:3.4rem;font-weight:700;max-width:100rem;line-height:1.3}.splash u{text-decoration:none;background:#FFFDFB;border-radius:2.4rem;padding:1.6rem 4rem;font-size:3.2rem;font-weight:700;margin-top:1rem}.splash.prize .photo{width:20rem;margin:1rem auto 2rem}.blend .splash.prize .photo{width:38rem;margin:0 auto 5rem}.splash.prize strong{font-size:10rem}
 .side .photo{width:19rem;margin:2.8rem auto 3rem}.blend .side .photo{width:27rem;margin:4rem auto}.splash .photo{width:26rem;margin:2rem auto 3rem;flex:none}.blend .splash .photo{width:42rem;margin:0 auto 6rem}.under .side .photo{width:13rem}.port .side .photo{width:26rem;margin:4rem auto}</style>
+<style>.hpcol{flex-direction:column;justify-content:center;gap:4rem;align-items:center}.hpcol .photo{width:30rem;margin:0 auto;flex:none}[data-hpcard]{--hp:2.25rem;z-index:3;max-width:52rem}.hpon .hpcol .photo{width:min(82%,42rem)}.hpon .hpcol{gap:7rem}.port [data-hpcard]{display:none}</style>
 <div id="bg" aria-hidden="true"><i class="pp"></i><i class="vl"></i><i class="sn s1"></i><i class="sn s2"></i><i class="ga"></i><i class="ga la"></i><i class="ga lb"></i></div>
 <main id="app"></main>
 <script src="../../live/audio.js"></script>
@@ -130,7 +131,7 @@ const stop=()=>{clearInterval(tick);tick=null};
 const round=()=>Math.floor(S.p/4),mult=()=>round()===2?2:1;
 const worth=()=>(S.f==='last'?10:110-10*Math.max(1,S.f==='pick'?S.open.length+1:S.open.length))*mult();
 const btn=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
-const two=(bg,r,p='santa')=>`<section class="scr two" style="--bg:${bg}"><div class="l pop">${ph(p)}</div><div class="r">${r}</div></section>`;
+const two=(bg,r,p='santa')=>`<section class="scr two" style="--bg:${bg}"><div class="l pop ${S.v==='home'?'hpcol':''}">${ph(p)}${S.v==='home'?'<div data-hpcard></div>':''}</div><div class="r">${r}</div></section>`;
 const pic=()=>`<svg viewBox="0 0 900 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${PICS[S.p][1]}</svg>`;
 const setup=p=>{S.p=p;S.open=[];S.t=p%4;S.start=S.t;S.f='pick';S.left=0;S.bonus=Math.floor(Math.random()*9);S.got=null;S.win=null};
 const port=()=>innerHeight>innerWidth;
@@ -151,7 +152,7 @@ function draw(){
   const top=done?`<div class="turn pop" style="background:${c}"><h2>${PICS[S.p][0]}</h2><p>${wt==null?'Nobody got that one.':esc(S.names[wt])+' win '+S.got+' points!'}</p></div>${ph(wt==null?'pout':['sprout','ginger','bear','santa'][S.p%4])}`
    :`<div class="turn" style="background:${c}"><h2>${name}</h2><p>${f==='pick'?'Your turn. Pick a tile!':f==='guess'?'Your turn. What’s the phrase?':'Last chance! One final guess.'}</p></div>`;
   const acts=done?`<div class="acts">${btn('next',S.p===11?'Final scores':'Next picture')}</div>`:f==='pick'?'':`<div class="time" aria-hidden="true"><i id="tm"></i></div><div class="acts">${btn('yes','Correct! +'+worth())}${btn('no','Wrong or pass','alt')}</div>`;
-  h=`<section class="scr play" style="--bg:${bg}"><div class="bar">${S.names.map((n,i)=>`<div class="team ${!done&&i===t||done&&i===wt?'on':''}" style="background:${C[i]}"><span>${esc(n)}</span>${won((S.prizes||[])[i])}<b>${S.pts[i]}</b></div>`).join('')}</div><div class="mid"><div class="pic">${pic()}${done?'':`<div class="tiles">${[...Array(9).keys()].map(i=>S.open.includes(i)?'<i></i>':`<button class="k-${TP[(i+S.p)%9]}" data-a="tile" data-i="${i}" aria-label="Tile ${i+1}" ${f==='pick'?'':'disabled'}><b>${i+1}</b></button>`).join('')}</div>`}</div><div class="side"><div class="info"><span>Round ${round()+1}, picture ${S.p%4+1} of 4</span>${done?'':`<b>${worth()} pts</b>`}</div>${top}${S.hit&&f==='guess'?'<div class="turn pop" style="background:#FFFDFB;padding:1.2rem 2.4rem"><p style="margin:0">Sophia bonus! +50 points</p></div>':''}${acts}<div class="small">${undo.length?btn('undo','Undo'):''}${btn('snd',snd?'Mute':'Unmute')}${done?'':btn('skip','Reveal')}${btn('home','Restart')}</div></div></div>${flash&&!done?`<button class="splash" data-tvlayer data-a="hide" style="background:${C[t]}">${ph(f==='last'?'pudding':TP[(S.p+S.open.length)%8])}<span>${f==='last'?'Last chance':'It’s your turn'}</span><strong>${name}</strong><span>${f==='last'?'One final guess':'Pick a tile'}</span></button>`:''}${done&&S.pf?`<button class="splash prize" data-tvlayer data-a="hide" style="background:${C[wt]}">${ph('tree')}<span>${PICS[S.p][0]} is the prize picture!</span><strong>${esc(S.names[wt])} win a prize!</strong><small>${KEEP}</small><u>Prize picked</u></button>`:''}</section>`}
+  h=`<section class="scr play" style="--bg:${bg}"><div class="bar">${S.names.map((n,i)=>`<div class="team ${!done&&i===t||done&&i===wt?'on':''}" style="background:${C[i]}"><span>${esc(n)}</span>${won((S.prizes||[])[i])}<b>${S.pts[i]}</b></div>`).join('')}</div><div class="mid"><div class="pic">${pic()}${done?'':`<div class="tiles">${[...Array(9).keys()].map(i=>S.open.includes(i)?'<i></i>':`<button class="k-${TP[(i+S.p)%9]}" data-a="tile" data-i="${i}" aria-label="Tile ${i+1}" ${f==='pick'?'':'disabled'}><b>${i+1}</b></button>`).join('')}</div>`}</div><div class="side"><div class="info"><span>Round ${round()+1}, picture ${S.p%4+1} of 4</span>${done?'':`<b>${worth()} pts</b>`}</div>${top}${S.hit&&f==='guess'?'<div class="turn pop" style="background:#FFFDFB;padding:1.2rem 2.4rem"><p style="margin:0">Sophia bonus! +50 points</p></div>':''}${acts}<div class="small">${undo.length?btn('undo','Undo'):''}${btn('phone','Phone','','data-hpshow')}${btn('snd',snd?'Mute':'Unmute')}${done?'':btn('skip','Reveal')}${btn('home','Restart')}</div></div></div>${flash&&!done?`<button class="splash" data-tvlayer data-a="hide" style="background:${C[t]}">${ph(f==='last'?'pudding':TP[(S.p+S.open.length)%8])}<span>${f==='last'?'Last chance':'It’s your turn'}</span><strong>${name}</strong><span>${f==='last'?'One final guess':'Pick a tile'}</span></button>`:''}${done&&S.pf?`<button class="splash prize" data-tvlayer data-a="hide" style="background:${C[wt]}">${ph('tree')}<span>${PICS[S.p][0]} is the prize picture!</span><strong>${esc(S.names[wt])} win a prize!</strong><small>${KEEP}</small><u>Prize picked</u></button>`:''}</section>`}
  if(v==='end'){const o=S.names.map((n,i)=>({n,i,p:S.pts[i],z:(S.prizes||[])[i]})).sort((a,b)=>b.p-a.p),tie=o[1].p===o[0].p;
   h=`<section class="scr" style="--bg:#B8232F;flex-direction:column;gap:1.6rem">${Array.from({length:40},(_,i)=>`<div class="conf" style="left:${(i*37)%100}%;background:${C[i%4]};animation-duration:${4+i%5}s;animation-delay:-${(i*7)%9}s"></div>`).join('')}<h1 style="font-size:8.4rem;position:relative">${tie?'It’s a tie!':esc(o[0].n)+' win!'}</h1><p class="wp">${tie?'Each winning team picks a prize and decides who keeps it.':'Pick a prize! '+KEEP}</p><div class="fin"><div class="lines">${o.map((t,r)=>`<div class="line pop" style="background:${C[t.i]};animation-delay:${(4-r)*.25}s"><span>${o.findIndex(x=>x.p===t.p)+1}. ${esc(t.n)}</span>${won(t.z)}<b>${t.p}</b></div>`).join('')}</div>${ph('santa')}</div><div class="row" style="position:relative">${btn('wipe','Play again')}${btn('undo','Undo','ghost')}</div></section>`}
  app.innerHTML=h;paint();fit();save();
@@ -163,7 +164,7 @@ const roll=()=>{if(!S.pz||!S.pz.includes(S.p))return;S.pz=S.pz.filter(x=>x!==S.p
 const turn=()=>{flash=true;beep(587,.15);beep(784,.2,.12)};
 const A={
  rules:()=>{S.names.forEach((n,i)=>{if(!n.trim())S.names[i]=DEF[i]});S.v='rules';beep(660)},
- hub:()=>{location.href='../../'},
+ hub:()=>{location.href='../../'},phone:()=>window.HostPhone?.show(),
  full:()=>{document.documentElement.requestFullscreen?.().catch(()=>{})},
  go:()=>{undo=[];S.pts=[0,0,0,0];S.prizes=[0,0,0,0];S.pf=false;S.pz=[0,1,2].map(r=>r*4+Math.floor(Math.random()*4));setup(0);S.v='round';good()},
  begin:()=>{S.v='play';turn()},
@@ -178,7 +179,7 @@ const A={
  home:()=>{S.v='sure'},back:()=>{S.v='play'},
  wipe:()=>{const n=S.names;S=fresh();S.names=n;undo=[]}
 };
-app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(a==='full')return A.full();if(a!=='snd')stop();A[a](b.dataset.i===undefined?undefined:+b.dataset.i);draw();try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(x){}});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(a==='full'||a==='phone')return A[a]();if(a!=='snd')stop();A[a](b.dataset.i===undefined?undefined:+b.dataset.i);draw();try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(x){}});
 app.addEventListener('input',e=>{const i=e.target.dataset.n;if(i!==undefined){S.names[i]=e.target.value;save()}});
 addEventListener('resize',()=>{fit();paint()});
 // A game left part way through asks "Carry on or start fresh?". A finished one only comes back after a refresh.
@@ -191,6 +192,19 @@ function begin(d){let o=d.s;
  S=o&&o.v?o:fresh();try{undo=d&&d.u||JSON.parse(localStorage.getItem(KEY+'-undo'))||[]}catch(e){}if(S.v==='home')undo=[];draw()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:S,u:undo.slice(-10)}));hot?.ready?hot.ready(start):start(hot?.data??{});
 }
+</script>
+<script src="../../live/mqtt.min.js"></script>
+<script src="../../live/qrcode.js"></script>
+<script src="../../live/live.js"></script>
+<script src="../../live/hostphone.js"></script>
+<script>
+HostPhone.start({
+  name: "Catchphrase", look: { bg: "#14274A", card: "#1F3A68", ink: "#FFFDFB", go: "#F2B632", goInk: "#222B33" },
+  kind: el => ({ tile: el.disabled ? "skip" : "grid", full: "skip", hub: "small", undo: "small", snd: "small", home: "small", skip: "small", rules: "go", go: "go", begin: "go", hide: "go", yes: "go", next: "go", back: "go", no: "no", wipe: "no" })[el.dataset.a],
+  label: el => ({ tile: String(+el.dataset.i + 1), skip: "Give up, show it", hide: el.matches(".prize") ? "Prize picked" : "Carry on" })[el.dataset.a],
+  sub: () => document.querySelector(".names") ? "Type the team names, then start." : document.querySelector("#app .turn p, #app .r p, #app p.wp")?.innerText,
+  group: el => el.dataset.a === "tile" ? "Which tile?" : ""
+});
 </script>
 <script src="../../live/fullscreen.js"></script>
 </body>
