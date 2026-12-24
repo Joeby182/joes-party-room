@@ -140,3 +140,7 @@ body.follow #how .btns,body.follow #howBtn,body.follow #hPause,body.follow #hNex
 body.solo #side,body.solo #pauseOv,body.solo #cap,body.solo #line,body.solo .links,body.solo #how .cap,body.solo #lobby .join,body.solo #lobby .setup,body.solo #toast{display:none!important}
 body.solo #lobby .cast{left:2rem;bottom:1.4rem}body.solo #when{font-size:2.6rem;width:16rem}body.solo #when small{font-size:1.7rem}
 body.solo .rm .nm{font-size:1.45rem}body.solo .rm .z{font-size:1.75rem}body.solo .rm.soon .z{font-size:1.2rem;top:auto;bottom:.2rem}
+
+/* opened on a phone by mistake: say so, and offer the one-phone game */
+#onPhone{display:none}
+@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){#onPhone{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:linear-gradient(rgba(13,8,6,.6),rgba(13,8,6,.95) 60%),url(art/house.webp) 50% 20%/cover}#onPhone>div{display:grid;gap:14px;width:100%;max-width:420px;text-align:center}#onPhone h2{font-size:54px;color:var(--gold)}#onPhone p{font-size:19px;line-height:1.3}#onPhone .btn,#onPhone button{font-size:20px;min-height:58px;border-width:1.5px;border-radius:9px}#onPhone .btn:first-of-type{background:var(--blood);border-color:#e0563f;color:#fff3dc;font:400 25px/1.1 var(--head);min-height:68px}}
