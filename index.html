@@ -23,14 +23,14 @@ h1,h2{font-family:var(--disp);font-weight:400;text-wrap:balance}
 a{color:inherit}
 .in{width:100%;max-width:1760px;margin-inline:auto;padding-inline:var(--pad)}
 
-/* top of the page: the party seen through a lit doorway */
+/* top of the page: four lit doorways, each into a different kind of game */
 .top{background:linear-gradient(var(--claret),#3d0b17 60%,var(--wine));position:relative;overflow:hidden}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:max(16px,env(safe-area-inset-top,0px));position:relative;z-index:2}
 .bar img{margin-left:-14px;width:52px;height:52px;border-radius:14px;display:block}
 .bar nav{display:flex;gap:4px}
 .bar nav a{display:flex;align-items:center;min-height:48px;padding:0 16px;border-radius:12px;text-decoration:none;font-weight:500}
 .bar nav a:hover{background:rgba(255,243,226,.1)}
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:var(--gap);min-height:min(66vh,680px)}
+.hero{display:grid;grid-template-columns:minmax(0,4.4fr) minmax(0,7.6fr);align-items:center;gap:var(--gap);min-height:min(66vh,680px)}
 .say{padding-block:20px 56px;position:relative;z-index:2}
 h1{font-size:clamp(60px,7.8vw,136px);line-height:.88;letter-spacing:-.015em}
 .say p{font-size:clamp(18px,1.6vw,23px);line-height:1.45;color:var(--soft);max-width:26em;margin-top:26px}
@@ -39,10 +39,8 @@ h1{font-size:clamp(60px,7.8vw,136px);line-height:.88;letter-spacing:-.015em}
 .btn:hover{background:var(--ivory)}
 .btn.two{background:none;color:var(--ivory);box-shadow:inset 0 0 0 2px rgba(255,243,226,.4)}
 .btn.two:hover{background:rgba(255,243,226,.1);box-shadow:inset 0 0 0 2px var(--ivory)}
-.room{position:relative;align-self:end;display:flex;justify-content:center;align-items:flex-end;margin-right:calc(var(--pad)*-.5)}
-.door{position:absolute;bottom:0;left:50%;width:60%;height:130%;transform:translateX(-50%);border-radius:999px 999px 0 0;background:radial-gradient(90% 60% at 50% 78%,#fff0d2,#ffd596 40%,#e7925a 78%,#b9503f);box-shadow:0 0 0 14px #7d2233,0 0 0 17px #c4685f,0 -50px 130px 0 rgba(255,178,110,.36);animation:lit 1.4s .1s ease-out both}
-.cast{position:relative;width:100%;height:auto;display:block;animation:come .9s .35s ease-out both}
-@keyframes lit{from{opacity:.08}}
+.room{align-self:end;margin-right:calc(var(--pad)*-.6)}
+.cast{width:100%;height:auto;display:block;animation:come .9s .15s ease-out both}
 @keyframes come{from{opacity:0}}
 
 /* games */
@@ -55,7 +53,17 @@ h2{font-size:clamp(36px,3.7vw,60px);line-height:1}
 .game.wide{grid-column:span 3}
 .s1,.s2{grid-template-rows:auto 1fr} /* same height, so the remote moves straight along the row */
 .s1{grid-column:span 2}.s1 .game{grid-column:1/-1}
-.feature .game{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:clamp(24px,3vw,52px);grid-template-rows:1fr auto auto 1fr}.feature .pic{grid-row:1/-1}.feature .name{grid-row:2/3;grid-column:2;align-self:end}.feature .blurb{grid-area:3/2}.feature .facts{grid-area:4/2;align-content:start}.feature .name{margin-top:0}.feature h3{font-size:clamp(24px,2.4vw,40px)}
+
+/* the big games: a billboard each, words on the dark side of the picture */
+.feature .game{grid-column:1/-1;position:relative;display:flex;flex-direction:column;justify-content:center;aspect-ratio:1760/762;min-height:fit-content;padding:clamp(20px,2.6vw,52px) 63% clamp(20px,2.6vw,52px) clamp(28px,3.4vw,68px);border-radius:26px;overflow:hidden;background:var(--b);box-shadow:0 24px 60px rgba(10,0,4,.55);transition:box-shadow .2s ease}
+.feature .pic{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;box-shadow:none!important;background:none}.feature .pic img{object-position:100% 50%}
+.feature .game>:not(.pic){position:relative}
+.feature .logo{display:block;width:100%;height:auto}
+.feature .name{margin-top:clamp(14px,1.5vw,28px);order:3}.feature .go{min-height:52px;padding:0 26px;font-size:1.06em;background:var(--lamp);color:var(--wine);box-shadow:none}
+.feature .blurb{color:var(--ivory);margin-top:clamp(10px,1vw,20px)}
+.feature .game:hover{box-shadow:0 0 0 3px var(--lamp),0 24px 70px rgba(255,178,110,.3)}
+.feature .game:hover .go,.feature .game:focus .go{background:var(--ivory)}
+.feature .game:focus-visible,html.tvkeys .feature .game:focus{box-shadow:0 0 0 4px var(--wine),0 0 0 10px var(--lamp),0 0 70px 10px rgba(255,190,120,.5)!important}
 .s2{grid-column:span 4}.s2 .game{grid-column:span 3}
 .pic{display:block;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:var(--claret);box-shadow:0 18px 40px rgba(10,0,4,.5);transition:box-shadow .2s ease}
 .pic img{width:100%;height:100%;object-fit:cover;display:block}
@@ -84,26 +92,28 @@ html.tvkeys .game:focus{outline:0!important;box-shadow:none!important}
 .foot span{align-self:center}
 
 @media(min-width:1700px){body{font-size:21px}.btn{font-size:22px;min-height:66px}.go{min-height:48px}}
-@media(max-width:1250px){.btn{padding:0 20px;font-size:17px}}
+@media(max-width:1250px){.feature .logo{width:82%}.feature .blurb{font-size:15.5px;line-height:1.4}.feature .facts{font-size:14px}.btn{padding:0 20px;font-size:17px}}
 @media(min-width:901px) and (max-height:620px){ /* a Fire Stick reports a small, short screen */
   .bar{padding-top:8px}.hero{min-height:0}h1{font-size:min(7.8vw,14.500vh)}.say{padding-block:4px 28px}.say p{font-size:17px;margin-top:16px}
+  .feature .blurb{font-size:15px;line-height:1.38}.feature .go{min-height:42px}.feature .facts{font-size:13px;gap:4px 12px}
   .acts{gap:8px;margin-top:20px}.btn{padding:0 14px;font-size:15px;min-height:48px}
 }
 @media(max-width:900px){
   .hero{grid-template-columns:minmax(0,1fr);gap:0;min-height:0}
   .say{padding-block:32px 0}
-  .room{margin:120px calc(var(--pad)*-.6) 0}
+  .room{margin:36px calc(var(--pad)*-.6) 0}
+  .feature .game{display:block;aspect-ratio:auto;min-height:0;padding:0 clamp(20px,4vw,36px) clamp(22px,4vw,36px)}.feature .pic{position:static;aspect-ratio:3/2;margin:0 calc(clamp(20px,4vw,36px)*-1)}.feature .logo{width:min(100%,380px);margin-top:18px}
   .game,.game.wide,.s2 .game{grid-column:span 3}.s1,.s2{grid-column:1/-1}.s1 .game{grid-column:span 3}
   .tips{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){
-  .shelf .game.game{grid-column:1/-1}.feature .game{display:block}.feature .name{margin-top:16px}
+  .shelf .game.game{grid-column:1/-1}.feature .logo{width:78%}.feature .go{flex:1;justify-content:center}
   .tips{grid-template-columns:minmax(0,1fr);gap:26px}
   .bar nav a{padding:0 12px}.btn{flex:1 1 auto;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pic{transition:none}}
 html.tv,html.tvkeys{scroll-behavior:auto}
-html.tv .pic{transition:none}html.tv .door,html.tv .cast{animation:none}
+html.tv .pic{transition:none}html.tv .cast{animation:none}
 </style>
 </head>
 <body>
@@ -117,9 +127,9 @@ html.tv .pic{transition:none}html.tv .door,html.tv .cast{animation:none}
     <div class="say">
       <h1>Joe’s Party Room</h1>
       <p><span id="count"></span> games for a full front room. Put this page on the TV, choose one, and get everyone playing.</p>
-      <div class="acts"><a class="btn" id="choose" href="#phones" data-tvfirst>Choose a game</a><a class="btn two" href="play/">Join with a room code</a></div>
+      <div class="acts"><a class="btn" id="choose" href="#boards" data-tvfirst>Choose a game</a><a class="btn two" href="play/">Join with a room code</a></div>
     </div>
-    <div class="room" aria-hidden="true"><div class="door"></div><img class="cast" src="art/cast.webp" alt="" width="1648" height="720"></div>
+    <div class="room" aria-hidden="true"><img class="cast" src="art/cast.webp" alt="" width="1648" height="896"></div>
   </div>
 </div>
 
@@ -146,19 +156,19 @@ html.tv .pic{transition:none}html.tv .door,html.tv .cast{animation:none}
 <script>
 {
   /* To add a game: add a line to GAMES. To add a theme: add it to SHELVES, then use its id on the games.
-     A theme with feature: true shows a single game across the whole row, picture on the left.
+     A theme with feature: true gives each of its games a wide billboard. Those games need two pictures,
+     art/<folder name>.webp and art/<folder name>-logo.webp, and a colour (bg) that matches the dark side of the picture.
      Phone games go on the "phones" shelf with phones: true and who: "family" or "adults" (the tag under the name).
      Each game's picture is art/<folder name>.webp, made from the game itself by tools/hub-art/build.js. */
   const SHELVES = [
+    { id: "boards", name: "The Big Games", note: "A whole evening each, with a board on the TV and everyone on their phones", feature: true },
     { id: "phones", name: "Phone Games", note: "Everyone plays on their own phone" },
-    { id: "boards", name: "Board Games", note: "A big board on the TV, and a dice on every phone", feature: true },
     { id: "teams", name: "Team Games", note: "Shout at the TV, one person keeps score" },
     { id: "quiz", name: "Quiz Night", note: "Everyone answers on their phone" },
     { id: "cards", name: "Card Games", note: "Real cards, or deal on screen" },
     { id: "sophia", name: "Sophia’s Christmas Collection", note: "Made for Sophia’s Christmas party" }
   ];
   const GAMES = [
-    { shelf: "phones", name: "The Will",               url: "games/thewill/", phones: true, who: "adults", blurb: "Mortimer Blackthorn is dead, and one of you killed him. A dark night of lies, blackmail and murder in his mansion. Whoever is richest at dawn wins, breathing or otherwise.", tag: "4 to 8 players, or alone" },
     { shelf: "phones", name: "Donkey Derby",           url: "games/donkey-derby/", phones: true, who: "family", blurb: "Seaside arcade quiz race. Every team answers on their phone. Right answers trot your donkey up the beach, and the fastest goes further.", tag: "2 to 6 teams" },
     { shelf: "phones", name: "Hold Your Nerve",        url: "games/hold-your-nerve/", phones: true, who: "family", blurb: "A push-your-luck quiz. Each right answer is worth more than the last. Bank your points, or risk the lot on one more question?", tag: "2 to 12 players" },
     { shelf: "phones", name: "Last Light On",          url: "games/last-light-on/", phones: true, who: "family", blurb: "A hundred lights, twelve puzzles, and one wrong answer puts yours out. They start easy and end with one only 1 in 100 should solve. Logic, not knowledge.", tag: "1 to 12 players" },
@@ -166,7 +176,8 @@ html.tv .pic{transition:none}html.tv .door,html.tv .cast{animation:none}
     { shelf: "phones", name: "Great Minds",            url: "games/great-minds/", phones: true, who: "family", blurb: "A 1970s telly game show. Everyone answers the same question, and you score for saying what everyone else said. No clever clogs needed.", tag: "3 to 12 players" },
     { shelf: "phones", name: "Celebrity Imposter",     url: "games/celebrity-imposter/", phones: true, who: "family", blurb: "Everyone gets the same secret celebrity on their phone, except the Imposter. Give a clue each, then vote out the faker before they guess who it is.", tag: "3 to 12 players" },
     { shelf: "phones", name: "Say Owt!",               url: "games/say-owt/", phones: true, who: "adults", blurb: "Fill in the blanks on your phone, then everyone votes for the funniest. Answers stay anonymous until the winner is revealed. Anything goes.", tag: "3 to 12 players" },
-    { shelf: "boards", name: "Jammy Bugger",  url: "games/funfair/", phones: true, who: "family", blurb: "Pick your map: a day at the Funfair, or four little worlds in the Galaxy. Everybody’s after the golden tickets. Roll the dice, pinch each other’s tokens and battle it out in 49 mini-games on your phones.", tag: "2 to 6 players" },
+    { shelf: "boards", name: "Jammy Bugger",  url: "games/funfair/", bg: "#16205a", logo: 360, phones: true, who: "family", blurb: "Pick your map: a day at the Funfair, or four little worlds in the Galaxy. Everybody’s after the golden tickets. Roll the dice, pinch each other’s tokens and battle it out in 49 mini-games on your phones.", tag: "2 to 6 players" },
+    { shelf: "boards", name: "The Will",               url: "games/thewill/", bg: "#0a0e15", logo: 240, phones: true, who: "adults", blurb: "Mortimer Blackthorn is dead, and one of you killed him. A dark night of lies, blackmail and murder in his mansion. Whoever is richest at dawn wins, breathing or otherwise.", tag: "4 to 8 players, or alone" },
     { shelf: "teams",  name: "Reel It Off",            url: "games/reel-it-off/", who: "family", blurb: "A category flips over and your team shouts out as many as it can in 30 seconds. The crowd goes wilder with every one. Then it’s Double or Bust.", tag: "2 to 6 teams" },
     { shelf: "cards",  name: "Chase the Ace",          url: "games/chase-the-ace/", blurb: "Play with real cards and it tracks lives and the dealer, or deal everyone's card straight to their phone.", tag: "Phones optional" },
     { shelf: "cards",  name: "Higher or Lower",        url: "games/higher-or-lower/", blurb: "Call higher or lower on the next card. Wrong calls cost a life, last one standing wins. Real deck or virtual.", tag: "Players or teams" },
@@ -187,13 +198,13 @@ html.tv .pic{transition:none}html.tv .door,html.tv .cast{animation:none}
     // Three pictures to a row. If the last row would be short, the first few are made wider so there's never a gap.
     // One-game and two-game shelves sit side by side.
     const wide = n < 3 ? 0 : [0, 4, 2][n % 3];
-    return `<section class="shelf${s.feature && n === 1 ? " feature" : n < 3 ? " s" + n : ""}" id="${esc(s.id)}">
+    return `<section class="shelf${s.feature ? " feature" : n < 3 ? " s" + n : ""}" id="${esc(s.id)}">
       <header><h2>${esc(s.name)}</h2><p>${esc(s.note || "")}</p></header>${games.map((g, i) => `
-      <a class="game${i < wide ? " wide" : ""}" href="${esc(g.url)}">
-        <span class="pic"><img src="art/${esc(g.url.split("/")[1])}.webp" alt="" width="960" height="600"${s === SHELVES[0] ? "" : ' loading="lazy"'}></span>
-        <span class="name"><h3>${esc(g.name)}</h3><span class="go"><svg viewBox="0 0 11 13" aria-hidden="true"><path d="M0 0 11 6.500 0 13Z"/></svg>Play</span></span>
+      <a class="game${i < wide ? " wide" : ""}" href="${esc(g.url)}"${g.bg ? ` style="--b:${esc(g.bg)}"` : ""}>
+        <span class="pic"><img src="art/${esc(g.url.split("/")[1])}.webp" alt="" ${s.feature ? 'width="1760" height="762"' : 'width="960" height="600"'}${s === SHELVES[0] ? "" : ' loading="lazy"'}></span>
+        ${s.feature ? `<img class="logo" src="art/${esc(g.url.split("/")[1])}-logo.webp" alt="${esc(g.name)}" width="800" height="${g.logo}">` : ""}<span class="name">${s.feature ? "" : `<h3>${esc(g.name)}</h3>`}<span class="go"><svg viewBox="0 0 11 13" aria-hidden="true"><path d="M0 0 11 6.500 0 13Z"/></svg>Play</span></span>
         <span class="blurb">${esc(g.blurb)}</span>
-        <span class="facts">${g.who === "adults" ? '<span class="adults">Adults only</span>' : g.who ? "<span>Family game</span>" : ""}${g.tag ? `<span>${/phones/i.test(g.tag) ? PHONE : /slides/i.test(g.tag) ? "" : PEOPLE}${esc(g.tag)}</span>` : ""}${g.phones ? `<span>${PHONE}Phones</span>` : ""}</span>
+        <span class="facts">${g.who === "adults" ? '<span class="adults">Adults only</span>' : g.who ? "<span>Family game</span>" : ""}${g.tag ? `<span>${/phones/i.test(g.tag) ? PHONE : /slides/i.test(g.tag) ? "" : PEOPLE}${esc(g.tag)}</span>` : ""}${g.phones && !s.feature ? `<span>${PHONE}Phones</span>` : ""}</span>
       </a>`).join("")}
     </section>`;
   }).join("");

@@ -13,17 +13,21 @@ const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
 const BASE = process.env.BASE || "http://localhost:8123/";
 const OUT = path.join(__dirname, "../../art");
-const W = 1600, H = 1000, CW = 2060, CH = 900; // the cast picture is wider
+const W = 1600, H = 1000, CW = 2060, CH = 1120; // the cast picture is wider, and a picture can give its own size: [drawn w, h, saved w, h]
 
 /* page: which game to open. steps: buttons to press first. draw: runs in that page and returns the picture. */
 const PICTURES = {
+  /* The two big games get a wide billboard each (feature: true on their shelf). The left third is kept dark for the words
+     and the right 1350 is what a phone shows. Their names are separate see-through pictures, so they can move about. */
   "thewill": {
-    draw: () => {
-      const f = (c, x, y, w, r) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w * 1.25}px;transform:rotate(${r}deg);border:10px solid #8a6335;outline:3px solid #2a1a10;box-shadow:0 26px 60px #000c;background:url(art/p-${c}.webp) 50% 12%/cover"></div>`;
-      return `<div class="fill" style="background:url(art/house.webp) 50% 30%/1900px auto"></div><div class="fill" style="background:linear-gradient(rgba(8,5,8,.5),rgba(8,5,8,.1) 45%,rgba(8,5,8,.75))"></div>
-        ${f("gideon", 70, 420, 370, -5)}${f("vivienne", 1160, 420, 370, 5)}${f("ivy", 345, 465, 380, -2)}${f("rupert", 875, 465, 380, 2)}${f("hester", 595, 415, 410, 0)}
-        <div style="position:absolute;left:0;right:0;top:52px;text-align:center;font:400 300px/1 'EB Garamond','IM Fell English',serif;color:#efb94f;text-shadow:0 8px 40px #000,0 0 90px #000">The Will</div>`;
-    }
+    size: [2080, 900, 1760, 762],
+    draw: () => `<div class="fill" style="background:#0a0e15"></div>
+      <div style="position:absolute;right:0;top:0;width:1600px;height:900px;background:url(art/how-1.webp) center/cover"></div>
+      <div class="fill" style="background:linear-gradient(90deg,#0a0e15 480px,rgba(10,14,21,.62) 640px,rgba(10,14,21,0) 900px)"></div>`
+  },
+  "thewill-logo": {
+    page: "thewill", size: [1000, 300, 800, 240], clear: true,
+    draw: () => `<div style="position:absolute;left:14px;top:0;font:400 262px/290px 'IM Fell English',serif;color:#efb94f;white-space:nowrap">The Will</div>`
   },
   "donkey-derby": {
     draw: () => {
@@ -70,16 +74,25 @@ const PICTURES = {
       <div class="fill" style="background:url(crowd.svg) center bottom/1900px auto no-repeat"></div>${document.querySelector(".logo").outerHTML}`
   },
   "funfair": {
+    size: [2080, 900, 1760, 762],
     draw: () => {
       const who = (k, pose, x, y, h, r = 0) => `<img src="art/c-${k}-${pose}.webp" style="position:absolute;left:${x - h / 2}px;top:${y}px;height:${h}px;transform:rotate(${r}deg);filter:drop-shadow(0 16px 12px rgba(20,24,70,.42))">`;
-      const [first, ...rest] = GameTitle.name.split(" ");
-      return `<style>#KA .t{position:absolute;left:0;right:0;top:64px;text-align:center;font:400 146px/1 Chango;color:#ffc42e;-webkit-text-stroke:36px #1d2a6b;paint-order:stroke fill;text-shadow:0 18px 0 #1d2a6b;white-space:nowrap}#KA .t span{color:#fff}#KA .m{position:absolute;left:50%;top:226px;transform:translateX(-50%) rotate(-3deg);font:400 84px/1 Chango;color:#fff;background:#e2342d;border:12px solid #1d2a6b;border-radius:40px;padding:24px 56px 30px;box-shadow:0 14px 0 #1d2a6b}</style>
-        <div class="fill" style="background:url(art/board.webp) 46% 34%/2500px auto"></div>
-        <div class="fill" style="background:linear-gradient(rgba(20,60,130,.34),rgba(20,60,130,0) 46%)"></div>
-        <div class="t">${first} <span>${rest.join(" ")}</span></div><div class="m">${GameTitle.map}</div>
-        ${who("whippy", "happy", 250, 330, 480, -4)}${who("coconut", "idle", 1345, 300, 440, 4)}${who("rat", "happy", 520, 400, 500)}${who("floss", "happy", 965, 345, 480)}
-        ${who("teddy", "happy", 150, 540, 560, -3)}${who("balloon", "happy", 1455, 515, 540, 4)}${who("toffee", "happy", 1145, 580, 540, 2)}${who("duck", "happy", 630, 540, 620, -2)}`;
+      const cut = "polygon(1452px 0,2080px 0,2080px 900px,1292px 900px)";
+      return `<div class="fill" style="background:url(art/board.webp) 100% 30%/2500px auto;left:300px;right:560px"></div>
+        <div class="fill" style="clip-path:polygon(1434px 0,2080px 0,2080px 900px,1274px 900px);background:#ffc42e"></div>
+        <div class="fill" style="clip-path:${cut}"><div class="fill" style="background:url(art/gx-sky.webp) 80% 50%/2300px auto"></div>
+          <img src="art/gx-candy.webp" style="position:absolute;left:1390px;top:-30px;width:560px"><img src="art/gx-jungle.webp" style="position:absolute;left:1690px;top:190px;width:520px"></div>
+        <div class="fill" style="background:linear-gradient(90deg,#16205a 620px,rgba(22,32,90,.75) 740px,rgba(22,32,90,0) 900px)"></div>
+        ${who("whippy", "happy", 925, 340, 310, -4)}${who("coconut", "happy", 1262, 335, 310, 4)}${who("floss", "happy", 1090, 285, 355)}
+        ${who("teddy", "happy", 885, 510, 375, -3)}${who("toffee", "happy", 1245, 510, 375, 3)}${who("duck", "happy", 1068, 485, 420)}
+        ${who("rocket", "happy", 1490, 370, 340, -5)}${who("moon", "happy", 1910, 380, 350, 5)}${who("robot", "happy", 1700, 370, 340)}
+        ${who("alien", "happy", 1455, 505, 390, -2)}${who("cow", "happy", 1880, 510, 380, 3)}${who("spaceman", "happy", 1670, 505, 390)}`;
     }
+  },
+  "funfair-logo": {
+    page: "funfair", size: [1000, 450, 800, 360], clear: true,
+    draw: () => { const [first, ...rest] = GameTitle.name.split(" ");
+      return `<div style="position:absolute;left:34px;top:16px;font:400 178px/1.08 Chango;color:#ffc42e;-webkit-text-stroke:40px #0c1238;paint-order:stroke fill;text-shadow:0 18px 0 #0c1238;white-space:nowrap">${first}<br><span style="color:#fff">${rest.join(" ")}</span></div>`; }
   },
   "reel-it-off": {
     draw: () => { const c = document.querySelector("#stadium"); return `<style>#KA .rlogo{position:absolute;left:150px;top:90px;width:1300px;height:auto;filter:drop-shadow(0 18px 30px #000a)}#KA .comm{position:absolute;left:460px;width:680px;height:auto;bottom:-10px}</style>
@@ -131,11 +144,21 @@ function helpers() {
   window.quiz = (name, slide) => `<style>#KA .photo{position:absolute!important;margin:0!important;right:110px;top:190px;width:560px!important;background:#dbe7f5}#KA .photo b{position:absolute;inset:7%;border-radius:50%;background:url(${slide}) 86.500% 40%/ 1950px auto}#KA h1{position:absolute;left:90px;top:215px;width:820px;font-size:132px}</style><h1>${name}</h1><div class="photo"><b></b></div>`;
 }
 
+/* The top of the page: four lit doorways, each into a different kind of night in. */
 const CAST = () => {
+  const F = "../funfair/art/", T = "../thewill/art/";
+  const door = (x, w, h, inside) => `<div style="position:absolute;left:${x}px;bottom:0;width:${w}px;height:${h}px;border-radius:999px 999px 0 0;overflow:hidden;box-shadow:0 0 0 12px #7d2233,0 0 0 16px #e0897a,0 0 34px 14px rgba(255,178,110,.3)">${inside}<div style="position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 50px rgba(44,7,16,.55)"></div></div>`;
+  const pic = (src, h, x, b, z = 3) => `<img src="${src}.webp" style="position:absolute;height:${h}px;left:${x}px;bottom:${b}px;z-index:${z};filter:drop-shadow(0 10px 12px rgba(20,4,10,.5))">`;
   const at = (h, l, b, html, z = 1) => `<div style="position:absolute;left:${l}px;bottom:${b}px;height:${h}px;z-index:${z}">${html}</div>`;
-  return `<style>#KA>div>svg{height:100%;width:auto;display:block;overflow:visible}.mo-open{display:none}</style>
-    ${at(790, 120, 0, NerveArt.butler(), 2)}${at(740, 990, 0, ReelArt.commentator(), 2)}${at(880, 540, 0, MindsArt.host(), 3)}
-    ${at(330, 20, -8, NerveArt.pawn("#2f73dd", "P"), 5)}${at(360, 480, -10, MindsArt.bulb("#1f9a78", "J"), 5)}${at(490, 1385, -36, donkeySVG("#ff2d87", 7), 5)}`;
+  return `<style>#KA .v>svg{height:100%;width:auto;display:block;overflow:visible}#KA .st svg{position:absolute;height:100%;width:auto;left:50%;transform:translateX(-50%)}.mo-open{display:none}</style>
+    ${door(50, 430, 820, `<div class="fill st">${MindsArt.stage()}</div><div class="v" style="position:absolute;left:-32px;bottom:0;height:640px">${MindsArt.host()}</div>`)}
+    ${door(545, 450, 1010, `<div class="fill" style="background:url(${F}bg-fair.webp) 50% 22%/cover"></div>`)}
+    ${door(1060, 450, 1010, `<div class="fill" style="background:url(${T}how-1.webp) 68% 0/auto 1010px"></div>`)}
+    ${door(1575, 430, 820, `<div class="fill" style="background:url(${F}bg-xspace.webp) 50% 30%/cover"></div>`)}
+    ${at(250, -6, -14, `<div class="v" style="height:100%">${donkeySVG("#ff2d87", 7)}</div>`, 5)}
+    ${pic(F + "c-floss-happy", 390, 580, 130, 3)}${pic(F + "c-teddy-happy", 390, 475, -14, 5)}${pic(F + "c-duck-happy", 400, 690, -16, 5)}
+    ${pic(T + "c-hester", 480, 990, 0, 4)}${pic(T + "c-rupert", 550, 1270, 0, 5)}
+    ${pic(F + "c-moon-happy", 380, 1600, 130, 3)}${pic(F + "c-alien-happy", 390, 1505, -14, 5)}${pic(F + "c-cow-happy", 390, 1720, -14, 5)}`;
 };
 
 (async () => {
@@ -157,7 +180,8 @@ const CAST = () => {
       await p.setViewportSize({ width: 180, height: 180 }); await p.goto(BASE + "art/icon.svg");
       await p.screenshot({ path: path.join(OUT, "icon.png") }); await p.close(); return console.log("icon");
     }
-    if (!P) await p.setViewportSize({ width: CW, height: CH });
+    const [w, h, sw, sh] = P ? P.size || [W, H, 960, 600] : [CW, CH, 1648, 896], clear = !P || !!P.clear;
+    await p.setViewportSize({ width: w, height: h });
     let drawn = false; p.on("pageerror", e => drawn || console.log(k, "page error:", e.message));
     await p.goto(BASE + (P ? `games/${P.page || k}/` : "games/great-minds/"));
     await p.waitForTimeout(700);
@@ -172,11 +196,11 @@ const CAST = () => {
       s.textContent = `html{font-size:16px!important}#KA{position:fixed;left:0;top:0;width:${w}px;height:${h}px;overflow:hidden;z-index:9}#KA .fill{position:absolute;inset:0}#KA *{animation-play-state:paused!important;transition:none!important}${clear ? "html,body{background:none!important}body::before,body::after{display:none!important}" : ""}`;
       document.head.appendChild(s);
       const d = document.createElement("div"); d.id = "KA"; d.innerHTML = html; document.body.appendChild(d);
-    }, [html, P ? W : CW, P ? H : CH, !P]);
+    }, [html, w, h, clear]);
     if (P && P.after) await p.evaluate(P.after);
     await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(600);
-    const png = await p.screenshot({ omitBackground: !P });
-    await save(k, png, P ? 960 : 1648, P ? 600 : 720, .84);
+    const png = await p.screenshot({ omitBackground: clear });
+    await save(k, png, sw, sh, .84);
     await p.close();
   };
   for (let i = 0; i < todo.length; i += 4) await Promise.all(todo.slice(i, i + 4).map(k => one(k).catch(e => console.log(k, "failed:", e.message.split("\n")[0]))));
