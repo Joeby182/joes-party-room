@@ -29,6 +29,16 @@ const PICTURES = {
     page: "thewill", size: [1000, 300, 800, 240], clear: true,
     draw: () => `<div style="position:absolute;left:14px;top:0;font:400 262px/290px 'IM Fell English',serif;color:#efb94f;white-space:nowrap">The Will</div>`
   },
+  "gallowsend": {
+    size: [2080, 900, 1760, 762],
+    draw: () => `<div class="fill" style="background:#140a07"></div>
+      <div style="position:absolute;right:-110px;top:0;width:1600px;height:900px;background:url(art/envelope.webp) center/cover"></div>
+      <div class="fill" style="background:linear-gradient(90deg,#140a07 700px,rgba(20,10,7,.88) 830px,rgba(20,10,7,0) 1010px)"></div>`
+  },
+  "gallowsend-logo": {
+    page: "gallowsend", size: [1000, 350, 800, 280], clear: true,
+    draw: () => `<div style="position:absolute;left:14px;top:0;font:400 104px/130px 'IM Fell English',serif;color:#f3e3c3;white-space:nowrap">Murder at</div><div style="position:absolute;left:14px;top:112px;font:400 180px/215px 'IM Fell English',serif;color:#efb94f;white-space:nowrap">Gallows End</div>`
+  },
   "donkey-derby": {
     draw: () => {
       const dk = (c, n, x, y, w) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px">${donkeySVG(c, n)}</div>`;
