@@ -9,6 +9,7 @@ for (let n = 0; n < N; n++) {
   for (let i = 0; i < m; i++) G.S.players.push(G.newPlayer(i % 2 ? 'bot-' + i : 'p' + i, 'N' + i, R.PEOPLE[i])); G.start();
   for (let t = 0; t < 40000 && G.S.screen === 'game'; t++) {
     const S = G.S; for (const p of S.players) if (RAND() < .12) { const j = () => junk[Math.floor(RAND() * junk.length)]; try { G.act(p.id, { k: RAND() < .9 ? S.k : 1, who: j(), d: RAND() < .5 ? 1 : 0, g: RAND() < .5 ? Math.floor(RAND() * 90) : j(), v: RAND() < .5 ? 1 : j(), p: j(), l: j(), i: j() }); } catch (e) { bad.add('nonsense broke ' + S.phase + ': ' + e.stack.split('\n').slice(0, 2).join(' ')); } }
+    if (RAND() < .002) G.next(); // somebody skips on
     G.tick(100); const s = G.S; if (s.screen !== 'game') break; steps++;
     if (['reveal', 'truth'].includes(s.phase)) continue;
     const real = s.killer, a = JSON.stringify(G.pub()); s.killer = s.players[(s.players.findIndex(p => p.id === real) + 1) % m].id; if (JSON.stringify(G.pub()) !== a) bad.add('the public view changes with the killer in ' + s.phase); s.killer = real;

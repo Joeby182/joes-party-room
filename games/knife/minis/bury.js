@@ -39,7 +39,7 @@ W.add({
   priv: (M, s) => ({ g: M.dig[s], v: M.ph === "tell" ? M.read[s] : null, said: M.told[s] }),
   clues: E => { const n = E.in.length, t = Array.from({ length: n }, (_, s) => E.bad.reduce((a, b) => a + b[s], 0)); return t.map(v => v * .75 - E.log.length * .1); },
   // The end in words, for somebody playing alone on a phone.
-  read: (E, name) => name.map((x, s) => `${x}: ${E.log.map((L, r) => L.hit && L.hit[s] ? "found him" : NAMES[L.told[s]] + (E.bad[r][s] ? " (wrong)" : "")).join(", ")}`),
+  read: (E, name) => !E.log.length ? ["Nobody finished digging."] : name.map((x, s) => `${x}: ${E.log.map((L, r) => L.hit && L.hit[s] ? "found him" : NAMES[L.told[s]] + (E.bad[r][s] ? " (wrong)" : "")).join(", ")}`),
   tv(who) {
     let all = 0; const snow = Array.from({ length: 50 }, (_, i) => [i * 137.5 % 1600, i * 91.7 % 900, 1 + i % 3]);
     return function draw(c, M, dt) {

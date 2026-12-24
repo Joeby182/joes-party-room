@@ -109,7 +109,7 @@ body.knife .wrap{padding:10px 16px 14px;gap:9px}body.knife .who{font-size:19px}b
   function close() { const e = $("geSheet"); if (e) e.remove(); sheet = ""; }
   function notes() {
     const { S } = ctx, clear = S.players.filter(p => p.clear);
-    return `<p class="hd">My notes</p><h3>You are ${X.kill ? "the killer" : "innocent"}</h3><p class="ln">${X.kill ? "Ruin the games, and don’t get caught." : "Help with the games, and find the killer."}</p>${clear.length ? `<h3>Not the killer</h3><p class="ln">${and(clear.map(p => nm(p.id)))}. You unmasked them, and they were innocent.</p>` : ""}<h3>The staff</h3>${S.staff.filter(Boolean).map(x => `<p class="ln">${F(x.char).name}: ${x.end === "saved" ? "saved" : x.end === "dead" ? "dead" : "in danger"}</p>`).join("")}<div class="sp"></div>${btn("close", "Close", null, "go")}`;
+    return `<p class="hd">My notes</p><h3>You are ${X.kill ? "the killer" : "innocent"}</h3><p class="ln">${X.kill ? "Ruin the games, and don’t get caught." : "Help with the games, and find the killer."}</p>${clear.length ? `<h3>Not the killer</h3><p class="ln">${and(clear.map(p => nm(p.id)))}. You already know what they were.</p>` : ""}<h3>The staff</h3>${S.staff.filter(Boolean).map(x => `<p class="ln">${F(x.char).name}: ${x.end === "saved" ? "saved" : x.end === "dead" ? "dead" : "in danger"}</p>`).join("")}<div class="sp"></div>${btn("close", "Close", null, "go")}`;
   }
 
   /* ---------- taps ---------- */

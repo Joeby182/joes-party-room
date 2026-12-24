@@ -55,7 +55,7 @@ W.add({
   // By eye, for the bots: whose slices were off, and whether that was the way that spoiled it.
   clues: E => E.at.map((_, s) => E.log.reduce((t, L) => { const each = L.want / E.at.length, off = (ounces(JOINTS[L.j], L.p[s]) - each) / each, way = Math.sign(L.tot - L.want); return t + (L.ok ? Math.abs(off) - .2 : off * way * 1.6 - .1); }, 0) * 1.3),
   // The end in words, for somebody playing alone on a phone.
-  read: (E, name) => E.log.map(L => `She wanted ${L.want}, and got ${Math.round(L.tot)}: ${name.map((x, s) => `${x} ${Math.round(ounces(JOINTS[L.j], L.p[s]))}`).join(", ")}.`),
+  read: (E, name) => !E.log.length ? ["Nobody finished carving."] : E.log.map(L => `She wanted ${L.want}, and got ${Math.round(L.tot)}: ${name.map((x, s) => `${x} ${Math.round(ounces(JOINTS[L.j], L.p[s]))}`).join(", ")}.`),
   tv(who) {
     JOINTS.forEach(j => W.pic(j.pic)); W.pic("m-knife"); let shown = 0, was = ""; const saw = who.map(() => 0);
     // One slice, cut off its joint. The slice is what's to the left of the cut.
@@ -77,7 +77,7 @@ W.add({
         const good = M.log.filter(q => q.ok).length; W.text(c, `${good} right so far. You need ${NEED} out of ${M.cuts}`, 800, 835, 34, "#efb94f"); return;
       }
       // the end: every slice of the night, side by side
-      const col = Math.min(170, 1130 / n), x0 = 440, L = M.log, rh = Math.min(185, 540 / L.length), y1 = 262 + (540 - rh * L.length) / 2 * .6; who.forEach((p, s) => { const X = x0 + (s + .5) * col; W.face(c, p, X, 180, Math.min(40, col * .3)); W.text(c, p.name, X, 238, 27, "#fff3dc", "center", undefined, col - 10); });
+      const col = Math.min(170, 1130 / n), x0 = 440, L = M.log; if (!L.length) return W.text(c, "Nobody finished carving.", 800, 480, 48); const rh = Math.min(185, 540 / L.length), y1 = 262 + (540 - rh * L.length) / 2 * .6; who.forEach((p, s) => { const X = x0 + (s + .5) * col; W.face(c, p, X, 180, Math.min(40, col * .3)); W.text(c, p.name, X, 238, 27, "#fff3dc", "center", undefined, col - 10); });
       L.forEach((q, i) => { const y = y1 + i * rh, J = JOINTS[q.j]; W.panel(c, 40, y, x0 + n * col - 20, rh - 12); W.text(c, verdict(q), 62, y + rh * .34, 33, q.ok ? "#8fe04a" : "#ff6b55", "left", undefined, 360); W.text(c, `${lab(q.tot)} altogether. She wanted ${q.want}`, 62, y + rh * .6, 25, "#c9b48d", "left", undefined, 370); who.forEach((_, s) => { const w = Math.min(col - 26, (rh - 64) * J.r), X = x0 + (s + .5) * col; slice(c, J, q.p[s], X - w / 2 + 6, y + (rh - 46 - w / J.r) / 2, w, 9); W.text(c, `${Math.round(ounces(J, q.p[s]))} oz`, X, y + rh - 34, 27, "#fff3dc", "center"); }); });
     };
   },

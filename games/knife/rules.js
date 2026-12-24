@@ -40,8 +40,8 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
     S = Object.assign({}, was, { v: 1, screen: "game", rounds: P.rounds, round: 0, players: was.players.map(p => Object.assign(newPlayer(p.id, p.name, p.char), { on: p.on, pub: p.pub })), k: was.k || 0, paused: false, killer: null, hunt: 0, cleared: [], staff: shuffle(STAFF).slice(0, P.rounds).map(char => ({ char, end: "" })), log: [], mg: null, used: [], got: {}, h: {}, d: {} });
     newKiller(); enter("intro");
   }
-  // Anybody at all, the last one included, so that being caught clears nobody for the next hunt.
-  function newKiller() { S.killer = pick(S.players).id; S.hunt++; S.cleared = []; S.players.forEach(p => S.players.forEach(q => { if (q !== p) p.sus[q.id] = norm() * .35; })); }
+  // Anybody but the one who has just been caught, because the TV says that somebody else has the knife. So everybody knows it isn’t them.
+  function newKiller() { const was = S.killer; S.killer = pick(S.players.filter(p => p.id !== was)).id; S.hunt++; S.cleared = was ? [was] : []; S.players.forEach(p => S.players.forEach(q => { if (q !== p) p.sus[q.id] = norm() * .35; })); }
 
   /* ---------- running the clock ---------- */
   function enter(phase, d = {}, ms, h = {}) { S.k++; S.phase = phase; S.d = d; S.h = h; S.got = {}; S.total = S.rem = ms || T[phase]; S.over = 0; S.plans = {}; say("phase", { phase }); }
@@ -82,7 +82,8 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
   function play() { const d = def(); S.mg.M = d.begin(kit()); enter("mg", { id: d.id }, (d.ms || T.mg) + 3000); }
   function mini() { const d = def(), gone = S.total - S.rem; if (gone < 3000) return false; const dt = Math.min(250, gone - (S.mg.at || 3000)); S.mg.at = gone; const v = S.mg.v; d.tick(S.mg.M, dt, kit()); if (d.over(S.mg.M)) { over(); return true; } return S.mg.v !== v; }
   function over() {
-    const d = def(), ok = d.won(S.mg.M) ? 1 : 0, end = d.pub(S.mg.M), who = S.staff[S.round - 1]; who.end = ok ? "saved" : "dead"; const clues = d.clues(end); // what anybody could make of it, for the bots
+    const d = def(); if (S.mg.M.ph !== "end") { S.mg.M.ph = "end"; S.mg.M.ok = 0; } // skipped, or out of time: a job that isn't finished has gone wrong
+    const ok = d.won(S.mg.M) ? 1 : 0, end = d.pub(S.mg.M), who = S.staff[S.round - 1]; who.end = ok ? "saved" : "dead"; const clues = d.clues(end); // what anybody could make of it, for the bots
     S.players.forEach(p => S.mg.who.forEach((id, s) => { if (id !== p.id) p.sus[id] = (p.sus[id] || 0) + clues[s] * (.4 + rnd() * .5) + norm() * .5; }));
     S.log.push({ r: S.round, id: d.id, who: who.char, ok, killer: S.killer, caught: 0, v: null }); S.mg.M = null; enter("fate", { id: d.id, who: who.char, ok, end }); say("fate", { ok });
   }
