@@ -264,10 +264,11 @@ function create({ say = () => {}, rnd = Math.random, S = null, minis = [], recen
   function dawn() { if (S.screen !== "game" || S.votes) return; S.queue = []; S.players.forEach(p => { if (!p.wish) p.wish = p.offer[0]; }); S.mg = null; enter("accuse"); }
   function unmask() {
     S.votes = S.h.v || {}; const n = {}; S.players.forEach(p => { n[p.id] = 0; }); Object.values(S.votes).forEach(v => { if (v in n) n[v]++; }); const top = Math.max(...Object.values(n)), k = killer(), caught = n[k.id] === top && Object.values(n).filter(v => v === top).length === 1; S.caught = caught;
-    S.players.forEach(p => { p.dawn = {}; if (caught) { if (p !== k && S.votes[p.id] === k.id) p.dawn.right = RIGHT; if (p.dead) p.dawn.revenge = REVENGE; } }); if (!caught) k.seals += AWAY;
-    enter("unmask", { n, killer: k.id, caught }); say("unmask", { caught, id: k.id });
+    S.players.forEach(p => { p.dawn = {}; if (caught) { if (p !== k && S.votes[p.id] === k.id) p.dawn.right = RIGHT; if (p.dead) p.dawn.revenge = REVENGE; } });
+    enter("unmask", { n, killer: k.id, caught }, caught ? 0 : T.unmask + 3000); say("unmask", { caught, id: k.id });
   }
   function wishes() {
+    if (!S.caught) killer().seals += AWAY; // not until the reveal is over, or the seals on the TV would give it away
     const l = S.players.map(p => { const w = p.wish || p.offer[0], ok = wishDone(p, w); if (ok) p.dawn.wish = WISH; return { id: p.id, w, ok }; });
     S.res = S.players.map(p => { const cut = S.caught && p.id === S.killer, seals = cut ? 0 : p.seals * SEAL, heir = p.heir.reduce((a, h) => a + round(h.v / h.of), 0), x = Object.assign({ id: p.id, cash: p.cash, seals, nseals: p.seals, cut, heir, heirs: p.heir }, p.dawn); x.total = x.cash + x.seals + heir + (x.right || 0) + (x.revenge || 0) + (x.wish || 0); return x; }).sort((a, b) => a.total - b.total);
     enter("wishes", { l }, 4000 + S.players.length * 1500);
