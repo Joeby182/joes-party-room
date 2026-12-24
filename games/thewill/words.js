@@ -115,7 +115,7 @@ const CLUE = ["A torn photograph", "A bloody cuff", "A page from his diary", "A 
 // The one thing to know on each phone screen, for the "?" button.
 const HELP = {
   card: "This is who you are. Pick one of the three wishes: make it come true by dawn and it’s worth £5,000.",
-  where: "Pick a room. Bright ones have a prize in them. If you’re the only one there you keep it all.",
+  where: "Pick a room. Bright ones have a prize in them. If you’re the only one there you keep it all. A dark room has no prize, but there’s always £500 to be found.",
   talk: "Talk to the others, out loud. Give money or show a clue if it helps. Nobody has to keep a promise.",
   choose: "Share splits the prize. Steal takes it all, unless somebody else steals too. Snoop gives up the prize to learn a secret you can blackmail them with.",
   haunt: "Pick who to haunt. You take half of what they make this hour, and see any clue they find.",
@@ -127,6 +127,7 @@ const HELP = {
   accuse: "Last chance to point the finger, or to talk your way out of it.",
   vote: "Who killed Mortimer? If the killer gets the most votes, they’re cut out of the will and you get £2,000 for naming them.",
   mini: "Win and you get two wax seals. Second gets one.",
+  hour: "How your last hour went, and what you’re worth now: your cash, and £3,000 for each wax seal. Heirlooms and wishes are added at dawn.",
   wait: "Nothing for you to do. Watch the TV.",
 };
 // What Miss Ledger says on the TV. l: the recording's name, once there is one.

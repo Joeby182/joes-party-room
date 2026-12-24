@@ -43,6 +43,7 @@ label.t{display:flex;align-items:center;gap:12px;text-align:left;background:rgba
 </div></div>
 <script src="words.js"></script>
 <script src="lines.js"></script>
+<script src="tips.js"></script>
 <script>
 {
   "use strict"; window.__solo = true;
@@ -77,20 +78,7 @@ label.t{display:flex;align-items:center;gap:12px;text-align:left;background:rgba
   }
 
   /* ---------- explaining it, a part at a time ---------- */
-  const TIPS = { // each may look at V, the public view, and at whether you're the killer
-    card: (V, k) => ["Who are you?", `<p>${k ? "<b>You killed Mortimer.</b> Don’t get found out, and you’ll be paid extra at dawn." : "You didn’t kill Mortimer. <b>One of the others did</b>, and it’s worth £2,000 to name them at dawn."}</p><p>Now pick a wish. If it comes true by dawn, that’s £5,000. The richest person at dawn wins.</p>`],
-    where: V => ["Pick a room", `<p>Bright rooms have a prize in them: cash, a wax seal worth £3,000, an heirloom, or a clue to who the killer is.</p><p>If you’re <b>alone</b> in the room, it’s yours. If somebody else turns up, you’ll have to share it or fight over it.</p>`],
-    haunt: () => ["You’re a ghost", "<p>You still play, and you can still win. Pick somebody to haunt. You take <b>half</b> of whatever they make this hour.</p>"],
-    talk: () => ["Somebody else is here", "<p>With real people, this is when you’d talk them round, or lie to them. Bots don’t talk, so you can give them money, show them a clue, or just tap Done.</p>"],
-    choose: () => ["Share, steal or snoop?", "<p><b>Share</b> splits the prize.</p><p><b>Steal</b> takes it all. If two of you steal, nobody gets it.</p><p><b>Snoop</b> gives up the prize, but you learn somebody’s dirty secret, to blackmail them with.</p>"],
-    post: () => ["Blackmail", "<p>You know a dirty secret. Send a letter, and they must pay you £2,000 or have it read out to everybody.</p><p>They won’t be told it was you, but if they guess right, <b>you</b> pay them.</p><p>A secret is only good for blackmail. It’s the <b>clues</b> that lead to the killer.</p>"],
-    reply: () => ["You’ve got a letter", "<p>Somebody knows your secret. <b>Pay</b> and it goes away. <b>Refuse</b> and it’s read out, and you lose a wax seal. Or <b>name</b> who you think sent it. If you’re right, they pay you.</p>"],
-    name: (V, k) => ["The lights go out", `<p>${k ? "You’re the killer, so the name you pick is <b>who you attack</b>. You take money from them if they die." : "Everybody picks a name. Yours is only a guess at who the killer is. The killer is picking <b>who to attack</b>."}</p><p>Next, a light comes up. Keep your finger on it as it drifts. If you’re the one being attacked, a steady finger can save you.</p>`],
-    mgpick: () => ["A little game", "<p>Everybody plays. The winner gets two wax seals, worth £6,000, and second gets one.</p><p>You’ll be shown how it works first.</p>"],
-    inquest: () => ["The inquest", "<p>The TV shows who was close enough to have done it. <b>The killer is always one of them</b>, so remember the names.</p>"],
-    vote: (V, k) => ["Who did it?", `<p>${k ? "Vote for somebody else, and hope the others do too. If you don’t get the most votes, you get away with it." : "If the killer gets the most votes, they’re cut out of the will, and you make £2,000 if you named them. Your clues are in Your pocket."}</p>`],
-    unmask: () => ["Dawn", "<p>Miss Ledger counts the votes, then everybody’s money: cash, wax seals, heirlooms and wishes. Heirlooms might be worth a fortune, or nothing at all.</p>"],
-  };
+  const TIPS = WillTips.solo;
   const NEED = ["where", "talk", "choose", "post", "reply"]; let seen = [];
   function tip(V) {
     if (!$("teach").checked || !me) return false; const p = V.players.find(x => x.id === me); if (!p) return false; let k = V.phase; if (NEED.includes(k) && !V.wait.includes(me)) return false; if (k === "where" && p.dead) k = "haunt"; if (k === "inquest" && V.d.near && !V.d.near.length) return false;
