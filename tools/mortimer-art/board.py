@@ -2,7 +2,7 @@
    python3 board.py <folder of paintings> <folder to write to>
 The squares come from board.json, which test.js writes from games/mortimer/map.js: change the map there, not here."""
 import json, os, random, sys
-from PIL import Image, ImageDraw, ImageFilter, ImageEnhance, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageEnhance, ImageFont, ImageOps
 SRC, OUT = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
 B = json.load(open(os.path.join(HERE, "board.json")))
@@ -22,22 +22,23 @@ floor = lambda x, y: 0 <= x < B["W"] and 0 <= y < B["H"] and not any(inside(x, y
 wood = cover(pic("wood"), W, H)
 board = ImageEnhance.Brightness(wood).enhance(.75)
 # ---- the squares: each one cut from a different bit of the same old stone
-stone = ImageEnhance.Color(pic("tile")).enhance(1.35).resize((1400, 1400), Image.LANCZOS)
+FLOOR = {"slate": ((64, 68, 78), (47, 50, 59)), "wine": ((112, 44, 46), (90, 33, 37)), "walnut": ((118, 78, 48), (94, 60, 36))}[os.environ.get("FLOOR", "slate")]  # the two colours of the hallway squares
+stone = ImageOps.grayscale(pic("tile")).resize((1400, 1400), Image.LANCZOS)
 starts = {tuple(s["start"]): s["col"] for s in B["SUSPECTS"].values()}
 bevel = Image.new("L", (C, C), 0); d = ImageDraw.Draw(bevel); d.rounded_rectangle((2, 2, C - 3, C - 3), 5, fill=255)
 hi = Image.new("RGBA", (C, C)); d = ImageDraw.Draw(hi)
-for i in range(3): d.line((4, 3 + i, C - 5, 3 + i), fill=(255, 250, 225, 95 - i * 30)); d.line((3 + i, 4, 3 + i, C - 5), fill=(255, 250, 225, 70 - i * 22)); d.line((4, C - 4 - i, C - 5, C - 4 - i), fill=(50, 25, 5, 120 - i * 35)); d.line((C - 4 - i, 4, C - 4 - i, C - 5), fill=(50, 25, 5, 100 - i * 30))
+for i in range(3): d.line((4, 3 + i, C - 5, 3 + i), fill=(255, 250, 225, 60 - i * 18)); d.line((3 + i, 4, 3 + i, C - 5), fill=(255, 250, 225, 42 - i * 13)); d.line((4, C - 4 - i, C - 5, C - 4 - i), fill=(50, 25, 5, 120 - i * 35)); d.line((C - 4 - i, 4, C - 4 - i, C - 5), fill=(50, 25, 5, 100 - i * 30))
 d0 = ImageDraw.Draw(board)
 for y in range(B["H"]):
     for x in range(B["W"]):
         if not floor(x, y): continue
         X, Y = F + x * C, F + y * C
-        d0.rectangle((X, Y, X + C - 1, Y + C - 1), fill=(38, 24, 14))
+        d0.rectangle((X, Y, X + C - 1, Y + C - 1), fill=(150, 112, 58))
         ox, oy = random.randrange(1400 - C), random.randrange(1400 - C)
         t = stone.crop((ox, oy, ox + C, oy + C)).rotate(90 * random.randrange(4))
-        t = ImageEnhance.Brightness(t).enhance((1.0 if (x + y) % 2 else .86) * random.uniform(.95, 1.04))
+        c = FLOOR[(x + y) % 2]; v = random.uniform(.93, 1.07); t = ImageOps.colorize(ImageOps.autocontrast(t, 1), tuple(int(a * v * .5) for a in c), tuple(min(255, int(a * v * 1.45)) for a in c), tuple(int(a * v) for a in c))
         if (x, y) in starts:
-            t = Image.blend(t, Image.new("RGB", t.size, starts[(x, y)]), .72)
+            t = Image.blend(t, Image.new("RGB", t.size, starts[(x, y)]), .78)
         t.paste(hi, (0, 0), hi); board.paste(t, (X, Y), bevel)
 # ---- the rooms, with thick walls that throw a shadow on the squares
 WALL = 9
@@ -63,7 +64,7 @@ def door(x, y, side):
     d = ImageDraw.Draw(board); d.rectangle(r, fill=(250, 196, 104)); d.rectangle(r, outline=(84, 48, 16), width=2)
     for px, py in ([(r[0], r[1]), (r[0], r[3]), (r[2], r[1]), (r[2], r[3])]): d.ellipse((px - 5, py - 5, px + 5, py + 5), fill=(214, 164, 84), outline=(60, 34, 12))
     cx, cy = X + C / 2, Y + C / 2; a = {"left": [(-15, 0), (6, -13), (6, 13)], "right": [(15, 0), (-6, -13), (-6, 13)], "up": [(0, -15), (-13, 6), (13, 6)], "down": [(0, 15), (-13, -6), (13, -6)]}[side]
-    d.polygon([(cx + p, cy + q2) for p, q2 in a], fill=(140, 30, 24))
+    d.polygon([(cx + p, cy + q2) for p, q2 in a], fill=(255, 205, 110), outline=(60, 34, 12))
 for r in B["ROOMS"].values():
     for x, y, s in r["doors"]: door(x, y, s)
 # ---- the secret passages: a trapdoor in the corner of the room, steps going down into the dark

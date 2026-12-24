@@ -41,5 +41,7 @@ if __name__ == "__main__":
     mini(cut(key(pic("mini_b"), True)), "dolores")
     t = key(pic("tokens")); w, h = t.size; l = parts(t.crop((0, 0, w, h // 2)), 3) + parts(t.crop((0, h // 2, w, h)), 3)
     for n, im in zip(WEAPONS, l): im.thumbnail((200, 200), Image.LANCZOS); save(im, "t-" + n, 90)
+    for n in ["w_" + k for k in WEAPONS] + ["r_" + k for k in ROOMS]:  # small squares of the weapons and rooms, for lists
+        p = pic(n); w = p.width * (.9 if n[0] == "w" else 1); x = (p.width - w) / 2; y = (p.height - w) * (.5 if n[0] == "w" else .62); save(ImageEnhance.Brightness(p.resize((240, 240), Image.LANCZOS, box=(x, y, x + w, y + w))).enhance(1.35), "s-" + n[2:])
     for k in WHO:  # faces, for lists
         p = pic("s_" + k); s = {"dolores": (.24, .06, .82), "vivienne": (.26, .04, .82)}.get(k, (.2, .06, .8)); x0, x1 = p.width * s[0], p.width * s[2]; y0 = p.height * s[1]; save(ImageEnhance.Brightness(p.crop((int(x0), int(y0), int(x1), int(y0 + x1 - x0))).resize((220, 220), Image.LANCZOS)).enhance(1.1), "f-" + k)

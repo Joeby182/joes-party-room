@@ -17,12 +17,12 @@ const ROOMS = {
 };
 const HALL = [9, 7, 10, 6]; // the stairs and the envelope. Nobody walks here, except whoever has been thrown out.
 const SUSPECTS = { // colour, and the square they start on
-  rupert: { name: "Rupert", who: "The eldest son. Owes everybody money.", col: "#c8202f", ink: "#fff", start: [21, 0] },
+  rupert: { name: "Rupert", who: "The eldest son. Owes everybody money.", col: "#c8202f", ink: "#fff", start: [21, 1] },
   cassius: { name: "Cassius", who: "The nephew. Runs a very small cult.", col: "#e8b21c", ink: "#2a1a10", start: [27, 6] },
   hester: { name: "Aunt Hester", who: "The sister. Still in her wedding dress.", col: "#efe8d6", ink: "#2a1a10", start: [20, 19] },
   dolores: { name: "Dolores", who: "The medium. Says he’s still talking.", col: "#138a5c", ink: "#fff", start: [7, 19] },
   ivy: { name: "Nurse Ivy", who: "The nurse. Smiles too much.", col: "#2f68d0", ink: "#fff", start: [0, 13] },
-  vivienne: { name: "Vivienne", who: "The fifth wife. Not very sad.", col: "#9147c4", ink: "#fff", start: [6, 0] },
+  vivienne: { name: "Vivienne", who: "The fifth wife. Not very sad.", col: "#9147c4", ink: "#fff", start: [6, 1] },
 };
 const WEAPONS = { knife: { name: "Carving Knife" }, poison: { name: "Poison" }, shovel: { name: "Shovel" }, shears: { name: "Shears" }, poker: { name: "Fire Poker" }, shotgun: { name: "Shotgun" } };
 const inBox = (x, y, b) => x >= b[0] && y >= b[1] && x < b[0] + b[2] && y < b[1] + b[3];

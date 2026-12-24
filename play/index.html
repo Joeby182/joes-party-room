@@ -140,6 +140,7 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
 <script src="../games/more-or-less/art.js"></script>
 <script src="../games/more-or-less/phone.js"></script>
 <script src="../games/funfair/phone.js"></script>
+<script src="../games/mortimer/phone.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -261,6 +262,7 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
     LastLight.reset();
     MoreLess.reset();
     Funfair.reset();
+    Mortimer.reset();
     clearInterval(timer);
     document.body.className = '';
     PR.store('me', null);
@@ -288,6 +290,7 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
     else if (S.game === 'light') LastLight.render({ S, me, send, gotAt, esc, $ });
     else if (S.game === 'moreless') MoreLess.render({ S, me, send, gotAt, esc, $ });
     else if (S.game === 'funfair') Funfair.render({ S, me, send, gotAt, esc, $ });
+    else if (S.game === 'mortimer') Mortimer.render({ S, me, send, gotAt, esc, $ });
     else buzzer();
   }
 
