@@ -17,8 +17,7 @@ window.TVNav = (function () {
   const css = `
 html.tvkeys :focus{outline:5px solid #ffd23f!important;outline-offset:4px!important;box-shadow:0 0 0 10px rgba(255,210,63,.35)!important;}
 :where(html.tvkeys :focus){position:relative;z-index:5}
-html.tv *{scroll-behavior:auto}
-html.tv #fsBtn{display:none!important}`;
+html.tv *{scroll-behavior:auto}`;
   const st = document.createElement('style');
   st.textContent = css;
   (document.head || document.documentElement).appendChild(st);
@@ -43,8 +42,8 @@ html.tv #fsBtn{display:none!important}`;
     const ovs = [...document.querySelectorAll('.ov.on,.overlay:not(.hide),[data-tvlayer]')].filter(visible);
     return ovs.length ? ovs[ovs.length - 1] : document;
   }
-  // The corner full-screen button is left out: it only shows for a moment and would trap the highlight.
-  const usable = el => visible(el) && !el.matches('#fsBtn,[data-notv]');
+  // The corner full-screen button only counts on a TV, where it stays up while the arrows are in use. Elsewhere it goes too soon.
+  const usable = el => visible(el) && !el.matches(isTV ? '[data-notv]' : '#fsBtn,[data-notv]');
   function candidates() { const s = scope(), l = [...s.querySelectorAll(SEL)]; if (s !== document && s.matches(SEL)) l.unshift(s); return l.filter(usable); }
 
   function move(dir) {

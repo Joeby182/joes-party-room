@@ -28,7 +28,7 @@ const PAGES = ["", "tv/", ...["more-or-less", "hold-your-nerve", "donkey-derby",
   };
   const only = process.env.ONLY, jobs = PAGES.map(path => () => page(path));
   jobs.push(async () => { // From the hub into a game with OK, and the highlight comes along.
-    const p = await open(""); for (const k of ["ArrowDown", "Enter", "Enter"]) await key(p, k, 1300); ok("hub: OK opens a game, still awake", /games\/donkey/.test(p.url()) && await awake(p) && (await at(p)), p.url()); await p.context().close(); });
+    const p = await open(""); for (const k of ["ArrowDown", "Enter", "Enter"]) await key(p, k, 1300); ok("hub: OK opens a game, still awake", /games\/funfair/.test(p.url()) && await awake(p) && (await at(p)), p.url()); await p.context().close(); });
   // Walk to a button with real key presses, along the shortest way there is. False if the arrows can't get to it.
   const go = async (p, is) => {
     const path = await p.evaluate(is => {
