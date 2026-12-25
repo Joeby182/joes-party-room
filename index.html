@@ -161,7 +161,7 @@ html.tv .pic{transition:none}html.tv .cast{animation:none}
      Phone games go on the "phones" shelf with phones: true and who: "family" or "adults" (the tag under the name).
      Each game's picture is art/<folder name>.webp, made from the game itself by tools/hub-art/build.js. */
   const SHELVES = [
-    { id: "boards", name: "The Big Game", note: "A whole evening, with a board on the TV and everyone on their phones", feature: true },
+    { id: "boards", name: "The Big Games", note: "A whole evening each, with a board on the TV and everyone on their phones", feature: true },
     { id: "phones", name: "Phone Games", note: "Everyone plays on their own phone" },
     { id: "teams", name: "Team Games", note: "Shout at the TV, one person keeps score" },
     { id: "quiz", name: "Quiz Night", note: "Everyone answers on their phone" },
@@ -177,6 +177,7 @@ html.tv .pic{transition:none}html.tv .cast{animation:none}
     { shelf: "phones", name: "Celebrity Imposter",     url: "games/celebrity-imposter/", phones: true, who: "family", blurb: "Everyone gets the same secret celebrity on their phone, except the Imposter. Give a clue each, then vote out the faker before they guess who it is.", tag: "3 to 12 players" },
     { shelf: "phones", name: "Say Owt!",               url: "games/say-owt/", phones: true, who: "adults", blurb: "Fill in the blanks on your phone, then everyone votes for the funniest. Answers stay anonymous until the winner is revealed. Anything goes.", tag: "3 to 12 players" },
     { shelf: "boards", name: "Jammy Bugger",  url: "games/funfair/", bg: "#16205a", logo: 360, phones: true, who: "family", blurb: "Pick your map: a day at the Funfair, or four little worlds in the Galaxy. Everybody’s after the golden tickets. Roll the dice, pinch each other’s tokens and battle it out in 49 mini-games on your phones.", tag: "2 to 6 players" },
+    { shelf: "boards", name: "Who Killed Uncle Mortimer?", url: "games/mortimer/", bg: "#120a07", logo: 280, phones: true, who: "family", blurb: "The classic country house whodunnit. Roll the dice, search the rooms and ask the right questions. Who did it, what with, and where? First to work it out wins.", tag: "3 to 6 players" },
     { shelf: "teams",  name: "Reel It Off",            url: "games/reel-it-off/", who: "family", blurb: "A category flips over and your team shouts out as many as it can in 30 seconds. The crowd goes wilder with every one. Then it’s Double or Bust.", tag: "2 to 6 teams" },
     { shelf: "cards",  name: "Chase the Ace",          url: "games/chase-the-ace/", blurb: "Play with real cards and it tracks lives and the dealer, or deal everyone's card straight to their phone.", tag: "Phones optional" },
     { shelf: "cards",  name: "Higher or Lower",        url: "games/higher-or-lower/", blurb: "Call higher or lower on the next card. Wrong calls cost a life, last one standing wins. Real deck or virtual.", tag: "Players or teams" },

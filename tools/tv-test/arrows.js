@@ -1,7 +1,7 @@
 // node arrows.js [picture folder] (ONLY=celebrity runs just the checks for one game) : every TV page with the arrow keys and OK, and proof that nothing changes until an arrow is pressed.
 // Needs the site on http://localhost:8123 (SITE=...) and an MQTT broker on ws://localhost:9001 (BROKER=...).
 const { chromium } = require("playwright"), SITE = process.env.SITE || "http://localhost:8123", BR = "broker=" + encodeURIComponent(process.env.BROKER || "ws://localhost:9001"), OUT = process.argv[2];
-const PAGES = ["", "tv/", ...["more-or-less", "hold-your-nerve", "donkey-derby", "funfair", "reel-it-off", "great-minds", "last-light-on", "say-owt", "celebrity-imposter", "chase-the-ace", "higher-or-lower", "naughty-or-nice", "christmas-heist", "catchphrase"].map(g => `games/${g}/`)];
+const PAGES = ["", "tv/", ...["more-or-less", "hold-your-nerve", "donkey-derby", "funfair", "mortimer", "reel-it-off", "great-minds", "last-light-on", "say-owt", "celebrity-imposter", "chase-the-ace", "higher-or-lower", "naughty-or-nice", "christmas-heist", "catchphrase"].map(g => `games/${g}/`)];
 (async () => {
   const b = await chromium.launch(); let bad = 0; const errs = [];
   const ok = (what, yes, more) => { if (!yes) bad++; console.log(yes ? "ok  " : "BAD ", what, yes ? "" : JSON.stringify(more)); };
