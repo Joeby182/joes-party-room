@@ -23,7 +23,7 @@ const HOW = [
   "On your turn, <b>roll the dice</b> on your phone and pick a room to head for. Corner rooms have a secret passage to the opposite corner.",
   "When you get into a room, <b>ask</b>: a suspect and a weapon, in that room.",
   "Going round from you, the first person who has one of those cards must <b>show you one in secret</b>, on your phone. So it isn’t in the envelope.",
-  "Your phone ticks off everything you’re shown, on <b>My notes</b>. Add your own ticks, crosses and question marks for who has what. Nobody else can see them.",
+  "Keep track on <b>My notes</b>, like the paper sheet. Cross off your own cards first, then mark what you’re shown. Nothing is filled in for you, and nobody else can see it.",
   "Sure of all three? <b>Accuse</b> on your turn. Get it right and you win. Get it wrong and you’re out.",
 ];
 const plain = t => t.replace(/\[[^\]]*\]\s*/g, "");
