@@ -40,7 +40,7 @@ body.fti #leaveBtn{background:rgba(12,22,18,.8);border-color:rgba(236,203,134,.4
 .fi .cap button.end{border-color:#e5412d;color:#ff9c80;background:none;min-height:48px;font-size:17px}
 .fi .set{display:grid;gap:5px}.fi .set b{font-size:16px}.fi .set div{display:flex;gap:7px}.fi .set button{flex:1;min-height:46px;padding:2px 4px;font-size:16px;line-height:1.05}
 .fi .who button{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin-top:10px;font-size:21px}.fi .who .dotc{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid #2b2a3a}
-@media (max-height:700px){.fi .words{gap:6px}.fi .words button{min-height:41px;font-size:16px}.fi button.big{min-height:62px}}
+@media (max-height:700px){.fi .h.ask{font-size:27px}.fi .votes.many button{min-height:58px}.fi .words{gap:6px}.fi .words button{min-height:41px;font-size:16px}.fi button.big{min-height:62px}}
 @media (max-height:640px){.fi{gap:10px}.fi .shp{height:104px}.fi .sm .shp{height:70px}.fi .lob .shp{display:none}.fi .h{font-size:28px}.fi .t{font-size:18px}.fi .box{padding:13px 12px;gap:7px}.fi .cap{padding:9px;gap:7px}.fi .cap button{min-height:48px;font-size:18px;padding:6px 8px}.fi .set button{min-height:40px;font-size:15px}.fi .ord{font-size:54px}
 .fi .votes{gap:7px}.fi .votes button{min-height:54px;font-size:17px}.fi .votes .shp{height:42px}.fi .votes.few button{min-height:62px;font-size:21px}.fi .words{gap:5px}.fi .words button{min-height:39px;font-size:15px}.fi button.big{min-height:58px;font-size:23px}.fi .shut{min-height:210px;font-size:27px}}
 @media (max-width:480px){.fi .votes.many .shp{display:none}.fi .votes.many button{padding-left:12px}}

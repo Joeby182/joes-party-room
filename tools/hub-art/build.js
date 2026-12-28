@@ -66,9 +66,9 @@ const PICTURES = {
   },
   "find-the-imposter": {
     draw: () => {
-      const at = (svg, x, y, h) => `<div style="position:absolute;left:${x - h / 2}px;top:${y}px;width:${h}px">${svg}</div>`, A = FlockArt;
-      return `<style>#KA .backdrop{position:absolute;z-index:0}#KA .flogo{position:absolute;left:50%;top:70px;transform:translateX(-50%);font-size:238px;white-space:nowrap}</style>${A.field()}
-        ${at(A.sheep("#9a55cf", "S", "shifty"), 215, 470, 400)}${at(A.sheep("#2f7fd6", "J", "sad"), 1385, 470, 400)}${at(A.sheep("#e0a018", "N"), 500, 490, 440)}${at(A.sheep("#1f9a78", "K", "shifty"), 1100, 490, 440)}${at(A.wolf("#e5412d", "?"), 800, 470, 510)}${A.logo()}`;
+      const at = (svg, x, y, h) => `<div style="position:absolute;left:${x}px;top:${y}px;height:${h}px;transform:translateX(-50%)">${svg.replace("<svg", `<svg style="height:${h}px;width:auto;display:block;overflow:visible"`)}</div>`, A = FlockArt;
+      return `<style>#KA .backdrop{position:absolute;z-index:0}#KA .backdrop{inset:0;background-size:cover;background-position:50% 100%}#KA .flogo{position:absolute;left:50%;top:56px;transform:translateX(-50%);width:1080px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.5))}</style>${A.field()}
+        ${at(A.sheep("#9a55cf", "S", "shifty"), 190, 470, 480)}${at(A.sheep("#2f7fd6", "J", "sad"), 1410, 470, 480)}${at(A.sheep("#e0a018", "N"), 470, 455, 530)}${at(A.sheep("#1f9a78", "K", "shifty"), 1130, 455, 530)}${at(A.wolf("#e5412d", "?"), 800, 400, 600)}${A.logo()}`;
     }
   },
   "say-owt": {

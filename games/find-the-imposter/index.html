@@ -56,7 +56,7 @@ body.night #dusk{opacity:1}
 #players{display:grid;grid-template-columns:repeat(6,1fr);gap:.2rem .3rem;height:14.6rem;align-content:center}
 .pl{position:relative;text-align:center}
 .pl.new{animation:hop .55s cubic-bezier(.3,1.5,.6,1) both}
-.pl .shp{height:6.6rem;margin:0 auto -.2rem}#players:not(:has(:nth-child(7))) .shp{height:10rem}
+.pl .shp{height:5.2rem;margin:0 auto -.2rem}#players:not(:has(:nth-child(7))) .shp{height:10rem}
 .pl b{display:block;font-size:1.05rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
 .pl small{display:block;color:var(--green);font-weight:800;font-size:.85rem;line-height:1}
 .pl.off{opacity:.45}
@@ -157,7 +157,7 @@ body.night #dusk{opacity:1}
 .srow u{text-decoration:none;font-size:.95rem;background:var(--gold);color:var(--dark);border-radius:.5rem;padding:.1rem .5rem;flex:none}
 
 /* the flock along the front */
-#flock{height:10.6rem;flex:none;display:flex;justify-content:center;gap:.2rem;align-items:flex-end}
+#flock{height:10.6rem;flex:none;display:flex;justify-content:center;gap:.2rem;align-items:flex-start;padding-top:1.2rem}
 .fl{position:relative;flex:1 1 0;max-width:10.6rem;text-align:center;display:flex;flex-direction:column;align-items:center}
 .fl .shp{height:9.6rem;margin:-3rem 0 -.1rem;transition:transform .3s}
 .fl b{font-size:1.1rem;font-weight:800;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(12,22,18,.85);border-radius:.5rem;padding:0 .5rem}
@@ -176,7 +176,7 @@ body.night #dusk{opacity:1}
 .pod{position:relative;width:13rem;text-align:center;display:flex;flex-direction:column;align-items:center}
 .pod .shp{height:8.6rem;margin-bottom:-.3rem;position:relative;z-index:1}.pod.p1 .shp{height:11.4rem}
 .pod .ros{position:absolute;z-index:2;right:-.6rem;top:2.2rem;width:4.4rem}
-.bale{width:100%;height:var(--h);border:0;border-radius:.9rem .9rem 0 0;border-bottom:0;background:repeating-linear-gradient(94deg,rgba(150,100,20,.28) 0 .14rem,transparent .14rem .7rem),linear-gradient(90deg,transparent 22%,#a8432c 22% 25%,transparent 25% 75%,#a8432c 75% 78%,transparent 78%),#f0c65a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;padding:.3rem}
+.bale{width:100%;height:var(--h);border:0;border-radius:.7rem;background:url(art/bale.webp) 50% 0/cover;box-shadow:0 1rem 1.6rem rgba(4,10,6,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;padding:.3rem}
 .bale span{background:var(--wool);border-radius:.7rem;padding:.1rem .8rem;max-width:100%;font-weight:800;font-size:var(--f,1.35rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bale b{background:var(--wool);border-radius:.6rem;padding:0 .7rem;font:900 1.5rem/1.35 Figtree}
 .rest{display:flex;flex-wrap:wrap;gap:.4rem .7rem;justify-content:center}
@@ -198,7 +198,7 @@ body.night #dusk{opacity:1}
 .ov .qr{width:min(22rem,100%);margin:0 auto}
 #toast{border:.1rem solid var(--line);position:fixed;left:50%;top:1rem;transform:translate(-50%,-250%);background:#0e1a15;color:var(--ink);border-radius:1.2rem;padding:.6rem 1.4rem;z-index:200;transition:transform .3s;font-size:1.3rem;font-weight:800}
 #toast.on{transform:translate(-50%,0)}
-.conf{position:fixed;top:-3rem;width:1.1rem;height:1.1rem;border-radius:50%;background:#fff;box-shadow:.7rem .1rem 0 -.1rem #fff,.35rem -.45rem 0 -.05rem #fff,.35rem .4rem 0 -.1rem #efe6d3;z-index:50;animation:confall linear forwards;pointer-events:none}
+.conf{position:fixed;top:-3rem;width:.8rem;height:.8rem;border-radius:50%;background:#fbf2de;box-shadow:.5rem .1rem .1rem -.1rem #fbf2de,.25rem -.3rem .1rem -.05rem #fff,.25rem .3rem .1rem -.1rem #d9c9a6;z-index:50;animation:confall linear forwards;pointer-events:none}
 @keyframes confall{to{transform:translateY(112vh) rotate(360deg)}}
 /* The sheep breathe. Only decoration, so Reduce Motion turns it off. */
 .fl .shp,.bill .shp{transform-origin:50% 100%;animation:breathe 3.6s ease-in-out infinite alternate}.fl:nth-child(2n) .shp{animation-delay:-1.4s}.fl:nth-child(3n) .shp{animation-delay:-2.6s}

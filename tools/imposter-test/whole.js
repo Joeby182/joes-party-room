@@ -3,6 +3,7 @@
 // Needs the site on http://localhost:8123 (SITE=...) and the relay: node ../funfair-test/relay.js 9001.
 const { chromium } = require("playwright"), R = require("../../games/find-the-imposter/rules.js"), SITE = process.env.SITE || "http://localhost:8123", BR = "broker=" + encodeURIComponent(process.env.BROKER || "ws://localhost:9001");
 const N = +process.argv[2] || 5, LAPS = +process.argv[3] || 1, OUT = process.argv[4], NAMES = ["Joe", "Nana Pat", "Christopher John", "Al", "Wilhelmina", "Uncle Dave", "Sophia", "Grandad", "Maximilian", "Bev", "Auntie Christine", "Li"];
+// WORDS=3 stops after three words, for a quick look at the screens with a full room.
 // PV=320x568,390x664 picks the phone sizes, V=1024x768 the TV.
 const PV = (process.env.PV || "390x664,320x568,412x780,960x450,600x820").split(",").map(s => s.split("x").map(Number));
 const [W, H] = (process.env.V || "1280x720").split("x").map(Number), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -58,7 +59,7 @@ const [W, H] = (process.env.V || "1280x720").split("x").map(Number), wait = ms =
     else if (s.phase === "scores" && fresh) {
       scored++; const kind = (s.out === s.imp ? "caught" : "escaped") + (s.guess === s.word ? "+word" : ""); kinds[kind] = (kinds[kind] || 0) + 1;
       const { pts } = R.points(s); s.players.forEach(p => { total[p.k] = (total[p.k] || 0) + pts[p.k]; ok("the score adds up", total[p.k] === p.score && p.got === pts[p.k], [p, pts]); });
-      await wait(600); await pic(tv, "tv-scores"); await pic(ph[0], "ph-scores"); if (scored === N) await pic(tv, "tv-scores-late"); await tv.evaluate(() => __fti.command("next"));
+      await wait(600); await pic(tv, "tv-scores"); await pic(ph[0], "ph-scores"); if (scored === N) await pic(tv, "tv-scores-late"); if (scored === +process.env.WORDS) { console.log("stopped after", scored, "words |", [...errs].join("; ") || "no errors", "|", bad ? bad + " BAD" : "all good"); await b.close(); process.exit(bad || errs.size ? 1 : 0); } await tv.evaluate(() => __fti.command("next"));
     }
     if (["tally", "reveal", "unmask", "answer"].includes(s.phase) && !fresh && !process.env.SLOW) await tv.evaluate(() => { if (["tally", "answer"].includes(__fti.S.phase) || __fti.S.shown) __fti.setRem(1); });
     await wait(120);
