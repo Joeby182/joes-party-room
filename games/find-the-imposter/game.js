@@ -8,7 +8,6 @@
 const $ = id => document.getElementById(id);
 const esc = PR.esc, A = FlockArt, R = ImposterRules, T = ImposterTopics, { MINP, MAXP } = R;
 const SAVE = "fti.game", PREF = "fti.prefs", USED = "fti.used", KEY = "fti.tv";
-const COLOURS = ["#e5412d", "#2f7fd6", "#e0a018", "#1f9a78", "#9a55cf", "#e0559a", "#ef7f21", "#17a2b8", "#7a9a1c", "#a8683c", "#5f6fd6", "#6f7988"];
 const LAPS = [1, 2, 3], TALKS = [[0, "No limit"], [120, "2 mins"], [180, "3 mins"], [300, "5 mins"]];
 // How long each phase lasts, in ms.
 const PHASES = { intro: 22000, pick: 25000, deal: 50000, talk: 0, vote: 60000, tally: 7000, reveal: 9000, unmask: 7500, guess: 45000, answer: 7000, scores: 14000 };
@@ -101,7 +100,7 @@ function fixCaptain() { const c = S.players.find(p => p.on) || byId(S.captain) |
 function addPlayer(m) {
   if (S.players.length >= MAXP) return;
   const used = S.players.map(p => p.col);
-  S.players.push({ id: m.id, k: S.nextK++, name: uniqueName(cleanName(m.name), m.id), col: COLOURS.find(c => !used.includes(c)) || COLOURS[0], score: 0, got: 0, sly: 0, sharp: 0, on: true, pub: null });
+  S.players.push({ id: m.id, k: S.nextK++, name: uniqueName(cleanName(m.name), m.id), col: A.COLOURS.find(c => !used.includes(c)) || A.COLOURS[0], score: 0, got: 0, sly: 0, sharp: 0, on: true, pub: null });
   SFX.baa();
   if (S.screen !== "lobby") toast(`${S.players.at(-1).name} has joined`);
 }
@@ -350,6 +349,7 @@ function lobbyNote() {
 function drawLobby() {
   const n = S.players.length, ae = document.activeElement, hk = ae && ae.dataset && ae.dataset.kick;
   $("pcount").textContent = n ? `${n} of ${MAXP}` : "";
+  A.warm(S.players.map(p => p.col));
   $("players").innerHTML = n ? S.players.map(p => `<div class="pl${p.on ? "" : " off"}${seenIn.has(p.id) ? "" : " new"}">${sheep(p)}<b>${esc(p.name)}</b><small>${p.on ? p.id === S.captain ? "★ Captain" : "&nbsp;" : "Phone offline"}</small><button type="button" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></div>`).join("")
     : `<div class="empty">No sheep yet<small>Point your phone camera at the code to join</small></div>`;
   S.players.forEach(p => seenIn.add(p.id));
@@ -361,11 +361,11 @@ function drawLobby() {
   if (act) { const b = document.querySelector(`[data-set="${act}"]`); if (b) TVNav.focus(b); }
   if (hk) { const b = document.querySelector("[data-kick]"); if (b) TVNav.focus(b); }
 }
-const clockHTML = () => `<div class="clock" id="clock"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fff" stroke="#e6dcc8" stroke-width="13"/><circle id="arc" cx="50" cy="50" r="42" fill="none" stroke="#2f8a45" stroke-width="13" stroke-dasharray="263.9"/></svg><b id="clockN"></b></div>`;
+const clockHTML = () => `<div class="clock" id="clock"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="rgba(10,20,17,.8)" stroke="rgba(255,246,222,.18)" stroke-width="13"/><circle id="arc" cx="50" cy="50" r="42" fill="none" stroke="#f0c469" stroke-width="13" stroke-dasharray="263.9"/></svg><b id="clockN"></b></div>`;
 function drawClock() {
   const c = $("clock"); if (!c) return;
   const left = Math.max(0, S.rem), low = left <= 10000, s = Math.ceil(left / 1000), t = S.total > 90000 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : String(s);
-  $("arc").setAttribute("stroke-dashoffset", (263.9 * (1 - left / (S.total || 1))).toFixed(1)); $("arc").setAttribute("stroke", low ? "#e5412d" : "#2f8a45");
+  $("arc").setAttribute("stroke-dashoffset", (263.9 * (1 - left / (S.total || 1))).toFixed(1)); $("arc").setAttribute("stroke", low ? "#ff8a6e" : "#f0c469");
   if ($("clockN").textContent !== t) $("clockN").textContent = t;
   c.classList.toggle("low", low);
 }
@@ -387,7 +387,7 @@ function spotHTML() {
     return yes ? `<div class="spot out wolf">${wolf(p, "caught")}<h2>${esc(p.name)} is the imposter!</h2><p>Caught. But they still get one guess at the word.</p></div>`
       : `<div class="spot out bad">${sheep(p, "sad")}<h2>${esc(p.name)} is not the imposter</h2><p>Just a sheep. So who was it?</p></div>`;
   }
-  if (!S.shown) return `<div class="spot wait"><div style="display:flex;gap:1rem">${S.ks.filter(k => k !== S.out).slice(0, 3).map(k => `<div style="width:12rem">${sheep(byK(k), "shifty").replace("<svg", '<svg style="height:12rem"')}</div>`).join("")}</div><h2>The imposter was…</h2></div>`;
+  if (!S.shown) return `<div class="spot wait"><div style="display:flex;gap:1rem">${S.ks.filter(k => k !== S.out).slice(0, 3).map(k => `<div>${sheep(byK(k), "shifty").replace("<svg", '<svg style="height:20rem"')}</div>`).join("")}</div><h2>The imposter was…</h2></div>`;
   const p = byK(S.imp);
   return `<div class="spot out wolf">${wolf(p)}<h2>${esc(p.name)}!</h2><p>They got away with it. Do they know the word too?</p></div>`;
 }
@@ -519,7 +519,7 @@ async function keepAwake() { try { if (navigator.wakeLock && !wake) { wake = awa
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S && S.screen === "game") keepAwake(); });
 
 document.head.appendChild(Object.assign(document.createElement("style"), { textContent: A.LOGOCSS }));
-$("set").innerHTML = A.field(); $("bigLogo").innerHTML = $("smallLogo").innerHTML = A.logo();
+$("set").innerHTML = A.field(); $("dusk").innerHTML = A.night(); $("bigLogo").innerHTML = $("smallLogo").innerHTML = A.logo();
 $("billA").innerHTML = A.sheep("#2f7fd6", "", "shifty"); $("billB").innerHTML = A.wolf("#e5412d", "");
 S = fresh();
 const old = store(SAVE);

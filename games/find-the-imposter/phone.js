@@ -2,41 +2,42 @@
 // sends new state. One job per screen. This phone's card comes locked, and only this phone can open it (live/secret.js).
 // Apart from the card itself, every screen says the same to the imposter as to everyone else, in case someone glances across.
 window.FindImposter = (function () {
+  const ART = new URL("art/", document.currentScript.src).href;
   const css = `
-body.fti{background:#6db553;background-image:linear-gradient(180deg,#8fd0ee 0,#d9f1ef 190px,#7cc35a 191px,#4b9a45);background-attachment:fixed;font-family:Figtree,Fredoka,system-ui,sans-serif;color:#2b2a3a;color-scheme:light}
-body.fti #leaveBtn{background:#fffaf0;border-color:#2b2a3a;color:#2b2a3a}body.fti #leaveBtn.armed{background:#e5412d;color:#fff}
+body.fti{background:#0c1713;font-family:Figtree,Fredoka,system-ui,sans-serif;color:#fbf2de;color-scheme:dark}body.fti::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(8,18,13,.45),rgba(8,18,13,.8)),url(${ART}night.webp) 50% 50%/cover}
+body.fti #leaveBtn{background:rgba(12,22,18,.8);border-color:rgba(236,203,134,.4);color:#fbf2de}body.fti #leaveBtn.armed{background:#e5412d;color:#fff}
 .fi{display:flex;flex-direction:column;gap:14px;flex:1}
 .fi .guess{display:grid;gap:12px}.fi .sp{flex:1}.fi p{margin:0;text-align:center}
-.fi .box{background:#fffaf0;border:4px solid #2b2a3a;border-radius:26px;box-shadow:0 7px 0 #2b2a3a;padding:20px 16px;display:grid;gap:10px;justify-items:center;text-align:center}
+.fi .box{background:linear-gradient(160deg,rgba(28,50,41,.93),rgba(10,20,17,.95));border:1.5px solid rgba(236,203,134,.55);border-radius:24px;box-shadow:0 16px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);padding:20px 16px;display:grid;gap:10px;justify-items:center;text-align:center}
 .fi .shp{height:150px;width:auto;display:block;margin:0 auto -6px;overflow:visible}.fi .sm .shp{height:104px}
-.fi .h{font:400 34px/1.1 Caprasimo,"Cooper Black",Georgia,serif;text-align:center;text-wrap:balance}
+.fi .h{font:800 34px/1.1 Fraunces,Georgia,serif;text-align:center;text-wrap:balance}
 .fi .t{font-size:20px;font-weight:700;line-height:1.3;text-wrap:balance}
-.fi .tv{font-size:20px;font-weight:800;color:#2f8a45}
-.fi button{border:3px solid #2b2a3a;border-radius:18px;background:#fffaf0;color:#2b2a3a;font-family:inherit;font-weight:800;touch-action:manipulation}
-.fi button.big{min-height:72px;font:400 27px/1.1 Caprasimo,"Cooper Black",Georgia,serif}
-.fi button.go{background:#ffd23f;box-shadow:0 6px 0 #2b2a3a}.fi button.big:disabled{background:#e4dcc9;color:#6a6578;box-shadow:none;opacity:1}.fi button.go:active{transform:translateY(4px);box-shadow:0 2px 0 #2b2a3a}
-.fi button:focus-visible{outline:4px solid #2b2a3a;outline-offset:3px}
+.fi .tv{font-size:20px;font-weight:800;color:#f0c469}
+.fi button{border:1.5px solid rgba(236,203,134,.45);border-radius:18px;background:rgba(18,34,28,.92);color:#fbf2de;font-family:inherit;font-weight:800;touch-action:manipulation}
+.fi button.big{min-height:72px;font:800 27px/1.1 Fraunces,Georgia,serif}
+.fi button.go{background:linear-gradient(180deg,#fbe3a4,#e3b152 55%,#c28a30);color:#24190a;border-color:#ffeebc;box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1.5px 0 rgba(255,255,255,.6)}.fi button.big:disabled{background:#33423b;border-color:transparent;color:#a5ada0;box-shadow:none;opacity:1}.fi button.go:active{transform:translateY(2px)}
+.fi button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .fi .list{display:grid;gap:12px}
-.fi .shut{flex:1;min-height:250px;max-height:430px;display:grid;place-items:center;align-content:center;gap:12px;background:#2b2a3a;color:#fffaf0;border:0;border-radius:26px;box-shadow:inset 0 0 0 6px #2b2a3a,inset 0 0 0 9px #ffd23f;font:400 31px/1.12 Caprasimo,"Cooper Black",Georgia,serif;padding:24px}
-.fi .shut small{font:700 18px/1.3 Figtree,system-ui,sans-serif;color:#e6dcc8}
-.fi .card .w{font:400 clamp(34px,11vw,48px)/1.05 Caprasimo,"Cooper Black",Georgia,serif;overflow-wrap:anywhere;color:#2f8a45}
-.fi .card.imp .w{color:#e5412d}
-.fi .ord{font:400 72px/1 Caprasimo,"Cooper Black",Georgia,serif}
+.fi .shut{flex:1;min-height:250px;max-height:430px;display:grid;place-items:center;align-content:center;gap:12px;background:radial-gradient(circle at 50% 35%,#2d5443,#0e1d17);color:#fbf2de;border:0;border-radius:26px;box-shadow:0 16px 36px rgba(0,0,0,.5),inset 0 0 0 7px #0e1d17,inset 0 0 0 9px #d9a94c;font:800 31px/1.12 Fraunces,Georgia,serif;padding:24px}
+.fi .shut small{font:700 18px/1.3 Figtree,system-ui,sans-serif;color:#c3c9b6}
+.fi .card .w{font:800 clamp(34px,11vw,48px)/1.05 Fraunces,Georgia,serif;overflow-wrap:anywhere;color:#f0c469}
+.fi .card.imp .w{color:#ff8a6e}
+.fi .ord{font:800 72px/1 Fraunces,Georgia,serif}
 .fi .votes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fi .votes button{display:flex;align-items:center;gap:8px;min-height:68px;padding:4px 10px 4px 6px;font-size:19px;line-height:1.05;text-align:left;border-left:12px solid var(--c);overflow-wrap:anywhere}
 .fi .votes.few{grid-template-columns:1fr}.fi .votes.few button{font-size:24px;min-height:78px;gap:14px}
 .fi .votes .shp{height:52px;margin:0;flex:none}
 .fi .words{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .fi .words button{min-height:46px;padding:2px 6px;font-size:17px;line-height:1.05}
-.fi .words button[aria-pressed=true],.fi .set button[aria-pressed=true]{background:#2b2a3a;color:#fffaf0}
+.fi .words button[aria-pressed=true],.fi .set button[aria-pressed=true]{background:linear-gradient(180deg,#fbe3a4,#d9a546);color:#24190a;border-color:#ffeebc}
 .fi .clk{display:flex;align-items:center;gap:12px}.fi .clk b{font-size:26px;line-height:1;font-weight:900;min-width:38px;text-align:right}
-.fi .bar{flex:1;height:14px;background:#fffaf0;border:2px solid #2b2a3a;overflow:hidden;border-radius:8px}.fi .bar i{display:block;height:100%;background:#2f8a45;transform-origin:0 0;transform:scaleX(var(--p,1))}.fi .low .bar i{background:#e5412d}
-.fi .res{font:400 60px/1 Caprasimo,"Cooper Black",Georgia,serif;color:#2f8a45}.fi .res.z{color:#6a6578}
-.fi .rows{display:grid;gap:6px}.fi .rows div{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;background:#fffaf0;border:2px solid #2b2a3a;border-left:12px solid var(--c);border-radius:12px;font-size:19px;font-weight:800}.fi .rows .me{background:#ffe48a}
-.fi .cap{background:rgba(255,250,240,.93);border-radius:20px;padding:12px;display:grid;gap:10px}
+.fi .bar{flex:1;height:14px;background:rgba(10,20,17,.85);border:1.5px solid rgba(236,203,134,.5);overflow:hidden;border-radius:8px}.fi .bar i{display:block;height:100%;background:linear-gradient(#fbe3a4,#d9a546);transform-origin:0 0;transform:scaleX(var(--p,1))}.fi .low .bar i{background:#e5412d}
+.fi .res{font:800 60px/1 Fraunces,Georgia,serif;color:#f0c469}.fi .res.z{color:#c3c9b6}
+.fi .rows{display:grid;gap:6px}.fi .rows div{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;background:rgba(16,30,25,.92);border:1.5px solid rgba(236,203,134,.3);border-left:12px solid var(--c);border-radius:12px;font-size:19px;font-weight:800}.fi .rows .me{background:#5a4a22}
+.fi .cap{background:rgba(10,20,17,.85);border:1px solid rgba(236,203,134,.25);border-radius:20px;padding:12px;display:grid;gap:10px}
 .fi .cap .ch{font-size:16px;font-weight:800;text-align:center}.fi .cap button{min-height:56px;font-size:20px}
 .fi .cap .r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fi .cap button.end{border-color:#e5412d;color:#b52a19;background:none;min-height:48px;font-size:17px}
+.fi .cap button.end{border-color:#e5412d;color:#ff9c80;background:none;min-height:48px;font-size:17px}
 .fi .set{display:grid;gap:5px}.fi .set b{font-size:16px}.fi .set div{display:flex;gap:7px}.fi .set button{flex:1;min-height:46px;padding:2px 4px;font-size:16px;line-height:1.05}
 .fi .who button{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin-top:10px;font-size:21px}.fi .who .dotc{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid #2b2a3a}
 @media (max-height:700px){.fi .words{gap:6px}.fi .words button{min-height:41px;font-size:16px}.fi button.big{min-height:62px}}
@@ -57,7 +58,7 @@ body.fti #leaveBtn{background:#fffaf0;border-color:#2b2a3a;color:#2b2a3a}body.ft
   function style() {
     if (styled) return; styled = true;
     const s = document.createElement("style"); s.textContent = css; document.head.appendChild(s);
-    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@700;800;900&display=swap"; document.head.appendChild(l);
+    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,700..900,100&family=Figtree:wght@700;800;900&display=swap"; document.head.appendChild(l);
   }
   function tick() {
     if (!ctx) return;
