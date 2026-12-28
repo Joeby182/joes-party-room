@@ -13,8 +13,8 @@ window.PRSecret = (function () {
     })();
   }
   const both = (name, pub) => shared[pub.x] = shared[pub.x] || (async () => { const k = await keys(name), them = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x: pub.x, y: pub.y, ext: true }, EC, false, []); return crypto.subtle.deriveKey({ name: "ECDH", public: them }, k.priv, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); })();
-  async function lock(name, pub, obj) {
-    const raw = new TextEncoder().encode(JSON.stringify(obj)), full = new Uint8Array(Math.ceil(raw.length / BLOCK) * BLOCK).fill(32); full.set(raw);
+  async function lock(name, pub, obj, block = BLOCK) { // block: a smaller size for games whose secrets are only ever a few words
+    const raw = new TextEncoder().encode(JSON.stringify(obj)), full = new Uint8Array(Math.ceil(raw.length / block) * block).fill(32); full.set(raw);
     const iv = crypto.getRandomValues(new Uint8Array(12)); return b64(iv) + "." + b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await both(name, pub), full));
   }
   async function open(name, pub, text) { const [iv, ct] = text.split("."); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: un64(iv) }, await both(name, pub), un64(ct)))); }

@@ -239,5 +239,8 @@
  "xt-chomp": {"secs": 1.5, "takes": 1, "vol": 0.8, "wobble": 0.05, "prompt": "giant cartoon jaws snapping shut, one huge crunchy chomp, loud close-up recording, cartoon video game sound effect, no music"},
  "xt-crack": {"secs": 1.5, "takes": 2, "vol": 0.65, "wobble": 0.05, "prompt": "big rock cracking and splitting, sharp crumbly crack, loud close-up recording, cartoon video game sound effect, no music"},
  "xt-quake": {"secs": 2.2, "takes": 1, "vol": 0.65, "wobble": 0.05, "prompt": "cartoon moonquake, deep wobbling rumble with small rocks rattling, loud close-up recording, cartoon video game sound effect, no music"},
- "xt-bonk": {"secs": 1.5, "takes": 3, "vol": 0.65, "wobble": 0.05, "prompt": "two toy flying saucers bumping, bouncy hollow metal bonk, loud close-up recording, cartoon video game sound effect, no music"}
+ "xt-bonk": {"secs": 1.5, "takes": 3, "vol": 0.65, "wobble": 0.05, "prompt": "two toy flying saucers bumping, bouncy hollow metal bonk, loud close-up recording, cartoon video game sound effect, no music"},
+ "fi-baa": {"secs": 1.1, "takes": 3, "vol": 0.6, "wobble": 0.08, "prompt": "one single friendly sheep bleating baa once, close up, comedic, isolated sound effect, no music"},
+ "fi-howl": {"secs": 2.6, "takes": 1, "vol": 0.75, "prompt": "cartoon wolf howling once, cheeky and theatrical, isolated sound effect, no music"},
+ "fi-theme": {"secs": 7, "takes": 1, "vol": 0.5, "prompt": "short jaunty countryside comedy tune with plucked banjo, tuba and fiddle, sneaky and playful, clear ending, instrumental"}
 }

@@ -64,12 +64,12 @@ const PICTURES = {
       <div class="fill set">${MindsArt.stage()}</div>${MindsArt.host()}${MindsArt.logo()}
       ${[["#e8503a", "G", 850], ["#1f9a78", "M", 1160]].map(([c, l, x]) => `<div class="bl" style="left:${x}px">${MindsArt.bulb(c, l)}</div>`).join("")}`
   },
-  "celebrity-imposter": {
-    draw: () => `<style>#KA .logo{position:absolute;left:0;right:0;top:120px;font-size:205px}#KA .logo .l2{animation:none}</style>
-      <div class="fill" style="background:radial-gradient(70% 60% at 50% 0,rgba(140,70,255,.7),transparent 70%),linear-gradient(#1a0a2c,#07020d)"></div>
-      <div class="fill" style="background:linear-gradient(rgba(255,255,255,.24),transparent 80%);clip-path:polygon(18% 0,24% 0,46% 100%,20% 100%)"></div>
-      <div class="fill" style="background:linear-gradient(rgba(255,255,255,.24),transparent 80%);clip-path:polygon(76% 0,82% 0,80% 100%,54% 100%)"></div>
-      <div class="fill" style="background:url(lineup.svg) center bottom/2250px auto no-repeat"></div>${document.querySelector(".logo").outerHTML}`
+  "find-the-imposter": {
+    draw: () => {
+      const at = (svg, x, y, h) => `<div style="position:absolute;left:${x - h / 2}px;top:${y}px;width:${h}px">${svg}</div>`, A = FlockArt;
+      return `<style>#KA .backdrop{position:absolute;z-index:0}#KA .flogo{position:absolute;left:50%;top:70px;transform:translateX(-50%);font-size:238px;white-space:nowrap}</style>${A.field()}
+        ${at(A.sheep("#9a55cf", "S", "shifty"), 215, 470, 400)}${at(A.sheep("#2f7fd6", "J", "sad"), 1385, 470, 400)}${at(A.sheep("#e0a018", "N"), 500, 490, 440)}${at(A.sheep("#1f9a78", "K", "shifty"), 1100, 490, 440)}${at(A.wolf("#e5412d", "?"), 800, 470, 510)}${A.logo()}`;
+    }
   },
   "say-owt": {
     draw: () => `<style>#KA .logo{position:absolute;left:50%;top:190px;transform:translateX(-50%) rotate(-4deg);font-size:270px}#KA .logo .bub{border-radius:70px}</style>

@@ -126,7 +126,9 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
 <script src="../games/donkey-derby/donkey.js"></script>
 <script src="../live/cards.js"></script>
 <script src="../games/say-owt/phone.js"></script>
-<script src="../games/celebrity-imposter/phone.js"></script>
+<script src="../live/secret.js"></script>
+<script src="../games/find-the-imposter/art.js"></script>
+<script src="../games/find-the-imposter/phone.js"></script>
 <script src="../games/chase-the-ace/phone.js"></script>
 <script src="../games/hold-your-nerve/art.js"></script>
 <script src="../games/hold-your-nerve/phone.js"></script>
@@ -254,7 +256,7 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
     }
     S = null; lastHostTs = null; hostOn = false; local.flash = null; local.picked = {};
     SayOwt.reset();
-    CelebImp.reset();
+    FindImposter.reset();
     ChaseAce.reset();
     HoldNerve.reset();
     GreatMinds.reset();
@@ -282,7 +284,7 @@ body.derby{background:#24093f;background-image:radial-gradient(circle at 50% -20
     }
     if (S.game === 'derby') derby();
     else if (S.game === 'sayowt') SayOwt.render({ S, me, send, gotAt, esc, $ });
-    else if (S.game === 'ci') CelebImp.render({ S, me, send, gotAt, esc, $ });
+    else if (S.game === 'imposter') FindImposter.render({ S, me, send, gotAt, esc, $ });
     else if (S.game === 'cta') ChaseAce.render({ S, me, send, gotAt, esc, $ });
     else if (S.game === 'nerve') HoldNerve.render({ S, me, send, gotAt, esc, $ });
     else if (S.game === 'minds') GreatMinds.render({ S, me, send, gotAt, esc, $ });

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7cc6ea">
+<title>Find the Imposter – Joe's Party Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 60%22%3E%3Ccircle cx=%2230%22 cy=%2230%22 r=%2229%22 fill=%22%23fffaf0%22/%3E%3Ccircle cx=%2230%22 cy=%2230%22 r=%2221%22 fill=%22%232b2a3a%22/%3E%3Cpath d=%22M13 25Q25 24 28 34 16 38 13 25ZM47 25Q35 24 32 34 44 38 47 25Z%22 fill=%22%23ffd23f%22/%3E%3C/svg%3E">
+<style>
+/* Everything is sized in rem, and 1rem is a fraction of the screen (see fit() in game.js), so the page
+   looks the same on a 4:3 iPad, a widescreen TV and a Fire Stick's small viewport. */
+:root{--ink:#2b2a3a;--wool:#fffaf0;--soft:#6a6578;--line:#e6dcc8;--sun:#ffd23f;--red:#e5412d;--green:#2f8a45;--disp:Caprasimo,"Cooper Black",Georgia,serif;color-scheme:light}
+html{font-size:min(1.5625vw,2.08vh)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#8fcb7c;color:var(--ink);font:500 1.1rem/1.3 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.08}
+button{font:inherit;font-weight:800;color:inherit;cursor:pointer;border:.18rem solid var(--ink);background:var(--wool);border-radius:1.1rem;padding:.5rem 1.2rem;min-height:2.8rem}
+button:hover{background:#fff1cf}
+button:focus-visible{outline:.25rem solid var(--ink);outline-offset:.2rem}
+button.go{background:var(--sun);box-shadow:0 .3rem 0 var(--ink)}
+button.go:hover{background:#ffdf73}
+button.go:active{transform:translateY(.15rem);box-shadow:0 .15rem 0 var(--ink)}
+button:disabled{background:#d9d3c6;color:#77727f;border-color:#77727f;box-shadow:none;cursor:default}
+.hide{display:none!important}
+.backdrop{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+#dusk{position:fixed;inset:0;z-index:-1;opacity:0;transition:opacity .9s;background:radial-gradient(38rem 26rem at 50% 47%,rgba(255,226,150,.35),transparent 70%),linear-gradient(rgba(22,20,58,.93),rgba(30,32,74,.84) 60%,rgba(14,38,34,.9))}
+body.night #dusk{opacity:1}
+.screen{position:fixed;inset:0;display:none;padding:1.2rem max(1.8rem,calc((100vw - 84rem)/2),env(safe-area-inset-right)) .8rem max(1.8rem,calc((100vw - 84rem)/2),env(safe-area-inset-left))}
+.screen.on{display:flex}
+.panel{position:relative;background:var(--wool);border:.22rem solid var(--ink);border-radius:1.8rem;box-shadow:0 .45rem 0 var(--ink)}
+.dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:#aaa}.dot.on{background:#2fae58}.dot.wait{background:#e0a018}
+.qr svg{display:block;width:100%;height:auto}
+.shp{display:block;overflow:visible}
+
+/* ---------- lobby ---------- */
+#lobby{flex-direction:column;gap:1.1rem;align-items:center;justify-content:center}
+.bill{display:flex;align-items:flex-end;justify-content:center;gap:1.6rem}
+.bill .flogo{font-size:6.6rem}
+.bill .shp{width:9rem;margin-bottom:-.6rem}
+.lgrid{position:relative;display:grid;grid-template-columns:18rem minmax(0,1fr);gap:1.6rem;width:min(100%,78rem)}
+.join{padding:1rem;text-align:center;display:grid;gap:.4rem;justify-items:center;align-content:center}
+.join h2{font-size:1.6rem;white-space:nowrap}
+.join .qr{width:12.6rem}
+.join small{color:var(--soft);font-size:1.05rem;font-weight:700}
+#joinUrl{font-size:1.1rem;font-weight:800;overflow-wrap:anywhere;line-height:1.15}
+#roomCode{font:900 3.5rem/1 Figtree;letter-spacing:.1em;margin-right:-.1em;color:var(--red)}
+.pen{padding:1rem 1.4rem 1.1rem;display:flex;flex-direction:column;gap:.7rem}
+.pen h2{font-size:1.9rem}.pen h2 span{font:700 1.1rem Figtree;color:var(--soft)}
+#players{display:grid;grid-template-columns:repeat(6,1fr);gap:.2rem .3rem;height:14.6rem;align-content:center}
+.pl{position:relative;text-align:center}
+.pl.new{animation:hop .55s cubic-bezier(.3,1.5,.6,1) both}
+.pl .shp{height:6.4rem;margin:0 auto -.3rem}
+.pl b{display:block;font-size:1.05rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.pl small{display:block;color:var(--green);font-weight:800;font-size:.85rem;line-height:1}
+.pl.off{opacity:.45}
+.pl button{position:absolute;right:.1rem;top:.1rem;width:1.9rem;min-height:1.9rem;padding:0;border-radius:50%;font-size:1.1rem;line-height:1;border-width:.12rem}
+.empty{grid-column:1/-1;text-align:center;font:400 1.9rem/1.3 var(--disp)}.empty small{display:block;font:700 1.15rem Figtree;color:var(--soft);margin-top:.3rem}
+@keyframes hop{0%{transform:translateY(-4rem);opacity:0}}
+.sets{display:grid;grid-template-columns:auto 1fr;gap:.45rem 1rem;align-items:center;border-top:.14rem solid var(--line);padding-top:.7rem}
+.sets>b{font-size:1.1rem}
+.seg{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.seg button{min-height:2.4rem;padding:.15rem .95rem;font-size:1.05rem;border-width:.14rem;border-radius:.8rem}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--wool)}
+.seg small{color:var(--soft);font-size:1rem;font-weight:700;margin-left:.3rem}
+.startrow{display:flex;align-items:center;gap:1.1rem}
+#startBtn{font:400 1.75rem var(--disp);padding:.45rem 1.7rem;flex:none}
+#startNote{color:var(--soft);font-size:1.05rem;line-height:1.25;font-weight:700}#startNote b{color:var(--ink)}
+.links{display:flex;gap:1.1rem;align-items:center;font-size:1.05rem}
+.links a,.links button,.frow a{color:var(--ink);font-weight:800;background:rgba(255,250,240,.88);border:0;border-radius:.8rem;text-decoration:none;padding:.3rem .9rem;min-height:2.4rem;display:inline-flex;align-items:center}
+
+/* ---------- game ---------- */
+#game{flex-direction:column;gap:.9rem}
+.head{display:flex;align-items:center;gap:1.4rem;height:6.2rem;flex:none}
+#smallLogo{font-size:2.9rem;flex:none}
+.rd{background:rgba(255,250,240,.9);border-radius:1rem;padding:.4rem 1rem}
+.rd h2{font-size:1.5rem;white-space:nowrap}.rd p{font-weight:800;color:var(--soft);white-space:nowrap}
+.host{display:flex;gap:.4rem;margin-left:auto}
+.host button{width:2.9rem;min-height:2.9rem;padding:0;border-radius:50%;display:grid;place-items:center}
+.host svg{width:1.35rem;height:1.35rem}
+.corner{display:flex;align-items:center;gap:.7rem;padding:.35rem .9rem .35rem .4rem;flex:none;border-radius:1rem;box-shadow:none}
+.corner .qr{width:5.2rem}
+.corner div>small{display:block;color:var(--soft);font-weight:700;font-size:.85rem;line-height:1.15;max-width:9.2rem;overflow-wrap:anywhere;margin-bottom:.15rem}
+.corner b{font:900 1.8rem/1.05 Figtree;letter-spacing:.08em;color:var(--red)}
+#main{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.night #main .lead{color:var(--wool)}
+
+/* how to play */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;flex:1;max-height:25rem}
+.step{display:flex;flex-direction:column;align-items:center;text-align:center;padding:1.6rem .9rem 1rem;gap:.8rem}
+.step h3{font-size:1.75rem}.step p{font-size:1.25rem;line-height:1.28;font-weight:700}
+.step .pic{height:8.4rem;display:grid;place-items:center}.step .pic .shp{height:8.4rem}
+.mini{display:grid;grid-template-columns:repeat(3,3.6rem);gap:.35rem}.mini i{height:1.9rem;border:.14rem solid var(--ink);border-radius:.45rem;background:#fff}.mini i:nth-child(5){background:var(--sun)}
+.say{position:relative;font:400 2.2rem/1 var(--disp);background:#fff;border:.2rem solid var(--ink);border-radius:1.4rem;padding:1.1rem 1.5rem}
+.say::after{content:"";position:absolute;left:2.4rem;bottom:-1.25rem;border:.65rem solid transparent;border-top-color:var(--ink);border-left-color:var(--ink)}
+
+/* picking the topic */
+.pick{display:grid;gap:1.6rem;justify-items:center}
+.lead{font:400 3.3rem/1.1 var(--disp);text-align:center;text-wrap:balance}
+.lead small{display:block;font:700 1.5rem/1.3 Figtree;margin-top:.5rem}
+.sign{background:var(--wool);border-radius:1.4rem;border:.22rem solid var(--ink);padding:.9rem 2rem;box-shadow:0 .45rem 0 var(--ink)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;width:100%}
+.three div{min-height:10.5rem;display:grid;place-items:center;text-align:center;font:400 2.5rem/1.1 var(--disp);padding:1rem;text-wrap:balance}
+
+/* the sixteen words */
+.board{flex:1;display:flex;flex-direction:column;min-height:0;padding:.8rem 1.1rem 1.1rem;gap:.7rem}
+.btop{display:flex;align-items:center;gap:1.2rem;min-height:3.6rem}
+.btop h2{font-size:2.6rem;white-space:nowrap}.btop p{flex:1;font-size:1.4rem;line-height:1.2;font-weight:700;color:var(--soft)}
+.btop p b{color:var(--ink)}
+.words{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:.55rem;min-height:0}
+.words div{display:grid;place-items:center;text-align:center;background:#fff;border:.16rem solid #cfc4ad;border-radius:.8rem;font-weight:800;font-size:1.95rem;line-height:1.02;padding:.1rem .5rem;text-wrap:balance;min-height:0}
+.words .m{font-size:1.65rem}.words .s{font-size:1.45rem}
+.words.done div{opacity:.38}.words.done .was{opacity:1;background:var(--sun);border-color:var(--ink);animation:pop .5s cubic-bezier(.3,1.7,.6,1)}
+.words.done .bad{opacity:1;background:var(--red);border-color:var(--ink);color:#fff}
+.words.done .yes{background:#58c26a}
+@keyframes pop{0%{transform:scale(.6)}}
+.clock{position:relative;width:4.6rem;height:4.6rem;flex:none}.clock svg{width:100%;height:100%;transform:rotate(-90deg)}.clock b{position:absolute;inset:0;display:grid;place-items:center;font:900 1.75rem/1 Figtree}.clock.low b{color:var(--red)}
+
+/* the vote */
+.ballot{display:grid;justify-items:center;gap:1.4rem}
+.ballot .sign{display:flex;align-items:center;gap:1.6rem}
+.ballot .clock{width:8rem;height:8rem}.ballot .clock b{font-size:3rem}
+.ballot .in{font:400 1.7rem var(--disp)}
+.tally{padding:1.1rem 1.4rem;display:grid;gap:.5rem;align-content:center}
+.tally h2{font-size:2.2rem;text-align:center;margin-bottom:.2rem}
+.trow{display:grid;grid-template-columns:4rem 14rem minmax(0,1fr) 3rem;gap:.8rem;align-items:center;min-height:3.4rem}
+.trow .shp{height:3.8rem;margin:-.3rem 0}.trow>b{font-size:1.6rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .n{font:900 2.2rem/1 Figtree;text-align:right}.trow.top .n{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:.3rem}
+.chips span{background:var(--c);color:#fff;font-weight:800;font-size:1.1rem;line-height:1.3;border-radius:.6rem;border:.12rem solid var(--ink);padding:.05rem .6rem;text-shadow:0 0 .2rem rgba(0,0,0,.7);animation:chip .35s calc(var(--i)*.35s) cubic-bezier(.3,1.7,.6,1) both}
+@keyframes chip{0%{transform:scale(0)}}
+.tally.many{grid-template-columns:1fr 1fr;gap:.2rem 1.6rem}.tally.many h2{grid-column:1/-1}.tally.many .trow{grid-template-columns:3rem 9rem minmax(0,1fr) 2.2rem;gap:.4rem;min-height:3rem}.tally.many .shp{height:3.1rem}.tally.many .trow>b{font-size:1.2rem}.tally.many .chips span{font-size:.9rem;padding:0 .4rem}
+
+/* the unmasking */
+.spot{display:grid;justify-items:center;gap:.7rem;color:var(--wool);text-align:center}
+.spot .shp{height:16.4rem}@media (max-aspect-ratio:16/10){.spot .shp{height:14.4rem}}
+.spot.wait .shp{animation:shake .28s infinite}
+@keyframes shake{25%{transform:translateX(-.35rem) rotate(-1.5deg)}75%{transform:translateX(.35rem) rotate(1.5deg)}}
+.spot.out .shp{animation:burst .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes burst{0%{transform:scale(.55)}}
+.spot h2{font-size:3.9rem}.spot.bad h2{color:#ff8d7c}.spot.wolf h2{color:var(--sun)}
+.spot p{font-size:1.7rem;font-weight:700}
+
+/* scores */
+.scores{flex:1;max-height:26rem;padding:1rem 1.4rem 1.2rem;display:flex;flex-direction:column;gap:.6rem;min-height:0}
+.what{font-size:1.45rem;font-weight:700;line-height:1.25}.what h2{font-size:2.3rem;margin-bottom:.15rem}
+.srows{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--r),minmax(0,3.2rem));grid-auto-columns:1fr;gap:.35rem 1.2rem;align-content:center}
+.srow{display:flex;align-items:center;gap:.7rem;background:#fff;border:.14rem solid #cfc4ad;border-left:.8rem solid var(--c);border-radius:.7rem;padding:0 .9rem 0 .7rem;font-size:1.5rem;font-weight:800}
+.srow em{font-style:normal;color:var(--soft);width:1.5rem}.srow span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow small{font-size:1.1rem;color:var(--green)}.srow i{font:900 2rem/1 Figtree;min-width:2.2rem;text-align:right}
+.srow.first{background:#ffe99f}
+.srow u{text-decoration:none;font-size:.95rem;background:var(--ink);color:var(--sun);border-radius:.5rem;padding:.1rem .5rem;flex:none}
+
+/* the flock along the front */
+#flock{height:10.6rem;flex:none;display:flex;justify-content:center;gap:.2rem;align-items:flex-end}
+.fl{position:relative;flex:1 1 0;max-width:10.6rem;text-align:center;display:flex;flex-direction:column;align-items:center}
+.fl .shp{height:6.4rem;margin-bottom:-.2rem;transition:transform .3s}
+.fl b{font-size:1.1rem;font-weight:800;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(255,250,240,.9);border-radius:.5rem;padding:0 .5rem}
+.fl em{font-style:normal;font-weight:800;font-size:.98rem;line-height:1.3;min-height:1.3rem;color:var(--ink)}
+.fl em.ok{color:#fff;background:var(--green);border-radius:.5rem;padding:0 .5rem}
+.fl i{position:absolute;left:50%;top:-.7rem;margin-left:-3.9rem;width:2.3rem;height:2.3rem;border-radius:50%;background:var(--sun);border:.16rem solid var(--ink);display:grid;place-items:center;font:900 1.25rem/1 Figtree}
+.fl.first i{background:var(--red);color:#fff}
+.fl.off{opacity:.45}.fl.sit{opacity:.55}
+.night .fl em:not(.ok){color:var(--wool)}
+#flock.many .fl b{font-size:.92rem;line-height:1.05;padding:.1rem .25rem;white-space:normal}#flock.many .fl .shp{height:5.2rem}#flock.many .fl em{font-size:.88rem}#flock.many .fl i{margin-left:-2.7rem;width:2rem;height:2rem;font-size:1.1rem}
+
+/* ---------- final ---------- */
+#final{flex-direction:column;align-items:center;justify-content:center;gap:1.1rem}
+#finalLead{font-size:3.4rem;text-align:center}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:1.2rem;width:100%}
+.pod{position:relative;width:13rem;text-align:center;display:flex;flex-direction:column;align-items:center}
+.pod .shp{height:8.6rem;margin-bottom:-.3rem;position:relative;z-index:1}.pod.p1 .shp{height:11.4rem}
+.pod .ros{position:absolute;z-index:2;right:-.6rem;top:2.2rem;width:4.4rem}
+.bale{width:100%;height:var(--h);border:.22rem solid var(--ink);border-radius:.9rem .9rem 0 0;border-bottom:0;background:repeating-linear-gradient(94deg,rgba(150,100,20,.28) 0 .14rem,transparent .14rem .7rem),linear-gradient(90deg,transparent 22%,#a8432c 22% 25%,transparent 25% 75%,#a8432c 75% 78%,transparent 78%),#f0c65a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;padding:.3rem}
+.bale span{background:var(--wool);border:.16rem solid var(--ink);border-radius:.7rem;padding:.1rem .8rem;max-width:100%;font-weight:800;font-size:var(--f,1.35rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bale b{background:var(--wool);border-radius:.6rem;padding:0 .7rem;font:900 1.5rem/1.35 Figtree}
+.rest{display:flex;flex-wrap:wrap;gap:.4rem .7rem;justify-content:center}
+.rest span{background:var(--wool);border:.14rem solid var(--ink);border-left:.7rem solid var(--c);border-radius:.6rem;padding:.15rem .8rem;font-size:1.15rem;font-weight:800}
+.awards{display:flex;gap:1.4rem;justify-content:center}
+.award{padding:.6rem 1.4rem;text-align:center;border-radius:1.2rem;box-shadow:none}.award h3{font-size:1.4rem}.award p{font-size:1.15rem;font-weight:700}
+.frow{display:flex;gap:1rem;align-items:center}
+.frow .go{font:400 1.7rem var(--disp);padding:.45rem 1.8rem}
+
+/* ---------- overlays ---------- */
+#pausedBox{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;text-align:center}
+#pausedBox h2{font-size:4.2rem}#pausedBox p{font-size:1.5rem;font-weight:700}#pausedBox div{display:flex;gap:1rem}
+.ov{position:fixed;inset:0;z-index:100;display:none;place-items:center;background:rgba(43,42,58,.75);padding:1rem}
+.ov.on{display:grid}
+.ov .panel{padding:1.5rem;width:min(40rem,100%);max-height:94vh;overflow:auto;display:grid;gap:.8rem}
+.ov h2{font-size:2.2rem}
+.ov .g2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.ov .prow{display:flex;justify-content:space-between;align-items:center;gap:.7rem;background:#f3ead6;border-radius:.8rem;padding:.25rem .3rem .25rem .9rem;font-weight:700}
+.ov .qr{width:min(22rem,100%);margin:0 auto}
+#toast{position:fixed;left:50%;top:1rem;transform:translate(-50%,-250%);background:var(--ink);color:var(--wool);border-radius:1.2rem;padding:.6rem 1.4rem;z-index:200;transition:transform .3s;font-size:1.3rem;font-weight:800}
+#toast.on{transform:translate(-50%,0)}
+.conf{position:fixed;top:-3rem;width:1.1rem;height:1.1rem;border-radius:50%;background:#fff;box-shadow:.7rem .1rem 0 -.1rem #fff,.35rem -.45rem 0 -.05rem #fff,.35rem .4rem 0 -.1rem #efe6d3;z-index:50;animation:confall linear forwards;pointer-events:none}
+@keyframes confall{to{transform:translateY(112vh) rotate(360deg)}}
+/* The sheep blink now and then. Only decoration, so Reduce Motion turns it off. */
+.fl .ey,.pl .ey,.pod .ey{transform-origin:50% 38%;animation:blink 5.3s infinite}.fl:nth-child(2n) .ey,.pl:nth-child(2n) .ey{animation-delay:-1.9s}.fl:nth-child(3n) .ey,.pl:nth-child(3n) .ey{animation-delay:-3.4s}
+@keyframes blink{0%,95%,100%{transform:none}97%{transform:scaleY(.1)}}
+html.tv .ey{animation:none!important}
+@media (prefers-reduced-motion:reduce){.ey,.pl.new{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="set"></div><div id="dusk"></div>
+
+<!-- LOBBY -->
+<section class="screen on" id="lobby">
+  <div class="bill"><div id="billA"></div><div id="bigLogo"></div><div id="billB"></div></div>
+  <div class="lgrid">
+    <div class="panel join">
+      <h2>Join on your phone</h2>
+      <div class="qr" id="qr" aria-label="QR code to join on a phone"></div>
+      <small>or go to</small><div id="joinUrl">…</div><small>and type the code</small>
+      <div id="roomCode">····</div>
+      <small><span class="dot wait" id="netDot"></span> <span id="netTxt">Connecting…</span></small>
+    </div>
+    <div class="panel pen">
+      <h2>The flock <span id="pcount"></span></h2>
+      <div id="players"></div>
+      <div class="sets">
+        <b>Rounds</b><div class="seg" id="segLaps"></div>
+        <b>Talking time</b><div class="seg" id="segTalk"></div>
+      </div>
+      <div class="startrow"><button type="button" class="go" id="startBtn" data-tvfirst disabled>Start the game</button><div id="startNote"></div></div>
+    </div>
+  </div>
+  <div class="links"><a href="../../">← All games</a><button type="button" id="newRoomBtn">New room code</button><button type="button" id="lSound">Sound: on</button></div>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="game">
+  <header class="head">
+    <div id="smallLogo"></div>
+    <div class="rd"><h2 id="roundTxt"></h2><p id="wordTxt"></p></div>
+    <div class="host" id="host">
+      <button type="button" id="hPause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+      <button type="button" id="hNext" title="Move on now (N)" aria-label="Move on now" data-tvfirst><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4l11 8L5 20zM17 4h3v16h-3z"/></svg></button>
+      <button type="button" id="hMenu" title="Menu (M)" aria-label="Menu"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v3H3zM3 10.5h18v3H3zM3 16h18v3H3z"/></svg></button>
+    </div>
+    <div class="corner panel"><div class="qr" id="cqr"></div><div><small id="cUrl"></small><b id="cCode"></b></div></div>
+  </header>
+  <div id="main"></div>
+  <div id="flock"></div>
+</section>
+
+<!-- FINAL -->
+<section class="screen" id="final">
+  <h2 id="finalLead" class="sign"></h2>
+  <div class="podium" id="podium"></div>
+  <div class="rest" id="rest"></div>
+  <div class="awards" id="awards"></div>
+  <div class="frow"><button type="button" class="go" id="againBtn" data-tvfirst>Play again</button><button type="button" id="lobbyBtn">Back to the lobby</button><a href="../../">All games</a></div>
+</section>
+
+<div class="ov" id="menuOv" role="dialog" aria-modal="true" aria-label="Menu"><div class="panel">
+  <h2>Menu</h2>
+  <div class="g2"><button type="button" class="go" id="mClose" data-tvfirst>Carry on</button><button type="button" id="mSound">Sound: on</button><button type="button" id="mQr">Show join code</button><button type="button" id="mSkip">Deal a new word</button><button type="button" id="mEnd">End game now</button><button type="button" id="mQuit">Quit to the lobby</button></div>
+  <h3 style="font-size:1.5rem">Players</h3><div id="mPlayers" style="display:grid;gap:.4rem"></div>
+</div></div>
+<div class="ov" id="qrOv" role="dialog" aria-modal="true" aria-label="Join code"><div class="panel" style="text-align:center">
+  <h2>Join on your phone</h2><div class="qr" id="qr2"></div><p id="qrTxt" style="font-size:1.3rem;font-weight:700"></p><button type="button" class="go" id="qrClose">Close</button>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script src="../../live/mqtt.min.js"></script>
+<script src="../../live/qrcode.js"></script>
+<script src="../../live/live.js"></script>
+<script src="../../live/secret.js"></script>
+<script src="../../live/bots.js"></script>
+<script src="../../live/resume.js"></script>
+<script src="../../live/tvnav.js"></script>
+<script src="../../live/audio.js"></script>
+<script src="topics.js"></script>
+<script src="art.js"></script>
+<script src="rules.js"></script>
+<script src="game.js"></script>
+<script src="../../live/fullscreen.js"></script>
+</body>
+</html>

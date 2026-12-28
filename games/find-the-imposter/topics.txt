@@ -1,0 +1,101 @@
+# Find the Imposter: the topics and their words.
+#
+# One topic per line:   Topic: word, word, word ...
+# At least 16 words each. The TV shows 16 of them, picked at random, so extra words keep a topic fresh.
+# "## " starts a group. The three topics on offer always come from three different groups.
+#
+# Keep it to things a ten-year-old and their grandad would BOTH know and could say one word about.
+# If you have to ask "who's that?", leave it out. Keep words to about 18 letters.
+# Check with: node tools/imposter-test/topics.js
+
+## Food
+Food: Pizza, Curry, Fish and chips, Burger, Spaghetti, Sushi, Roast dinner, Soup, Salad, Tacos, Sausage and mash, Omelette, Pie, Noodles, Kebab, Jacket potato, Lasagne, Stew
+Fruit: Apple, Banana, Orange, Strawberry, Pineapple, Grapes, Lemon, Watermelon, Cherry, Peach, Coconut, Mango, Pear, Raspberry, Blueberry, Kiwi, Plum, Lime
+Vegetables: Carrot, Potato, Onion, Broccoli, Cauliflower, Peas, Sweetcorn, Cabbage, Mushroom, Pumpkin, Cucumber, Leek, Lettuce, Pepper, Brussels sprouts, Garlic, Beetroot, Spinach
+Puddings: Ice cream, Apple crumble, Cheesecake, Trifle, Jelly, Brownie, Sticky toffee pudding, Pancakes, Rice pudding, Custard, Doughnut, Chocolate cake, Banana split, Fruit salad, Lemon meringue, Waffles, Cupcake, Sponge pudding
+Sweets and treats: Chocolate, Popcorn, Lollipop, Candyfloss, Toffee, Fudge, Chewing gum, Mints, Marshmallow, Liquorice, Jelly babies, Stick of rock, Crisps, Ice lolly, Gingerbread man, Wine gums, Sherbet, Toffee apple
+Breakfast: Toast, Porridge, Cornflakes, Bacon, Boiled egg, Baked beans, Croissant, Yoghurt, Sausages, Marmalade, Orange juice, Pancakes, Hash browns, Crumpet, Scrambled egg, Black pudding, Jam, Tea
+Drinks: Tea, Coffee, Milk, Water, Orange juice, Lemonade, Hot chocolate, Wine, Beer, Champagne, Cola, Milkshake, Smoothie, Squash, Gin, Whisky, Cider, Cocktail
+Sandwich fillings: Cheese, Ham, Egg mayonnaise, Tuna, Bacon, Chicken, Jam, Peanut butter, Cucumber, Beef, Crisps, Sausage, Fish fingers, Prawns, Turkey, Tomato, Chocolate spread, Banana
+Things you put on chips: Salt, Vinegar, Ketchup, Gravy, Curry sauce, Mushy peas, Mayonnaise, Cheese, Brown sauce, Baked beans, Chilli, Scraps, Pepper, Garlic sauce, Fried egg, Barbecue sauce
+
+## Animals
+Pets: Dog, Cat, Rabbit, Hamster, Goldfish, Budgie, Guinea pig, Tortoise, Snake, Parrot, Pony, Lizard, Mouse, Stick insect, Rat, Spider, Chicken
+Farm: Cow, Pig, Sheep, Horse, Chicken, Tractor, Barn, Farmer, Goat, Duck, Sheepdog, Scarecrow, Hay, Mud, Gate, Eggs, Field, Turkey
+Zoo animals: Lion, Tiger, Elephant, Giraffe, Zebra, Monkey, Penguin, Gorilla, Crocodile, Panda, Hippo, Rhino, Kangaroo, Flamingo, Camel, Polar bear, Meerkat, Snake
+Under the sea: Shark, Whale, Dolphin, Octopus, Crab, Jellyfish, Starfish, Lobster, Seahorse, Submarine, Treasure chest, Seaweed, Turtle, Diver, Shipwreck, Mermaid, Coral, Seal
+Birds: Robin, Owl, Pigeon, Seagull, Swan, Eagle, Parrot, Penguin, Duck, Peacock, Flamingo, Ostrich, Magpie, Crow, Blackbird, Turkey, Woodpecker, Chicken
+Creepy crawlies: Spider, Ant, Bee, Wasp, Butterfly, Worm, Slug, Snail, Ladybird, Fly, Beetle, Caterpillar, Moth, Centipede, Woodlouse, Daddy long legs, Grasshopper, Earwig
+
+## Places
+Countries: England, France, Spain, Italy, Germany, America, Australia, Japan, China, India, Egypt, Brazil, Scotland, Ireland, Greece, Mexico, Turkey, Canada
+Cities: London, Paris, New York, Rome, Manchester, Liverpool, Edinburgh, Dublin, Amsterdam, Venice, Sydney, Las Vegas, Blackpool, Barcelona, Tokyo, Hollywood, York, Cardiff
+Famous landmarks: Eiffel Tower, Big Ben, Stonehenge, Statue of Liberty, The Pyramids, Tower Bridge, Buckingham Palace, Leaning Tower of Pisa, London Eye, Great Wall of China, Niagara Falls, Mount Everest, Sydney Opera House, Blackpool Tower, The White House, The Colosseum, Loch Ness, Grand Canyon
+Seaside: Beach, Sandcastle, Deckchair, Ice cream, Seagull, Pier, Donkey ride, Bucket and spade, Rock pool, Arcade, Lighthouse, Fish and chips, Stick of rock, Crab, Sunburn, Waves, Lifeguard, Paddling
+Places in town: Library, Post office, Church, Pub, Supermarket, Hospital, School, Bank, Cinema, Park, Train station, Hairdresser, Chip shop, Swimming pool, Police station, Museum, Car park, Dentist
+Holiday types: Camping, Cruise, Skiing, Safari, City break, Beach holiday, Caravan, Theme park, Honeymoon, Road trip, Sailing, Staying at home, Walking holiday, Hen party, Visiting family, All inclusive, School trip, Backpacking
+Fairground: Big wheel, Dodgems, Helter skelter, Ghost train, Candyfloss, Rollercoaster, Hook a duck, Waltzers, Carousel, Coconut shy, Teacups, Goldfish, Toffee apple, Bouncy castle, Hall of mirrors, Fortune teller, Penny arcade, Hot dog
+Countryside: Farm, Hill, River, Forest, Bridge, Village, Tent, Wellies, Cow, Picnic, Stone wall, Footpath, Mud, Waterfall, Tractor, Lake, Rabbit, Stile
+
+## At home
+Rooms and bits of the house: Kitchen, Bathroom, Bedroom, Living room, Garage, Attic, Stairs, Garden, Cellar, Roof, Chimney, Front door, Window, Shed, Conservatory, Hallway, Dining room, Drive
+In the kitchen: Fridge, Oven, Kettle, Toaster, Microwave, Sink, Frying pan, Fork, Bin, Dishwasher, Rolling pin, Tin opener, Chopping board, Tea towel, Whisk, Mug, Cheese grater, Apron
+In the bathroom: Toilet, Shower, Bath, Toothbrush, Soap, Towel, Mirror, Toilet roll, Shampoo, Razor, Rubber duck, Sponge, Toothpaste, Tap, Bubble bath, Scales, Comb, Plughole
+Furniture: Sofa, Bed, Table, Chair, Wardrobe, Bookcase, Desk, Stool, Bunk beds, Armchair, Lamp, Cupboard, Chest of drawers, Rocking chair, Bean bag, Coffee table, Deckchair, Mirror
+In the garden: Lawnmower, Flowers, Trampoline, Gnome, Shed, Barbecue, Pond, Wheelbarrow, Swing, Greenhouse, Hosepipe, Spade, Bird table, Washing line, Paddling pool, Hedge, Compost heap, Fence
+Housework: Hoovering, Ironing, Washing up, Dusting, Making the bed, Mopping, Mowing the lawn, Putting the bins out, Cleaning windows, Cooking, Cleaning the toilet, Food shopping, Hanging washing out, Tidying up, Changing the sheets, Feeding the pets, Folding clothes, Washing the car
+In the toolbox: Hammer, Screwdriver, Saw, Drill, Spanner, Nails, Tape measure, Glue, Paintbrush, Pliers, Ladder, Sandpaper, Torch, Spirit level, Screws, Axe, Stanley knife, Sticky tape
+Gadgets and machines: Mobile phone, Television, Laptop, Camera, Games console, Headphones, Washing machine, Hairdryer, Alarm clock, Doorbell, Printer, Remote control, Calculator, Smart speaker, Torch, Electric toothbrush, Sat nav, Hoover
+
+## People and work
+Jobs: Doctor, Teacher, Plumber, Farmer, Chef, Hairdresser, Pilot, Police officer, Firefighter, Dentist, Builder, Postman, Vet, Actor, Lorry driver, Nurse, Footballer, Window cleaner
+School subjects: Maths, English, French, History, Geography, PE, Art, Music, Science, Drama, Cookery, Computing, RE, Woodwork, Spanish, Sewing, Dance
+At school: Teacher, Homework, Playground, Uniform, Detention, Dinner lady, Assembly, Exams, Whiteboard, Pencil case, Bell, Bus, Packed lunch, Sports day, Headteacher, Lockers, Nativity play
+In the family: Mum, Dad, Grandma, Grandad, Baby, Brother, Sister, Cousin, Aunt, Uncle, Twins, Husband, Wife, Mother-in-law, Dog, Teenager, Stepmum, Best friend
+At the hospital: Doctor, Nurse, Ambulance, X-ray, Bandage, Wheelchair, Injection, Bed, Operation, Baby, Plaster cast, Grapes, Waiting room, Stethoscope, Crutches, Thermometer, Visitors, Pyjamas
+At a wedding: Bride, Groom, Cake, Bridesmaid, Speech, Vicar, Ring, Confetti, First dance, Best man, Flowers, Champagne, Photographer, Honeymoon, Veil, Buffet, Disco, Church
+In the office: Computer, Boss, Meeting, Coffee, Desk, Stapler, Printer, Biscuits, Emails, Swivel chair, Lunch break, Telephone, Tie, Calendar, Photocopier, Payday, Lift, Secretary
+Feelings: Happy, Sad, Angry, Scared, Jealous, Tired, Excited, Bored, Embarrassed, In love, Lonely, Proud, Nervous, Hungry, Surprised, Guilty, Homesick, Confused
+
+## Getting about
+Transport: Car, Bus, Train, Plane, Bicycle, Boat, Taxi, Motorbike, Helicopter, Tram, Horse, Hot air balloon, Skateboard, Submarine, Lorry, Rocket, Scooter, Canoe
+At the airport: Passport, Suitcase, Pilot, Security, Duty free, Delay, Window seat, Trolley, Boarding pass, Runway, Sunglasses, Taxi, Life jacket, Toilet queue, Headphones, Foreign money, Hand luggage, Coffee
+Parts of a car: Steering wheel, Engine, Boot, Seat belt, Horn, Wipers, Tyre, Headlights, Brakes, Radio, Mirror, Windscreen, Number plate, Petrol tank, Bonnet, Gear stick, Exhaust, Sunroof
+On the road: Traffic lights, Roundabout, Zebra crossing, Pothole, Speed camera, Motorway, Lollipop lady, Petrol station, Roadworks, Bus stop, Tunnel, Cyclist, Traffic jam, Car park, Speed bump, Lorry, Cones, Services
+What to pack: Swimsuit, Toothbrush, Passport, Sun cream, Socks, Sunglasses, Pyjamas, Phone charger, Book, Camera, Pants, Towel, Sandals, Umbrella, Medicine, Money, Hat, Teddy
+
+## Sport and play
+Sports: Football, Tennis, Rugby, Cricket, Golf, Swimming, Boxing, Darts, Snooker, Basketball, Running, Gymnastics, Skiing, Horse racing, Cycling, Ice skating, Bowling, Hockey, Table tennis, Surfing
+Hobbies: Fishing, Knitting, Gardening, Baking, Painting, Reading, Camping, Dancing, Photography, Singing, Jigsaws, Video games, Birdwatching, Yoga, Cycling, Playing guitar, Collecting stamps, Walking
+Board games and toys: Monopoly, Lego, Jigsaw, Teddy bear, Snakes and ladders, Chess, Yo-yo, Scrabble, Doll, Marbles, Train set, Cards, Kite, Play-Doh, Rubik's Cube, Dominoes, Twister, Bubbles
+Playground: Swing, Slide, Seesaw, Climbing frame, Roundabout, Monkey bars, Hopscotch, Skipping rope, Football, Hide and seek, Tag, Conkers, Sandpit, Bench, Marbles, Trampoline, Leapfrog, Bike
+At a football match: Referee, Goal, Red card, Scarf, Pie, Penalty, Half time, Goalkeeper, Manager, Whistle, Corner flag, Mascot, Crowd, Boots, Trophy, Offside, Substitute, Muddy pitch
+Parties: Cake, Balloons, Presents, Pass the parcel, Musical chairs, Candles, Party hat, Disco, Buffet, Karaoke, Bouncy castle, Fancy dress, Magician, Party bags, Sausage rolls, Jelly, Fireworks, Pin the tail
+At the gym: Treadmill, Weights, Sweat, Mirror, Shower, Towel, Personal trainer, Yoga mat, Exercise bike, Water bottle, Swimming pool, Lycra, Press-ups, Locker, Skipping rope, Trainers, Headphones, Rowing machine
+
+## Telly, films and stories
+Fairy tales and stories: Cinderella, Snow White, Goldilocks, Three Little Pigs, Red Riding Hood, Peter Pan, Pinocchio, Jack and the Beanstalk, Sleeping Beauty, Rapunzel, Aladdin, Robin Hood, Humpty Dumpty, Ugly Duckling, Gingerbread Man, Alice in Wonderland, Beauty and the Beast, Hansel and Gretel
+Family films: Shrek, Toy Story, Frozen, The Lion King, Finding Nemo, Home Alone, Mary Poppins, Harry Potter, Paddington, Jurassic Park, Star Wars, E.T., Titanic, The Jungle Book, Grease, King Kong, Jaws, The Wizard of Oz
+Children's characters: Mickey Mouse, Peppa Pig, Paddington, Winnie the Pooh, SpongeBob, Bugs Bunny, Thomas the Tank Engine, Postman Pat, Scooby-Doo, Bluey, Fireman Sam, Bob the Builder, Tom and Jerry, Garfield, Barbie, Mr Bean, Super Mario, The Gruffalo
+Superheroes and baddies: Superman, Batman, Spider-Man, Wonder Woman, The Hulk, Iron Man, The Joker, Darth Vader, Thor, Captain America, Dracula, Robin, Captain Hook, Voldemort, Catwoman, The Grinch, Cruella de Vil, Black Panther
+On the telly: Coronation Street, EastEnders, Strictly, Bake Off, Doctor Who, The Simpsons, Match of the Day, The Chase, Blue Peter, Friends, X Factor, Top Gear, Emmerdale, I'm a Celebrity, Gogglebox, The News, Countdown, Mastermind
+Kinds of film: Comedy, Horror, Romance, Cartoon, Western, Musical, War, Spy, Superhero, Christmas, Science fiction, Disaster, Crime, Sport, Fantasy, Pirate, Black and white, Zombie
+
+## Famous people
+Famous people: The King, David Beckham, Elvis Presley, Taylor Swift, Simon Cowell, Ant and Dec, William Shakespeare, Princess Diana, Donald Trump, Beyoncé, Mr Bean, Gordon Ramsay, Winston Churchill, Harry Styles, Einstein, David Attenborough, Cristiano Ronaldo, Marilyn Monroe
+Singers and bands: The Beatles, Elton John, Adele, Ed Sheeran, Michael Jackson, Madonna, Queen, ABBA, Taylor Swift, Robbie Williams, Spice Girls, Elvis Presley, Kylie Minogue, Tom Jones, Take That, Beyoncé, Harry Styles, Cher
+Actors: Tom Cruise, Arnold Schwarzenegger, Leonardo DiCaprio, Will Smith, Julia Roberts, Daniel Craig, Hugh Grant, Tom Hanks, Marilyn Monroe, Sylvester Stallone, Brad Pitt, Johnny Depp, Judi Dench, Jim Carrey, Rowan Atkinson, Charlie Chaplin, Emma Watson, The Rock
+
+## Bits and bobs
+Clothes: Jeans, T-shirt, Socks, Dress, Coat, Pyjamas, Scarf, Gloves, Tie, Skirt, Wellies, Swimsuit, Suit, Hat, Pants, Jumper, Bra, Trainers, Dressing gown
+Parts of the body: Nose, Knee, Elbow, Ear, Belly button, Toe, Thumb, Tongue, Bottom, Eyebrow, Teeth, Hair, Heart, Brain, Shoulder, Neck, Armpit, Chin
+Weather: Rain, Snow, Sunshine, Fog, Thunder, Lightning, Wind, Rainbow, Hail, Cloud, Tornado, Ice, Heatwave, Frost, Flood, Puddle, Drizzle, Sunset
+Colours: Red, Blue, Yellow, Green, Pink, Purple, Orange, Black, White, Brown, Grey, Gold, Silver, Turquoise, Cream, Navy, Beige, Maroon
+Musical instruments: Piano, Guitar, Drums, Violin, Trumpet, Recorder, Flute, Saxophone, Harp, Bagpipes, Triangle, Tambourine, Accordion, Harmonica, Ukulele, Organ, Banjo, Xylophone
+Shops and brands: Tesco, McDonald's, IKEA, Greggs, Nike, Amazon, Marks and Spencer, Lego, Boots, Coca-Cola, Aldi, Apple, KFC, Primark, Netflix, Argos, B&Q, Cadbury
+Big days of the year: Christmas, Easter, Halloween, Bonfire Night, Birthday, Mother's Day, Valentine's Day, New Year's Eve, Pancake Day, Father's Day, First day of school, Wedding, Bank holiday, April Fools' Day, Summer holidays, Boxing Day, Payday, Anniversary
+In space: Moon, Sun, Stars, Rocket, Astronaut, Mars, Alien, Earth, Black hole, Saturn, Comet, Telescope, UFO, Space station, Jupiter, Robot, Milky Way, Satellite
+Spooky things: Ghost, Witch, Vampire, Pumpkin, Skeleton, Spider, Haunted house, Werewolf, Zombie, Black cat, Bat, Graveyard, Full moon, Monster, Coffin, Broomstick, Mummy, Clown
+In a handbag: Purse, Keys, Lipstick, Tissues, Phone, Mints, Mirror, Hairbrush, Pen, Perfume, Hand cream, Umbrella, Glasses, Receipts, Plasters, Bus ticket, Paracetamol, Snack
+Royals and castles: King, Queen, Crown, Castle, Knight, Throne, Dragon, Princess, Sword, Palace, Moat, Drawbridge, Jester, Dungeon, Prince, Horse, Cannon, Banquet
+Noises: Snore, Bark, Sneeze, Burp, Scream, Laugh, Whistle, Siren, Doorbell, Thunder, Applause, Hiccup, Alarm, Moo, Fart, Baby crying, Fireworks, Snap
