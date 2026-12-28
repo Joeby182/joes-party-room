@@ -20,8 +20,7 @@ body.fti #leaveBtn{background:rgba(12,22,18,.8);border-color:rgba(236,203,134,.4
 .fi .list{display:grid;gap:12px}
 .fi .shut{flex:1;min-height:250px;max-height:430px;display:grid;place-items:center;align-content:center;gap:12px;background:radial-gradient(circle at 50% 35%,#2d5443,#0e1d17);color:#fbf2de;border:0;border-radius:26px;box-shadow:0 16px 36px rgba(0,0,0,.5),inset 0 0 0 7px #0e1d17,inset 0 0 0 9px #d9a94c;font:800 31px/1.12 Fraunces,Georgia,serif;padding:24px}
 .fi .shut small{font:700 18px/1.3 Figtree,system-ui,sans-serif;color:#c3c9b6}
-.fi .card .w{font:800 clamp(34px,11vw,48px)/1.05 Fraunces,Georgia,serif;overflow-wrap:anywhere;color:#f0c469}
-.fi .card.imp .w{color:#ff8a6e}
+.fi .card .w{font:800 27px/1.1 Fraunces,Georgia,serif;color:#f0c469}.fi .dice{display:flex;justify-content:center;gap:6px;--d:min(36vw,132px)}.fi .shut .dice{--d:112px}
 .fi .ord{font:800 72px/1 Fraunces,Georgia,serif}
 .fi .votes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fi .votes button{display:flex;align-items:center;gap:8px;min-height:68px;padding:4px 10px 4px 6px;font-size:19px;line-height:1.05;text-align:left;border-left:12px solid var(--c);overflow-wrap:anywhere}
@@ -41,23 +40,24 @@ body.fti #leaveBtn{background:rgba(12,22,18,.8);border-color:rgba(236,203,134,.4
 .fi .set{display:grid;gap:5px}.fi .set b{font-size:16px}.fi .set div{display:flex;gap:7px}.fi .set button{flex:1;min-height:46px;padding:2px 4px;font-size:16px;line-height:1.05}
 .fi .who button{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin-top:10px;font-size:21px}.fi .who .dotc{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid #2b2a3a}
 @media (max-height:700px){.fi .h.ask{font-size:27px}.fi .votes.many button{min-height:58px}.fi .words{gap:6px}.fi .words button{min-height:41px;font-size:16px}.fi button.big{min-height:62px}}
-@media (max-height:640px){.fi{gap:10px}.fi .shp{height:104px}.fi .sm .shp{height:70px}.fi .lob .shp{display:none}.fi .h{font-size:28px}.fi .t{font-size:18px}.fi .box{padding:13px 12px;gap:7px}.fi .cap{padding:9px;gap:7px}.fi .cap button{min-height:48px;font-size:18px;padding:6px 8px}.fi .set button{min-height:40px;font-size:15px}.fi .ord{font-size:54px}
+@media (max-height:640px){.fi{gap:10px}.fi .shp{height:104px}.fi .sm .shp{height:70px}.fi .dice,.fi .shut .dice{--d:96px}.fi .lob .shp{display:none}.fi .h{font-size:28px}.fi .t{font-size:18px}.fi .box{padding:13px 12px;gap:7px}.fi .cap{padding:9px;gap:7px}.fi .cap button{min-height:48px;font-size:18px;padding:6px 8px}.fi .set button{min-height:40px;font-size:15px}.fi .ord{font-size:54px}
 .fi .votes{gap:7px}.fi .votes button{min-height:54px;font-size:17px}.fi .votes .shp{height:42px}.fi .votes.few button{min-height:62px;font-size:21px}.fi .words{gap:5px}.fi .words button{min-height:39px;font-size:15px}.fi button.big{min-height:58px;font-size:23px}.fi .shut{min-height:210px;font-size:27px}}
 @media (max-width:480px){.fi .votes.many .shp{display:none}.fi .votes.many button{padding-left:12px}}
 @media (max-width:480px) and (max-height:640px){.fi .h.ask{font-size:23px!important}.fi .votes.many{gap:6px}.fi .votes.many button{min-height:50px}.fi .guess{gap:6px}.fi .guess .words{gap:4px}.fi .guess .words button{min-height:35px;font-size:14px;line-height:1;padding:0 4px}.fi .guess button.big{min-height:46px}}
 @media (min-width:640px) and (max-height:640px) and (orientation:landscape){.fi .votes{grid-template-columns:repeat(3,1fr)}.fi .words{grid-template-columns:repeat(4,1fr)}.fi .list{grid-template-columns:repeat(3,1fr)}.fi .votes.few{grid-template-columns:repeat(2,1fr)}}
 `;
+  const ROLL = 1900; // how long the dice tumble
   const KEY = "fti.me", TALKS = [[0, "No limit"], [120, "2 mins"], [180, "3 mins"], [300, "5 mins"]];
   let ctx = null, key = "", timer = null, styled = false, bound = false, endArmed = false;
   // word: which word this phone's memory belongs to. Everything it remembers is thrown away when a new word or a new game starts.
-  let word = "", card = null, opening = "", open = false, peek = 0, sent = {}, myVote = null, voteRound = "", pick = null, lastKey = 0;
+  let word = "", card = null, opening = "", open = false, rolled = 0, peek = 0, sent = {}, myVote = null, voteRound = "", pick = null, lastKey = 0;
   const pts = n => `${n} point${n === 1 ? "" : "s"}`, ord = n => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
   const initial = s => { const m = String(s).match(/[\p{L}\p{N}]/u); return m ? m[0].toUpperCase() : "?"; };
   const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
   function style() {
     if (styled) return; styled = true;
-    const s = document.createElement("style"); s.textContent = css; document.head.appendChild(s);
+    const s = document.createElement("style"); s.textContent = css + FlockArt.DICECSS; document.head.appendChild(s);
     const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,700..900,100&family=Figtree:wght@700;800;900&display=swap"; document.head.appendChild(l);
   }
   function tick() {
@@ -90,14 +90,14 @@ body.fti #leaveBtn{background:rgba(12,22,18,.8);border-color:rgba(236,203,134,.4
   function render(c) {
     style(); ctx = c;
     const { S, me, esc } = c, g = c.$("game"), now = S.gid + "|" + S.wn;
-    if (now !== word) { word = now; card = null; opening = ""; open = false; peek = 0; sent = {}; myVote = null; voteRound = ""; pick = null; }
+    if (now !== word) { word = now; card = null; opening = ""; open = false; rolled = 0; peek = 0; sent = {}; myVote = null; voteRound = ""; pick = null; }
     if (S.phase === "vote" && voteRound !== round(S)) { voteRound = round(S); myVote = null; delete sent.vote; }
     if (!S.paused) endArmed = false;
     if (!["deal", "talk"].includes(S.phase)) peek = 0;
     document.body.className = "fti";
     if (!bound) { bound = true; g.addEventListener("click", click); }
     const p = S.players.find(x => x.id === me.id);
-    openCard(S, me);
+    openCard(S, me); if (S.phase !== "lobby") FlockArt.warmDice();
     const h = p ? screen(S, me, esc, p) : stranger(S, esc);
     // Only redraw when something changed, so a tap never lands on a button that moved.
     if (h !== key || !g.querySelector(".fi")) { key = h; g.innerHTML = `<div class="fi">${h}</div>`; }
@@ -139,18 +139,19 @@ body.fti #leaveBtn{background:rgba(12,22,18,.8);border-color:rgba(236,203,134,.4
       return `${clk}<div class="box"><p class="h">Pick a topic</p><p class="t">You'll go first this time.</p></div><div class="list">${S.offer.map((t, i) => `<button type="button" class="go big" data-topic="${i}">${esc(t)}</button>`).join("")}</div><div class="sp"></div>${pause}`;
     }
     if (!S.ks.includes(p.k)) return mid(sheep(), `<p class="h">You're in from the next word</p>`, `<p class="t">Watch this one, and see if you can spot the imposter.</p>`) + (["deal", "vote", "guess"].includes(ph) ? pause : ph === "talk" ? "" : move);
-    const cardHTML = () => card.imp ? `<div class="box card imp"><p class="t">${esc(S.topic)}</p><p class="w">You're the imposter!</p><p class="t">The word is one of the 16 on the TV. Listen, blend in, and don't get caught.</p></div>`
-      : `<div class="box card"><p class="t">${esc(S.topic)}. The word is</p><p class="w">${esc(card.w)}</p><p class="t">Say one word that proves you know it, but don't give it away.</p></div>`;
+    // The imposter's card is laid out exactly like everybody else's, so a glance across the room gives nothing away.
+    const cardHTML = () => { const [a, b] = card.imp ? "??" : card.w; return `<div class="box card"><p class="t">${esc(S.topic)}</p><div class="dice">${FlockArt.face(a, "letters")}${FlockArt.face(b, "numbers")}</div><p class="w">${card.imp ? "You're the imposter" : `The word is in ${esc(card.w)}`}</p><p class="t">${card.imp ? "It's one of the 16 words on the TV. Listen in, blend in, and don't get caught." : "Find that square on the TV. Say a word that fits it, but don't give it away."}</p></div>`; };
     if (ph === "deal") {
-      if (!card) return mid(`<p class="h">Dealing your card…</p>`, `<p class="t">Hang on a moment.</p>`) + pause;
-      if (S.seen.includes(p.k) || sent.seen) return (peek ? `<div class="sp"></div>${cardHTML()}` : mid(sheep("happy"), `<p class="h">Ready</p>`, `<p class="t">Waiting for everyone to look.</p>`)) + `<button type="button" data-peek="1">${peek ? "Hide my card" : "See my card again"}</button><div class="sp"></div>` + pause;
-      if (!open) return `<button type="button" class="shut" data-open="1">Tap to see your secret card<small>Hold your phone close so nobody else can see</small></button><div class="sp"></div>${pause}`;
+      if (!card) return mid(`<p class="h">Getting the dice…</p>`, `<p class="t">Hang on a moment.</p>`) + pause;
+      if (S.seen.includes(p.k) || sent.seen) return (peek ? `<div class="sp"></div>${cardHTML()}` : mid(sheep("happy"), `<p class="h">Ready</p>`, `<p class="t">Waiting for everyone to roll.</p>`)) + `<button type="button" data-peek="1">${peek ? "Hide my dice" : "See my dice again"}</button><div class="sp"></div>` + pause;
+      if (!open) return `<button type="button" class="shut" data-open="1"><span class="dice">${FlockArt.face("?", "letters")}${FlockArt.face("?", "numbers")}</span>Tap to roll the dice<small>Hold your phone close so nobody else can see</small></button><div class="sp"></div>${pause}`;
+      if (!rolled) return `<div class="sp"></div><div class="box card"><p class="t">${esc(S.topic)}</p><div class="dice">${FlockArt.roll("letters")}${FlockArt.roll("numbers")}</div><p class="w">Rolling…</p><p class="t">Keep it to yourself.<br>&nbsp;</p></div><div class="sp"></div>`;
       return `<div class="sp"></div>${cardHTML()}<button type="button" class="go big" data-seen="1">Got it</button><div class="sp"></div>`;
     }
     if (ph === "talk") {
       const i = S.ks.indexOf(p.k), clock = S.total ? clk : "";
       return clock + (peek && card ? `<div class="sp"></div>${cardHTML()}` : `<div class="sp"></div><div class="box"><p class="t">You go</p><p class="ord">${i ? ord(i + 1) : "First"}</p><p class="t">${i ? `after ${name(S.ks[i - 1])}` : `then ${name(S.ks[1])}`}</p><p class="t">Say one word out loud. When everyone has, talk it over.</p></div>`) +
-        (card ? `<button type="button" data-peek="1">${peek ? "Hide my card" : "See my card again"}</button>` : "") + `<div class="sp"></div>` + cap(btn("next", "Start the vote", "go", at) + btn("pause", "Pause"));
+        (card ? `<button type="button" data-peek="1">${peek ? "Hide my dice" : "See my dice again"}</button>` : "") + `<div class="sp"></div>` + cap(btn("next", "Start the vote", "go", at) + btn("pause", "Pause"));
     }
     if (ph === "vote") {
       const l = S.cands.filter(k => k !== p.k), mine = myVote && l.includes(myVote) ? myVote : null;
@@ -178,7 +179,7 @@ body.fti #leaveBtn{background:rgba(12,22,18,.8);border-color:rgba(236,203,134,.4
     const { S, me, send } = ctx, b = e.target.closest("button"); if (!b || b.disabled) return;
     const d = b.dataset, base = { g: S.gid, n: S.wn }, draw = () => render(ctx);
     if (d.topic) { buzz(30); send({ t: "topic", ...base, i: +d.topic }); b.closest(".list").querySelectorAll("button").forEach(x => { x.disabled = true; }); setTimeout(() => { document.querySelectorAll(".fi .list button").forEach(x => { x.disabled = false; }); }, 2500); }
-    else if (d.open) { open = true; draw(); }
+    else if (d.open) { open = true; rolled = 0; buzz(30); draw(); setTimeout(() => { if (open && !rolled) { rolled = 1; buzz([40, 60, 90]); if (ctx) render(ctx); } }, ROLL); }
     else if (d.seen) { buzz(30); sent.seen = Date.now(); send({ t: "seen", ...base }); draw(); }
     else if (d.peek) { peek = peek ? 0 : Date.now() + 6000; draw(); } // it hides itself again
     else if (d.v) { buzz(40); myVote = +d.v; sent.vote = Date.now(); send({ t: "vote", ...base, r: S.revote, v: myVote }); draw(); }

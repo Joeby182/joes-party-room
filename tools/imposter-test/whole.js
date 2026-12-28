@@ -36,9 +36,9 @@ const [W, H] = (process.env.V || "1280x720").split("x").map(Number), wait = ms =
     } else if (s.phase === "deal" && fresh) {
       imps.push(s.imp); await tv.evaluate(() => { __out.length = 0; });
       await Promise.all(ph.map(p => p.waitForSelector("[data-open]", { timeout: 9000 }))); await pic(tv, "tv-deal"); await pic(ph[0], "ph-shut");
-      for (const p of ph) await p.click("[data-open]"); const c = await Promise.all(ph.map(p => p.evaluate(() => FindImposter.card)));
-      ok("the right card on every phone", s.players.every((p, i) => p.k === s.imp ? c[i].imp : c[i].w === s.word), [s.word, c]);
-      const im = s.players.findIndex(p => p.k === s.imp); await pic(ph[im], "ph-imposter"); await pic(ph[(im + 1) % N], "ph-word"); await fits("card"); for (const p of ph) await p.click("[data-seen]");
+      for (const p of ph) await p.click("[data-open]"); await pic(ph[1], "ph-rolling"); const c = await Promise.all(ph.map(p => p.evaluate(() => FindImposter.card)));
+      ok("the right card on every phone", s.players.every((p, i) => p.k === s.imp ? c[i].imp : c[i].w === R.square(s.words, s.word)), [s.word, c]);
+      const im = s.players.findIndex(p => p.k === s.imp); await Promise.all(ph.map(p => p.waitForSelector("[data-seen]", { timeout: 9000 }))); await pic(ph[(im + 1) % N], "ph-word"); await fits("card"); await pic(ph[im], "ph-imposter"); for (const p of ph) await p.click("[data-seen]");
     } else if (s.phase === "talk" && fresh) {
       await wait(500); await pic(tv, "tv-talk"); await pic(ph[0], "ph-talk-captain"); await pic(ph[1], "ph-talk");
       const out = await tv.evaluate(() => __out.slice()); ok("the TV sent something to look at", out.length > 0);

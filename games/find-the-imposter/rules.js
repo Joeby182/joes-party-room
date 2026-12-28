@@ -24,6 +24,8 @@
     ks.forEach(k => { pts[k] = k === imp ? (caught ? 0 : 2) + (guess === word ? 1 : 0) : (caught ? 1 : 0) + (cast[k] === imp ? 1 : 0); });
     return { pts, spotted: ks.filter(k => k !== imp && cast[k] === imp) };
   }
-  const api = { MINP, MAXP, starter, order, count, points };
+  // Which square of the 4 by 4 a word is in: A to D across, 1 to 4 down. The two dice show it.
+  const square = (words, word) => { const i = words.indexOf(word); return "ABCD"[i % 4] + (1 + (i >> 2)); };
+  const api = { MINP, MAXP, starter, order, count, points, square };
   if (typeof module !== "undefined") module.exports = api; else root.ImposterRules = api;
 })(typeof window === "undefined" ? {} : window);

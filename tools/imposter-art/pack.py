@@ -1,8 +1,9 @@
 """Cuts the paintings for Find the Imposter out of their green background and dyes the scarf in each player's colour.
-   python3 pack.py <folder of paintings> <folder to write to>      The paintings: sheep, shifty, happy, sad, wolf, caught, day, night, bale, logo (.jpg)"""
+   python3 pack.py <folder of paintings> <folder to write to>
+   python3 pack.py - <folder to write to> <folder of dice frames>      The paintings: sheep, shifty, happy, sad, wolf, caught, day, night, bale, logo (.jpg)"""
 import sys, os
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 from concurrent.futures import ProcessPoolExecutor
 SRC, OUT = sys.argv[1], sys.argv[2]
 # The same twelve, in the same order, as COLOURS in art.js.
@@ -22,12 +23,21 @@ def dye(a, col, rows, laughing=False):
     m = np.clip(((r - o) / np.maximum(r, 1) - .42) / .22, 0, 1)[..., None]; v = (r / 178)[..., None]
     if laughing: m[:905 - rows[0], 920:1130] = 0  # leaves the tongue alone
     new = np.where(v < 1, c * v, c + (255 - c) * (v - 1) * .8); out = a.copy(); out[rows[0]:rows[1], :, :3] = np.clip(p * (1 - m) + new * m, 0, 255); return out
+def dice(folder):
+    """dice.py's frames, side by side: the tumble (24 frames) and the faces (A B C D ? or 1 2 3 4 ?)."""
+    for k, faces in (("letters", "ABCDq"), ("numbers", "1234q")):
+        for n, names, size in ((f"dice-{k}", [f"roll{i:02}" for i in range(24)], 200), (f"face-{k}", list(faces), 260)):
+            out = Image.new("RGBA", (size * len(names), size))
+            for i, f in enumerate(names):
+                m = Image.open(f"{folder}/{k}-{f}.png"); c = m.width * .16; m = m.resize((size, size), Image.LANCZOS, box=(c, c, m.width - c, m.width - c)); a = m.getchannel("A"); m = ImageEnhance.Brightness(m.convert("RGB")).enhance(1.17); m.putalpha(a); out.paste(m, (i * size, 0))
+            out.save(f"{OUT}/{n}.webp", quality=84, method=6)
 def job(j):
     n, i = j; kind = "wolf" if n in ("wolf", "caught") else "sheep"; x0, y0, x1, y1 = BOX[kind]
     a = key(Image.open(f"{SRC}/{n}.jpg")); im = Image.fromarray(dye(a, COLOURS[i], SCARF[kind], n == "happy")).crop((x0, y0, x1, y1)).resize((round((x1 - x0) * SCALE), round((y1 - y0) * SCALE)), Image.LANCZOS)
     w, h = im.size; s = Image.new("L", im.size, 0); ImageDraw.Draw(s).ellipse((w * .2, h * .945, w * .8, h * .992), fill=130); s = s.filter(ImageFilter.GaussianBlur(h * .012))
     out = Image.merge("RGBA", [Image.new("L", im.size, v) for v in (10, 18, 10)] + [s]); out.alpha_composite(im); out.save(f"{OUT}/{n}-{i}.webp", quality=84, method=6)
 if __name__ == "__main__":
+    if len(sys.argv) > 3: dice(sys.argv[3]); sys.exit()
     have = [n for n in ("sheep", "shifty", "happy", "sad", "wolf", "caught") if os.path.exists(f"{SRC}/{n}.jpg")]
     with ProcessPoolExecutor(4) as e: list(e.map(job, [(n, i) for n in have for i in range(12)]))
     for n in ("day", "night"): Image.open(f"{SRC}/{n}.jpg").convert("RGB").resize((1920, 1080), Image.LANCZOS).save(f"{OUT}/{n}.webp", quality=82, method=6)

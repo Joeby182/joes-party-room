@@ -2,7 +2,8 @@
    Every step is a phase with a clock (see PHASES). When the clock runs out, advance() moves on, so pausing and picking up
    after a refresh work the same way everywhere. Talking has no clock unless the players ask for one: total 0 means wait.
 
-   Who the imposter is, and the word, never leave this page in the open. Each phone gets its own card locked with that phone's
+   Who the imposter is, and which square the word is in, never leave this page in the open. The dice roll on the phones, not here,
+   because they point straight at the word. Each phone gets its own result locked with that phone's
    key (live/secret.js), the same size for everyone, and nothing on the TV or on another phone gives it away. */
 {
 const $ = id => document.getElementById(id);
@@ -70,10 +71,10 @@ function save() { S.at = Date.now(); store(SAVE, S); }
 const cards = {}; let pubN = 0; // player id -> { for, text }
 async function lockCards() {
   if (!tvPub || !S.word || !inWord()) return {};
-  const out = {}, gid = S.gid, wn = S.wn, word = S.word, imp = S.imp;
+  const out = {}, gid = S.gid, wn = S.wn, code = R.square(S.words, S.word), imp = S.imp;
   for (const p of S.players.filter(p => p.pub && S.ks.includes(p.k))) {
     const plain = [p.pub.x, gid, wn, p.k === imp].join("|");
-    try { if (!cards[p.id] || cards[p.id].plain !== plain) cards[p.id] = { plain, text: await PRSecret.lock(KEY, p.pub, { g: gid, n: wn, w: p.k === imp ? "" : word }, 128) }; out[p.id] = cards[p.id].text; } catch (_) {}
+    try { if (!cards[p.id] || cards[p.id].plain !== plain) cards[p.id] = { plain, text: await PRSecret.lock(KEY, p.pub, { g: gid, n: wn, w: p.k === imp ? "" : code }, 128) }; out[p.id] = cards[p.id].text; } catch (_) {}
   }
   return out;
 }
@@ -372,7 +373,8 @@ function drawClock() {
 const size = w => { const long = Math.max(...w.split(/[\s-]/).map(x => x.length)); return w.length > 19 || long > 12 ? "s" : w.length > 15 || long > 10 ? "m" : ""; };
 function boardHTML(sub, clock) {
   const done = S.phase === "answer", hit = S.guess === S.word;
-  return `<div class="panel board"><div class="btop"><h2>${esc(S.topic)}</h2><p>${sub}</p>${clock ? clockHTML() : ""}</div><div class="words${done ? " done" : ""}">${S.words.map(w => `<div class="${size(w)}${done && w === S.word ? hit ? " was yes" : " was" : ""}${done && !hit && w === S.guess ? " bad" : ""}">${esc(w)}</div>`).join("")}</div></div>`;
+  const ax = t => `<b class="ax">${t}</b>`;
+  return `<div class="panel board"><div class="btop"><h2>${esc(S.topic)}</h2><p>${sub}</p>${clock ? clockHTML() : ""}</div><div class="words${done ? " done" : ""}">${ax("")}${[..."ABCD"].map(ax).join("")}${S.words.map((w, i) => `${i % 4 ? "" : ax(1 + i / 4)}<div class="${size(w)}${done && w === S.word ? hit ? " was yes" : " was" : ""}${done && !hit && w === S.guess ? " bad" : ""}">${esc(w)}</div>`).join("")}</div></div>`;
 }
 const chip = (k, i) => { const p = byK(k); return p ? `<span style="--c:${p.col};--i:${i}">${esc(p.name)}</span>` : ""; };
 function tallyHTML() {
@@ -409,12 +411,12 @@ function drawGame() {
   if (key !== drawn) {
     drawn = key; let h = "";
     if (ph === "intro") h = `<div class="steps">
-      <div class="panel step"><div class="pic"><div class="mini">${"<i></i>".repeat(9)}</div></div><h3>The word</h3><p>Everyone gets the same secret word on their phone, except the imposter.</p></div>
+      <div class="panel step"><div class="pic"><div class="dice2">${A.face("C")}${A.face("2")}</div></div><h3>The dice</h3><p>Roll on your phone to find the secret square on the TV. The imposter only gets question marks.</p></div>
       <div class="panel step"><div class="pic"><div class="say">Garlic!</div></div><h3>Say one word</h3><p>Prove you know it, but don't make it easy. The imposter is listening.</p></div>
       <div class="panel step"><div class="pic">${A.wolf("#e5412d", "?")}</div><h3>Vote</h3><p>Talk it over, then vote on your phone. An imposter who isn't voted out gets 2 points.</p></div>
       <div class="panel step"><div class="pic">${A.sheep("#2f7fd6", "?", "happy")}</div><h3>Points</h3><p>Voted out? 1 point to everyone else. Vote for the imposter, get 1 more. The imposter gets 1 for guessing the word.</p></div></div>`;
     else if (ph === "pick") h = `<div class="pick"><div class="lead sign">${esc(st.name)} is picking the topic<small>They'll go first this time</small></div><div class="three">${S.offer.map(t => `<div class="panel">${esc(t)}</div>`).join("")}</div></div>`;
-    else if (ph === "deal") h = boardHTML(`The secret word is one of these. <b>Look at your phone.</b>`);
+    else if (ph === "deal") h = boardHTML(`<b>Roll the dice on your phone</b> to find the secret square.`);
     else if (ph === "talk") h = boardHTML(`<b>${esc(nameK(S.ks[0]))} goes first.</b> Say one word each, in order, then talk it over.`, S.total);
     else if (ph === "vote") h = `<div class="ballot"><div class="sign"><div class="lead">${S.revote ? "It's a tie! Vote again" : "Who's the imposter?"}<small>${S.revote ? `Is it ${andList(S.cands.map(k => esc(nameK(k)))).replace(/ and ([^ ].*)$/, " or $1")}?` : "Vote on your phone"}</small></div>${clockHTML()}</div><div class="sign in" id="inN"></div></div>`;
     else if (ph === "tally") h = tallyHTML();
@@ -441,7 +443,7 @@ function drawFlock() {
     if (S.ks.length && !playing) t = "Next word";
     else if (!p.on) t = "Phone off";
     else if (ph === "pick") { if (p.k === S.starter) { t = "Picking"; ok = "ok"; } }
-    else if (ph === "deal") { const s = S.seen.includes(p.k); t = s ? "✓ Ready" : "Looking"; ok = s ? "ok" : ""; }
+    else if (ph === "deal") { const s = S.seen.includes(p.k); t = s ? "✓ Ready" : "Rolling"; ok = s ? "ok" : ""; }
     else if (ph === "talk") t = i === 0 ? "Goes first" : "";
     else if (ph === "vote") { const s = S.votes[p.k]; t = s ? "✓ Voted" : voters().includes(p.k) ? "Voting" : "No vote"; ok = s ? "ok" : ""; }
     else if (ph === "scores" && p.got) { t = "+" + p.got; ok = "ok"; mood = "happy"; }
@@ -518,7 +520,7 @@ let wake = null;
 async function keepAwake() { try { if (navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } } catch (_) {} }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S && S.screen === "game") keepAwake(); });
 
-document.head.appendChild(Object.assign(document.createElement("style"), { textContent: A.LOGOCSS }));
+document.head.appendChild(Object.assign(document.createElement("style"), { textContent: A.LOGOCSS + A.DICECSS }));
 $("set").innerHTML = A.field(); $("dusk").innerHTML = A.night(); $("bigLogo").innerHTML = $("smallLogo").innerHTML = A.logo();
 $("billA").innerHTML = A.sheep("#2f7fd6", "", "shifty"); $("billB").innerHTML = A.wolf("#e5412d", "");
 S = fresh();
