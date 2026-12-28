@@ -564,3 +564,6 @@ The host of More or Less: a quick, sassy Northern woman with a twinkle in her ey
 | `xt-crack` | 2 | big rock cracking and splitting, sharp crumbly crack, loud close-up recording, cartoon video game sound effect, no music |
 | `xt-quake` | 1 | cartoon moonquake, deep wobbling rumble with small rocks rattling, loud close-up recording, cartoon video game sound effect, no music |
 | `xt-bonk` | 3 | two toy flying saucers bumping, bouncy hollow metal bonk, loud close-up recording, cartoon video game sound effect, no music |
+| `fi-baa` | 3 | one single friendly sheep bleating baa once, close up, comedic, isolated sound effect, no music |
+| `fi-howl` | 1 | cartoon wolf howling once, cheeky and theatrical, isolated sound effect, no music |
+| `fi-theme` | 1 | short jaunty countryside comedy tune with plucked banjo, tuba and fiddle, sneaky and playful, clear ending, instrumental |

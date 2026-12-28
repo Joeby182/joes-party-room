@@ -11,7 +11,7 @@ effects, lines, library = load("effects.json"), load("lines.json"), load("lines-
 PACKS = {
     "derby": "right wrong aww tick race-bell starter cheer hooves bray bugle klaxon win-jingle cheer-big tap",
     "sayowt": "join round-bell pop boing slide-whistle party-horn cheer-big trombone tick wrong tap whoosh fanfare drumroll",
-    "imposter": "join tick tap whoosh wrong sting drumroll fanfare trombone",
+    "imposter": "join tick tap whoosh sting gasp aww drumroll-short right-soft cheer applause trombone cheer-big fi-baa fi-howl fi-theme",
     "chase": "card-slide card-shuffle chip tick chime chips-lose low-hit out-hit win-casino cheer-big",
     "higher": "card-place card-shuffle chip tick drumroll-short chime right-soft chips-lose low-hit out-hit win-casino cheer-big",
     "quizmaster": "join tap tick right wrong aww gasp ooh cash coins heartbeat drumroll-short whoosh low-hit out-hit level-up fanfare cheer-big applause",

@@ -11,7 +11,7 @@ window.PRBots = (function () {
   const NAMES = ['Barry Bot', 'Sheila Bot', 'Trevor Bot', 'Maureen Bot', 'Kev Bot', 'Doris Bot', 'Nigel Bot'];
   const COUNTS = [1, 2, 3, 5, 7];
   // What each game keeps about questions it has already asked.
-  const USED = ['quiznight-used-v1', 'minds.used', 'sayowt.used', 'ci.used', 'light.used', 'moreless.used'];
+  const USED = ['quiznight-used-v1', 'minds.used', 'sayowt.used', 'fti.used', 'light.used', 'moreless.used'];
 
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const chance = p => Math.random() < p;
@@ -74,15 +74,15 @@ window.PRBots = (function () {
         if (S.phase === 'vote' && S.readDone && !S.votes[b.id] && picks.length) act('v' + r, 2, 9, () => ({ t: 'vote', r, k: pick(picks).k }));
       }
     },
-    celebimp: {
+    imposter: {
       play(S, b, p, act) {
-        const r = S.round;
-        if (!S.inRound.includes(b.id)) return;
-        if (S.phase === 'reveal' && !S.acked.includes(b.id)) act('a' + r, 1.5, 5, () => ({ t: 'ack', r }));
-        if (S.phase === 'clue' && S.slots[S.turn] === b.id) act('c' + r + '.' + S.turn, 3, 6, () => ({ t: 'clue', r, i: S.turn, text: clue(S) }));
-        const picks = S.cands.filter(id => id !== b.id);
-        if (S.phase === 'vote' && !S.votes[b.id] && picks.length) act('v' + r + S.revote, 2, 8, () => ({ t: 'vote', r, v: picks.includes(S.imp) && chance(.4) ? S.imp : pick(picks) }));
-        if (S.phase === 'guess' && S.imp === b.id && !S.guess) act('g' + r, 5, 9, () => ({ t: 'guess', r, text: chance(.35) ? S.celeb.n : pick(['No idea', 'Elvis Presley', 'Father Christmas']) }));
+        const n = S.wn, base = { g: S.gid, n }, k = p.k;
+        if (S.phase === 'pick' && S.starter === k) act('p' + n, 2, 5, () => ({ t: 'topic', ...base, i: other(S.offer.length, -1) }));
+        if (!S.ks.includes(k)) return;
+        if (S.phase === 'deal' && !S.seen.includes(k)) act('s' + n, 1.5, 5, () => ({ t: 'seen', ...base }));
+        const picks = S.cands.filter(c => c !== k);
+        if (S.phase === 'vote' && !S.votes[k] && picks.length) act('v' + n + S.revote, 2, 8, () => ({ t: 'vote', ...base, r: S.revote, v: picks.includes(S.imp) && chance(.35) ? S.imp : pick(picks) }));
+        if (S.phase === 'guess' && S.imp === k) act('g' + n, 5, 9, () => ({ t: 'guess', ...base, w: chance(.35) ? S.word : pick(S.words) }));
       }
     },
     chaseace: {
@@ -135,8 +135,6 @@ window.PRBots = (function () {
     if (bag.length < n) bag = FUNNY.slice().sort(() => Math.random() - .5);
     return bag.splice(0, n);
   }
-  const CLUES = ['Very famous', 'My mum likes them', 'Always smiling', 'Great hair', 'Seen them on telly', 'Rich', 'A bit loud', 'One of the best', 'Everyone knows them', 'Works hard', 'Good at their job', 'Never met them'];
-  const clue = S => pick(CLUES.filter(c => !S.slotClue.includes(c)));
 
   /* ---------- running them ---------- */
   setInterval(() => {
