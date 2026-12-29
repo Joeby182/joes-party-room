@@ -19,7 +19,7 @@ const SAMSUNG = "Mozilla/5.0 (SMART-TV; LINUX; Tizen 7.0) AppleWebKit/537.36 (KH
         await p.click("#fsBtn"); await p.waitForTimeout(400); ok(`${g} ${w}: cursor goes full screen`, await full(p)); await p.mouse.move(300, 300); await p.waitForTimeout(400); ok(`${g} ${w}: out of the way in full screen`, !(await up(p))); }
       await p.context().close();
     }
-    if (!/quiz/.test(g)) { // the quiz slides use the arrows to change slide
+    {
       const p = await open(g, { userAgent: SAMSUNG }); await p.keyboard.press("ArrowDown"); let got = false;
       for (const k of ["Down", "Down", "Down", "Down", "Left", "Left", "Left", "Left", "Left", "Left", "Down", "Down", "Left", "Down"]) { if (got = await p.evaluate(() => document.activeElement?.id === "fsBtn")) break; await p.keyboard.press("Arrow" + k); await p.waitForTimeout(40); }
       if (!got) got = await p.evaluate(() => { const seen = new Set([document.activeElement]), q = [document.activeElement]; while (q.length) { const f = q.pop(); for (const d of ["left", "right", "up", "down"]) { f.focus(); TVNav.move(d); const a = document.activeElement; if (!seen.has(a)) { seen.add(a); q.push(a); } } } fsBtn.focus(); return seen.has(fsBtn); });

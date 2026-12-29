@@ -7,7 +7,7 @@
    The room code is the same in every game on this TV, so a phone scanned once carries on into the next game.
 
    HostPhone.start({
-     name: 'Christmas Heist',            // shown at the top of the phone
+     name: 'Higher or Lower',            // shown at the top of the phone
      look: { bg, card, ink, go, goInk }, // the game's own colours
      say: 'Scan to change the slides…',  // optional, the words beside the QR code
      kind(el, key) {},                   // optional, what a button is: 'go' (the main one), 'btn', 'no' (undoes or ends something), 'small' (tucked at
@@ -47,7 +47,7 @@ html.hpon [data-hpshow]{display:none!important}
 #hpOv button{-webkit-appearance:none;appearance:none;min-height:58px;padding:0 28px;border:0;border-radius:16px;background:#1b1b1f;color:#fff;font:700 clamp(18px,3vmin,26px)/1 system-ui,sans-serif;cursor:pointer}`;
 
   /* ---------- what the TV is showing ---------- */
-  // Same rules as tvnav.js (which the quiz slides don't load): only what can be seen, and only the top layer if something covers the page.
+  // Same rules as tvnav.js: only what can be seen, and only the top layer if something covers the page.
   const visible = (el, fading) => {
     if (el.closest('[hidden],.hide')) return false;
     const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;

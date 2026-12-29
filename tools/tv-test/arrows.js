@@ -1,7 +1,7 @@
 // node arrows.js [picture folder] (ONLY=imposter runs just the checks for one game) : every TV page with the arrow keys and OK, and proof that nothing changes until an arrow is pressed.
 // Needs the site on http://localhost:8123 (SITE=...) and an MQTT broker on ws://localhost:9001 (BROKER=...).
 const { chromium } = require("playwright"), SITE = process.env.SITE || "http://localhost:8123", BR = "broker=" + encodeURIComponent(process.env.BROKER || "ws://localhost:9001"), OUT = process.argv[2];
-const PAGES = ["", "tv/", ...["more-or-less", "hold-your-nerve", "donkey-derby", "funfair", "mortimer", "reel-it-off", "great-minds", "last-light-on", "say-owt", "find-the-imposter", "chase-the-ace", "higher-or-lower", "naughty-or-nice", "christmas-heist", "catchphrase"].map(g => `games/${g}/`)];
+const PAGES = ["", "tv/", ...["more-or-less", "hold-your-nerve", "donkey-derby", "funfair", "mortimer", "reel-it-off", "great-minds", "last-light-on", "say-owt", "find-the-imposter", "chase-the-ace", "higher-or-lower"].map(g => `games/${g}/`)];
 (async () => {
   const b = await chromium.launch(); let bad = 0; const errs = [];
   const ok = (what, yes, more) => { if (!yes) bad++; console.log(yes ? "ok  " : "BAD ", what, yes ? "" : JSON.stringify(more)); };
@@ -37,10 +37,6 @@ const PAGES = ["", "tv/", ...["more-or-less", "hold-your-nerve", "donkey-derby",
       TVNav.focus(from); return seen.get(to) || null; }, is);
     for (const k of path || []) await key(p, k, 30);
     return !!path && p.evaluate(is => document.activeElement === (document.getElementById(is) || document.querySelector(is)), is); };
-  for (const g of ["naughty-or-nice", "christmas-heist", "catchphrase"]) jobs.push(async () => { // play by pressing OK on whatever is highlighted
-    const p = await open(`games/${g}/`), seen = []; await key(p, "ArrowDown"); let lost = 0;
-    for (let i = 0; i < 45; i++) { const a = await at(p); if (!a) { if (await p.evaluate(() => [...document.querySelectorAll("#app button:not([disabled])")].some(e => e.checkVisibility()))) lost++; await p.waitForTimeout(400); continue; } seen.push(a.a); if (/^(full|hub|home|snd|undo|time)$/.test(a.a)) { await key(p, ["ArrowUp", "ArrowLeft", "ArrowRight", "ArrowDown"][i % 4], 60); continue; } await key(p, "Enter", 420); if (i === 12) await pic(p, g + "-playing"); }
-    ok(`${g}: plays on with OK`, lost < 3 && new Set(seen).size >= 4, [lost, seen.join()]); await p.context().close(); });
   jobs.push(async () => { const p = await open("games/higher-or-lower/"); await key(p, "ArrowDown"); ok("higher-or-lower: walk to the name box", await go(p, "pname")); for (const n of ["Ann", "Bob"]) { await p.keyboard.type(n); await key(p, "Enter"); }
     ok("higher-or-lower: walk to start", await go(p, "startb"), await at(p)); await key(p, "Enter", 800); const lives = () => p.evaluate(() => document.querySelectorAll("#hist li:not(.none)").length);
     for (let i = 0; i < 40 && await p.evaluate(() => document.getElementById("ov").classList.contains("show") || !document.getElementById("hib").offsetWidth); i++) await key(p, "Enter", 300);

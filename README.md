@@ -39,13 +39,15 @@ Family party games for the TV. Live at https://joeby182.github.io/joes-party-roo
 - `live/audio.js` – the shared sound player: recorded effects, announcer lines and background ambience, with each game's simple tones as a fallback.
 - `live/resume.js` – the "Carry on or start fresh?" question. Every game asks it when it opens and finds one left part way through. A new game that saves itself must use it (explained at its top).
 - `live/tvnav.js` – arrow keys and OK for the TV remote (or a keyboard), on every TV page. It does nothing until an arrow is pressed, and a tap or click switches it off again. A new game must load it (the marks it understands are explained at its top).
-- `live/hostphone.js` and `host/` – a host phone for games that don't use everybody's phones (Sophia's games, both quizzes, Higher or Lower, Chase the Ace with real cards). The TV shows a QR code, and the phone that scans it gets the TV's own buttons and text boxes. It is only sent words the TV is already showing. The room code is the same in every game, so one scan lasts the night. A new game without a phone option must use it (explained at its top). `tools/tv-test/hostphone.js` plays each game from the phone alone.
+- `live/hostphone.js` and `host/` – a host phone for games that don't use everybody's phones (Higher or Lower, Chase the Ace with real cards). The TV shows a QR code, and the phone that scans it gets the TV's own buttons and text boxes. It is only sent words the TV is already showing. The room code is the same in every game, so one scan lasts the night. A new game without a phone option must use it (explained at its top). `tools/tv-test/hostphone.js` plays each game from the phone alone.
 - `live/fullscreen.js` – the full-screen button in the bottom-left corner of every TV page, bigger and labelled on a TV browser. A new game must load it, after `tvnav.js`. `tools/tv-test/fullscreen.js` checks it on every game.
 - `tools/tv-test/arrows.js` – checks every TV page with arrows, clicks and taps.
 - `live/fit.js` – keeps every player screen on the screen on tablets: it spreads out when held sideways, then shrinks if it still has to. Phones are left alone. `tools/tablet-test/fit.js` plays a game on four tablet shapes and lists anything past the bottom.
 - `live/cards.js` – the playing card faces used by both card games, on the TV and on phones.
 - `sounds/` – the recorded files. `sounds/README.md` lists every line and effect, including characters ready for future games.
 - `tools/sounds/` – the scripts for the lines and effects, and the tools that record and build them. Sounds were made with ElevenLabs. No key is stored here.
+
+Sophia's Christmas Collection (Naughty or Nice, Christmas Heist, Catchphrase and two quizzes) came off the site on 29 December. The last commit with it is `184468e63559dff4d4c92a9598cc07ff8ae010e8`; revert the commit "Take Sophia's Christmas Collection off the site" to bring it back.
 
 Not on the site yet (kept private until tested): the Question Bank editor and the Living Room Games.
 
