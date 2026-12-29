@@ -165,8 +165,7 @@ html.tv .pic{transition:none}html.tv .cast{animation:none}
     { id: "phones", name: "Phone Games", note: "Everyone plays on their own phone" },
     { id: "teams", name: "Team Games", note: "Shout at the TV, one person keeps score" },
     { id: "quiz", name: "Quiz Night", note: "Everyone answers on their phone" },
-    { id: "cards", name: "Card Games", note: "Real cards, or deal on screen" },
-    { id: "sophia", name: "Sophia’s Christmas Collection", note: "Made for Sophia’s Christmas party" }
+    { id: "cards", name: "Card Games", note: "Real cards, or deal on screen" }
   ];
   const GAMES = [
     { shelf: "phones", name: "Donkey Derby",           url: "games/donkey-derby/", phones: true, who: "family", blurb: "Seaside arcade quiz race. Every team answers on their phone. Right answers trot your donkey up the beach, and the fastest goes further.", tag: "2 to 6 teams" },
@@ -180,12 +179,7 @@ html.tv .pic{transition:none}html.tv .cast{animation:none}
     { shelf: "boards", name: "Who Killed Uncle Mortimer?", url: "games/mortimer/", bg: "#120a07", logo: 280, phones: true, who: "family", blurb: "The classic country house whodunnit. Roll the dice, search the rooms and ask the right questions. Who did it, what with, and where? First to work it out wins.", tag: "3 to 6 players" },
     { shelf: "teams",  name: "Reel It Off",            url: "games/reel-it-off/", who: "family", blurb: "A category flips over and your team shouts out as many as it can in 30 seconds. The crowd goes wilder with every one. Then it’s Double or Bust.", tag: "2 to 6 teams" },
     { shelf: "cards",  name: "Chase the Ace",          url: "games/chase-the-ace/", blurb: "Play with real cards and it tracks lives and the dealer, or deal everyone's card straight to their phone.", tag: "Phones optional" },
-    { shelf: "cards",  name: "Higher or Lower",        url: "games/higher-or-lower/", blurb: "Call higher or lower on the next card. Wrong calls cost a life, last one standing wins. Real deck or virtual.", tag: "Players or teams" },
-    { shelf: "sophia", name: "Naughty or Nice",        url: "games/naughty-or-nice/", blurb: "Fold your arms or hands on head, then the drum roll reveals who’s out. Last one standing wins.", tag: "Any number of players" },
-    { shelf: "sophia", name: "Christmas Heist",        url: "games/christmas-heist/", blurb: "Open numbered presents to win cash, steal, swap or find coal. Most money wins.", tag: "Four teams" },
-    { shelf: "sophia", name: "Catchphrase",            url: "games/catchphrase/", blurb: "Open tiles one at a time and guess the hidden phrase. Fewer tiles, more points.", tag: "Four teams" },
-    { shelf: "sophia", name: "Christmas Party Quiz",   url: "games/christmas-party-quiz/", blurb: "Closest Guess and Guess the Price rounds, with a slide for each answer.", tag: "Quiz slides" },
-    { shelf: "sophia", name: "General Knowledge Quiz", url: "games/general-knowledge-quiz/", blurb: "Twenty questions in teams, then swap sheets for the answers.", tag: "Quiz slides" }
+    { shelf: "cards",  name: "Higher or Lower",        url: "games/higher-or-lower/", blurb: "Call higher or lower on the next card. Wrong calls cost a life, last one standing wins. Real deck or virtual.", tag: "Players or teams" }
   ];
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

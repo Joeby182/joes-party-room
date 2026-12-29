@@ -7,8 +7,7 @@
      node tools/hub-art/build.js donkey-derby cast     (just some)
 
    Needs Playwright with Chromium. Pictures are saved in art/. "cast" is the group at the top
-   of the landing page and "icon" is the Home Screen icon.
-   Sophia's photo is deliberately left out of these pictures. */
+   of the landing page and "icon" is the Home Screen icon. */
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path");
 const BASE = process.env.BASE || "http://localhost:8123/";
@@ -115,37 +114,8 @@ const PICTURES = {
         <div class="f" style="${st}left:330px;top:400px;background:#fffdf6;transform:rotate(-5deg)">${PartyCards.face("8", "♦")}</div>
         <div class="back" style="${st}left:920px;top:400px;border-width:12px;transform:rotate(5deg)"></div>
         <svg style="position:absolute;left:720px;top:430px" width="160" height="420" viewBox="0 0 160 420"><path d="M80 0 160 130H110V180H50V130H0Z" fill="#3fcf86"/><path d="M80 420 0 290H50V240H110V290H160Z" fill="#e8394f"/></svg><h1>Higher or Lower</h1>`; }
-  },
-  "naughty-or-nice": {
-    steps: ["Start the", "Let’s go"],
-    draw: () => { const [a, b] = [...document.querySelectorAll(".half .do svg")].map(s => s.outerHTML);
-      return sophia("linear-gradient(90deg,#b8232f 50%,#1c6847 50%)", false) + `<style>#KA .sv{position:absolute;top:150px;width:600px;text-align:center}#KA .sv svg{height:470px;width:auto}#KA .sv h1{font-size:140px;margin-top:40px}</style>
-        <div style="position:absolute;left:782px;top:0;bottom:0;width:36px;background:repeating-linear-gradient(135deg,#d62b3a 0 26px,#fffdfb 26px 52px)"></div>
-        <div class="sv" style="left:90px">${a}<h1>Naughty</h1></div><div class="sv" style="right:90px">${b}<h1>Nice</h1></div>`; }
-  },
-  "christmas-heist": {
-    steps: ["Start the", "Let’s go"],
-    draw: () => { const g = [...document.querySelectorAll(".shelf svg")].map(s => s.outerHTML);
-      const row = (ids, y) => `<div class="rw" style="top:${y}px">${ids.map(i => g[i]).join("")}</div>`;
-      return sophia("#7e1420", false) + `<style>#KA h1{position:absolute;left:0;right:0;top:120px;text-align:center;font-size:158px}#KA .rw{position:absolute;left:50px;right:50px;height:290px;display:flex;justify-content:space-evenly;align-items:flex-end;border-bottom:26px solid #a8693a;box-shadow:0 12px 0 #5a1018}#KA .rw svg{height:275px;width:auto}</style>
-        <h1>Christmas Heist</h1>${row([0, 1, 2, 3, 4], 325)}${row([13, 8, 24, 22, 30], 665)}`; }
-  },
-  "catchphrase": {
-    steps: ["Start the", "Let’s go", "Show the first"], wait: 1500,
-    // The game's own numbered tiles, with two open. No real puzzle picture, so nothing is given away.
-    draw: () => { const bg = i => getComputedStyle(document.querySelectorAll(".tiles button")[i]), t = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const c = bg(i); return `<div class="ti" style="background-color:${c.backgroundColor};${i === 4 || i === 5 ? "visibility:hidden" : ""}"><b>${i + 1}</b></div>`; }).join("");
-      return sophia("#14274a", false) + `<style>#KA h1{position:absolute;left:0;right:0;top:110px;text-align:center;font-size:158px}#KA .bd{position:absolute;left:260px;top:320px;width:1080px;height:640px;border-radius:26px;overflow:hidden;box-shadow:0 0 0 14px #f2b632,0 30px 60px #0008}#KA .bd{background:#dbe7f5}#KA .bd em{position:absolute;left:360px;width:720px;top:213px;text-align:center;font:800 170px/213px Poppins;color:#b8232f}#KA .tg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr)}#KA .ti{display:grid;place-items:center;box-shadow:inset 0 0 0 4px #fffdfb}#KA .ti b{font:800 84px/1.5 Poppins;width:130px;text-align:center;border-radius:50%;background:#fffdfb;color:#222b33}</style>
-        <h1>Catchphrase</h1><div class="bd"><em>?</em><div class="tg">${t}</div></div>`; }
-  },
-  "christmas-party-quiz": { page: "naughty-or-nice", draw: () => sophia("#b8232f", true) + quiz("Christmas Party Quiz", "../christmas-party-quiz/s/s-03.jpg") },
-  "general-knowledge-quiz": { page: "naughty-or-nice", draw: () => sophia("#1c6847", true) + quiz("General Knowledge Quiz", "../general-knowledge-quiz/s/s-16.jpg") }
+  }
 };
-
-/* Shared by Sophia's games: their snowflakes, garland, lights and village. */
-function helpers() {
-  window.sophia = (bg, village) => `<style>#KA .xm{position:absolute;inset:0;width:800px;height:500px;transform:scale(2);transform-origin:0 0;background:${bg}}#KA .xm i{position:absolute}#KA .xm .sn{animation:none}#KA .xm .ga{height:58px!important;background-size:256px 58px!important}#KA h1{color:#fffdfb;font-family:Poppins;font-weight:800;letter-spacing:-.02em;line-height:1.02;margin:0;text-shadow:0 8px 0 #0004}${village ? "#KA .xm .vl{height:130px!important}" : "#KA .xm .vl{display:none}"}</style><div class="xm" id="bg">${document.querySelector("#bg").innerHTML}</div>`;
-  window.quiz = (name, slide) => `<style>#KA .photo{position:absolute!important;margin:0!important;right:110px;top:190px;width:560px!important;background:#dbe7f5}#KA .photo b{position:absolute;inset:7%;border-radius:50%;background:url(${slide}) 86.500% 40%/ 1950px auto}#KA h1{position:absolute;left:90px;top:215px;width:820px;font-size:132px}</style><h1>${name}</h1><div class="photo"><b></b></div>`;
-}
 
 /* The top of the page: three lit doorways, each into a different kind of night in. */
 const CAST = () => {
@@ -189,7 +159,6 @@ const CAST = () => {
     for (const s of (P && P.steps) || []) { await p.click("text=" + s); await p.waitForTimeout(500); }
     if (P && P.wait) await p.waitForTimeout(P.wait);
     if (!P) for (const u of ["games/hold-your-nerve/art.js", "games/reel-it-off/art.js", "games/donkey-derby/donkey.js"]) await p.addScriptTag({ url: BASE + u });
-    await p.evaluate(helpers);
     const html = await p.evaluate(P ? P.draw : CAST); drawn = true; // the game may grumble once its own screen is cleared away
     await p.evaluate(([html, w, h, clear]) => {
       document.querySelectorAll("body>*:not(style):not(link)").forEach(e => e.remove());
